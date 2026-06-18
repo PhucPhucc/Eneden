@@ -345,3 +345,25 @@ FRONTEND (dùng mock data cho đến khi backend sẵn)
 ---
 
 *Team: 3 truyền thông · 1 fullstack · 2 backend — Phase 1: ĐBSCL, 10–20 loài*
+
+---
+
+## Cursor Cloud specific instructions
+
+> The blueprint above is aspirational. These notes describe how the repository **actually** runs today.
+
+### Repo layout & package manager
+- This is an **npm workspaces** monorepo (root `package.json` lists workspaces `FE` and `BE`). Both have `package-lock.json` → use **npm**, not pnpm/yarn. `FE/README.md` mentions `pnpm` but that is incorrect for this repo.
+- Install everything from the repo root with `npm install` (the update script already does this). This installs both workspaces.
+- Node 22 works fine. `FE/.husky/pre-commit` hardcodes a Node v24 path and calls `npm run type-check` (the real script is `typecheck`), but git hooks are not active in this environment, so commits are not blocked.
+
+### FE (`/workspace/FE`) — the runnable product
+- "Eneden — Vanishing Canopies": Next.js 16 + React 19 + Tailwind v4 immersive storytelling site. This is the only currently runnable app.
+- Run/check from `FE/` (scripts in `FE/package.json`): `npm run dev` (Turbopack, http://localhost:3000), `npm run build`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
+- No env vars are needed for FE dev.
+- Routing: `/` redirects (307) to the default locale `/vi`. Locales are `vi` (default), `en`, `zh` (`src/i18n/config.ts`). Locale-routed pages live under `src/app/[lang]`.
+- `/[lang]/map` and `/[lang]/details` are intentional **stubs** — the map page shows only a loading cube / blank area. This is expected, not a bug.
+- The Next.js build/dev prints a harmless "multiple lockfiles / inferred workspace root" warning because of the root + `FE` lockfiles. Safe to ignore.
+
+### BE (`/workspace/BE`) — incomplete skeleton, not runnable
+- `BE/server.js` imports `./src/app.js`, but `BE/src/` does not exist yet, so `npm run dev` (`node --watch server.js`) fails with `ERR_MODULE_NOT_FOUND`. `server.js` also references `mongoose` which is not a dependency. Do not expect the backend to start until `src/app.js` (and related code) is implemented.
