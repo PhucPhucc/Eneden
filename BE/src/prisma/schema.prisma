@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Animal {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  nameVi            String
+  nameEn            String
+  scientificName    String
+  redListStatus     RedListStatus
+  heroImage         String
+  galleryImages     String[]
+  descriptionVi     String         @db.Text
+  descriptionEn     String         @db.Text
+  storyVi           String         @db.Text
+  storyEn           String         @db.Text
+  threats           String[]
+  facts             Json
+  miniGame          Json
+  conservationTrend String?
+  population        String?
+  regions           RegionAnimal[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model Region {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  nameVi        String
+  nameEn        String
+  province      String
+  lat           Float
+  lng           Float
+  heroImage     String
+  descriptionVi String         @db.Text
+  descriptionEn String         @db.Text
+  animals       RegionAnimal[]
+}
+
+model RegionAnimal {
+  animalId  String
+  regionId  String
+  animal    Animal  @relation(fields: [animalId], references: [id])
+  region    Region  @relation(fields: [regionId], references: [id])
+
+  @@id([animalId, regionId])
+}
+
+enum RedListStatus {
+  EX
+  EW
+  CR
+  EN
+  VU
+  NT
+  LC
+}
