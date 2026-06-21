@@ -3,5 +3,31 @@
   "workspaces": [
     "FE",
     "BE"
-  ]
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n FE,BE -c cyan,green \"npm run dev -w FE\" \"npm run dev -w BE\"",
+    "dev:fe": "npm run dev -w FE",
+    "dev:be": "npm run dev -w BE",
+    "build": "npm run build -w FE && npm run build -w BE",
+    "build:fe": "npm run build -w FE",
+    "build:be": "npm run build -w BE",
+
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down -v && docker compose up -d",
+    "docker:logs": "docker compose logs -f db",
+
+    "db:migrate": "npm run db:migrate -w BE",
+    "db:seed": "npm run db:seed -w BE",
+    "db:studio": "npm run db:studio -w BE",
+    "db:reset": "npm run docker:reset && sleep 3 && npm run db:migrate && npm run db:seed",
+
+    "setup": "npm install && npm run docker:up && sleep 3 && npm run db:migrate && npm run db:seed",
+
+    "lint": "npm run lint -w FE",
+    "typecheck": "npm run typecheck -w FE"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
 }

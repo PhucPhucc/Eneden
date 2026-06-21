@@ -1,4 +1,4 @@
-# Vietnam Red List — ĐBSCL Wildlife Website
+**# Vietnam Red List — ĐBSCL Wildlife Website
 > Đọc file này trước khi code bất cứ thứ gì. Đây là nguồn sự thật duy nhất cho dự án.
 
 ---
@@ -367,3 +367,4 @@ FRONTEND (dùng mock data cho đến khi backend sẵn)
 
 ### BE (`/workspace/BE`) — incomplete skeleton, not runnable
 - `BE/server.js` imports `./src/app.js`, but `BE/src/` does not exist yet, so `npm run dev` (`node --watch server.js`) fails with `ERR_MODULE_NOT_FOUND`. `server.js` also references `mongoose` which is not a dependency. Do not expect the backend to start until `src/app.js` (and related code) is implemented.
+**
