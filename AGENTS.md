@@ -356,10 +356,6 @@ FRONTEND (dùng mock data cho đến khi backend sẵn)
 
 ---
 
-# *Team: 3 truyền thông · 1 fullstack · 2 backend — Phase 1: ĐBSCL, 10–20 loài*
-
----
-
 ## Cursor Cloud specific instructions
 
 > The blueprint above is aspirational. These notes describe how the repository **actually** runs today.
