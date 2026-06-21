@@ -21,25 +21,33 @@ Stack: **Next.js 14 · Express · PostgreSQL · Prisma · Cloudinary**
 
 ```bash
 # 1. Clone và cài dependencies
-git clone <repo-url> && cd <repo-folder>
+git clone git@github.com:PhucPhucc/Eneden.git && cd Eneden
 npm install
 
 # 2. Tạo file env
 cp BE/.env.example BE/.env        # rồi sửa JWT_SECRET
 cp FE/.env.example FE/.env.local
 
-# 3. Bật DB + migrate + seed — 1 lệnh duy nhất
-npm run setup
-# (lệnh này chạy: npm install → docker up → prisma migrate → seed)
+# 3. Bật DB 
+docker compose up -d # chạy docker compose kéo progreSQL về máy. -d để chạy ngầm 
+docker compose down -v # tắt database và xoá data, nếu không muốn xoá data thì bỏ -d
+
+# 4 migrate + seed 
+# trong /BE để tạo DB, 1 lần 
+cd /BE
+npx prisma migrate dev --name init
+npx prisma generate
+npx prisma db seed
 
 # 4. Chạy cả FE lẫn BE
+cd .. # về lại root, chạy cả BE và FE cùng lúc. 
 npm run dev
 ```
 
 Sau lần đầu, mỗi ngày chỉ cần:
 
 ```bash
-npm run docker:up    # nếu Docker chưa chạy
+docker compose up -d  # nếu Docker chưa chạy
 npm run dev
 ```
 
