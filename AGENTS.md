@@ -1,18 +1,21 @@
-**# Eneden — Wildlife Website
+# Eneden — Wildlife Website
+
 > Đọc file này trước khi code bất cứ thứ gì. Đây là nguồn sự thật duy nhất cho dự án.
 
 ---
 
 ## Dự án là gì
-Website song ngữ (Việt/Anh) giáo dục về 10–20 loài động vật Sách Đỏ ở Đồng bằng sông Cửu Long. Target: người trẻ Việt Nam. Phong cách: visual-first, scrollytelling, mobile-responsive.
+
+Website song ngữ (Việt/Anh) giáo dục về 10–20 loài động vật bản địa ở Đồng bằng sông Cửu Long. Target: người trẻ Việt Nam. Phong cách: visual-first, scrollytelling, mobile-responsive.
 
 ---
 
 ## Stack — không bàn cãi
 
 ### Frontend
-```
-Next.js 14 (App Router) + TypeScript strict
+
+``` text
+Next.js 16 (App Router) + TypeScript strict
 Tailwind CSS — không viết CSS tay
 Framer Motion — mọi animation
 next-intl — i18n (vi / en)
@@ -23,7 +26,8 @@ lucide-react — icons
 ```
 
 ### Backend
-```
+
+``` text
 Express + TypeScript (ts-node / tsx watch)
 Prisma ORM
 PostgreSQL
@@ -36,14 +40,16 @@ cors + helmet — security middleware
 ```
 
 ### Deploy
-```
+
+``` text
 Frontend → Vercel
 Backend + DB → Railway
-Media → Cloudinary (free 25GB)
+Media → Cloudinary 
 ```
 
 ### Env vars
-```
+
+``` env
 # frontend .env.local
 NEXT_PUBLIC_API_URL=http://localhost:3001
 
@@ -59,7 +65,7 @@ JWT_SECRET=
 
 ## File/folder structure
 
-```
+``` text
 # FRONTEND
 app/
   [locale]/
@@ -191,7 +197,7 @@ enum RedListStatus { EX EW CR EN VU NT LC }
 
 ## API endpoints
 
-```
+``` text
 # Public
 GET  /api/animals                     ?status=CR&regionSlug=dong-thap
 GET  /api/animals/:slug
@@ -257,6 +263,7 @@ export interface Region {
 ## Từng trang — làm gì, dùng gì
 
 ### `/` — Landing scrollytelling
+
 - Framer Motion `useScroll` + `useTransform` cho parallax
 - Mỗi section scroll = 1 act (ví dụ: cảnh báo → số liệu → kêu gọi hành động)
 - Counter animation dùng `IntersectionObserver` khi scroll đến số liệu
@@ -265,6 +272,7 @@ export interface Region {
 - Không gọi API, content tĩnh
 
 ### `/map` — Bản đồ tương tác
+
 - `react-simple-maps` + TopoJSON Việt Nam chia theo tỉnh
 - Highlight 13 tỉnh ĐBSCL, phần còn lại mờ
 - Click tỉnh → zustand `setSelectedRegion(regionId)` → `RegionPanel` mở ra
@@ -272,29 +280,33 @@ export interface Region {
 - API: `GET /api/regions` (load 1 lần, cache bằng TanStack Query)
 
 ### `/area/:regionId` — Danh sách loài
+
 - Header: ảnh khu vực, tên, mô tả ngắn
 - Grid: `AnimalCard` (2 col mobile / 4 col desktop)
 - Filter client-side theo `redListStatus`
 - API: `GET /api/regions/:slug/animals`
 
 ### `/animal/:slug` — Chi tiết loài
+
 Thứ tự section từ trên xuống:
+
 1. `AnimalHero` — ảnh full-width, tên Việt/Latin, `RedListBadge`
 2. Story — narrative text + ảnh minh họa (cuộn xen kẽ)
 3. `FactGrid` — scroll-triggered animation từng card
 4. `ThreatList` — icon + text từng mối đe dọa
 5. Gallery — lightbox ảnh
 6. CTA → `/animal/:slug/game`
+  
 - API: `GET /api/animals/:slug`
 
 ### `/animal/:slug/game` — Mini game
+
 - `GameRouter` đọc `animal.miniGame.type` → render đúng component
 - Framer Motion cho drag, drop, animation transition
 - State lưu local (không cần persist)
 - Kết quả: score screen + nút chơi lại
 
 | type | Component | Cơ chế |
-|---|---|---|
 | `matching` | `MatchingGame` | Kéo thẻ ảnh nối với thẻ text |
 | `puzzle` | `PuzzleGame` | Ghép mảnh ảnh bị cắt |
 | `quiz` | `QuizGame` | 3–5 câu trắc nghiệm |
@@ -304,7 +316,7 @@ Thứ tự section từ trên xuống:
 
 ## Quy tắc code — không ngoại lệ
 
-```
+``` text
 TypeScript strict — không dùng `any`
 Tailwind only — không inline style, không CSS module
 Mobile-first — class base trước, sm: md: lg: sau
@@ -320,7 +332,7 @@ Game config — đọc từ props, không hardcode bên trong component
 
 ## Thứ tự build
 
-```
+``` text
 BACKEND (làm trước, unblock frontend)
 1. Express boilerplate: app.ts + server.ts + cors + helmet + global errorHandler
 2. Prisma connect PostgreSQL, chạy migrate, viết seed 3 loài mẫu (lu-ot, ca-sau, ran-ho-mang)
@@ -344,7 +356,7 @@ FRONTEND (dùng mock data cho đến khi backend sẵn)
 
 ---
 
-*Team: 3 truyền thông · 1 fullstack · 2 backend — Phase 1: ĐBSCL, 10–20 loài*
+# *Team: 3 truyền thông · 1 fullstack · 2 backend — Phase 1: ĐBSCL, 10–20 loài*
 
 ---
 
@@ -353,18 +365,20 @@ FRONTEND (dùng mock data cho đến khi backend sẵn)
 > The blueprint above is aspirational. These notes describe how the repository **actually** runs today.
 
 ### Repo layout & package manager
+
 - This is an **npm workspaces** monorepo (root `package.json` lists workspaces `FE` and `BE`). Both have `package-lock.json` → use **npm**, not pnpm/yarn. `FE/README.md` mentions `pnpm` but that is incorrect for this repo.
 - Install everything from the repo root with `npm install` (the update script already does this). This installs both workspaces.
 - Node 22 works fine. `FE/.husky/pre-commit` hardcodes a Node v24 path and calls `npm run type-check` (the real script is `typecheck`), but git hooks are not active in this environment, so commits are not blocked.
 
 ### FE (`/workspace/FE`) — the runnable product
+
 - "Eneden — Vanishing Canopies": Next.js 16 + React 19 + Tailwind v4 immersive storytelling site. This is the only currently runnable app.
-- Run/check from `FE/` (scripts in `FE/package.json`): `npm run dev` (Turbopack, http://localhost:3000), `npm run build`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
+- Run/check from `FE/` (scripts in `FE/package.json`): `npm run dev` (Turbopack, `http://localhost:3000`), `npm run build`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
 - No env vars are needed for FE dev.
 - Routing: `/` redirects (307) to the default locale `/vi`. Locales are `vi` (default), `en`, `zh` (`src/i18n/config.ts`). Locale-routed pages live under `src/app/[lang]`.
 - `/[lang]/map` and `/[lang]/details` are intentional **stubs** — the map page shows only a loading cube / blank area. This is expected, not a bug.
 - The Next.js build/dev prints a harmless "multiple lockfiles / inferred workspace root" warning because of the root + `FE` lockfiles. Safe to ignore.
 
 ### BE (`/workspace/BE`) — incomplete skeleton, not runnable
+
 - `BE/server.js` imports `./src/app.js`, but `BE/src/` does not exist yet, so `npm run dev` (`node --watch server.js`) fails with `ERR_MODULE_NOT_FOUND`. `server.js` also references `mongoose` which is not a dependency. Do not expect the backend to start until `src/app.js` (and related code) is implemented.
-**
