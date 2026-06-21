@@ -1,7 +1,7 @@
-# Vietnam Red List — ĐBSCL Wildlife Website
+# Eneden —  Wildlife Website
 
 Website song ngữ (Việt/Anh) giáo dục về các loài động vật Sách Đỏ ở Đồng bằng sông Cửu Long.  
-Stack: **Next.js 14 · Express · PostgreSQL · Prisma · Cloudinary**
+Stack: **Next.js 16 · Express · PostgreSQL · Prisma · Cloudinary**
 
 > **Đọc [`AGENTS.md`](./AGENTS.md) trước khi code** — đó là nguồn sự thật duy nhất về architecture, stack, và quy tắc code.
 
@@ -72,14 +72,6 @@ npm run dev
 | `npm run docker:reset` | Tắt + xoá data + bật lại |
 | `npm run docker:logs` | Xem log PostgreSQL |
 
-### 🗄️ Database
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm run db:migrate` | Chạy Prisma migrate dev |
-| `npm run db:seed` | Seed 3 loài mẫu |
-| `npm run db:studio` | Mở Prisma Studio (GUI xem DB) |
-| `npm run db:reset` | Reset toàn bộ: xoá data → migrate → seed |
 
 ### 🏗️ Build & Lint
 
@@ -90,14 +82,6 @@ npm run dev
 | `npm run build:be` | Build Backend |
 | `npm run lint` | ESLint Frontend |
 | `npm run typecheck` | TypeScript check Frontend |
-
-### ⚡ Setup 1 lệnh
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm run setup` | `install` → `docker:up` → `db:migrate` → `db:seed` |
-
----
 
 ## Docker containers
 
