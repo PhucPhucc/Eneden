@@ -1,7 +1,12 @@
 import { Router } from 'express';
-import { getAnimals, getAnimalBySlug } from '../controllers/animals.controller.ts';
+import {
+  getRegionAnimals,
+  getRegionBySlug,
+  getRegions,
+} from '../controllers/regions.controller.ts';
 
 const router = Router();
-router.get('/', getAnimals);
-router.get('/:slug', getAnimalBySlug);
+router.get('/', getRegions);
+router.get('/:slug/animals', getRegionAnimals);
+router.get('/:slug', getRegionBySlug);
 export default router;
