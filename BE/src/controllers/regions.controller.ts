@@ -5,14 +5,48 @@ interface RegionParams {
   slug: string;
 }
 
-const regionInclude = {
-  animals: {
-    include: {
-      animal: true,
-    },
+/**
+ * Shared animal include for region queries — returns flat animal objects
+ * without the join-table wrapper.
+ */
+const animalInclude = {
+  regions: {
+    include: { region: true },
   },
-};
+} as const;
 
+function formatAnimalInRegion(ra: {
+  animal: {
+    id: string;
+    slug: string;
+    nameVi: string;
+    nameEn: string;
+    scientificName: string;
+    redListStatus: string;
+    heroImage: string;
+    galleryImages: string[];
+    descriptionVi: string;
+    descriptionEn: string;
+    storyVi: string;
+    storyEn: string;
+    threats: string[];
+    facts: unknown;
+    miniGame: unknown;
+    conservationTrend: string | null;
+    population: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    regions: { region: unknown }[];
+  };
+}) {
+  const { regions, ...rest } = ra.animal;
+  return { ...rest, regions: regions.map((r) => r.region) };
+}
+
+/**
+ * GET /api/regions
+ * Returns all regions with a summary count of linked animals.
+ */
 export async function getRegions(
   _req: Request,
   res: Response,
@@ -20,16 +54,37 @@ export async function getRegions(
 ) {
   try {
     const regions = await prisma.region.findMany({
-      include: regionInclude,
       orderBy: { nameVi: 'asc' },
+      include: {
+        animals: {
+          include: { animal: true },
+        },
+      },
     });
 
-    res.json(regions);
+    const formatted = regions.map(({ animals, ...region }) => ({
+      ...region,
+      totalAnimals: animals.length,
+      animals: animals.map((ra) => ({
+        id: ra.animal.id,
+        slug: ra.animal.slug,
+        nameVi: ra.animal.nameVi,
+        nameEn: ra.animal.nameEn,
+        redListStatus: ra.animal.redListStatus,
+        heroImage: ra.animal.heroImage,
+      })),
+    }));
+
+    res.json(formatted);
   } catch (error) {
     next(error);
   }
 }
 
+/**
+ * GET /api/regions/:slug
+ * Returns full region details with thumbnail list of animals.
+ */
 export async function getRegionBySlug(
   req: Request<RegionParams>,
   res: Response,
@@ -38,19 +93,39 @@ export async function getRegionBySlug(
   try {
     const region = await prisma.region.findUnique({
       where: { slug: req.params.slug },
-      include: regionInclude,
+      include: {
+        animals: {
+          include: { animal: true },
+        },
+      },
     });
 
     if (!region) {
-      return res.status(404).json({ error: 'Not found' });
+      return res.status(404).json({ error: 'Region not found' });
     }
 
-    res.json(region);
+    const { animals, ...rest } = region;
+    res.json({
+      ...rest,
+      totalAnimals: animals.length,
+      animals: animals.map((ra) => ({
+        id: ra.animal.id,
+        slug: ra.animal.slug,
+        nameVi: ra.animal.nameVi,
+        nameEn: ra.animal.nameEn,
+        redListStatus: ra.animal.redListStatus,
+        heroImage: ra.animal.heroImage,
+      })),
+    });
   } catch (error) {
     next(error);
   }
 }
 
+/**
+ * GET /api/regions/:slug/animals
+ * Returns full animal objects for a region.
+ */
 export async function getRegionAnimals(
   req: Request<RegionParams>,
   res: Response,
@@ -63,23 +138,19 @@ export async function getRegionAnimals(
     });
 
     if (!region) {
-      return res.status(404).json({ error: 'Not found' });
+      return res.status(404).json({ error: 'Region not found' });
     }
 
     const regionAnimals = await prisma.regionAnimal.findMany({
       where: { regionId: region.id },
       include: {
         animal: {
-          include: {
-            regions: {
-              include: { region: true },
-            },
-          },
+          include: animalInclude,
         },
       },
     });
 
-    res.json(regionAnimals.map((regionAnimal) => regionAnimal.animal));
+    res.json(regionAnimals.map(formatAnimalInRegion));
   } catch (error) {
     next(error);
   }

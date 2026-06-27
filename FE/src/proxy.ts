@@ -8,5 +8,5 @@ export const proxy = createMiddleware({
 });
 
 export const config = {
-  matcher: ["/", "/(vi|en)/:path*", "/((?!_next|_vercel|.*\\..*).*)"],
+  matcher: ["/", "/(vi|en|zh)/:path*", "/((?!api|cms|_next|_vercel|.*\\..*).*)" ],
 };

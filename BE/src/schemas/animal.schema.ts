@@ -40,5 +40,12 @@ export const createAnimalSchema = z
 
 export const updateAnimalSchema = createAnimalSchema.partial();
 
+/** Query params for GET /api/animals */
+export const getAnimalsQuerySchema = z.object({
+  status: redListStatusSchema.optional(),
+  regionSlug: z.string().min(1).optional(),
+});
+
 export type CreateAnimalInput = z.infer<typeof createAnimalSchema>;
 export type UpdateAnimalInput = z.infer<typeof updateAnimalSchema>;
+export type GetAnimalsQuery = z.infer<typeof getAnimalsQuerySchema>;
