@@ -18,9 +18,12 @@
     "docker:logs": "docker compose logs -f db",
 
     "db:migrate": "npm run db:migrate -w BE",
+    "db:deploy": "npm run db:deploy -w BE",
     "db:seed": "npm run db:seed -w BE",
     "db:studio": "npm run db:studio -w BE",
     "db:reset": "npm run docker:reset && sleep 3 && npm run db:migrate && npm run db:seed",
+
+    "start:be": "npm start -w BE",
 
     "setup": "npm install && npm run docker:up && sleep 3 && npm run db:migrate && npm run db:seed",
 

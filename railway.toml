@@ -1,0 +1,8 @@
+[build]
+buildCommand = "npm install && npm run db:deploy"
+
+[deploy]
+startCommand = "npm run start:be"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
