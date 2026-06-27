@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { prisma } from '../prisma/client.ts';
+import { prisma } from '../prisma/client.js';
 
 interface RegionParams {
   slug: string;

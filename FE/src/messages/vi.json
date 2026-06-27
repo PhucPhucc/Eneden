@@ -153,6 +153,13 @@
     "description": "Khám phá các tỉnh Đồng bằng sông Cửu Long và đa dạng sinh học bản địa.",
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
-    "resetView": "Đặt lại khung nhìn"
+    "resetView": "Đặt lại khung nhìn",
+    "panel": {
+      "loading": "Đang tải...",
+      "errorTitle": "Không thể tải dữ liệu",
+      "errorDescription": "Vui lòng thử lại sau.",
+      "speciesCount": "{count, plural, =0 {Chưa có loài nào} other {# loài quý hiếm}}",
+      "noAnimals": "Chưa có loài nào được ghi nhận tại khu vực này."
+    }
   }
 }

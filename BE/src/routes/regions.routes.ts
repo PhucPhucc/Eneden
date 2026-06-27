@@ -3,7 +3,7 @@ import {
   getRegionAnimals,
   getRegionBySlug,
   getRegions,
-} from '../controllers/regions.controller.ts';
+} from '../controllers/regions.controller.js';
 
 const router = Router();
 router.get('/', getRegions);

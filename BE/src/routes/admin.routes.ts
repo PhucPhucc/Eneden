@@ -5,11 +5,11 @@ import {
   deleteAnimal,
   updateAnimal,
   updateRegion,
-} from '../controllers/admin.controller.ts';
-import { requireAuth } from '../middleware/auth.middleware.ts';
-import { validate } from '../middleware/validate.middleware.ts';
-import { createAnimalSchema, updateAnimalSchema } from '../schemas/animal.schema.ts';
-import { createRegionSchema, updateRegionSchema } from '../schemas/region.schema.ts';
+} from '../controllers/admin.controller.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { createAnimalSchema, updateAnimalSchema } from '../schemas/animal.schema.js';
+import { createRegionSchema, updateRegionSchema } from '../schemas/region.schema.js';
 
 const router = Router();
 router.use(requireAuth);

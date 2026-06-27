@@ -1,18 +1,24 @@
-import '@payloadcms/next/css';
-import { RootLayout, handleServerFunctions } from '@payloadcms/next/layouts';
-import { importMap } from '@/cms/importMap';
-import configPromise from '@/cms/payload.config';
-import type { ServerFunctionClient } from 'payload';
-import React from 'react';
+import "@payloadcms/next/css";
+
+import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
+import type { ServerFunctionClient } from "payload";
+import React from "react";
+
+import { importMap } from "@/cms/importMap";
+import configPromise from "@/cms/payload.config";
 
 export const metadata = {
-  title: 'Eneden CMS',
-  description: 'Admin panel for Eneden wildlife content management.',
+  title: "Eneden CMS",
+  description: "Admin panel for Eneden wildlife content management.",
 };
 
-export default async function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const serverFunction: ServerFunctionClient = async function (args) {
-    'use server';
+    "use server";
     return handleServerFunctions({
       ...args,
       config: configPromise,

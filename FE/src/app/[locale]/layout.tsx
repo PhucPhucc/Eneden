@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
+import { QueryProvider } from "@/components/providers/query-provider";
 import { hasLocale, locales } from "@/i18n/config";
 
 const geistSans = Geist({
@@ -78,7 +79,7 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages}>
-          {children}
+          <QueryProvider>{children}</QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

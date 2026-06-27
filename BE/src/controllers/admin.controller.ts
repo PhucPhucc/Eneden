@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { Prisma } from '@prisma/client';
-import { prisma } from '../prisma/client.ts';
-import type { CreateAnimalInput, UpdateAnimalInput } from '../schemas/animal.schema.ts';
-import type { CreateRegionInput, UpdateRegionInput } from '../schemas/region.schema.ts';
+import { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../prisma/client.js';
+import type { CreateAnimalInput, UpdateAnimalInput } from '../schemas/animal.schema.js';
+import type { CreateRegionInput, UpdateRegionInput } from '../schemas/region.schema.js';
+
 
 const animalInclude = {
   regions: {

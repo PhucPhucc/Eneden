@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAnimals, getAnimalBySlug } from '../controllers/animals.controller.ts';
+import { getAnimals, getAnimalBySlug } from '../controllers/animals.controller.js';
 
 const router = Router();
 router.get('/', getAnimals);

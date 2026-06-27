@@ -1,5 +1,7 @@
-/**
- * Payload CMS import map — auto-generated, do not edit manually.
- * Regenerate with: npx payload generate:importmap
- */
-export const importMap = {};
+import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from "@payloadcms/next/rsc";
+
+/** @type import('payload').ImportMap */
+export const importMap = {
+  "@payloadcms/next/rsc#CollectionCards":
+    CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+};

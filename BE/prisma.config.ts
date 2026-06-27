@@ -9,6 +9,6 @@ export default defineConfig({
     seed: "tsx src/prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"] ?? "postgresql://eneden:eneden@127.0.0.1:5433/eneden_db",
+    url: process.env["DATABASE_URL"] ?? "postgresql://eneden:eneden@127.0.0.1:5432/eneden_db",
   },
 });

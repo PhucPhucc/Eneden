@@ -1,11 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { errorHandler } from './middleware/errorHandler.middleware.ts';
-import animalRoutes from './routes/animals.routes.ts';
-import regionRoutes from './routes/regions.routes.ts';
-import adminRoutes from './routes/admin.routes.ts';
-import uploadRoutes from './routes/upload.routes.ts';
+import { errorHandler } from './middleware/errorHandler.middleware.js';
+import animalRoutes from './routes/animals.routes.js';
+import regionRoutes from './routes/regions.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
 
 const app = express();
 
@@ -25,4 +25,4 @@ app.use('/api/upload', uploadRoutes);
 
 app.use(errorHandler);
 
-export default app;
+export default app;

@@ -11,16 +11,18 @@ import {
 } from "react-simple-maps";
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
-import {
-  getStrokeWidth,
-  useMapIntroAnimation,
-} from "@/hook/use-map-intro-animation";
 import { countryGeo, provinceGeo } from "@/data/map-geo";
 import { clampPosition, computeMapZoomConfig } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
+import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { getIslandName, vietnamIslands } from "@/data/vietnam-islands";
+import {
+  getStrokeWidth,
+  useMapIntroAnimation,
+} from "@/hook/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
+import { useMapStore } from "@/store/mapStore";
 import type { CountryCollection, ProvinceCollection } from "@/types/geo";
 
 interface VietnamMapProps {
@@ -68,6 +70,7 @@ const countryOutline: CountryCollection = {
 export function VietnamMap({ locale }: VietnamMapProps) {
   const { ref, width, height, hasMeasured } = useContainerSize();
   const provinces = provinceGeo as ProvinceCollection;
+  const setSelectedRegionSlug = useMapStore((s) => s.setSelectedRegionSlug);
 
   const zoomConfig = useMemo(
     () => computeMapZoomConfig(provinces, width, height),
@@ -81,6 +84,13 @@ export function VietnamMap({ locale }: VietnamMapProps) {
 
   const showProvinceLabels = position.zoom >= mapZoomConfig.labelMinZoom;
   const showIslandLabels = position.zoom <= mapZoomConfig.minZoom + 0.15;
+
+  const handleProvinceClick = (provinceName: string) => {
+    if (isIntroPlaying) return;
+
+    const slug = getRegionSlugFromProvinceName(provinceName);
+    if (slug) setSelectedRegionSlug(slug);
+  };
 
   if (!hasMeasured) {
     return <div ref={ref} className="relative h-full w-full bg-primary/20" />;
@@ -147,6 +157,12 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                       fill={isDelta ? "var(--primary)" : "var(--muted)"}
                       stroke="var(--border)"
                       strokeWidth={getStrokeWidth(0.45, position.zoom)}
+                      className={isDelta ? "cursor-pointer" : undefined}
+                      onClick={
+                        isDelta
+                          ? () => handleProvinceClick(geo.properties.name)
+                          : undefined
+                      }
                       style={{
                         default: {
                           outline: "none",
