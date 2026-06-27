@@ -1,22 +1,12 @@
-import { type NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
 
-import { defaultLocale, hasLocale } from "@/i18n/config";
+import { defaultLocale, locales } from "./i18n/config";
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const pathnameHasLocale = pathname
-    .split("/")
-    .some((segment, index) => index === 1 && hasLocale(segment));
-
-  if (pathnameHasLocale) {
-    return;
-  }
-
-  request.nextUrl.pathname = `/${defaultLocale}${pathname}`;
-
-  return NextResponse.redirect(request.nextUrl);
-}
+export const proxy = createMiddleware({
+  locales,
+  defaultLocale,
+});
 
 export const config = {
-  matcher: "/((?!api|_next|.*\\..*).*)",
+  matcher: ["/", "/(vi|en)/:path*", "/((?!_next|_vercel|.*\\..*).*)"],
 };

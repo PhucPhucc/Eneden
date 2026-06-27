@@ -1,0 +1,158 @@
+{
+  "metadata": {
+    "title": "Eneden",
+    "description": "An immersive journey into the heart of Vietnam's disappearing primary forests."
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "zh": "中文"
+  },
+  "nav": {
+    "logoAlt": "Eneden logo",
+    "links": [
+      { "href": "#hero", "label": "The Forest" },
+      { "href": "#species", "label": "Species" },
+      { "href": "#museum", "label": "Red Data Book" },
+      { "href": "#action", "label": "Conservation" }
+    ],
+    "learn": "Learn More",
+    "protect": "Protect Now",
+    "openMenu": "Open nav menu",
+    "closeMenu": "Close nav menu"
+  },
+  "hero": {
+    "heading": "The Forest is Whispering... Goodbye.",
+    "subtitle": "An immersive journey into the heart of Vietnam's disappearing primary forests."
+  },
+  "quote": "Listen closely. Beneath the hum of the modern world, the ancient lungs of Southeast Asia are drawing shallow breaths. The primary forests of Vietnam, once a vast, emerald sea, are shrinking into isolated islands of mist and memory.",
+  "story": {
+    "panels": [
+      {
+        "id": "canopy",
+        "label": "Beginning",
+        "title": "The canopy was once a home",
+        "body": "The forest held water, soil, birdsong, footprints, and breath. When the canopy was connected, life had a path forward and a place to return."
+      },
+      {
+        "id": "decline",
+        "label": "Rapid decline",
+        "title": "The gaps are growing",
+        "body": "Every new road, felled tree, and snare makes the living map smaller. Nature does not disappear in one moment; it retreats day by day in front of us."
+      },
+      {
+        "id": "silence",
+        "label": "The silence",
+        "title": "Animals withdraw into shadow",
+        "body": "Footprints thin out, calls travel farther, and herds that once crossed the forest survive only in stories. When habitat is split apart, each species is forced onto a lonely island."
+      },
+      {
+        "id": "action",
+        "label": "Action",
+        "title": "People can change the direction",
+        "body": "Protect what remains, reconnect habitat corridors, remove snares, reject wildlife consumption, and restore damaged ground. If people accelerated the decline, recovery must also begin with people."
+      }
+    ]
+  },
+  "museum": {
+    "badge": "Vietnam Red Data Book",
+    "heading": "Red Data Book Museum",
+    "description": "Rare animals listed in the Vietnam Red Data Book, each one a story of life slowly disappearing.",
+    "comingSoon": "3D MODEL COMING SOON",
+    "modelTitle": "3D Model",
+    "facts": {
+      "habitat": "Habitat",
+      "discovered": "Discovered",
+      "population": "Population"
+    },
+    "species": [
+      {
+        "id": "saola",
+        "name": "Saola",
+        "scientificName": "Pseudoryx nghetinhensis",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Annamite Range, Vietnam and Laos",
+        "discovered": "1992",
+        "population": "Estimated under 100 individuals",
+        "description": "The Asian Unicorn, one of the rarest mammals on Earth, first documented in 1992."
+      },
+      {
+        "id": "ca-thu-lu",
+        "name": "Bannerfish",
+        "scientificName": "Heniochus",
+        "status": "VU",
+        "statusLabel": "Vulnerable",
+        "habitat": "Coral reefs, central Vietnam",
+        "discovered": "Unknown",
+        "population": "Data deficient",
+        "description": "A coral reef butterflyfish with a distinctive trailing dorsal fin, found in Vietnamese waters."
+      },
+      {
+        "id": "vooc-cat-ba",
+        "name": "Cat Ba Langur",
+        "scientificName": "Trachypithecus poliocephalus",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Cat Ba Island, Hai Phong",
+        "discovered": "Unknown",
+        "population": "About 60-70 individuals",
+        "description": "One of the rarest primates on Earth, endemic to Cat Ba Island."
+      },
+      {
+        "id": "rua-ho-guom",
+        "name": "Hoan Kiem Turtle",
+        "scientificName": "Rafetus swinhoei",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Hoan Kiem Lake and Dong Mo Lake",
+        "discovered": "Unknown",
+        "population": "No more than 4 globally",
+        "description": "The legendary Hoan Kiem softshell turtle, a symbol tied to Vietnam's independence history."
+      },
+      {
+        "id": "te-te",
+        "name": "Sunda Pangolin",
+        "scientificName": "Manis javanica",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Lowland forests, southern Vietnam",
+        "discovered": "Unknown",
+        "population": "Rapidly declining",
+        "description": "The Sunda pangolin, among the most heavily trafficked animals in the world."
+      },
+      {
+        "id": "vuon-den",
+        "name": "Northern White-cheeked Gibbon",
+        "scientificName": "Nomascus leucogenys",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Northern Vietnam and Laos",
+        "discovered": "Unknown",
+        "population": "Estimated under 500 individuals",
+        "description": "A northern white-cheeked gibbon known for its distinctive morning song."
+      }
+    ]
+  },
+  "cta": {
+    "heading": "There is Still Time.",
+    "body": "Stand with the rangers. Support habitat restoration. Refuse to let the canopy vanish without a sound.",
+    "button": "Protect the Silence"
+  },
+  "footer": {
+    "copyright": "© 2026 Eneden. Dedicated to the primary forests of Vietnam.",
+    "links": ["Scientific Data", "Privacy Policy", "Contact Agency"]
+  },
+  "stubs": {
+    "details": "Details",
+    "map": "Map"
+  },
+  "map": {
+    "title": "Mekong Delta Map",
+    "description": "Explore the Mekong Delta provinces and their native biodiversity.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetView": "Reset view"
+  }
+}

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
 
 import { AtmosphericQuote } from "@/components/features/landing/atmospheric-quote";
 import { CTASection } from "@/components/features/landing/cta-section";
@@ -8,20 +9,19 @@ import { MuseumSection } from "@/components/features/landing/museum-section";
 import { Nav } from "@/components/features/landing/nav";
 import { ScrollStory } from "@/components/features/landing/scroll-story";
 import { hasLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
 
 interface HomeProps {
-  params: Promise<{ lang: string }>;
+  params: Promise<{ locale: string }>;
 }
 
 export default async function Home({ params }: HomeProps) {
-  const { lang } = await params;
+  const { locale } = await params;
 
-  if (!hasLocale(lang)) {
+  if (!hasLocale(locale)) {
     notFound();
   }
 
-  const dictionary = getDictionary(lang);
+  setRequestLocale(locale);
 
   return (
     <>
@@ -29,17 +29,17 @@ export default async function Home({ params }: HomeProps) {
         <div className="fog-layer" />
       </div>
 
-      <Nav dictionary={dictionary.nav} language={dictionary.language} />
+      <Nav />
 
       <main className="relative z-10">
-        <Hero dictionary={dictionary.hero} />
-        <AtmosphericQuote quote={dictionary.quote} />
-        <ScrollStory dictionary={dictionary.story} />
-        <MuseumSection dictionary={dictionary.museum} />
-        <CTASection dictionary={dictionary.cta} />
+        <Hero />
+        <AtmosphericQuote />
+        <ScrollStory />
+        <MuseumSection />
+        <CTASection />
       </main>
 
-      <Footer dictionary={dictionary.footer} />
+      <Footer />
     </>
   );
 }

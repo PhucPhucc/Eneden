@@ -8,9 +8,10 @@ import {
   Geist_Mono,
 } from "next/font/google";
 import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 
-import { defaultLocale, hasLocale, locales } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { hasLocale, locales } from "@/i18n/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,41 +37,50 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
-  params: Promise<{ lang: string }>;
+  params: Promise<{ locale: string }>;
 }
 
 export function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return locales.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: string }>;
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { lang } = await params;
-  const locale = hasLocale(lang) ? lang : defaultLocale;
-  const dictionary = getDictionary(locale);
+  const { locale } = await params;
+  if (!hasLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "metadata" });
 
-  return dictionary.metadata;
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({
   children,
   params,
 }: LocaleLayoutProps) {
-  const { lang } = await params;
+  const { locale } = await params;
 
-  if (!hasLocale(lang)) {
+  if (!hasLocale(locale)) {
     notFound();
   }
 
+  const messages = await getMessages();
+
   return (
     <html
-      lang={lang}
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} ${ebGaramond.variable} ${beVietnamPro.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <NextIntlClientProvider messages={messages}>
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

@@ -48,11 +48,11 @@ export function SpeciesShowcase() {
   return (
     <section
       id="species"
-      className="py-[120px] px-[32px] bg-[#131313] relative z-10"
+      className="py-[120px] px-[32px] bg-background relative z-10"
     >
       <div className="max-w-[1280px] mx-auto">
         <motion.h2
-          className="font-body text-[12px] leading-[1.2] font-[500] tracking-[0.1em] uppercase text-[#e9c176] mb-[16px]"
+          className="font-body text-[12px] leading-[1.2] font-[500] tracking-[0.1em] uppercase text-accent mb-[16px]"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
@@ -70,7 +70,7 @@ export function SpeciesShowcase() {
         >
           {/* Saola - Image heavy */}
           <motion.div
-            className="md:col-span-7 overflow-hidden rounded-[0.5rem] bg-[#201f1f] relative group"
+            className="md:col-span-7 overflow-hidden rounded-[0.5rem] bg-card relative group"
             variants={slideInLeft}
           >
             <motion.img
@@ -82,14 +82,14 @@ export function SpeciesShowcase() {
               animate={{ scale: [1, 1.02, 1] }}
               style={{ animationDelay: "0s" }}
             />
-            <div className="absolute bottom-0 left-0 w-full p-[32px] bg-gradient-to-t from-[#201f1f] to-transparent">
-              <span className="inline-flex items-center gap-2 bg-[#353534]/80 backdrop-blur-sm px-3 py-1 rounded-full mb-3">
-                <span className="w-2 h-2 rounded-full bg-[#ffb4ab]" />
-                <span className="font-body text-[12px] leading-[1.2] font-[500] tracking-[0.1em] text-[#e5e2e1]">
+            <div className="absolute bottom-0 left-0 w-full p-[32px] bg-gradient-to-t from-card to-transparent">
+              <span className="inline-flex items-center gap-2 bg-muted/80 backdrop-blur-sm px-3 py-1 rounded-full mb-3">
+                <span className="w-2 h-2 rounded-full bg-destructive/20" />
+                <span className="font-body text-[12px] leading-[1.2] font-[500] tracking-[0.1em] text-foreground">
                   {SS_CRITICAL}
                 </span>
               </span>
-              <h3 className="font-display text-[40px] leading-[1.2] text-[#bec9c0]">
+              <h3 className="font-display text-[40px] leading-[1.2] text-foreground">
                 {SS_SAOLA}
               </h3>
             </div>
@@ -99,10 +99,10 @@ export function SpeciesShowcase() {
             className="md:col-span-5 space-y-[16px] md:pl-[32px]"
             variants={slideInRight}
           >
-            <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-[#c3c8c2]">
+            <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-muted-foreground">
               {SS_SAOLA_DESC}
             </p>
-            <div className="h-px w-full bg-[#434844]/30" />
+            <div className="h-px w-full bg-muted/30" />
             <ul className="space-y-4">
               {[
                 { label: "Habitat", value: "Annamite Range" },
@@ -110,18 +110,18 @@ export function SpeciesShowcase() {
               ].map((item) => (
                 <li key={item.label}>
                   <div className="flex justify-between items-center group cursor-pointer">
-                    <span className="font-body text-[16px] leading-[1.6] font-[300] text-[#e5e2e1] group-hover:text-[#e9c176] transition-colors">
+                    <span className="font-body text-[16px] leading-[1.6] font-[300] text-foreground group-hover:text-accent transition-colors">
                       {item.label}
                     </span>
                     <motion.span
-                      className="font-body text-[16px] leading-[1.6] font-[300] text-[#c3c8c2] opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="font-body text-[16px] leading-[1.6] font-[300] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
                       initial={{ opacity: 0 }}
                       whileHover={{ opacity: 1 }}
                     >
                       {item.value}
                     </motion.span>
                   </div>
-                  <div className="h-px w-full bg-[#434844]/10 mt-4" />
+                  <div className="h-px w-full bg-muted/10 mt-4" />
                 </li>
               ))}
             </ul>
@@ -132,14 +132,14 @@ export function SpeciesShowcase() {
             className="md:col-span-5 order-2 md:order-1 space-y-[16px] md:pr-[32px] mt-[120px] md:mt-0"
             variants={slideInLeft}
           >
-            <h3 className="font-display text-[40px] leading-[1.2] text-[#bec9c0] mt-[16px]">
+            <h3 className="font-display text-[40px] leading-[1.2] text-foreground mt-[16px]">
               {SS_LANGUR}
             </h3>
-            <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-[#c3c8c2]">
+            <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-muted-foreground">
               {SS_LANGUR_DESC}
             </p>
             <motion.a
-              className="inline-flex items-center gap-2 text-[#e9c176] hover:text-[#bec9c0] transition-colors mt-4 cursor-pointer"
+              className="inline-flex items-center gap-2 text-accent hover:text-foreground transition-colors mt-4 cursor-pointer"
               href="#"
               whileHover={{ x: 4 }}
               transition={{ type: "spring", stiffness: 300 }}
@@ -163,7 +163,7 @@ export function SpeciesShowcase() {
           </motion.div>
 
           <motion.div
-            className="md:col-span-7 order-1 md:order-2 overflow-hidden rounded-[0.5rem] bg-[#201f1f] relative group mt-[120px] md:mt-0"
+            className="md:col-span-7 order-1 md:order-2 overflow-hidden rounded-[0.5rem] bg-card relative group mt-[120px] md:mt-0"
             variants={slideInRight}
           >
             <motion.img

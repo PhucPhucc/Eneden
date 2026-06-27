@@ -6,9 +6,8 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-
-import type { Dictionary } from "@/i18n/dictionaries";
 
 import { ParallaxLayer } from "./parallax-layer";
 import { ParticleSystem } from "./particle-system";
@@ -62,19 +61,16 @@ const storyMarks = [
   "left-[75%] top-[42%]",
 ] as const;
 
-function getPanels(dictionary: Dictionary["story"]): Panel[] {
-  return dictionary.panels.map((panel) => ({
-    ...panel,
-    ...panelVisuals[panel.id],
+function getPanels(panelsArray: Array<Partial<Panel>>): Panel[] {
+  return panelsArray.map((panel) => ({
+    ...(panel as Panel),
+    ...panelVisuals[panel.id as string],
   }));
 }
 
-interface ScrollStoryProps {
-  dictionary: Dictionary["story"];
-}
-
-export function ScrollStory({ dictionary }: ScrollStoryProps) {
-  const panels = getPanels(dictionary);
+export function ScrollStory() {
+  const t = useTranslations("story");
+  const panels = getPanels(t.raw("panels") as Array<Partial<Panel>>);
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -116,11 +112,11 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
     <section
       id="species"
       ref={sectionRef}
-      className="relative bg-[#0e0e0e]"
+      className="relative bg-background"
       style={{ height: `${panels.length * 100}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden will-change-transform">
-        <div className="absolute inset-0 bg-[#0e0e0e]">
+        <div className="absolute inset-0 bg-background">
           {panels.map((panel, idx) => (
             <ParallaxLayer
               key={panel.id}
@@ -157,7 +153,7 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
             }
           />
 
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0e0e0e]/70 via-[#0e0e0e]/50 to-[#0e0e0e]/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background/90" />
           <div
             className="absolute inset-0 opacity-[0.12]"
             style={
@@ -202,7 +198,7 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
             transition={{ duration: 0.8, ease: "easeInOut" }}
           >
             <motion.div
-              className="absolute inset-12 rounded-full border border-[#e9c176]/20"
+              className="absolute inset-12 rounded-full border border-accent/20"
               style={{
                 background:
                   "radial-gradient(circle at 50% 50%, rgba(190, 201, 192, 0.18), transparent 62%)",
@@ -210,11 +206,11 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
               }}
             />
             <motion.div
-              className="absolute left-1/2 top-[12%] h-[76%] w-px origin-top bg-[#d47254]/70 shadow-[0_0_40px_rgba(212,114,84,0.45)]"
+              className="absolute left-1/2 top-[12%] h-[76%] w-px origin-top bg-destructive/70 shadow-[0_0_40px_rgba(212,114,84,0.45)]"
               style={{ scaleY: fractureScale }}
             />
             <motion.div
-              className="absolute inset-20 rounded-full border border-[#7eb883]/35 shadow-[0_0_80px_rgba(126,184,131,0.18)]"
+              className="absolute inset-20 rounded-full border border-primary/35 shadow-[0_0_80px_rgba(126,184,131,0.18)]"
               style={{ opacity: renewalOpacity, scale: renewalScale }}
             />
             {storyMarks.map((mark, idx) => (
@@ -293,7 +289,7 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
             >
               <div className="px-6 md:px-0">
                 <motion.span
-                  className="inline-block px-3 py-0.5 rounded-full bg-[#e9c176]/15 font-body text-[11px] leading-[2] font-[500] tracking-wider uppercase mb-5"
+                  className="inline-block px-3 py-0.5 rounded-full bg-accent/15 font-body text-[11px] leading-[2] font-[500] tracking-wider uppercase mb-5"
                   style={{ color: panel.accent }}
                   animate={{
                     opacity: isActive ? 1 : 0,
@@ -305,7 +301,7 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
                 </motion.span>
 
                 <motion.h2
-                  className="font-display text-[36px] leading-[1.1] md:text-[52px] md:leading-[1.1] tracking-[-0.02em] text-[#e5e2e1] mb-4"
+                  className="font-display text-[36px] leading-[1.1] md:text-[52px] md:leading-[1.1] tracking-[-0.02em] text-foreground mb-4"
                   animate={{
                     opacity: isActive ? 1 : 0,
                     y: isActive ? 0 : 12,
@@ -316,7 +312,7 @@ export function ScrollStory({ dictionary }: ScrollStoryProps) {
                 </motion.h2>
 
                 <motion.p
-                  className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-[#c3c8c2]"
+                  className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-muted-foreground"
                   animate={{
                     opacity: isActive ? 1 : 0,
                     y: isActive ? 0 : 16,

@@ -45,9 +45,9 @@ export function SketchfabModel() {
     <section
       ref={sectionRef}
       id="species-3d"
-      className="relative w-full py-24 md:py-32 overflow-hidden bg-[#0e0e0e]"
+      className="relative w-full py-24 md:py-32 overflow-hidden bg-background"
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#e9c176]/[0.03] blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-accent/[0.03] blur-3xl pointer-events-none" />
 
       <div className="relative z-10 px-6 max-w-[1280px] mx-auto">
         <div
@@ -58,19 +58,19 @@ export function SketchfabModel() {
             transition: "opacity 0.8s ease, transform 0.8s ease",
           }}
         >
-          <span className="inline-block px-3 py-0.5 rounded-full bg-[#e9c176]/15 text-[#e9c176] font-body text-[11px] font-[500] tracking-wider uppercase mb-4">
+          <span className="inline-block px-3 py-0.5 rounded-full bg-accent/15 text-accent font-body text-[11px] font-[500] tracking-wider uppercase mb-4">
             {SKETCHFAB_BADGE}
           </span>
-          <h2 className="font-display text-[32px] md:text-[44px] leading-[1.15] tracking-[-0.02em] text-[#e5e2e1] mb-4">
+          <h2 className="font-display text-[32px] md:text-[44px] leading-[1.15] tracking-[-0.02em] text-foreground mb-4">
             {SKETCHFAB_TITLE}
           </h2>
-          <p className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-[#c3c8c2] max-w-xl mx-auto">
+          <p className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-muted-foreground max-w-xl mx-auto">
             {SKETCHFAB_DESC}
           </p>
         </div>
 
         <div
-          className="relative aspect-[4/3] md:aspect-[16/9] max-w-[900px] mx-auto rounded-2xl overflow-hidden border border-white/[0.06] shadow-2xl shadow-black/40 bg-[#080808]"
+          className="relative aspect-[4/3] md:aspect-[16/9] max-w-[900px] mx-auto rounded-2xl overflow-hidden border border-white/[0.06] shadow-2xl shadow-black/40 bg-background"
           style={{
             opacity: isInView ? 1 : 0,
             transform: isInView
@@ -100,7 +100,7 @@ export function SketchfabModel() {
             href="https://sketchfab.com/hue-museum-of-heritages"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/30 hover:text-[#e9c176] transition-colors"
+            className="text-white/30 hover:text-accent transition-colors"
           >
             {SKETCHFAB_MUSEUM}
           </a>{" "}

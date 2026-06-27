@@ -1,12 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 
-interface AtmosphericQuoteProps {
-  quote: string;
-}
-
-export function AtmosphericQuote({ quote }: AtmosphericQuoteProps) {
+export function AtmosphericQuote() {
+  const t = useTranslations();
+  const quote = t("quote");
   return (
     <section className="py-[120px] px-[32px] bg-[#0e0e0e] relative z-10">
       <div className="max-w-3xl mx-auto text-center">

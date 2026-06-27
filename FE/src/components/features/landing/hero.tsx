@@ -1,8 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "motion/react";
-
-import type { Dictionary } from "@/i18n/dictionaries";
+import { useTranslations } from "next-intl";
 
 import { ParallaxLayer } from "./parallax-layer";
 
@@ -22,11 +21,8 @@ const textVariants = {
   }),
 };
 
-interface HeroProps {
-  dictionary: Dictionary["hero"];
-}
-
-export function Hero({ dictionary }: HeroProps) {
+export function Hero() {
+  const t = useTranslations("hero");
   const { scrollY } = useScroll();
 
   const bgScale = useTransform(scrollY, [0, 500], [1, 1.05]);
@@ -86,7 +82,7 @@ export function Hero({ dictionary }: HeroProps) {
       />
 
       {/* Readability gradient — stays static */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#131313] via-[#131313]/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
 
       {/* Layer 3 — Foreground tree silhouettes (speed 0.3) */}
       <ParallaxLayer
@@ -106,22 +102,22 @@ export function Hero({ dictionary }: HeroProps) {
         style={{ y: textY, opacity: textOpacity }}
       >
         <motion.h1
-          className="font-display text-[48px] leading-[1.1] md:text-[72px] md:leading-[1.1] tracking-[-0.02em] text-[#bec9c0] mb-[16px] drop-shadow-lg"
+          className="font-display text-[48px] leading-[1.1] md:text-[72px] md:leading-[1.1] tracking-[-0.02em] text-foreground mb-[16px] drop-shadow-lg"
           custom={0}
           variants={textVariants}
           initial="hidden"
           animate="visible"
         >
-          {dictionary.heading}
+          {t("heading")}
         </motion.h1>
         <motion.p
-          className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-[#c3c8c2] max-w-2xl mx-auto drop-shadow-md"
+          className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-muted-foreground max-w-2xl mx-auto drop-shadow-md"
           custom={1}
           variants={textVariants}
           initial="hidden"
           animate="visible"
         >
-          {dictionary.subtitle}
+          {t("subtitle")}
         </motion.p>
       </motion.div>
 

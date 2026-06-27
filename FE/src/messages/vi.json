@@ -1,0 +1,158 @@
+{
+  "metadata": {
+    "title": "Eneden",
+    "description": "Một hành trình nhập vai vào trái tim những khu rừng nguyên sinh Việt Nam đang biến mất."
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "zh": "中文"
+  },
+  "nav": {
+    "logoAlt": "Logo Eneden",
+    "links": [
+      { "href": "#hero", "label": "Khu rừng" },
+      { "href": "#species", "label": "Loài quý hiếm" },
+      { "href": "#museum", "label": "Sách Đỏ" },
+      { "href": "#action", "label": "Bảo tồn" }
+    ],
+    "learn": "Tìm hiểu",
+    "protect": "Hành động",
+    "openMenu": "Mở menu điều hướng",
+    "closeMenu": "Đóng menu điều hướng"
+  },
+  "hero": {
+    "heading": "Khu rừng đang thì thầm... lời từ biệt.",
+    "subtitle": "Một hành trình nhập vai vào trái tim những khu rừng nguyên sinh Việt Nam đang biến mất."
+  },
+  "quote": "Hãy lắng nghe thật gần. Dưới tiếng ồn của thế giới hiện đại, lá phổi cổ xưa của Đông Nam Á đang thở những nhịp cạn dần. Rừng nguyên sinh Việt Nam, từng là biển xanh thẳm rộng lớn, nay co lại thành những hòn đảo của sương mù và ký ức.",
+  "story": {
+    "panels": [
+      {
+        "id": "canopy",
+        "label": "Khởi đầu",
+        "title": "Tán rừng từng là một mái nhà",
+        "body": "Rừng giữ nước, giữ đất và che chở cho tiếng hót, dấu chân, hơi thở của muôn loài. Khi tán cây còn liền mạch, sự sống có đường đi và có nơi trở về."
+      },
+      {
+        "id": "decline",
+        "label": "Suy giảm nhanh",
+        "title": "Khoảng trống lớn dần",
+        "body": "Mỗi con đường mới, mỗi vạt rừng bị chặt, mỗi bẫy thú đặt xuống đều làm bản đồ sống nhỏ lại. Thiên nhiên không biến mất trong một khoảnh khắc; nó rút lui từng ngày trước mắt chúng ta."
+      },
+      {
+        "id": "silence",
+        "label": "Sự im lặng",
+        "title": "Động vật lùi vào bóng tối",
+        "body": "Dấu chân thưa hơn, tiếng gọi xa hơn, những đàn thú từng đi qua nay chỉ còn trong lời kể. Khi sinh cảnh bị chia cắt, mỗi loài phải sống trong một hòn đảo cô độc."
+      },
+      {
+        "id": "action",
+        "label": "Hành động",
+        "title": "Con người có thể đổi hướng",
+        "body": "Bảo vệ rừng còn lại, nối lại hành lang sinh thái, tháo bẫy, dừng tiêu thụ động vật hoang dã và phục hồi sinh cảnh. Nếu sự suy giảm do con người gây ra, sự hồi sinh cũng phải bắt đầu từ con người."
+      }
+    ]
+  },
+  "museum": {
+    "badge": "Sách Đỏ Việt Nam",
+    "heading": "Bảo tàng Sách Đỏ",
+    "description": "Các loài động vật quý hiếm trong Sách Đỏ Việt Nam, mỗi loài là một câu chuyện về sự sống đang dần biến mất.",
+    "comingSoon": "MÔ HÌNH 3D SẮP RA MẮT",
+    "modelTitle": "Mô hình 3D",
+    "facts": {
+      "habitat": "Sinh cảnh",
+      "discovered": "Phát hiện",
+      "population": "Quần thể"
+    },
+    "species": [
+      {
+        "id": "saola",
+        "name": "Sao La",
+        "scientificName": "Pseudoryx nghetinhensis",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Dãy Trường Sơn, Việt Nam và Lào",
+        "discovered": "1992",
+        "population": "Ước tính dưới 100 cá thể",
+        "description": "Kỳ lân châu Á, một trong những loài thú hiếm nhất thế giới, được phát hiện năm 1992."
+      },
+      {
+        "id": "ca-thu-lu",
+        "name": "Cá Thù Lù",
+        "scientificName": "Heniochus",
+        "status": "VU",
+        "statusLabel": "Sẽ nguy cấp",
+        "habitat": "Rạn san hô, miền Trung Việt Nam",
+        "discovered": "Chưa rõ",
+        "population": "Thiếu dữ liệu",
+        "description": "Cá bướm rạn san hô với vây lưng dài đặc trưng, hiện diện trong vùng biển Việt Nam."
+      },
+      {
+        "id": "vooc-cat-ba",
+        "name": "Voọc Cát Bà",
+        "scientificName": "Trachypithecus poliocephalus",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Đảo Cát Bà, Hải Phòng",
+        "discovered": "Chưa rõ",
+        "population": "Khoảng 60-70 cá thể",
+        "description": "Một trong những loài linh trưởng quý hiếm nhất Trái Đất, đặc hữu đảo Cát Bà."
+      },
+      {
+        "id": "rua-ho-guom",
+        "name": "Rùa Hồ Gươm",
+        "scientificName": "Rafetus swinhoei",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Hồ Gươm và hồ Đồng Mô",
+        "discovered": "Chưa rõ",
+        "population": "Không quá 4 cá thể toàn cầu",
+        "description": "Rùa giải Hồ Gươm huyền thoại, biểu tượng gắn với lịch sử độc lập của Việt Nam."
+      },
+      {
+        "id": "te-te",
+        "name": "Tê Tê Java",
+        "scientificName": "Manis javanica",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Rừng thấp, Nam Việt Nam",
+        "discovered": "Chưa rõ",
+        "population": "Suy giảm nhanh chóng",
+        "description": "Tê tê Sunda, một trong những loài động vật bị buôn bán trái phép nhiều nhất thế giới."
+      },
+      {
+        "id": "vuon-den",
+        "name": "Vượn Đen Má Trắng",
+        "scientificName": "Nomascus leucogenys",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Bắc Việt Nam và Lào",
+        "discovered": "Chưa rõ",
+        "population": "Ước tính dưới 500 cá thể",
+        "description": "Vượn đen má trắng phương Bắc, nổi tiếng với tiếng hót buổi sáng đặc trưng."
+      }
+    ]
+  },
+  "cta": {
+    "heading": "Vẫn còn thời gian.",
+    "body": "Đồng hành cùng kiểm lâm. Hỗ trợ phục hồi sinh cảnh. Đừng để tán rừng biến mất trong im lặng.",
+    "button": "Bảo vệ sự im lặng"
+  },
+  "footer": {
+    "copyright": "© 2026 Eneden. Dành tặng những khu rừng nguyên sinh Việt Nam.",
+    "links": ["Dữ liệu khoa học", "Quyền riêng tư", "Liên hệ"]
+  },
+  "stubs": {
+    "details": "Chi tiết",
+    "map": "Bản đồ"
+  },
+  "map": {
+    "title": "Bản đồ Đồng bằng sông Cửu Long",
+    "description": "Khám phá các tỉnh Đồng bằng sông Cửu Long và đa dạng sinh học bản địa.",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "resetView": "Đặt lại khung nhìn"
+  }
+}

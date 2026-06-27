@@ -18,7 +18,7 @@ Website song ngữ (Việt/Anh) giáo dục về 10–20 loài động vật b�
 Next.js 16 (App Router) + TypeScript strict
 Tailwind CSS — không viết CSS tay
 Framer Motion — mọi animation
-next-intl — i18n (vi / en)
+11 (vi / en)
 react-simple-maps — bản đồ SVG TopoJSON
 @tanstack/react-query — mọi API call, không dùng useEffect+fetch trực tiếp
 zustand — global state (map selection, game state)

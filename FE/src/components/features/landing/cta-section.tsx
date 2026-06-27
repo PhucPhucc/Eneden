@@ -1,14 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
-
-import type { Dictionary } from "@/i18n/dictionaries";
-
-interface CTASectionProps {
-  dictionary: Dictionary["cta"];
-}
-
-export function CTASection({ dictionary }: CTASectionProps) {
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+export function CTASection() {
+  const t = useTranslations("cta");
   return (
     <section
       id="action"
@@ -39,11 +35,11 @@ export function CTASection({ dictionary }: CTASectionProps) {
         transition={{ duration: 1.2, ease: "easeOut" }}
       >
         <h2 className="font-display text-[32px] leading-[1.2] md:text-[40px] md:leading-[1.2] text-[#bec9c0] mb-[16px]">
-          {dictionary.heading}
+          {t("heading")}
         </h2>
 
         <p className="font-body text-[16px] leading-[1.6] font-[300] text-[#c3c8c2] max-w-lg mx-auto mb-[32px]">
-          {dictionary.body}
+          {t("body")}
         </p>
 
         <motion.button
@@ -65,7 +61,7 @@ export function CTASection({ dictionary }: CTASectionProps) {
             },
           }}
         >
-          {dictionary.button}
+          <Link href="/map">{t("button")}</Link>
         </motion.button>
       </motion.div>
     </section>

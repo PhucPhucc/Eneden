@@ -35,7 +35,7 @@ export function ThreatSection() {
       id="threats"
       className="relative py-[120px] min-h-screen flex items-center justify-center overflow-hidden"
     >
-      <div className="absolute inset-0 bg-[#131313] z-0">
+      <div className="absolute inset-0 bg-background z-0">
         <motion.div
           className="absolute inset-0 opacity-40 bg-cover bg-center"
           style={{
@@ -43,7 +43,7 @@ export function ThreatSection() {
             filter: desaturate,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#131313] via-[#131313]/80 to-[#0e0e0e]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background" />
         <ParticleSystem />
       </div>
 
@@ -66,11 +66,11 @@ export function ThreatSection() {
           <path d="M3 16v5h5M16 21h5v-5" />
         </svg>
 
-        <h2 className="font-display text-[48px] leading-[1.1] md:text-[72px] md:leading-[1.1] tracking-[-0.02em] text-[#e5e2e1] mb-[16px]">
+        <h2 className="font-display text-[48px] leading-[1.1] md:text-[72px] md:leading-[1.1] tracking-[-0.02em] text-foreground mb-[16px]">
           {THREAT_HEADING}
         </h2>
 
-        <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-[#c3c8c2] mb-[32px] max-w-2xl mx-auto">
+        <p className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-muted-foreground mb-[32px] max-w-2xl mx-auto">
           {THREAT_BODY}
         </p>
       </motion.div>

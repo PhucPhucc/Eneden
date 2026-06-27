@@ -1,9 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-
-import type { Dictionary } from "@/i18n/dictionaries";
 
 function TiltCard({
   children,
@@ -102,40 +101,37 @@ const speciesAssets: Record<
   },
 };
 
-function getSpecies(dictionary: Dictionary["museum"]): Species[] {
-  return dictionary.species.map((species) => ({
-    ...species,
-    ...speciesAssets[species.id],
+function getSpecies(speciesArray: Array<Partial<Species>>): Species[] {
+  return speciesArray.map((species) => ({
+    ...(species as Species),
+    ...speciesAssets[species.id as string],
   }));
 }
 
-interface MuseumSectionProps {
-  dictionary: Dictionary["museum"];
-}
-
-export function MuseumSection({ dictionary }: MuseumSectionProps) {
+export function MuseumSection() {
+  const t = useTranslations("museum");
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
-  const speciesList = getSpecies(dictionary);
+  const speciesList = getSpecies(t.raw("species") as Array<Partial<Species>>);
   const [selectedId, setSelectedId] = useState(speciesList[0].id);
 
   const selected =
     speciesList.find((species) => species.id === selectedId) ?? speciesList[0];
 
   const factItems = [
-    { label: dictionary.facts.habitat, value: selected.habitat },
-    { label: dictionary.facts.discovered, value: selected.discovered },
-    { label: dictionary.facts.population, value: selected.population },
+    { label: t("facts.habitat"), value: selected.habitat },
+    { label: t("facts.discovered"), value: selected.discovered },
+    { label: t("facts.population"), value: selected.population },
   ];
 
   return (
     <section
       ref={sectionRef}
       id="museum"
-      className="relative w-full py-24 md:py-32 overflow-hidden bg-[#0a0a0a]"
+      className="relative w-full py-24 md:py-32 overflow-hidden bg-background"
     >
       {/* Ambient spotlights */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full bg-[#e9c176]/[0.02] blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full bg-accent/[0.02] blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full bg-white/[0.015] blur-3xl pointer-events-none" />
 
       {/* Subtle museum floor line */}
@@ -150,13 +146,13 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
           className="text-center mb-14"
         >
           <span className="inline-block px-3.5 py-1 rounded-full bg-white/5 text-white/40 font-body text-[10px] font-[500] tracking-[0.15em] uppercase mb-5">
-            {dictionary.badge}
+            {t("badge")}
           </span>
-          <h2 className="font-display text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.02em] text-[#e5e2e1] mb-3">
-            {dictionary.heading}
+          <h2 className="font-display text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.02em] text-foreground mb-3">
+            {t("heading")}
           </h2>
-          <p className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-[#c3c8c2] max-w-2xl mx-auto">
-            {dictionary.description}
+          <p className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-muted-foreground max-w-2xl mx-auto">
+            {t("description")}
           </p>
         </motion.div>
 
@@ -176,9 +172,9 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                 <TiltCard
                   key={species.id}
                   onClick={() => setSelectedId(species.id)}
-                  className={`relative rounded-xl overflow-hidden text-left border transition-all duration-400 bg-[#111111] ${
+                  className={`relative rounded-xl overflow-hidden text-left border transition-all duration-400 bg-card ${
                     isActive
-                      ? "border-[#e9c176]/50 ring-1 ring-[#e9c176]/20"
+                      ? "border-accent/50 ring-1 ring-accent/20"
                       : "border-white/[0.06] hover:border-white/15"
                   }`}
                 >
@@ -192,7 +188,7 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                       }}
                     />
                     {/* Dark gradient from bottom */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
                   </div>
 
                   {/* Overlay content */}
@@ -208,7 +204,7 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                         {species.status}
                       </span>
                     </div>
-                    <h3 className="font-body text-[13px] md:text-[15px] font-[500] text-[#e5e2e1] leading-tight">
+                    <h3 className="font-body text-[13px] md:text-[15px] font-[500] text-foreground leading-tight">
                       {species.name}
                     </h3>
                     <p className="font-body text-[9px] md:text-[10px] text-white/30 italic mt-0.5 truncate">
@@ -220,7 +216,7 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                   {isActive && (
                     <motion.div
                       layoutId="activeDot"
-                      className="absolute top-3 right-3 w-2 h-2 rounded-full bg-[#e9c176]"
+                      className="absolute top-3 right-3 w-2 h-2 rounded-full bg-accent"
                       transition={{ duration: 0.3 }}
                     />
                   )}
@@ -240,23 +236,23 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
               className="w-full xl:w-[55%] flex flex-col gap-5"
             >
               {/* 3D Viewer or Image */}
-              <div className="relative rounded-xl overflow-hidden border border-white/[0.06] bg-[#080808] aspect-[16/10] xl:aspect-[16/9]">
+              <div className="relative rounded-xl overflow-hidden border border-white/[0.06] bg-background aspect-[16/10] xl:aspect-[16/9]">
                 {selected.sketchfabId ? (
                   <iframe
                     src={`https://sketchfab.com/models/${selected.sketchfabId}/embed?autospin=0.2&autostart=1&preload=1&ui_controls=1&ui_infos=0&ui_stop=0&ui_watermark=0&ui_watermark_link=0`}
                     className="absolute inset-0 w-full h-full"
                     allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
-                    title={`${selected.name} ${dictionary.modelTitle}`}
+                    title={`${selected.name} ${t("modelTitle")}`}
                   />
                 ) : (
                   <div
                     className="absolute inset-0 bg-cover bg-center"
                     style={{ backgroundImage: `url('${selected.image}')` }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/5">
                       <span className="font-body text-[10px] text-white/40 tracking-[0.1em]">
-                        {dictionary.comingSoon}
+                        {t("comingSoon")}
                       </span>
                     </div>
                   </div>
@@ -278,7 +274,7 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                         {selected.status} — {selected.statusLabel}
                       </span>
                     </div>
-                    <h3 className="font-display text-[26px] md:text-[32px] leading-[1.15] tracking-[-0.02em] text-[#e5e2e1]">
+                    <h3 className="font-display text-[26px] md:text-[32px] leading-[1.15] tracking-[-0.02em] text-foreground">
                       {selected.name}
                     </h3>
                     <p className="font-body text-[13px] italic text-white/30 mt-0.5">
@@ -287,7 +283,7 @@ export function MuseumSection({ dictionary }: MuseumSectionProps) {
                   </div>
                 </div>
 
-                <p className="font-body text-[14px] md:text-[15px] leading-[1.7] font-[300] text-[#c3c8c2]">
+                <p className="font-body text-[14px] md:text-[15px] leading-[1.7] font-[300] text-muted-foreground">
                   {selected.description}
                 </p>
 
