@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Eneden",
-    "description": "An immersive journey into the heart of Vietnam's disappearing primary forests."
+    "description": "Discover native Mekong Delta wildlife — rare in daily life, protected, and still living in the wild."
   },
   "language": {
     "label": "Language",
@@ -22,93 +22,62 @@
     "closeMenu": "Close nav menu"
   },
   "hero": {
-    "heading": "The Forest is Whispering... Goodbye.",
-    "subtitle": "An immersive journey into the heart of Vietnam's disappearing primary forests."
+    "eyebrow": "Mekong Delta",
+    "heading": "Rare neighbors\nstill living beside us",
+    "subtitle": "ENEDEN helps you discover native animals that rarely appear in daily life — protected, wild, and worth knowing — to raise conservation awareness together.",
+    "scrollHint": "Scroll to explore"
   },
-  "quote": "Listen closely. Beneath the hum of the modern world, the ancient lungs of Southeast Asia are drawing shallow breaths. The primary forests of Vietnam, once a vast, emerald sea, are shrinking into isolated islands of mist and memory.",
+  "quote": "Between canals, mangroves and rice fields, the Mekong Delta still hides rare animals — they seldom appear in everyday life, yet continue to exist in the wild when protected.",
   "story": {
     "panels": [
       {
-        "id": "canopy",
-        "label": "Beginning",
-        "title": "The canopy was once a home",
-        "body": "The forest held water, soil, birdsong, footprints, and breath. When the canopy was connected, life had a path forward and a place to return."
+        "id": "wetland",
+        "label": "Ecosystem",
+        "title": "A land of hidden life",
+        "body": "The Mekong Delta is more than rice and rivers. It is a network of wetlands, melaleuca forests and estuaries — home to hundreds of native species, many found only in Vietnam."
       },
       {
-        "id": "decline",
-        "label": "Rapid decline",
-        "title": "The gaps are growing",
-        "body": "Every new road, felled tree, and snare makes the living map smaller. Nature does not disappear in one moment; it retreats day by day in front of us."
+        "id": "rare",
+        "label": "Rare sightings",
+        "title": "Why do we so rarely see them?",
+        "body": "Many species live far from towns, are active at night, or survive in tiny populations. They are rare in daily life — not because they are gone entirely, but because their habitat is shrinking."
       },
       {
-        "id": "silence",
-        "label": "The silence",
-        "title": "Animals withdraw into shadow",
-        "body": "Footprints thin out, calls travel farther, and herds that once crossed the forest survive only in stories. When habitat is split apart, each species is forced onto a lonely island."
+        "id": "protected",
+        "label": "Protected",
+        "title": "Species shielded by law",
+        "body": "Many native animals are listed in Vietnam's Red Data Book and protected by law. Hunting, trafficking or illegal keeping pushes them closer to extinction — and breaks the law."
       },
       {
-        "id": "action",
-        "label": "Action",
-        "title": "People can change the direction",
-        "body": "Protect what remains, reconnect habitat corridors, remove snares, reject wildlife consumption, and restore damaged ground. If people accelerated the decline, recovery must also begin with people."
+        "id": "awareness",
+        "label": "Awareness",
+        "title": "If you meet one in the wild — know what to do",
+        "body": "If you are lucky enough to encounter a rare species, observe from a distance, do not disturb, avoid flash photography, and report to authorities. Awareness is the first step toward protection."
       }
     ]
   },
   "museum": {
-    "badge": "Vietnam Red Data Book",
-    "heading": "Red Data Book Museum",
-    "description": "Rare animals listed in the Vietnam Red Data Book, each one a story of life slowly disappearing.",
+    "badge": "Species Library",
+    "heading": "Native Animals of the Mekong Delta",
+    "description": "Rare in daily life, protected by law, and still found in the wild. Select a species to learn more.",
     "comingSoon": "3D MODEL COMING SOON",
     "modelTitle": "3D Model",
     "facts": {
       "habitat": "Habitat",
-      "discovered": "Discovered",
-      "population": "Population"
+      "region": "Region",
+      "encounter": "Rare because"
     },
     "species": [
       {
-        "id": "saola",
-        "name": "Saola",
-        "scientificName": "Pseudoryx nghetinhensis",
+        "id": "ca-heo-irrawaddy",
+        "name": "Irrawaddy Dolphin",
+        "scientificName": "Orcaella brevirostris",
         "status": "CR",
         "statusLabel": "Critically Endangered",
-        "habitat": "Annamite Range, Vietnam and Laos",
-        "discovered": "1992",
-        "population": "Estimated under 100 individuals",
-        "description": "The Asian Unicorn, one of the rarest mammals on Earth, first documented in 1992."
-      },
-      {
-        "id": "ca-thu-lu",
-        "name": "Bannerfish",
-        "scientificName": "Heniochus",
-        "status": "VU",
-        "statusLabel": "Vulnerable",
-        "habitat": "Coral reefs, central Vietnam",
-        "discovered": "Unknown",
-        "population": "Data deficient",
-        "description": "A coral reef butterflyfish with a distinctive trailing dorsal fin, found in Vietnamese waters."
-      },
-      {
-        "id": "vooc-cat-ba",
-        "name": "Cat Ba Langur",
-        "scientificName": "Trachypithecus poliocephalus",
-        "status": "CR",
-        "statusLabel": "Critically Endangered",
-        "habitat": "Cat Ba Island, Hai Phong",
-        "discovered": "Unknown",
-        "population": "About 60-70 individuals",
-        "description": "One of the rarest primates on Earth, endemic to Cat Ba Island."
-      },
-      {
-        "id": "rua-ho-guom",
-        "name": "Hoan Kiem Turtle",
-        "scientificName": "Rafetus swinhoei",
-        "status": "CR",
-        "statusLabel": "Critically Endangered",
-        "habitat": "Hoan Kiem Lake and Dong Mo Lake",
-        "discovered": "Unknown",
-        "population": "No more than 4 globally",
-        "description": "The legendary Hoan Kiem softshell turtle, a symbol tied to Vietnam's independence history."
+        "habitat": "Rivers, estuaries and brackish water",
+        "region": "An Giang, Kien Giang",
+        "encounter": "Only dozens remain, often hidden beneath the water",
+        "description": "A rare freshwater dolphin and symbol of the Mekong River. Seldom seen by local people, yet still living in protected river stretches."
       },
       {
         "id": "te-te",
@@ -116,31 +85,64 @@
         "scientificName": "Manis javanica",
         "status": "CR",
         "statusLabel": "Critically Endangered",
-        "habitat": "Lowland forests, southern Vietnam",
-        "discovered": "Unknown",
-        "population": "Rapidly declining",
-        "description": "The Sunda pangolin, among the most heavily trafficked animals in the world."
+        "habitat": "Lowland forest and wetlands",
+        "region": "U Minh, southern mangroves",
+        "encounter": "Nocturnal and heavily targeted by illegal trade",
+        "description": "A native pangolin of southern Vietnam, critically threatened by poaching. Seeing one in the wild is extraordinarily rare."
       },
       {
-        "id": "vuon-den",
-        "name": "Northern White-cheeked Gibbon",
-        "scientificName": "Nomascus leucogenys",
+        "id": "ca-sau-nuoc-man",
+        "name": "Saltwater Crocodile",
+        "scientificName": "Crocodylus porosus",
         "status": "CR",
         "statusLabel": "Critically Endangered",
-        "habitat": "Northern Vietnam and Laos",
-        "discovered": "Unknown",
-        "population": "Estimated under 500 individuals",
-        "description": "A northern white-cheeked gibbon known for its distinctive morning song."
+        "habitat": "Mangrove forest and estuaries",
+        "region": "Ca Mau, Bac Lieu",
+        "encounter": "Small population, avoids human settlements",
+        "description": "The world's largest crocodile, once widespread in the delta. Today found only in strictly protected mangrove areas."
+      },
+      {
+        "id": "co-oc-dau-do",
+        "name": "Oriental Darter",
+        "scientificName": "Anhinga melanogaster",
+        "status": "EN",
+        "statusLabel": "Endangered",
+        "habitat": "Freshwater swamps and lakes",
+        "region": "Tram Chim, U Minh",
+        "encounter": "Feeds underwater, difficult to spot from afar",
+        "description": "A rare waterbird resident in wetland zones — evidence of the delta's rich avian biodiversity."
+      },
+      {
+        "id": "rua-dong",
+        "name": "River Terrapin",
+        "scientificName": "Batagur borneoensis",
+        "status": "CR",
+        "statusLabel": "Critically Endangered",
+        "habitat": "Rivers and sandy banks",
+        "region": "Mekong River, Dong Thap",
+        "encounter": "Only comes ashore to nest, very hard to encounter",
+        "description": "One of Southeast Asia's largest freshwater turtles. The Mekong population is at a critical level."
+      },
+      {
+        "id": "cadjutant",
+        "name": "Lesser Adjutant",
+        "scientificName": "Leptoptilos javanicus",
+        "status": "EN",
+        "statusLabel": "Endangered",
+        "habitat": "Wetlands and bird sanctuaries",
+        "region": "Tram Chim, Bac Lieu Bird Sanctuary",
+        "encounter": "Low numbers, concentrated in protected areas",
+        "description": "A large rare stork recognizable by its bald head. Depends on intact wetland habitats to survive."
       }
     ]
   },
   "cta": {
-    "heading": "There is Still Time.",
-    "body": "Stand with the rangers. Support habitat restoration. Refuse to let the canopy vanish without a sound.",
-    "button": "Learn More"
+    "heading": "Ready to explore?",
+    "body": "Open the interactive map to see where each species lives across the Mekong Delta — and learn how to protect them together.",
+    "button": "Explore the map"
   },
   "footer": {
-    "copyright": "© 2026 Eneden. Dedicated to the primary forests of Vietnam.",
+    "copyright": "© 2026 Eneden. Raising awareness of native wildlife in the Mekong Delta.",
     "links": ["Scientific Data", "Privacy Policy", "Contact Agency"]
   },
   "stubs": {

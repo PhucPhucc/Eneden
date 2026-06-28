@@ -2,15 +2,21 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+import { hasLocale } from "@/i18n/config";
 
 export function CTASection() {
   const t = useTranslations("cta");
+  const pathname = usePathname();
+  const pathnameLocale = pathname.split("/")[1] ?? "";
+  const locale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
 
   return (
     <section
       id="action"
-      className="py-28 md:py-32 bg-background text-center px-8 flex flex-col items-center justify-center min-h-[60vh] relative overflow-hidden"
+      className="py-28 md:py-32 bg-background text-center px-8 flex flex-col items-center justify-center min-h-[50vh] relative overflow-hidden"
     >
       <motion.div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-72 rounded-full pointer-events-none bg-[radial-gradient(circle,color-mix(in_oklch,var(--accent)_10%,transparent)_0%,transparent_70%)]"
@@ -30,7 +36,7 @@ export function CTASection() {
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
+        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
       >
         <h2 className="font-display text-3xl md:text-4xl leading-tight text-foreground mb-4">
           {t("heading")}
@@ -41,25 +47,16 @@ export function CTASection() {
         </p>
 
         <motion.div
-          className="inline-block rounded-sm bg-accent text-accent-foreground font-body text-xs font-medium tracking-widest uppercase px-8 py-4 transition-colors duration-300 cursor-pointer hover:bg-accent/80"
-          whileHover={{ scale: 1.03 }}
+          whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.98 }}
-          animate={{
-            boxShadow: [
-              "0 0 20px color-mix(in oklch, var(--accent) 20%, transparent)",
-              "0 0 40px color-mix(in oklch, var(--accent) 60%, transparent)",
-              "0 0 20px color-mix(in oklch, var(--accent) 20%, transparent)",
-            ],
-          }}
-          transition={{
-            boxShadow: {
-              duration: 4,
-              repeat: Infinity,
-              ease: "easeInOut",
-            },
-          }}
+          className="inline-block"
         >
-          <Link href="/map">{t("button")}</Link>
+          <Link
+            href={`/${locale}/map`}
+            className="inline-flex items-center rounded-full bg-accent text-accent-foreground font-body text-xs font-medium tracking-widest uppercase px-8 py-4 transition-colors duration-300 hover:bg-accent/80"
+          >
+            {t("button")}
+          </Link>
         </motion.div>
       </motion.div>
     </section>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { RedListBadge } from "@/components/ui/RedListBadge";
+import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -91,11 +92,17 @@ export function RegionSheet({ locale }: RegionSheetProps) {
   const regionName =
     region && (locale === "vi" ? region.nameVi : region.nameEn);
   const regionDescription =
-    region && (locale === "vi" ? region.descriptionVi : region.descriptionEn);
+    region &&
+    (locale === "vi"
+      ? `"${region.descriptionVi}"`
+      : `"${region.descriptionEn}"`);
 
   return (
     <Sheet open={!!selectedRegionSlug} onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent
+        side="right"
+        className="w-full overflow-y-auto sm:max-w-md p-4"
+      >
         {isLoading ? (
           <>
             <SheetHeader>
@@ -124,9 +131,14 @@ export function RegionSheet({ locale }: RegionSheetProps) {
                   priority
                 />
               </div>
-              <SheetTitle className="mt-4 text-xl">{regionName}</SheetTitle>
-              <SheetDescription className="text-base leading-relaxed">
-                {regionDescription}
+              <SheetTitle className="mt-4 text-2xl font-bold">
+                {regionName}
+              </SheetTitle>
+              <Separator className="mt-1 mb-3" />
+              <SheetDescription className="text-base leading-relaxed bg-primary/40 px-2 py-3 rounded-md">
+                <p className="text-pretty text-justify text-muted-foreground">
+                  {regionDescription}
+                </p>
               </SheetDescription>
             </SheetHeader>
 

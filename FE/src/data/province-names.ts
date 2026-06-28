@@ -25,7 +25,7 @@ export const provinceNames: Record<string, ProvinceName> = {
   "Hòa Bình": { vi: "Hòa Bình", en: "Hòa Bình" },
   "Hải Dương": { vi: "Hải Dương", en: "Hải Dương" },
   "Hải Phòng": { vi: "Hải Phòng", en: "Hải Phòng" },
-  "Hồ Chí Minh city": { vi: "Thành phố Hồ Chí Minh", en: "Ho Chi Minh City" },
+  "Hồ Chí Minh city": { vi: "TP HCM", en: "Ho Chi Minh City" },
   "Khánh Hòa": { vi: "Khánh Hòa", en: "Khánh Hòa" },
   "Kiên Giang": { vi: "Kiên Giang", en: "Kiên Giang" },
   "Kon Tum": { vi: "Kon Tum", en: "Kon Tum" },

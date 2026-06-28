@@ -4,6 +4,9 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { RedListBadge } from "@/components/ui/RedListBadge";
+import type { RedListStatus } from "@/types/region";
+
 function TiltCard({
   children,
   className,
@@ -31,10 +34,7 @@ function TiltCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setTilt({ x: 0, y: 0 })}
       onClick={onClick}
-      style={{
-        perspective: "800px",
-        cursor: "pointer",
-      }}
+      style={{ perspective: "800px", cursor: "pointer" }}
       className={className}
     >
       <motion.div
@@ -53,51 +53,40 @@ interface Species {
   id: string;
   name: string;
   scientificName: string;
-  status: "CR" | "EN" | "VU";
+  status: RedListStatus;
   statusLabel: string;
-  statusColor: string;
   image: string;
   sketchfabId?: string;
   habitat: string;
-  discovered: string;
-  population: string;
+  region: string;
+  encounter: string;
   description: string;
 }
 
-const speciesAssets: Record<
-  string,
-  Pick<Species, "image" | "sketchfabId" | "statusColor">
-> = {
-  saola: {
-    statusColor: "#dc2626",
+const speciesAssets: Record<string, Pick<Species, "image" | "sketchfabId">> = {
+  "ca-heo-irrawaddy": {
     image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuB43Xbwa16X-5I6aQwCCVxPh3Gvw7NHan0cJfu1Glmn5rIDmMjrkYRDFrUL6C1EHU_jvK4TzX0yl65TNxBFcBDKEjDrLW7XbBPrlkpvtYVQixv1M4K2ctP7bjp9CU2hP_aeism4N3bN1z8ZEDxO3aXaZtM1E-m1vqivKffTsdwK9ebv8CAMp1DEBC86muc33k3jcH5Sbrz1RCFNM-v0gG8YEucpSWUTS04qTRt1c8kS9lSYv6BO6O7j6hbO3UUDbaAZUY4EBc38rMg",
-  },
-  "ca-thu-lu": {
-    statusColor: "#eab308",
-    image:
-      "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=600&q=80",
-    sketchfabId: "a76eb200d5fc4100b4def2465c281010",
-  },
-  "vooc-cat-ba": {
-    statusColor: "#dc2626",
-    image:
-      "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?w=600&q=80",
-  },
-  "rua-ho-guom": {
-    statusColor: "#dc2626",
-    image:
-      "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=600&q=80",
+      "https://upload.wikimedia.org/wikipedia/commons/a/ae/Irrawaddy_dolphin-Orcaella_brevirostris_by_2eight.jpg",
   },
   "te-te": {
-    statusColor: "#dc2626",
     image:
-      "https://images.unsplash.com/photo-1549366021-9f761d450615?w=600&q=80",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pangolin_borneo.jpg/330px-Pangolin_borneo.jpg",
   },
-  "vuon-den": {
-    statusColor: "#dc2626",
+  "ca-sau-nuoc-man": {
     image:
-      "https://images.unsplash.com/photo-1574598587234-0d6e43b4f3c1?w=600&q=80",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/330px-SaltwaterCrocodile%28%27Maximo%27%29.jpg",
+  },
+  "co-oc-dau-do": {
+    image:
+      "https://images.unsplash.com/photo-1444464666168-49d633b86797?w=800&q=80",
+  },
+  "rua-dong": {
+    image:
+      "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=800&q=80",
+  },
+  cadjutant: {
+    image:
+      "https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=800&q=80",
   },
 };
 
@@ -120,30 +109,28 @@ export function MuseumSection() {
 
   const factItems = [
     { label: t("facts.habitat"), value: selected.habitat },
-    { label: t("facts.discovered"), value: selected.discovered },
-    { label: t("facts.population"), value: selected.population },
+    { label: t("facts.region"), value: selected.region },
+    { label: t("facts.encounter"), value: selected.encounter },
   ];
 
   return (
     <section
       ref={sectionRef}
-      id="museum"
+      id="species-library"
       className="relative w-full py-24 md:py-32 overflow-hidden bg-muted"
     >
       <div className="absolute top-0 left-1/4 size-96 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-foreground/5 blur-3xl pointer-events-none" />
-
+      <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
       <div className="relative z-10 px-6 max-w-7xl mx-auto">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-14"
         >
-          <span className="inline-block px-3.5 py-1 rounded-full bg-foreground/5 text-muted-foreground font-body text-xs font-medium tracking-widest uppercase mb-5">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-accent/10 text-accent font-body text-xs font-medium tracking-widest uppercase mb-5">
             {t("badge")}
           </span>
           <h2 className="font-display text-4xl md:text-5xl leading-tight tracking-tight text-foreground mb-3">
@@ -154,150 +141,132 @@ export function MuseumSection() {
           </p>
         </motion.div>
 
-        {/* Main layout: grid left + detail right */}
         <div className="flex flex-col xl:flex-row gap-8 xl:gap-10">
-          {/* LEFT: Species grid */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
             className="w-full xl:w-[45%] grid grid-cols-2 gap-3 md:gap-4 auto-rows-fr"
           >
-            {speciesList.map((species) => {
+            {speciesList.map((species, index) => {
               const isActive = species.id === selectedId;
 
               return (
-                <TiltCard
+                <motion.div
                   key={species.id}
-                  onClick={() => setSelectedId(species.id)}
-                  className={`relative rounded-xl overflow-hidden text-left border transition-all duration-400 bg-card ${
-                    isActive
-                      ? "border-accent/50 ring-1 ring-accent/20"
-                      : "border-border hover:border-foreground/15"
-                  }`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{
+                    duration: 0.5,
+                    delay: 0.15 + index * 0.07,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                 >
-                  {/* Image */}
-                  <div className="aspect-[4/3] w-full overflow-hidden">
-                    <div
-                      className="w-full h-full bg-cover bg-center transition-transform duration-700"
-                      style={{
-                        backgroundImage: `url('${species.image}')`,
-                        transform: isActive ? "scale(1.08)" : "scale(1)",
-                      }}
-                    />
-                    {/* Dark gradient from bottom */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
-                  </div>
-
-                  {/* Overlay content */}
-                  <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span
-                        className="text-xs font-semibold font-body px-1.5 py-0.5 rounded"
-                        style={{
-                          color: species.statusColor,
-                          backgroundColor: `${species.statusColor}15`,
-                        }}
-                      >
-                        {species.status}
-                      </span>
+                  <TiltCard
+                    onClick={() => setSelectedId(species.id)}
+                    className={`relative rounded-xl overflow-hidden text-left border transition-all duration-300 bg-card h-full ${
+                      isActive
+                        ? "border-accent/50 ring-1 ring-accent/20"
+                        : "border-border hover:border-accent/30"
+                    }`}
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden relative">
+                      <motion.div
+                        className="w-full h-full bg-cover bg-center"
+                        style={{ backgroundImage: `url('${species.image}')` }}
+                        animate={{ scale: isActive ? 1.08 : 1 }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
                     </div>
-                    <h3 className="font-body text-sm md:text-base font-medium text-foreground leading-tight">
-                      {species.name}
-                    </h3>
-                    <p className="font-body text-xs text-muted-foreground italic mt-0.5 truncate">
-                      {species.scientificName}
-                    </p>
-                  </div>
 
-                  {/* Active indicator dot */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeDot"
-                      className="absolute top-3 right-3 size-2 rounded-full bg-accent"
-                      transition={{ duration: 0.3 }}
-                    />
-                  )}
-                </TiltCard>
+                    <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <RedListBadge status={species.status} />
+                      </div>
+                      <h3 className="font-body text-sm md:text-base font-medium text-foreground leading-tight">
+                        {species.name}
+                      </h3>
+                      <p className="font-body text-xs text-muted-foreground italic mt-0.5 truncate">
+                        {species.scientificName}
+                      </p>
+                    </div>
+
+                    {isActive && (
+                      <motion.div
+                        layoutId="speciesActiveDot"
+                        className="absolute top-3 right-3 size-2 rounded-full bg-accent"
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                  </TiltCard>
+                </motion.div>
               );
             })}
           </motion.div>
 
-          {/* RIGHT: Detail panel */}
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedId}
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+              initial={{ opacity: 0, x: 30, filter: "blur(4px)" }}
+              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, x: -20, filter: "blur(4px)" }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="w-full xl:w-[55%] flex flex-col gap-5"
             >
-              {/* 3D Viewer or Image */}
               <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-[16/10] xl:aspect-[16/9]">
-                {selected.sketchfabId ? (
-                  <iframe
-                    src={`https://sketchfab.com/models/${selected.sketchfabId}/embed?autospin=0.2&autostart=1&preload=1&ui_controls=1&ui_infos=0&ui_stop=0&ui_watermark=0&ui_watermark_link=0`}
-                    className="absolute inset-0 w-full h-full"
-                    allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
-                    title={`${selected.name} ${t("modelTitle")}`}
-                  />
-                ) : (
-                  <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url('${selected.image}')` }}
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-background/50 backdrop-blur-sm border border-border">
-                      <span className="font-body text-xs text-muted-foreground tracking-widest">
-                        {t("comingSoon")}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                <motion.div
+                  key={selected.image}
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{ backgroundImage: `url('${selected.image}')` }}
+                  initial={{ scale: 1.05, opacity: 0.8 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                </motion.div>
               </div>
 
-              {/* Species info */}
               <div className="space-y-4 px-1">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span
-                        className="text-xs font-semibold font-body px-2 py-0.5 rounded"
-                        style={{
-                          color: selected.statusColor,
-                          backgroundColor: `${selected.statusColor}15`,
-                        }}
-                      >
-                        {selected.status} — {selected.statusLabel}
-                      </span>
-                    </div>
-                    <h3 className="font-display text-2xl md:text-3xl leading-tight tracking-tight text-foreground">
-                      {selected.name}
-                    </h3>
-                    <p className="font-body text-sm italic text-muted-foreground mt-0.5">
-                      {selected.scientificName}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <RedListBadge status={selected.status} />
+                    <span className="font-body text-xs text-muted-foreground">
+                      {selected.statusLabel}
+                    </span>
                   </div>
+                  <h3 className="font-display text-2xl md:text-3xl leading-tight tracking-tight text-foreground">
+                    {selected.name}
+                  </h3>
+                  <p className="font-body text-sm italic text-muted-foreground mt-0.5">
+                    {selected.scientificName}
+                  </p>
                 </div>
 
                 <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
                   {selected.description}
                 </p>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 pt-2">
-                  {factItems.map((item) => (
-                    <div
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                  {factItems.map((item, index) => (
+                    <motion.div
                       key={item.label}
-                      className="p-3 rounded-lg bg-foreground/5 border border-border"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.08, duration: 0.4 }}
+                      className="p-3 rounded-lg bg-card border border-border"
                     >
                       <p className="font-body text-xs font-medium tracking-widest uppercase text-muted-foreground mb-1">
                         {item.label}
                       </p>
-                      <p className="font-body text-xs md:text-sm text-foreground/60 leading-snug">
+                      <p className="font-body text-xs md:text-sm text-foreground/70 leading-snug">
                         {item.value}
                       </p>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>

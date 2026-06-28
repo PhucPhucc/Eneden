@@ -1,20 +1,28 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 export function AtmosphericQuote() {
   const t = useTranslations();
   const quote = t("quote");
+  const prefersReducedMotion = useReducedMotion();
+
+  const words = quote.split(" ");
 
   return (
-    <section className="py-28 md:py-32 px-8 bg-background relative z-10">
-      <div className="max-w-3xl mx-auto text-center">
+    <section className="py-28 md:py-32 px-8 bg-background relative z-10 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,color-mix(in_oklch,var(--accent)_4%,transparent)_0%,transparent_60%)]"
+      />
+
+      <div className="max-w-3xl mx-auto text-center relative">
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, rotate: -10 }}
-          whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.8 }}
+          whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 1, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="mb-8 text-accent"
         >
           <svg
@@ -29,35 +37,38 @@ export function AtmosphericQuote() {
             className="mx-auto opacity-80"
             aria-hidden="true"
           >
-            <path d="M10 10l.2-.2M14 10l.2-.2M12 14l.2-.2" />
-            <path d="M3 12c0 1.5.5 3 1.5 4" />
-            <path d="M3 12c0-1.5.5-3 1.5-4" />
-            <path d="M21 12c0-1.5-.5-3-1.5-4" />
-            <path d="M21 12c0 1.5-.5 3-1.5 4" />
-            <path d="M12 21c1.5 0 3-.5 4-1.5" />
-            <path d="M12 21c-1.5 0-3-.5-4-1.5" />
-            <path d="M12 3c1.5 0 3 .5 4 1.5" />
-            <path d="M12 3c-1.5 0-3 .5-4 1.5" />
-            <circle cx="12" cy="12" r="1" fill="currentColor" />
+            <path d="M12 2a10 10 0 1 0 10 10" />
+            <path d="M12 6v6l4 2" />
           </svg>
         </motion.div>
 
-        <motion.p
-          className="font-display text-3xl md:text-4xl leading-tight text-foreground"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
-        >
-          {quote}
-        </motion.p>
+        <p className="font-display text-2xl md:text-3xl lg:text-4xl leading-snug text-foreground">
+          {prefersReducedMotion
+            ? quote
+            : words.map((word, index) => (
+                <motion.span
+                  key={`${word}-${index}`}
+                  className="inline-block mr-[0.3em]"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{
+                    duration: 0.5,
+                    delay: index * 0.04,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  {word}
+                </motion.span>
+              ))}
+        </p>
 
         <motion.div
-          className="w-16 h-px bg-muted-foreground/30 mx-auto mt-8"
+          className="w-16 h-px bg-accent/40 mx-auto mt-10"
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
           style={{ transformOrigin: "center" }}
         />
       </div>

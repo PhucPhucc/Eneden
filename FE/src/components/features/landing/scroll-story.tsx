@@ -27,29 +27,29 @@ const panelVisuals: Record<
   string,
   Pick<Panel, "position" | "panelClasses" | "accent" | "halo">
 > = {
-  canopy: {
-    position: "top-[15%] left-[8%] md:left-[15%]",
+  wetland: {
+    position: "top-[15%] left-[8%] md:left-[12%]",
     panelClasses: "max-w-lg",
-    accent: "rgba(190, 201, 192, 0.78)",
-    halo: "radial-gradient(circle at 28% 30%, rgba(190, 201, 192, 0.18), transparent 42%)",
+    accent: "color-mix(in oklch, var(--primary) 78%, transparent)",
+    halo: "radial-gradient(circle at 28% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
   },
-  decline: {
+  rare: {
     position: "top-[22%] right-[8%] md:right-[10%]",
     panelClasses: "max-w-md",
-    accent: "rgba(233, 193, 118, 0.9)",
-    halo: "radial-gradient(circle at 68% 28%, rgba(233, 193, 118, 0.18), transparent 44%)",
+    accent: "color-mix(in oklch, var(--accent) 90%, transparent)",
+    halo: "radial-gradient(circle at 68% 28%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 44%)",
   },
-  silence: {
+  protected: {
     position: "bottom-[18%] left-[8%] md:left-[10%]",
     panelClasses: "max-w-md",
-    accent: "rgba(212, 114, 84, 0.82)",
-    halo: "radial-gradient(circle at 34% 70%, rgba(212, 114, 84, 0.2), transparent 46%)",
+    accent: "color-mix(in oklch, var(--destructive) 82%, transparent)",
+    halo: "radial-gradient(circle at 34% 70%, color-mix(in oklch, var(--destructive) 20%, transparent), transparent 46%)",
   },
-  action: {
+  awareness: {
     position: "top-[18%] right-[8%] md:right-[10%]",
     panelClasses: "max-w-lg",
-    accent: "rgba(126, 184, 131, 0.88)",
-    halo: "radial-gradient(circle at 72% 38%, rgba(126, 184, 131, 0.2), transparent 48%)",
+    accent: "color-mix(in oklch, var(--chart-3) 88%, transparent)",
+    halo: "radial-gradient(circle at 72% 38%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 48%)",
   },
 };
 
@@ -110,7 +110,7 @@ export function ScrollStory() {
 
   return (
     <section
-      id="species"
+      id="story"
       ref={sectionRef}
       className="relative bg-background"
       style={{ height: `${panels.length * 100}vh` }}
@@ -159,14 +159,15 @@ export function ScrollStory() {
             className="absolute top-1/4 -left-24 w-[22rem] h-[22rem] rounded-full blur-2xl"
             style={{
               background:
-                panels[activeIndex]?.accent ?? "rgba(233, 193, 118, 0.06)",
+                panels[activeIndex]?.accent ??
+                "color-mix(in oklch, var(--accent) 6%, transparent)",
             }}
             animate={{ opacity: activeIndex >= 2 ? 0.18 : 0.08 }}
             transition={{ duration: 1 }}
           />
           <motion.div
             className="absolute bottom-1/4 -right-24 w-[22rem] h-[22rem] rounded-full blur-2xl"
-            style={{ background: "rgba(190, 201, 192, 0.04)" }}
+            style={{ background: "color-mix(in oklch, var(--primary) 4%, transparent)" }}
             animate={{
               opacity: activeIndex === panels.length - 1 ? 0.42 : 0.15,
             }}
@@ -209,8 +210,8 @@ export function ScrollStory() {
                   background:
                     idx <= activeIndex
                       ? (panels[activeIndex]?.accent ??
-                        "rgba(233, 193, 118, 0.9)")
-                      : "rgba(255, 255, 255, 0.22)",
+                        "var(--accent)")
+                      : "color-mix(in oklch, var(--foreground) 22%, transparent)",
                 }}
                 animate={{
                   opacity:
@@ -235,8 +236,8 @@ export function ScrollStory() {
                 width: activeIndex === idx ? 8 : 8,
                 backgroundColor:
                   activeIndex === idx
-                    ? "rgba(233, 193, 118, 1)"
-                    : "rgba(255, 255, 255, 0.2)",
+                    ? "var(--accent)"
+                    : "color-mix(in oklch, var(--foreground) 20%, transparent)",
               }}
               transition={{ duration: 0.4, ease: "easeInOut" }}
             />

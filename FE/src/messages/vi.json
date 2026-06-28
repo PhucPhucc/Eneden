@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Eneden",
-    "description": "Một hành trình nhập vai vào trái tim những khu rừng nguyên sinh Việt Nam đang biến mất."
+    "description": "Khám phá động vật bản địa Đồng bằng sông Cửu Long — hiếm gặp, được bảo vệ và vẫn sống ngoài tự nhiên."
   },
   "language": {
     "label": "Ngôn ngữ",
@@ -22,125 +22,127 @@
     "closeMenu": "Đóng menu điều hướng"
   },
   "hero": {
-    "heading": "Khu rừng đang thì thầm... lời từ biệt.",
-    "subtitle": "Một hành trình nhập vai vào trái tim những khu rừng nguyên sinh Việt Nam đang biến mất."
+    "eyebrow": "Đồng bằng sông Cửu Long",
+    "heading": "Những hàng xóm hiếm gặp\nvẫn sống bên cạnh chúng ta",
+    "subtitle": "ENEDEN giúp bạn khám phá động vật bản địa hiếm khi xuất hiện, được bảo vệ và có thể gặp ngoài tự nhiên — để cùng nâng cao nhận thức bảo tồn.",
+    "scrollHint": "Cuộn để khám phá"
   },
-  "quote": "Hãy lắng nghe thật gần. Dưới tiếng ồn của thế giới hiện đại, lá phổi cổ xưa của Đông Nam Á đang thở những nhịp cạn dần. Rừng nguyên sinh Việt Nam, từng là biển xanh thẳm rộng lớn, nay co lại thành những hòn đảo của sương mù và ký ức.",
+  "quote": "Giữa kênh rạch, rừng ngập mặn và đồng lúa, Đồng bằng sông Cửu Long vẫn ẩn giấu những loài động vật hiếm — chúng hiếm khi ló dạng trong đời sống thường nhật, nhưng vẫn tồn tại ngoài tự nhiên nếu được bảo vệ.",
   "story": {
     "panels": [
       {
-        "id": "canopy",
-        "label": "Khởi đầu",
-        "title": "Tán rừng từng là một mái nhà",
-        "body": "Rừng giữ nước, giữ đất và che chở cho tiếng hót, dấu chân, hơi thở của muôn loài. Khi tán cây còn liền mạch, sự sống có đường đi và có nơi trở về."
+        "id": "wetland",
+        "label": "Hệ sinh thái",
+        "title": "Một vùng đất của sự sống ẩn mình",
+        "body": "ĐBSCL không chỉ là đồng lúa và sông nước. Đây là mạng lưới ngập nước, rừng tràm và cửa biển — nơi cư trú của hàng trăm loài động vật bản địa, nhiều loài chỉ tìm thấy ở Việt Nam."
       },
       {
-        "id": "decline",
-        "label": "Suy giảm nhanh",
-        "title": "Khoảng trống lớn dần",
-        "body": "Mỗi con đường mới, mỗi vạt rừng bị chặt, mỗi bẫy thú đặt xuống đều làm bản đồ sống nhỏ lại. Thiên nhiên không biến mất trong một khoảnh khắc; nó rút lui từng ngày trước mắt chúng ta."
+        "id": "rare",
+        "label": "Hiếm gặp",
+        "title": "Vì sao chúng ta ít khi nhìn thấy?",
+        "body": "Nhiều loài sống xa khu dân cư, chỉ hoạt động về đêm, hoặc còn quá ít cá thể. Chúng hiếm xuất hiện trong đời sống — không phải vì biến mất hoàn toàn, mà vì sinh cảnh đang thu hẹp."
       },
       {
-        "id": "silence",
-        "label": "Sự im lặng",
-        "title": "Động vật lùi vào bóng tối",
-        "body": "Dấu chân thưa hơn, tiếng gọi xa hơn, những đàn thú từng đi qua nay chỉ còn trong lời kể. Khi sinh cảnh bị chia cắt, mỗi loài phải sống trong một hòn đảo cô độc."
+        "id": "protected",
+        "label": "Được bảo vệ",
+        "title": "Những loài được pháp luật che chở",
+        "body": "Nhiều loài bản địa thuộc Sách Đỏ, được bảo vệ nghiêm ngặt. Săn bắt, buôn bán hay nuôi nhốt trái phép đều là hành vi vi phạm pháp luật — và góp phần đẩy chúng đến bờ vực tuyệt chủng."
       },
       {
-        "id": "action",
-        "label": "Hành động",
-        "title": "Con người có thể đổi hướng",
-        "body": "Bảo vệ rừng còn lại, nối lại hành lang sinh thái, tháo bẫy, dừng tiêu thụ động vật hoang dã và phục hồi sinh cảnh. Nếu sự suy giảm do con người gây ra, sự hồi sinh cũng phải bắt đầu từ con người."
+        "id": "awareness",
+        "label": "Nhận thức",
+        "title": "Gặp ngoài tự nhiên — hãy biết cách ứng xử",
+        "body": "Nếu may mắn gặp một loài hiếm, hãy quan sát từ xa, không làm phiền, không chụp ảnh flash và báo cho cơ quan chức năng. Nhận thức đúng là bước đầu để cùng bảo vệ chúng."
       }
     ]
   },
   "museum": {
-    "badge": "Sách Đỏ Việt Nam",
-    "heading": "Bảo tàng Sách Đỏ",
-    "description": "Các loài động vật quý hiếm trong Sách Đỏ Việt Nam, mỗi loài là một câu chuyện về sự sống đang dần biến mất.",
+    "badge": "Thư viện loài",
+    "heading": "Động vật bản địa ĐBSCL",
+    "description": "Những loài hiếm gặp trong đời sống, được bảo vệ và vẫn có thể gặp ngoài tự nhiên. Chọn một loài để tìm hiểu thêm.",
     "comingSoon": "MÔ HÌNH 3D SẮP RA MẮT",
     "modelTitle": "Mô hình 3D",
     "facts": {
       "habitat": "Sinh cảnh",
-      "discovered": "Phát hiện",
-      "population": "Quần thể"
+      "region": "Khu vực",
+      "encounter": "Hiếm gặp vì"
     },
     "species": [
       {
-        "id": "saola",
-        "name": "Sao La",
-        "scientificName": "Pseudoryx nghetinhensis",
+        "id": "ca-heo-irrawaddy",
+        "name": "Cá heo Irrawaddy",
+        "scientificName": "Orcaella brevirostris",
         "status": "CR",
         "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Dãy Trường Sơn, Việt Nam và Lào",
-        "discovered": "1992",
-        "population": "Ước tính dưới 100 cá thể",
-        "description": "Kỳ lân châu Á, một trong những loài thú hiếm nhất thế giới, được phát hiện năm 1992."
-      },
-      {
-        "id": "ca-thu-lu",
-        "name": "Cá Thù Lù",
-        "scientificName": "Heniochus",
-        "status": "VU",
-        "statusLabel": "Sẽ nguy cấp",
-        "habitat": "Rạn san hô, miền Trung Việt Nam",
-        "discovered": "Chưa rõ",
-        "population": "Thiếu dữ liệu",
-        "description": "Cá bướm rạn san hô với vây lưng dài đặc trưng, hiện diện trong vùng biển Việt Nam."
-      },
-      {
-        "id": "vooc-cat-ba",
-        "name": "Voọc Cát Bà",
-        "scientificName": "Trachypithecus poliocephalus",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Đảo Cát Bà, Hải Phòng",
-        "discovered": "Chưa rõ",
-        "population": "Khoảng 60-70 cá thể",
-        "description": "Một trong những loài linh trưởng quý hiếm nhất Trái Đất, đặc hữu đảo Cát Bà."
-      },
-      {
-        "id": "rua-ho-guom",
-        "name": "Rùa Hồ Gươm",
-        "scientificName": "Rafetus swinhoei",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Hồ Gươm và hồ Đồng Mô",
-        "discovered": "Chưa rõ",
-        "population": "Không quá 4 cá thể toàn cầu",
-        "description": "Rùa giải Hồ Gươm huyền thoại, biểu tượng gắn với lịch sử độc lập của Việt Nam."
+        "habitat": "Sông, cửa sông và vùng nước lợ",
+        "region": "An Giang, Kiên Giang",
+        "encounter": "Chỉ còn vài chục cá thể, thường ẩn mình dưới nước",
+        "description": "Cá heo nước ngọt hiếm, biểu tượng của sông Mekong. Chúng hiếm khi ló dạng trước mắt người dân nhưng vẫn sinh sống ở các đoạn sông được bảo vệ."
       },
       {
         "id": "te-te",
-        "name": "Tê Tê Java",
+        "name": "Tê tê Java",
         "scientificName": "Manis javanica",
         "status": "CR",
         "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Rừng thấp, Nam Việt Nam",
-        "discovered": "Chưa rõ",
-        "population": "Suy giảm nhanh chóng",
-        "description": "Tê tê Sunda, một trong những loài động vật bị buôn bán trái phép nhiều nhất thế giới."
+        "habitat": "Rừng thấp, đất ngập nước",
+        "region": "U Minh, rừng ngập mặn Nam Bộ",
+        "encounter": "Sống về đêm, dễ bị săn bắt trái phép",
+        "description": "Loài tê tê bản địa Nam Bộ, bị đe dọa nghiêm trọng bởi buôn bán trái phép. Gặp chúng ngoài tự nhiên là điều vô cùng hiếm hoi."
       },
       {
-        "id": "vuon-den",
-        "name": "Vượn Đen Má Trắng",
-        "scientificName": "Nomascus leucogenys",
+        "id": "ca-sau-nuoc-man",
+        "name": "Cá sấu nước mặn",
+        "scientificName": "Crocodylus porosus",
         "status": "CR",
         "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Bắc Việt Nam và Lào",
-        "discovered": "Chưa rõ",
-        "population": "Ước tính dưới 500 cá thể",
-        "description": "Vượn đen má trắng phương Bắc, nổi tiếng với tiếng hót buổi sáng đặc trưng."
+        "habitat": "Rừng ngập mặn, cửa sông",
+        "region": "Cà Mau, Bạc Liêu",
+        "encounter": "Quần thể nhỏ, tránh xa khu dân cư",
+        "description": "Cá sấu lớn nhất thế giới, từng phân bố rộng ở ĐBSCL. Ngày nay chỉ còn ở một số vùng rừng ngập mặn được bảo vệ nghiêm ngặt."
+      },
+      {
+        "id": "co-oc-dau-do",
+        "name": "Cò óc đầu đỏ",
+        "scientificName": "Anhinga melanogaster",
+        "status": "EN",
+        "statusLabel": "Nguy cấp",
+        "habitat": "Đầm lầy, hồ nước ngọt",
+        "region": "Tràm Chim, U Minh",
+        "encounter": "Kiếm ăn dưới nước, khó quan sát từ xa",
+        "description": "Chim nước hiếm, thường trú ở vùng đất ngập nước. Chúng là minh chứng cho sự phong phú của hệ sinh thái chim ĐBSCL."
+      },
+      {
+        "id": "rua-dong",
+        "name": "Rùa Ba Gừ",
+        "scientificName": "Batagur borneoensis",
+        "status": "CR",
+        "statusLabel": "Cực kỳ nguy cấp",
+        "habitat": "Sông, kênh rạch có bãi cát",
+        "region": "Sông Mekong, Đồng Tháp",
+        "encounter": "Chỉ lên bờ đẻ trứng, rất khó gặp",
+        "description": "Một trong những loài rùa nước ngọt lớn nhất Đông Nam Á. Quần thể trên sông Mekong đang ở mức báo động."
+      },
+      {
+        "id": "cadjutant",
+        "name": "Cò lớn",
+        "scientificName": "Leptoptilos javanicus",
+        "status": "EN",
+        "statusLabel": "Nguy cấp",
+        "habitat": "Đồng bằng ngập nước, vườn chim",
+        "region": "Tràm Chim, Vườn chim Bạc Liêu",
+        "encounter": "Số lượng ít, tập trung ở khu bảo tồn",
+        "description": "Loài cò lớn hiếm, dễ nhận diện với bộ lông hói trên đầu. Chúng phụ thuộc vào các vùng đất ngập nước còn nguyên vẹn."
       }
     ]
   },
   "cta": {
-    "heading": "Vẫn còn thời gian.",
-    "body": "Đồng hành cùng kiểm lâm. Hỗ trợ phục hồi sinh cảnh. Đừng để tán rừng biến mất trong im lặng.",
-    "button": "Tìm hiểu thêm"
+    "heading": "Sẵn sàng khám phá?",
+    "body": "Mở bản đồ tương tác để xem từng loài sinh sống ở đâu trong ĐBSCL — và tìm hiểu cách cùng bảo vệ chúng.",
+    "button": "Khám phá bản đồ"
   },
   "footer": {
-    "copyright": "© 2026 Eneden. Dành tặng những khu rừng nguyên sinh Việt Nam.",
+    "copyright": "© 2026 Eneden. Nâng cao nhận thức về động vật bản địa Đồng bằng sông Cửu Long.",
     "links": ["Dữ liệu khoa học", "Quyền riêng tư", "Liên hệ"]
   },
   "stubs": {
