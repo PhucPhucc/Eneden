@@ -14,8 +14,15 @@ export async function syncAllToPrisma(payload: Payload): Promise<void> {
     pagination: false,
   });
 
+  let regionsFailed = 0;
   for (const doc of regions.docs) {
-    await syncRegionToPrisma(doc as CmsRegionDoc);
+    try {
+      await syncRegionToPrisma(doc as CmsRegionDoc);
+    } catch (err) {
+      regionsFailed++;
+      const msg = err instanceof Error ? err.message : String(err);
+      payload.logger.error(`Backfill: failed to sync region "${(doc as CmsRegionDoc).slug}": ${msg}`);
+    }
   }
 
   // depth: 1 so that the regions relationship field is populated as objects
@@ -27,11 +34,18 @@ export async function syncAllToPrisma(payload: Payload): Promise<void> {
     pagination: false,
   });
 
+  let animalsFailed = 0;
   for (const doc of animals.docs) {
-    await syncAnimalToPrisma(doc as CmsAnimalDoc);
+    try {
+      await syncAnimalToPrisma(doc as CmsAnimalDoc);
+    } catch (err) {
+      animalsFailed++;
+      const msg = err instanceof Error ? err.message : String(err);
+      payload.logger.error(`Backfill: failed to sync animal "${(doc as CmsAnimalDoc).slug}": ${msg}`);
+    }
   }
 
   payload.logger.info(
-    `CMS → Prisma backfill: ${regions.docs.length} regions, ${animals.docs.length} animals`,
+    `CMS → Prisma backfill: ${regions.docs.length - regionsFailed}/${regions.docs.length} regions, ${animals.docs.length - animalsFailed}/${animals.docs.length} animals synced successfully`,
   );
 }

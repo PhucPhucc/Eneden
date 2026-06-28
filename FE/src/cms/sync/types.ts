@@ -28,9 +28,9 @@ export interface CmsAnimalDoc {
   population?: string | null;
   threats?: { threat: string }[] | null;
   facts?: { vi: string; en: string }[] | null;
-  miniGame: {
-    type: string;
+  miniGame?: {
+    type?: string | null;
     config?: Record<string, unknown> | null;
-  };
+  } | null;
   regions?: (number | { id: number; slug: string })[] | null;
 }

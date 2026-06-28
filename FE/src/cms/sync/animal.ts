@@ -10,8 +10,8 @@ function mapAnimalFields(doc: CmsAnimalDoc) {
   const threats = (doc.threats ?? []).map((item) => item.threat);
   const facts = doc.facts ?? [];
   const miniGame = {
-    type: doc.miniGame.type,
-    config: doc.miniGame.config ?? {},
+    type: doc.miniGame?.type ?? null,
+    config: doc.miniGame?.config ?? {},
   };
 
   return {
