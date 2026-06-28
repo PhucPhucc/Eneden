@@ -1,8 +1,8 @@
 [build]
-buildCommand = "npm install && npm run db:deploy"
+buildCommand = "npm install && npm run db:generate"
 
 [deploy]
-startCommand = "npm run start:be"
+startCommand = "npm run db:deploy && npm run start:be"
 healthcheckPath = "/api/health"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"

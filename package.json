@@ -17,6 +17,7 @@
     "docker:reset": "docker compose down -v && docker compose up -d",
     "docker:logs": "docker compose logs -f db",
 
+    "db:generate": "npm run db:generate -w BE",
     "db:migrate": "npm run db:migrate -w BE",
     "db:deploy": "npm run db:deploy -w BE",
     "db:seed": "npm run db:seed -w BE",
