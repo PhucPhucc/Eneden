@@ -12,8 +12,28 @@
   "nav": {
     "logoAlt": "Eneden logo",
     "links": [
-      { "href": "", "label": "Home" },
-      { "href": "about-us", "label": "About Us" },
+      {
+        "href": "",
+        "label": "Home",
+        "children": [
+          { "href": "#hero", "label": "Introduction" },
+          { "href": "#story", "label": "Story" },
+          { "href": "#species-library", "label": "Species Library" },
+          { "href": "#action", "label": "Take Action" }
+        ]
+      },
+      {
+        "href": "about-us",
+        "label": "About Eneden",
+        "children": [
+          { "href": "#what-is", "label": "What is ENEDEN?" },
+          { "href": "#why", "label": "Why ENEDEN?" },
+          { "href": "#mvv", "label": "Mission – Vision – Values" },
+          { "href": "#team", "label": "Our Team" },
+          { "href": "#features", "label": "Features" },
+          { "href": "#contact", "label": "Contact" }
+        ]
+      },
       { "href": "map", "label": "Ecosystem" }
     ],
     "learn": "Learn More",
@@ -23,8 +43,8 @@
   },
   "hero": {
     "eyebrow": "Mekong Delta",
-    "heading": "Rare neighbors\nstill living beside us",
-    "subtitle": "ENEDEN helps you discover native animals that rarely appear in daily life — protected, wild, and worth knowing — to raise conservation awareness together.",
+    "heading": "Discover rare species living around us",
+    "subtitle": "Discover native animals, learn about their habitat and join ENEDEN in spreading conservation knowledge to the young community.",
     "scrollHint": "Scroll to explore"
   },
   "quote": "Between canals, mangroves and rice fields, the Mekong Delta still hides rare animals — they seldom appear in everyday life, yet continue to exist in the wild when protected.",
@@ -170,8 +190,8 @@
     },
     "hero": {
       "eyebrow": "About ENEDEN",
-      "title": "Explore, love nature, conserve together",
-      "subtitle": "A digital education platform helping young people discover Vietnam's biodiversity through visual, interactive experiences."
+      "title": "Explore to understand. Understand to conserve.",
+      "subtitle": "ENEDEN is a digital education platform that helps young people discover native wildlife, learn about ecosystems, and raise awareness of nature conservation in Vietnam through visual, interactive, and accessible experiences."
     },
     "whatIs": {
       "title": "What is ENEDEN?",
@@ -240,32 +260,31 @@
         {
           "name": "Trần Thảo Ngân",
           "role": "CEO",
-          "bio": "Manages and coordinates the entire ENEDEN project, develops long-term strategy, and shapes the brand direction. Also tracks progress, ensures product quality, and connects with lecturers, partners, and conservation organizations."
+          "bio": "K19 student, majoring in Multimedia Communication at FPT Can Tho University."
         },
         {
           "name": "Đỗ Đức Hải",
           "role": "CTO",
-          "bio": "Leads development and operation of the website's technology stack. Manages the database, optimizes performance, ensures stability, and implements interactive features such as the Interactive Map, animations, and data visualization."
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
         },
         {
           "name": "Trương Duy Phúc",
           "role": "CPO",
-          "bio": "Responsible for UI/UX design. Builds wireframes, prototypes, and interactive elements to deliver an intuitive, easy-to-use, and engaging learning experience."
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
         },
         {
           "name": "Võ Thụy Quỳnh Anh",
-          "role": "CCO",
-          "bio": "Develops content for the website and communication channels. Writes information about native species, develops storytelling and fun facts, and ensures ENEDEN's message is delivered consistently."
+          "role": "CCO"
         },
         {
           "name": "Nhan Thế Văn",
           "role": "CMO",
-          "bio": "Builds marketing strategy and runs communication activities for the project. Manages social media, grows the user community, and evaluates campaign effectiveness to strengthen ENEDEN's brand recognition."
+          "bio": "K19 student, majoring in Multimedia Communication at FPT Can Tho University."
         },
         {
           "name": "Nguyễn Hoàng Long",
           "role": "CFO",
-          "bio": "Manages the project's budget and financial resources. Tracks operating costs, oversees fundraising activities, supports sponsorship outreach, and ensures transparency in ENEDEN's financial operations."
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
         }
       ]
     },

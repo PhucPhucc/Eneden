@@ -12,8 +12,28 @@
   "nav": {
     "logoAlt": "Logo Eneden",
     "links": [
-      { "href": "", "label": "Trang chủ" },
-      { "href": "about-us", "label": "Về chúng tôi" },
+      {
+        "href": "",
+        "label": "Trang chủ",
+        "children": [
+          { "href": "#hero", "label": "Giới thiệu" },
+          { "href": "#story", "label": "Câu chuyện" },
+          { "href": "#species-library", "label": "Thư viện loài" },
+          { "href": "#action", "label": "Hành động" }
+        ]
+      },
+      {
+        "href": "about-us",
+        "label": "Về Eneden",
+        "children": [
+          { "href": "#what-is", "label": "ENEDEN là gì?" },
+          { "href": "#why", "label": "Vì sao ENEDEN ra đời?" },
+          { "href": "#mvv", "label": "Sứ mệnh – Tầm nhìn – Giá trị" },
+          { "href": "#team", "label": "Đội ngũ phát triển" },
+          { "href": "#features", "label": "Các tính năng" },
+          { "href": "#contact", "label": "Liên hệ" }
+        ]
+      },
       { "href": "map", "label": "Hệ sinh thái" }
     ],
     "learn": "Tìm hiểu",
@@ -23,8 +43,8 @@
   },
   "hero": {
     "eyebrow": "Đồng bằng sông Cửu Long",
-    "heading": "Những hàng xóm hiếm gặp\nvẫn sống bên cạnh chúng ta",
-    "subtitle": "ENEDEN giúp bạn khám phá động vật bản địa hiếm khi xuất hiện, được bảo vệ và có thể gặp ngoài tự nhiên — để cùng nâng cao nhận thức bảo tồn.",
+    "heading": "Khám phá những loài quý hiếm đang sống quanh ta",
+    "subtitle": "Khám phá các loài động vật bản địa, tìm hiểu môi trường sống và cùng ENEDEN lan tỏa kiến thức bảo tồn đến cộng đồng trẻ.",
     "scrollHint": "Cuộn để khám phá"
   },
   "quote": "Giữa kênh rạch, rừng ngập mặn và đồng lúa, Đồng bằng sông Cửu Long vẫn ẩn giấu những loài động vật hiếm — chúng hiếm khi ló dạng trong đời sống thường nhật, nhưng vẫn tồn tại ngoài tự nhiên nếu được bảo vệ.",
@@ -170,8 +190,8 @@
     },
     "hero": {
       "eyebrow": "Về ENEDEN",
-      "title": "Khám phá, yêu thiên nhiên, cùng bảo tồn",
-      "subtitle": "Nền tảng giáo dục số giúp thế hệ trẻ tìm hiểu đa dạng sinh học Việt Nam qua trải nghiệm trực quan và tương tác."
+      "title": "Khám phá để thấu hiểu, thấu hiểu để bảo tồn.",
+      "subtitle": "Nền tảng giáo dục số giúp thế hệ trẻ khám phá động vật bản địa, hiểu về hệ sinh thái và lan tỏa ý thức bảo tồn thiên nhiên Đồng bằng sông Cửu Long qua trải nghiệm trực quan, sinh động và dễ tiếp cận."
     },
     "whatIs": {
       "title": "ENEDEN là gì?",
@@ -241,37 +261,37 @@
           "name": "Trần Thảo Ngân",
           "role": "CEO",
           "url": "/member/2.png",
-          "bio": "Chịu trách nhiệm quản lý và điều phối toàn bộ dự án ENEDEN, xây dựng chiến lược phát triển dài hạn và định hướng thương hiệu. Đồng thời theo dõi tiến độ công việc, đảm bảo chất lượng sản phẩm và kết nối với giảng viên, đối tác cũng như các tổ chức bảo tồn."
+          "bio": "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ"
         },
         {
           "name": "Đỗ Đức Hải",
           "role": "CTO",
           "url": "/member/5.png",
-          "bio": "Phụ trách phát triển và vận hành hệ thống công nghệ của website. Quản lý cơ sở dữ liệu, tối ưu hiệu suất, đảm bảo tính ổn định và triển khai các tính năng tương tác như Interactive Map, Animation và Data Visualization."
+          "bio": "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm đại học FPT Cần Thơ"
         },
         {
           "name": "Trương Duy Phúc",
           "role": "CPO",
           "url": "/member/4.png",
-          "bio": "Phụ trách thiết kế giao diện và trải nghiệm người dùng (UI/UX). Xây dựng wireframe, prototype và phát triển các yếu tố tương tác nhằm mang đến trải nghiệm học tập trực quan, dễ sử dụng và hấp dẫn."
+          "bio": "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ"
         },
         {
           "name": "Võ Thụy Quỳnh Anh",
           "role": "CCO",
           "url": "/member/3.png",
-          "bio": "Phụ trách xây dựng nội dung cho website và các kênh truyền thông. Biên soạn thông tin về động thực vật bản địa, phát triển storytelling, fun facts và đảm bảo thông điệp của ENEDEN được truyền tải nhất quán."
+          "bio": "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ"
         },
         {
           "name": "Nhan Thế Văn",
           "role": "CMO",
           "url": "/member/6.png",
-          "bio": "Xây dựng chiến lược marketing và triển khai các hoạt động truyền thông cho dự án. Quản lý mạng xã hội, phát triển cộng đồng người dùng, đồng thời đánh giá hiệu quả các chiến dịch để nâng cao nhận diện thương hiệu ENEDEN."
+          "bio": "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ"
         },
         {
           "name": "Nguyễn Hoàng Long",
           "role": "CFO",
           "url": "/member/1.png",
-          "bio": "Phụ trách quản lý ngân sách và nguồn lực tài chính của dự án. Theo dõi chi phí vận hành, quản lý hoạt động quyên góp, hỗ trợ tìm kiếm nguồn tài trợ và đảm bảo tính minh bạch trong các hoạt động tài chính của ENEDEN."
+          "bio": "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm đại học FPT Cần Thơ"
         }
       ]
     },

@@ -58,7 +58,7 @@ export function Hero() {
   const contentY = useTransform(scrollY, [0, 400], ["0%", "25%"]);
   const contentOpacity = useTransform(scrollY, [0, 400], [1, 0]);
 
-  const headingLines = t("heading").split("\n");
+  const headingLines = t("heading");
 
   return (
     <section
@@ -102,7 +102,9 @@ export function Hero() {
       >
         <motion.span
           className="inline-block px-4 py-1.5 rounded-full border border-accent/25 bg-accent/10 text-accent font-body text-xs font-medium tracking-widest uppercase mb-8"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.9 }}
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.9 }
+          }
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.8, ease: easeOut, delay: 0.2 }}
         >
@@ -110,31 +112,30 @@ export function Hero() {
         </motion.span>
 
         <h1 className="font-display tracking-tight leading-tight mb-6">
-          {headingLines.map((line, index) => (
-            <motion.span
-              key={line}
-              className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground"
-              initial={
-                prefersReducedMotion
-                  ? false
-                  : { opacity: 0, y: 40, filter: "blur(10px)" }
-              }
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                duration: 1,
-                ease: easeOut,
-                delay: 0.45 + index * 0.15,
-              }}
-            >
-              {line}
-            </motion.span>
-          ))}
+          <motion.span
+            className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground"
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, y: 40, filter: "blur(10px)" }
+            }
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{
+              duration: 1,
+              ease: easeOut,
+              delay: 0.45,
+            }}
+          >
+            {t("heading")}
+          </motion.span>
         </h1>
 
         <motion.p
           className="font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto"
           initial={
-            prefersReducedMotion ? false : { opacity: 0, y: 24, filter: "blur(6px)" }
+            prefersReducedMotion
+              ? false
+              : { opacity: 0, y: 24, filter: "blur(6px)" }
           }
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.9, ease: easeOut, delay: 0.85 }}

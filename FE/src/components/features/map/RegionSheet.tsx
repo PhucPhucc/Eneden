@@ -34,11 +34,11 @@ function AnimalThumbnail({
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-        <Image
-          // src={animal.heroImage}
-          src="/eneden_logo_for_darkBG_withoutText.avif"
+        <img
+          src={animal.heroImage}
+          // src="/eneden_logo_for_darkBG_withoutText.avif"
           alt={name}
-          fill
+          // fill
           className="object-cover"
           sizes="120px"
         />
@@ -135,10 +135,8 @@ export function RegionSheet({ locale }: RegionSheetProps) {
                 {regionName}
               </SheetTitle>
               <Separator className="mt-1 mb-3" />
-              <SheetDescription className="text-base leading-relaxed bg-primary/40 px-2 py-3 rounded-md">
-                <p className="text-pretty text-justify text-muted-foreground">
-                  {regionDescription}
-                </p>
+              <SheetDescription className="text-pretty text-justify text-muted-foregroundleading-relaxed bg-primary/40 px-2 py-3 rounded-md">
+                {regionDescription}
               </SheetDescription>
             </SheetHeader>
 

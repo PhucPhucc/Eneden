@@ -14,6 +14,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 import {
   getLocalizedPath,
   hasLocale,
@@ -21,9 +30,15 @@ import {
   locales,
 } from "@/i18n/config";
 
+interface NavLinkChild {
+  href: string;
+  label: string;
+}
+
 interface NavLink {
   href: string;
   label: string;
+  children?: NavLinkChild[];
 }
 
 function getNavHref(path: string, locale: Locale) {
@@ -118,23 +133,17 @@ function LanguageDropdown({
               const isActive = option.locale === value;
 
               return (
-                <button
+                <Button
                   key={option.locale}
-                  type="button"
-                  role="option"
-                  aria-selected={isActive}
+                  variant={isActive ? "default" : "outline"}
                   onClick={() => handleSelect(option.locale)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left font-body text-sm transition-colors duration-200 ${
-                    isActive
-                      ? "bg-accent/12 text-accent"
-                      : "text-muted-foreground hover:bg-foreground/5 hover:text-accent"
-                  }`}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left font-body text-sm transition-colors duration-200"
                 >
                   <span>{option.label}</span>
                   <span className="font-semibold text-xs tracking-widest text-current/60">
                     {option.locale.toUpperCase()}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </motion.div>
@@ -159,6 +168,27 @@ export function Nav() {
     label: tLang(locale as "vi" | "en"),
   }));
   const navLinks = tNav.raw("links") as NavLink[];
+
+  function scrollToSection(hash: string, parentHref: string) {
+    const targetPath = getNavHref(parentHref, currentLocale);
+    if (pathname !== targetPath) return false;
+    const el = document.querySelector(hash);
+    if (!el) return false;
+    const navOffset = 80;
+    const top = el.getBoundingClientRect().top + window.scrollY - navOffset;
+    window.scrollTo({ top, behavior: "smooth" });
+    return true;
+  }
+
+  function handleChildClick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    hash: string,
+    parentHref: string,
+  ) {
+    const scrolled = scrollToSection(hash, parentHref);
+    if (scrolled) e.preventDefault();
+    setMobileOpen(false);
+  }
 
   function handleLocaleChange(nextLocale: Locale) {
     router.replace(getLocalizedPath(pathname, nextLocale));
@@ -203,17 +233,57 @@ export function Nav() {
         </Link>
 
         {/* Center links */}
-        <div className="flex items-center gap-0.5">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href || "home"}
-              href={getNavHref(link.href, currentLocale)}
-              className="px-3.5 py-1.5 text-sm font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body tracking-tight"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <NavigationMenu viewport={false}>
+          <NavigationMenuList className="gap-0.5">
+            {navLinks.map((link) => (
+              <NavigationMenuItem key={link.href || "home"}>
+                {link.children?.length ? (
+                  <>
+                    <NavigationMenuTrigger className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent">
+                      <Link
+                        href={getNavHref(link.href, currentLocale)}
+                        className="inline-flex items-center px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent"
+                      >
+                        {link.label}
+                      </Link>
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent className="min-w-60 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1.5 shadow-xl shadow-black/40 ring-0 backdrop-blur-2xl">
+                      <ul className="flex flex-col gap-0.5">
+                        {link.children.map((child) => (
+                          <li key={child.href}>
+                            <NavigationMenuLink asChild>
+                              <Link
+                                href={
+                                  getNavHref(link.href, currentLocale) +
+                                  child.href
+                                }
+                                onClick={(e) =>
+                                  handleChildClick(e, child.href, link.href)
+                                }
+                                className="block rounded-lg px-3 py-2 text-sm font-body text-muted-foreground transition-colors duration-200 hover:bg-muted/60 hover:text-accent"
+                              >
+                                {child.label}
+                              </Link>
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </NavigationMenuContent>
+                  </>
+                ) : (
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={getNavHref(link.href, currentLocale)}
+                      className="px-3.5 py-1.5 text-sm font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body tracking-tight"
+                    >
+                      {link.label}
+                    </Link>
+                  </NavigationMenuLink>
+                )}
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
 
         {/* Right CTA buttons */}
         <div className="flex items-center gap-3 shrink-0">
@@ -305,18 +375,37 @@ export function Nav() {
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden border-t border-border"
           >
-            <div className="px-4 py-6 space-y-4">
+            <div className="px-4 py-6 space-y-1">
               {navLinks.map((link) => (
-                <Link
-                  key={link.href || "home"}
-                  href={getNavHref(link.href, currentLocale)}
-                  onClick={() => setMobileOpen(false)}
-                  className="block text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
-                >
-                  {link.label}
-                </Link>
+                <div key={link.href || "home"}>
+                  <Link
+                    href={getNavHref(link.href, currentLocale)}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
+                  >
+                    {link.label}
+                  </Link>
+                  {link.children?.length ? (
+                    <div className="ml-3 mt-0.5 mb-2 flex flex-col gap-0.5 border-l border-border pl-3">
+                      {link.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={
+                            getNavHref(link.href, currentLocale) + child.href
+                          }
+                          onClick={(e) =>
+                            handleChildClick(e, child.href, link.href)
+                          }
+                          className="block py-1.5 text-sm font-body text-muted-foreground/70 hover:text-accent transition-colors duration-200"
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               ))}
-              <div className="pt-5 border-t border-border space-y-4">
+              <div className="mt-4 pt-5 border-t border-border space-y-4">
                 <a
                   href="#action"
                   onClick={() => setMobileOpen(false)}
