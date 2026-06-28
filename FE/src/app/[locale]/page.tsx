@@ -24,14 +24,14 @@ export default async function Home({ params }: HomeProps) {
   setRequestLocale(locale);
 
   return (
-    <>
+    <div className="dark">
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="fog-layer" />
       </div>
 
       <Nav />
 
-      <main className="relative z-10">
+      <main className="relative z-10 bg-background">
         <Hero />
         <AtmosphericQuote />
         <ScrollStory />
@@ -40,6 +40,6 @@ export default async function Home({ params }: HomeProps) {
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

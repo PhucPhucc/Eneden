@@ -132,25 +132,13 @@ export function ScrollStory() {
           <ParallaxLayer
             speed={0.15}
             scrollY={layerScrollY}
-            className="absolute inset-0 pointer-events-none"
-            style={
-              {
-                background:
-                  "radial-gradient(ellipse at 50% 30%, rgba(233, 193, 118, 0.06) 0%, transparent 60%)",
-              } as React.CSSProperties
-            }
+            className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_30%,color-mix(in_oklch,var(--accent)_6%,transparent)_0%,transparent_60%)]"
           />
 
           <ParallaxLayer
             speed={0.3}
             scrollY={layerScrollY}
-            className="absolute inset-0 pointer-events-none"
-            style={
-              {
-                background:
-                  "linear-gradient(to top, rgba(14,14,14,0.7) 0%, rgba(14,14,14,0.15) 20%, transparent 45%)",
-              } as React.CSSProperties
-            }
+            className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/70 via-background/15 to-transparent"
           />
 
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background/90" />
@@ -190,7 +178,7 @@ export function ScrollStory() {
 
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[5]">
           <motion.div
-            className="relative h-[min(72vw,540px)] w-[min(72vw,540px)] rounded-full border border-white/10"
+            className="relative h-[min(72vw,540px)] w-[min(72vw,540px)] rounded-full border border-border"
             style={{ y: storyDriftY }}
             animate={{
               opacity: activeIndex === panels.length - 1 ? 0.78 : 0.52,
@@ -257,7 +245,7 @@ export function ScrollStory() {
 
         <div className="absolute right-6 bottom-8 z-10">
           <motion.p
-            className="font-body text-[11px] tracking-[0.15em] text-white/30 font-[500]"
+            className="font-body text-xs tracking-widest text-muted-foreground font-medium"
             key={activeIndex}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -289,7 +277,7 @@ export function ScrollStory() {
             >
               <div className="px-6 md:px-0">
                 <motion.span
-                  className="inline-block px-3 py-0.5 rounded-full bg-accent/15 font-body text-[11px] leading-[2] font-[500] tracking-wider uppercase mb-5"
+                  className="inline-block px-3 py-0.5 rounded-full bg-accent/15 font-body text-xs font-medium tracking-wide uppercase mb-5"
                   style={{ color: panel.accent }}
                   animate={{
                     opacity: isActive ? 1 : 0,
@@ -301,7 +289,7 @@ export function ScrollStory() {
                 </motion.span>
 
                 <motion.h2
-                  className="font-display text-[36px] leading-[1.1] md:text-[52px] md:leading-[1.1] tracking-[-0.02em] text-foreground mb-4"
+                  className="font-display text-4xl md:text-5xl leading-tight tracking-tight text-foreground mb-4"
                   animate={{
                     opacity: isActive ? 1 : 0,
                     y: isActive ? 0 : 12,
@@ -312,7 +300,7 @@ export function ScrollStory() {
                 </motion.h2>
 
                 <motion.p
-                  className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-muted-foreground"
+                  className="font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed"
                   animate={{
                     opacity: isActive ? 1 : 0,
                     y: isActive ? 0 : 16,
@@ -349,7 +337,8 @@ export function ScrollStory() {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="rgba(255,255,255,0.4)"
+            stroke="currentColor"
+            className="text-muted-foreground/40"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"

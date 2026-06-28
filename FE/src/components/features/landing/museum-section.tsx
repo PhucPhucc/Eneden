@@ -128,16 +128,14 @@ export function MuseumSection() {
     <section
       ref={sectionRef}
       id="museum"
-      className="relative w-full py-24 md:py-32 overflow-hidden bg-[#0a0a0a]"
+      className="relative w-full py-24 md:py-32 overflow-hidden bg-muted"
     >
-      {/* Ambient spotlights */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full bg-[#e9c176]/[0.02] blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full bg-white/[0.015] blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/4 size-96 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-foreground/5 blur-3xl pointer-events-none" />
 
-      {/* Subtle museum floor line */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/[0.04] to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
-      <div className="relative z-10 px-6 max-w-[1400px] mx-auto">
+      <div className="relative z-10 px-6 max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -145,13 +143,13 @@ export function MuseumSection() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-center mb-14"
         >
-          <span className="inline-block px-3.5 py-1 rounded-full bg-white/5 text-white/40 font-body text-[10px] font-[500] tracking-[0.15em] uppercase mb-5">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-foreground/5 text-muted-foreground font-body text-xs font-medium tracking-widest uppercase mb-5">
             {t("badge")}
           </span>
-          <h2 className="font-display text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.02em] text-[#e5e2e1] mb-3">
+          <h2 className="font-display text-4xl md:text-5xl leading-tight tracking-tight text-foreground mb-3">
             {t("heading")}
           </h2>
-          <p className="font-body text-[15px] md:text-[17px] leading-[1.7] font-[300] text-[#e5e2e1] max-w-2xl mx-auto">
+          <p className="font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto">
             {t("description")}
           </p>
         </motion.div>
@@ -172,10 +170,10 @@ export function MuseumSection() {
                 <TiltCard
                   key={species.id}
                   onClick={() => setSelectedId(species.id)}
-                  className={`relative rounded-xl overflow-hidden text-left border transition-all duration-400 bg-[#111111] ${
+                  className={`relative rounded-xl overflow-hidden text-left border transition-all duration-400 bg-card ${
                     isActive
-                      ? "border-[#e9c176]/50 ring-1 ring-[#e9c176]/20"
-                      : "border-white/[0.06] hover:border-white/15"
+                      ? "border-accent/50 ring-1 ring-accent/20"
+                      : "border-border hover:border-foreground/15"
                   }`}
                 >
                   {/* Image */}
@@ -188,14 +186,14 @@ export function MuseumSection() {
                       }}
                     />
                     {/* Dark gradient from bottom */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
                   </div>
 
                   {/* Overlay content */}
                   <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span
-                        className="text-[10px] font-[600] font-body px-1.5 py-0.5 rounded"
+                        className="text-xs font-semibold font-body px-1.5 py-0.5 rounded"
                         style={{
                           color: species.statusColor,
                           backgroundColor: `${species.statusColor}15`,
@@ -204,10 +202,10 @@ export function MuseumSection() {
                         {species.status}
                       </span>
                     </div>
-                    <h3 className="font-body text-[13px] md:text-[15px] font-[500] text-[#e5e2e1] leading-tight">
+                    <h3 className="font-body text-sm md:text-base font-medium text-foreground leading-tight">
                       {species.name}
                     </h3>
-                    <p className="font-body text-[9px] md:text-[10px] text-white/30 italic mt-0.5 truncate">
+                    <p className="font-body text-xs text-muted-foreground italic mt-0.5 truncate">
                       {species.scientificName}
                     </p>
                   </div>
@@ -216,7 +214,7 @@ export function MuseumSection() {
                   {isActive && (
                     <motion.div
                       layoutId="activeDot"
-                      className="absolute top-3 right-3 w-2 h-2 rounded-full bg-[#e9c176]"
+                      className="absolute top-3 right-3 size-2 rounded-full bg-accent"
                       transition={{ duration: 0.3 }}
                     />
                   )}
@@ -236,7 +234,7 @@ export function MuseumSection() {
               className="w-full xl:w-[55%] flex flex-col gap-5"
             >
               {/* 3D Viewer or Image */}
-              <div className="relative rounded-xl overflow-hidden border border-white/[0.06] bg-[#080808] aspect-[16/10] xl:aspect-[16/9]">
+              <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-[16/10] xl:aspect-[16/9]">
                 {selected.sketchfabId ? (
                   <iframe
                     src={`https://sketchfab.com/models/${selected.sketchfabId}/embed?autospin=0.2&autostart=1&preload=1&ui_controls=1&ui_infos=0&ui_stop=0&ui_watermark=0&ui_watermark_link=0`}
@@ -249,9 +247,9 @@ export function MuseumSection() {
                     className="absolute inset-0 bg-cover bg-center"
                     style={{ backgroundImage: `url('${selected.image}')` }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/20 to-transparent" />
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/5">
-                      <span className="font-body text-[10px] text-white/40 tracking-[0.1em]">
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-background/50 backdrop-blur-sm border border-border">
+                      <span className="font-body text-xs text-muted-foreground tracking-widest">
                         {t("comingSoon")}
                       </span>
                     </div>
@@ -265,7 +263,7 @@ export function MuseumSection() {
                   <div>
                     <div className="flex items-center gap-2 mb-1.5">
                       <span
-                        className="text-[10px] font-[600] font-body px-2 py-0.5 rounded"
+                        className="text-xs font-semibold font-body px-2 py-0.5 rounded"
                         style={{
                           color: selected.statusColor,
                           backgroundColor: `${selected.statusColor}15`,
@@ -274,16 +272,16 @@ export function MuseumSection() {
                         {selected.status} — {selected.statusLabel}
                       </span>
                     </div>
-                    <h3 className="font-display text-[26px] md:text-[32px] leading-[1.15] tracking-[-0.02em] text-foreground">
+                    <h3 className="font-display text-2xl md:text-3xl leading-tight tracking-tight text-foreground">
                       {selected.name}
                     </h3>
-                    <p className="font-body text-[13px] italic text-white/30 mt-0.5">
+                    <p className="font-body text-sm italic text-muted-foreground mt-0.5">
                       {selected.scientificName}
                     </p>
                   </div>
                 </div>
 
-                <p className="font-body text-[14px] md:text-[15px] leading-[1.7] font-[300] text-muted-foreground">
+                <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
                   {selected.description}
                 </p>
 
@@ -291,12 +289,12 @@ export function MuseumSection() {
                   {factItems.map((item) => (
                     <div
                       key={item.label}
-                      className="p-3 rounded-lg bg-white/[0.03] border border-white/[0.04]"
+                      className="p-3 rounded-lg bg-foreground/5 border border-border"
                     >
-                      <p className="font-body text-[9px] font-[500] tracking-[0.1em] uppercase text-white/25 mb-1">
+                      <p className="font-body text-xs font-medium tracking-widest uppercase text-muted-foreground mb-1">
                         {item.label}
                       </p>
-                      <p className="font-body text-[12px] md:text-[13px] text-white/60 leading-snug">
+                      <p className="font-body text-xs md:text-sm text-foreground/60 leading-snug">
                         {item.value}
                       </p>
                     </div>

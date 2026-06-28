@@ -35,7 +35,6 @@ export function Hero() {
       id="hero"
       className="relative w-full h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Layer 1 — Deepest background (slight zoom + parallax) */}
       <motion.div
         className="absolute inset-0 bg-cover bg-center"
         style={{
@@ -45,64 +44,34 @@ export function Hero() {
         }}
       />
 
-      {/* Layer 2 — Midground mist (speed 0.15) */}
       <ParallaxLayer
         speed={0.15}
-        className="absolute inset-0 pointer-events-none"
-        style={
-          {
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(233, 193, 118, 0.06) 0%, transparent 65%)",
-          } as React.CSSProperties
-        }
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_oklch,var(--accent)_6%,transparent)_0%,transparent_65%)]"
       />
 
-      {/* Layer 3 — Foreground tree silhouettes (speed 0.3) */}
       <ParallaxLayer
         speed={0.3}
-        className="absolute inset-0 pointer-events-none"
-        style={
-          {
-            background:
-              "linear-gradient(to top, rgba(19,19,19,0.5) 0%, rgba(19,19,19,0.1) 20%, transparent 40%)",
-          } as React.CSSProperties
-        }
+        className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/50 via-background/10 to-transparent"
       />
 
-      {/* Layer 2 — Midground mist (speed 0.15) */}
       <ParallaxLayer
         speed={0.15}
-        className="absolute inset-0 pointer-events-none"
-        style={
-          {
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(233, 193, 118, 0.06) 0%, transparent 65%)",
-          } as React.CSSProperties
-        }
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_oklch,var(--accent)_6%,transparent)_0%,transparent_65%)]"
       />
 
-      {/* Readability gradient — stays static */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#131313] via-[#131313]/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
 
-      {/* Layer 3 — Foreground tree silhouettes (speed 0.3) */}
       <ParallaxLayer
         speed={0.3}
-        className="absolute inset-0 pointer-events-none"
-        style={
-          {
-            background:
-              "linear-gradient(to top, rgba(19,19,19,0.6) 0%, rgba(19,19,19,0.15) 25%, transparent 45%)",
-          } as React.CSSProperties
-        }
+        className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/60 via-background/15 to-transparent"
       />
 
-      {/* Content */}
       <motion.div
-        className="relative z-10 text-center px-[32px] max-w-[1280px] mx-auto mt-20 md:mt-0"
+        className="relative z-10 text-center px-8 max-w-7xl mx-auto mt-20 md:mt-0"
         style={{ y: textY, opacity: textOpacity }}
       >
         <motion.h1
-          className="font-display text-[48px] leading-[1.1] md:text-[72px] md:leading-[1.1] tracking-[-0.02em] text-[#bec9c0] mb-[16px] drop-shadow-lg"
+          className="font-display text-5xl md:text-7xl tracking-tight leading-tight text-foreground mb-4 drop-shadow-lg"
           custom={0}
           variants={textVariants}
           initial="hidden"
@@ -111,7 +80,7 @@ export function Hero() {
           {t("heading")}
         </motion.h1>
         <motion.p
-          className="font-body text-[18px] leading-[1.8] tracking-[0.01em] font-[300] text-[#c3c8c2] max-w-2xl mx-auto drop-shadow-md"
+          className="font-body text-lg font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto drop-shadow-md"
           custom={1}
           variants={textVariants}
           initial="hidden"
@@ -122,7 +91,7 @@ export function Hero() {
       </motion.div>
 
       <motion.div
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block z-10"
+        className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block z-10 text-accent"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, y: [0, 8, 0] }}
         transition={{
@@ -139,11 +108,12 @@ export function Hero() {
           height="24"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#e9c176"
+          stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           className="opacity-70"
+          aria-hidden="true"
         >
           <path d="M12 5v14M5 12l7 7 7-7" />
         </svg>

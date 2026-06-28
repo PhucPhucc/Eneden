@@ -3,19 +3,17 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+
 export function CTASection() {
   const t = useTranslations("cta");
+
   return (
     <section
       id="action"
-      className="py-[120px] bg-[#0e0e0e] text-center px-[32px] flex flex-col items-center justify-center min-h-[60vh] relative overflow-hidden"
+      className="py-28 md:py-32 bg-background text-center px-8 flex flex-col items-center justify-center min-h-[60vh] relative overflow-hidden"
     >
       <motion.div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(233,193,118,0.1) 0%, transparent 70%)",
-        }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-72 rounded-full pointer-events-none bg-[radial-gradient(circle,color-mix(in_oklch,var(--accent)_10%,transparent)_0%,transparent_70%)]"
         animate={{
           scale: [1, 1.15, 1],
           opacity: [0.5, 0.8, 0.5],
@@ -34,23 +32,23 @@ export function CTASection() {
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 1.2, ease: "easeOut" }}
       >
-        <h2 className="font-display text-[32px] leading-[1.2] md:text-[40px] md:leading-[1.2] text-[#bec9c0] mb-[16px]">
+        <h2 className="font-display text-3xl md:text-4xl leading-tight text-foreground mb-4">
           {t("heading")}
         </h2>
 
-        <p className="font-body text-[16px] leading-[1.6] font-[300] text-[#c3c8c2] max-w-lg mx-auto mb-[32px]">
+        <p className="font-body text-base font-light text-muted-foreground leading-relaxed max-w-lg mx-auto mb-8">
           {t("body")}
         </p>
 
-        <motion.button
-          className="bg-[#e9c176] text-[#261900] font-body text-[12px] leading-[1.2] font-[500] tracking-[0.1em] uppercase px-8 py-4 rounded-[0.125rem] hover:bg-[#ffdea5] transition-colors duration-300 cursor-pointer"
+        <motion.div
+          className="inline-block rounded-sm bg-accent text-accent-foreground font-body text-xs font-medium tracking-widest uppercase px-8 py-4 transition-colors duration-300 cursor-pointer hover:bg-accent/80"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.98 }}
           animate={{
             boxShadow: [
-              "0 0 20px rgba(233,193,118,0.2)",
-              "0 0 40px rgba(233,193,118,0.6)",
-              "0 0 20px rgba(233,193,118,0.2)",
+              "0 0 20px color-mix(in oklch, var(--accent) 20%, transparent)",
+              "0 0 40px color-mix(in oklch, var(--accent) 60%, transparent)",
+              "0 0 20px color-mix(in oklch, var(--accent) 20%, transparent)",
             ],
           }}
           transition={{
@@ -62,7 +60,7 @@ export function CTASection() {
           }}
         >
           <Link href="/map">{t("button")}</Link>
-        </motion.button>
+        </motion.div>
       </motion.div>
     </section>
   );

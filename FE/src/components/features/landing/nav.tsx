@@ -9,6 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -19,6 +20,15 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+
+interface NavLink {
+  href: string;
+  label: string;
+}
+
+function getNavHref(path: string, locale: Locale) {
+  return path ? `/${locale}/${path}` : `/${locale}`;
+}
 
 interface LanguageOption {
   locale: Locale;
@@ -70,12 +80,12 @@ function LanguageDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className={`group flex h-10 items-center justify-between gap-2 rounded-full border border-[#e9c176]/20 bg-[#131313]/80 px-3 font-body text-[12px] font-[500] text-[#c3c8c2] shadow-[0_10px_30px_rgba(0,0,0,0.24)] outline-none ring-1 ring-white/[0.03] backdrop-blur-xl transition-all duration-300 hover:border-[#e9c176]/45 hover:bg-[#171717]/90 hover:text-[#e9c176] focus:border-[#e9c176]/70 focus:ring-[#e9c176]/25 ${
-          fullWidth ? "w-full" : "min-w-[126px]"
+        className={`group flex h-10 items-center justify-between gap-2 rounded-full border border-accent/20 bg-card/80 px-3 font-body text-xs font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25 ${
+          fullWidth ? "w-full" : "min-w-32"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e9c176]/10 text-[#e9c176] ring-1 ring-[#e9c176]/15 transition-colors duration-300 group-hover:bg-[#e9c176]/15">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent ring-1 ring-accent/15 transition-colors duration-300 group-hover:bg-accent/15">
             <Languages size={13} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <span className="truncate">{selected?.label}</span>
@@ -84,7 +94,7 @@ function LanguageDropdown({
           size={14}
           strokeWidth={1.8}
           aria-hidden="true"
-          className={`shrink-0 text-[#e9c176]/70 transition-transform duration-300 ${
+          className={`shrink-0 text-accent/70 transition-transform duration-300 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -98,8 +108,8 @@ function LanguageDropdown({
             animate="visible"
             exit="hidden"
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-xl border border-[#e9c176]/15 bg-[#111]/95 p-1 shadow-[0_18px_60px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.04] backdrop-blur-2xl ${
-              fullWidth ? "left-0 right-0" : "right-0 min-w-[168px]"
+            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1 shadow-xl shadow-black/45 ring-1 ring-border backdrop-blur-2xl ${
+              fullWidth ? "left-0 right-0" : "right-0 min-w-40"
             }`}
             role="listbox"
             aria-label={label}
@@ -114,14 +124,14 @@ function LanguageDropdown({
                   role="option"
                   aria-selected={isActive}
                   onClick={() => handleSelect(option.locale)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left font-body text-[13px] transition-colors duration-200 ${
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left font-body text-sm transition-colors duration-200 ${
                     isActive
-                      ? "bg-[#e9c176]/12 text-[#e9c176]"
-                      : "text-[#c3c8c2]/70 hover:bg-white/[0.04] hover:text-[#e9c176]"
+                      ? "bg-accent/12 text-accent"
+                      : "text-muted-foreground hover:bg-foreground/5 hover:text-accent"
                   }`}
                 >
                   <span>{option.label}</span>
-                  <span className="font-[600] text-[10px] tracking-[0.12em] text-current/60">
+                  <span className="font-semibold text-xs tracking-widest text-current/60">
                     {option.locale.toUpperCase()}
                   </span>
                 </button>
@@ -148,6 +158,7 @@ export function Nav() {
     locale,
     label: tLang(locale as "vi" | "en"),
   }));
+  const navLinks = tNav.raw("links") as NavLink[];
 
   function handleLocaleChange(nextLocale: Locale) {
     router.replace(getLocalizedPath(pathname, nextLocale));
@@ -164,13 +175,13 @@ export function Nav() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
       className={`fixed left-1/2 -translate-x-1/2 z-50
-        w-[calc(100%-32px)] max-w-[1100px]
-        rounded-2xl border border-white/[0.06]
+        w-[calc(100%-2rem)] max-w-6xl
+        rounded-2xl border border-border
         transition-all duration-500
         ${
           scrolled
-            ? "top-3 bg-[#131313]/85 backdrop-blur-2xl shadow-lg shadow-black/20"
-            : "top-4 bg-[#131313]/60 backdrop-blur-xl"
+            ? "top-3 bg-card/85 backdrop-blur-2xl shadow-lg shadow-black/20"
+            : "top-4 bg-card/60 backdrop-blur-xl"
         }`}
     >
       {/* Desktop Nav */}
@@ -180,7 +191,7 @@ export function Nav() {
         className="hidden lg:flex items-center justify-between px-5 h-14"
       >
         {/* Logo */}
-        <a href="#" className="flex items-center shrink-0">
+        <Link href={`/${currentLocale}`} className="flex items-center shrink-0">
           <Image
             src="/eneden_logo_for_darkBG.avif"
             alt={tNav("logoAlt")}
@@ -189,37 +200,35 @@ export function Nav() {
             priority
             className="block"
           />
-        </a>
+        </Link>
 
         {/* Center links */}
         <div className="flex items-center gap-0.5">
-          {(tNav.raw("links") as { href: string; label: string }[]).map(
-            (link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="px-3.5 py-1.5 text-[13px] font-[400] text-white/45 hover:text-[#e9c176] transition-colors duration-300 font-body tracking-[0.01em]"
-              >
-                {link.label}
-              </a>
-            ),
-          )}
+          {navLinks.map((link) => (
+            <Link
+              key={link.href || "home"}
+              href={getNavHref(link.href, currentLocale)}
+              className="px-3.5 py-1.5 text-sm font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body tracking-tight"
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
 
         {/* Right CTA buttons */}
         <div className="flex items-center gap-3 shrink-0">
-          <a
+          {/* <Link
             href="#action"
             className="text-[12px] font-[500] text-white/35 hover:text-[#e9c176] transition-colors duration-300 font-body"
           >
             {tNav("learn")}
-          </a>
-          <a
+          </Link> */}
+          {/* <Link
             href="#action"
             className="text-[12px] font-[500] tracking-[0.01em] text-background bg-[#e9c176] hover:bg-[#e9c176] px-4 py-1.5 rounded-full transition-all duration-300 font-body"
           >
             {tNav("protect")}
-          </a>
+          </Link> */}
           <LanguageDropdown
             label={tLang("label")}
             value={currentLocale}
@@ -235,7 +244,7 @@ export function Nav() {
         data-orientation="vertical"
         className="lg:hidden flex items-center justify-between px-4 h-13"
       >
-        <a href="#" className="flex items-center shrink-0">
+        <Link href={`/${currentLocale}`} className="flex items-center shrink-0">
           <Image
             src="/eneden_logo_for_darkBG.avif"
             alt={tNav("logoAlt")}
@@ -244,12 +253,12 @@ export function Nav() {
             priority
             className="block"
           />
-        </a>
+        </Link>
 
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="relative w-8 h-8 flex items-center justify-center"
+          className="relative size-8 flex items-center justify-center text-muted-foreground"
           aria-label={mobileOpen ? tNav("closeMenu") : tNav("openMenu")}
           aria-expanded={mobileOpen}
         >
@@ -262,7 +271,7 @@ export function Nav() {
               aria-hidden="true"
             >
               <path
-                stroke="rgba(255,255,255,0.5)"
+                stroke="currentColor"
                 strokeLinecap="round"
                 d="M3.5 3.5l9 9M12.5 3.5l-9 9"
               />
@@ -277,7 +286,7 @@ export function Nav() {
               aria-hidden="true"
             >
               <path
-                stroke="rgba(255,255,255,0.5)"
+                stroke="currentColor"
                 strokeLinecap="round"
                 d="M1.5 3.5h13M1.5 8h13M1.5 12.5h13"
               />
@@ -294,33 +303,31 @@ export function Nav() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-white/[0.06]"
+            className="overflow-hidden border-t border-border"
           >
             <div className="px-4 py-6 space-y-4">
-              {(tNav.raw("links") as { href: string; label: string }[]).map(
-                (link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-[15px] font-[400] text-white/50 hover:text-[#e9c176] transition-colors duration-300 font-body"
-                  >
-                    {link.label}
-                  </a>
-                ),
-              )}
-              <div className="pt-5 border-t border-white/5 space-y-4">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href || "home"}
+                  href={getNavHref(link.href, currentLocale)}
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <div className="pt-5 border-t border-border space-y-4">
                 <a
                   href="#action"
                   onClick={() => setMobileOpen(false)}
-                  className="block text-[14px] font-[500] text-white/40 hover:text-white/70 transition-colors duration-300 font-body"
+                  className="block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-300 font-body"
                 >
                   {tNav("learn")}
                 </a>
                 <a
                   href="#action"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-block text-[13px] font-[500] tracking-[0.01em] text-[#0e0e0e] bg-[#e9c176] hover:bg-[#d4ae5e] px-6 py-2.5 rounded-full transition-all duration-300 font-body"
+                  className="inline-block text-sm font-medium tracking-wide text-accent-foreground bg-accent hover:bg-accent/80 px-6 py-2.5 rounded-full transition-all duration-300 font-body"
                 >
                   {tNav("protect")}
                 </a>
