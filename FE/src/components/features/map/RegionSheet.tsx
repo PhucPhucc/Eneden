@@ -34,7 +34,8 @@ function AnimalThumbnail({
     <div className="flex flex-col gap-2">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
         <Image
-          src={animal.heroImage}
+          // src={animal.heroImage}
+          src="/eneden_logo_for_darkBG_withoutText.avif"
           alt={name}
           fill
           className="object-cover"
@@ -113,13 +114,14 @@ export function RegionSheet({ locale }: RegionSheetProps) {
           <>
             <SheetHeader className="px-0">
               <div className="relative aspect-video w-full overflow-hidden rounded-lg">
-                <img
-                  src={region.heroImage}
+                <Image
+                  // src={region.heroImage}
+                  src="/eneden_logo_for_darkBG_withoutTEXT.avif"
                   alt={regionName ?? region.slug}
-                  // fill
+                  fill
                   className="object-cover"
                   sizes="(max-width: 640px) 100vw, 448px"
-                  // priority
+                  priority
                 />
               </div>
               <SheetTitle className="mt-4 text-xl">{regionName}</SheetTitle>

@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -123,6 +124,7 @@ export function AboutPageContent() {
     name: string;
     role: string;
     bio: string;
+    url: string;
   }[];
   const featureItems = t.raw("features.items") as {
     id: keyof typeof featureIcons;
@@ -264,6 +266,13 @@ export function AboutPageContent() {
                           </p>
                         </div>
                       </div>
+                      <Image
+                        src={member.url}
+                        alt={member.name}
+                        width={400}
+                        height={400}
+                        className="w-full h-auto rounded-lg mb-4 object-cover"
+                      />
                       <p className="font-body text-sm font-light text-muted-foreground leading-relaxed">
                         {member.bio}
                       </p>

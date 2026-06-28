@@ -137,7 +137,7 @@
   "cta": {
     "heading": "Vẫn còn thời gian.",
     "body": "Đồng hành cùng kiểm lâm. Hỗ trợ phục hồi sinh cảnh. Đừng để tán rừng biến mất trong im lặng.",
-    "button": "Bảo vệ sự im lặng"
+    "button": "Tìm hiểu thêm"
   },
   "footer": {
     "copyright": "© 2026 Eneden. Dành tặng những khu rừng nguyên sinh Việt Nam.",
@@ -238,31 +238,37 @@
         {
           "name": "Trần Thảo Ngân",
           "role": "CEO",
+          "url": "/member/2.png",
           "bio": "Chịu trách nhiệm quản lý và điều phối toàn bộ dự án ENEDEN, xây dựng chiến lược phát triển dài hạn và định hướng thương hiệu. Đồng thời theo dõi tiến độ công việc, đảm bảo chất lượng sản phẩm và kết nối với giảng viên, đối tác cũng như các tổ chức bảo tồn."
         },
         {
           "name": "Đỗ Đức Hải",
           "role": "CTO",
+          "url": "/member/5.png",
           "bio": "Phụ trách phát triển và vận hành hệ thống công nghệ của website. Quản lý cơ sở dữ liệu, tối ưu hiệu suất, đảm bảo tính ổn định và triển khai các tính năng tương tác như Interactive Map, Animation và Data Visualization."
         },
         {
           "name": "Trương Duy Phúc",
           "role": "CPO",
+          "url": "/member/4.png",
           "bio": "Phụ trách thiết kế giao diện và trải nghiệm người dùng (UI/UX). Xây dựng wireframe, prototype và phát triển các yếu tố tương tác nhằm mang đến trải nghiệm học tập trực quan, dễ sử dụng và hấp dẫn."
         },
         {
           "name": "Võ Thụy Quỳnh Anh",
           "role": "CCO",
+          "url": "/member/3.png",
           "bio": "Phụ trách xây dựng nội dung cho website và các kênh truyền thông. Biên soạn thông tin về động thực vật bản địa, phát triển storytelling, fun facts và đảm bảo thông điệp của ENEDEN được truyền tải nhất quán."
         },
         {
           "name": "Nhan Thế Văn",
           "role": "CMO",
+          "url": "/member/6.png",
           "bio": "Xây dựng chiến lược marketing và triển khai các hoạt động truyền thông cho dự án. Quản lý mạng xã hội, phát triển cộng đồng người dùng, đồng thời đánh giá hiệu quả các chiến dịch để nâng cao nhận diện thương hiệu ENEDEN."
         },
         {
           "name": "Nguyễn Hoàng Long",
           "role": "CFO",
+          "url": "/member/1.png",
           "bio": "Phụ trách quản lý ngân sách và nguồn lực tài chính của dự án. Theo dõi chi phí vận hành, quản lý hoạt động quyên góp, hỗ trợ tìm kiếm nguồn tài trợ và đảm bảo tính minh bạch trong các hoạt động tài chính của ENEDEN."
         }
       ]
