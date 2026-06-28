@@ -1,5 +1,7 @@
 import { randomUUID } from "crypto";
 
+import type pg from "pg";
+
 import { getDb } from "./db";
 import type { CmsAnimalDoc } from "./types";
 
@@ -22,6 +24,37 @@ function mapAnimalFields(doc: CmsAnimalDoc) {
   };
 }
 
+async function syncRegionAnimal(
+  db: pg.Pool,
+  animalId: string,
+  regions: CmsAnimalDoc["regions"],
+): Promise<void> {
+  const regionSlugs: string[] = [];
+  for (const r of regions ?? []) {
+    if (typeof r === "object" && r !== null && "slug" in r) {
+      regionSlugs.push(r.slug);
+    }
+  }
+
+  await db.query('DELETE FROM "RegionAnimal" WHERE "animalId" = $1', [
+    animalId,
+  ]);
+
+  if (regionSlugs.length === 0) return;
+
+  const regionRows = await db.query<{ id: string }>(
+    'SELECT id FROM "Region" WHERE slug = ANY($1::text[])',
+    [regionSlugs],
+  );
+
+  for (const row of regionRows.rows) {
+    await db.query(
+      'INSERT INTO "RegionAnimal" ("animalId", "regionId") VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [animalId, row.id],
+    );
+  }
+}
+
 export async function syncAnimalToPrisma(doc: CmsAnimalDoc): Promise<void> {
   const db = getDb();
   const mapped = mapAnimalFields(doc);
@@ -31,7 +64,10 @@ export async function syncAnimalToPrisma(doc: CmsAnimalDoc): Promise<void> {
     [doc.slug],
   );
 
+  let animalId: string;
+
   if (existing.rows.length > 0) {
+    animalId = existing.rows[0].id;
     await db.query(
       `UPDATE "Animal"
        SET "nameVi" = $2,
@@ -70,41 +106,43 @@ export async function syncAnimalToPrisma(doc: CmsAnimalDoc): Promise<void> {
         mapped.population,
       ],
     );
-    return;
+  } else {
+    animalId = randomUUID();
+    await db.query(
+      `INSERT INTO "Animal" (
+         id, slug, "nameVi", "nameEn", "scientificName", "redListStatus",
+         "heroImage", "galleryImages", "descriptionVi", "descriptionEn",
+         "storyVi", "storyEn", threats, facts, "miniGame",
+         "conservationTrend", population, "createdAt", "updatedAt"
+       )
+       VALUES (
+         $1, $2, $3, $4, $5, $6::"RedListStatus",
+         $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15::jsonb,
+         $16, $17, NOW(), NOW()
+       )`,
+      [
+        animalId,
+        doc.slug,
+        doc.nameVi,
+        doc.nameEn,
+        doc.scientificName,
+        doc.redListStatus,
+        doc.heroImage,
+        mapped.galleryImages,
+        doc.descriptionVi,
+        doc.descriptionEn,
+        doc.storyVi,
+        doc.storyEn,
+        mapped.threats,
+        mapped.facts,
+        mapped.miniGame,
+        mapped.conservationTrend,
+        mapped.population,
+      ],
+    );
   }
 
-  await db.query(
-    `INSERT INTO "Animal" (
-       id, slug, "nameVi", "nameEn", "scientificName", "redListStatus",
-       "heroImage", "galleryImages", "descriptionVi", "descriptionEn",
-       "storyVi", "storyEn", threats, facts, "miniGame",
-       "conservationTrend", population, "createdAt", "updatedAt"
-     )
-     VALUES (
-       $1, $2, $3, $4, $5, $6::"RedListStatus",
-       $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15::jsonb,
-       $16, $17, NOW(), NOW()
-     )`,
-    [
-      randomUUID(),
-      doc.slug,
-      doc.nameVi,
-      doc.nameEn,
-      doc.scientificName,
-      doc.redListStatus,
-      doc.heroImage,
-      mapped.galleryImages,
-      doc.descriptionVi,
-      doc.descriptionEn,
-      doc.storyVi,
-      doc.storyEn,
-      mapped.threats,
-      mapped.facts,
-      mapped.miniGame,
-      mapped.conservationTrend,
-      mapped.population,
-    ],
-  );
+  await syncRegionAnimal(db, animalId, doc.regions);
 }
 
 export async function deleteAnimalFromPrisma(slug: string): Promise<void> {

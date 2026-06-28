@@ -32,4 +32,5 @@ export interface CmsAnimalDoc {
     type: string;
     config?: Record<string, unknown> | null;
   };
+  regions?: (number | { id: number; slug: string })[] | null;
 }

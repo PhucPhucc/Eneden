@@ -202,5 +202,15 @@ export const Animals: CollectionConfig = {
         },
       ],
     },
+    {
+      name: "regions",
+      type: "relationship",
+      relationTo: "regions",
+      hasMany: true,
+      label: "Khu vực phân bổ",
+      admin: {
+        description: "Chọn các khu vực ĐBSCL mà loài này sinh sống.",
+      },
+    },
   ],
 };

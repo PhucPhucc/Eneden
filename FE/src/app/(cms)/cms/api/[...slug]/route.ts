@@ -1,6 +1,13 @@
-import { REST_DELETE, REST_GET, REST_PATCH, REST_POST, REST_PUT, REST_OPTIONS } from '@payloadcms/next/routes';
-import config from '../../../../../cms/payload.config';
+import {
+  REST_DELETE,
+  REST_GET,
+  REST_OPTIONS,
+  REST_PATCH,
+  REST_POST,
+  REST_PUT,
+} from "@payloadcms/next/routes";
 
+import config from "@/cms/payload.config";
 
 export const GET = REST_GET(config);
 export const POST = REST_POST(config);
