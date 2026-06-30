@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@firecms/ui/dist/index.css";
+
+@source "../../node_modules/@firecms/**/*.{js,ts,jsx,tsx}";
+
+:root {
+  --color-primary: #2d6a4f;
+  --color-secondary: #95d5b2;
+}

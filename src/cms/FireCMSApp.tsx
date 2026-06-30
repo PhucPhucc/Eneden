@@ -1,0 +1,130 @@
+"use client";
+
+import {
+  AppBar,
+  CircularProgressCenter,
+  Drawer,
+  FireCMS,
+  ModeControllerProvider,
+  NavigationRoutes,
+  Scaffold,
+  SideDialogs,
+  SnackbarProvider,
+  useBuildLocalConfigurationPersistence,
+  useBuildModeController,
+  useBuildNavigationController,
+  useValidateAuthenticator,
+} from "@firecms/core";
+import {
+  FirebaseLoginView,
+  type FirebaseSignInProvider,
+  useFirebaseAuthController,
+  useFirebaseStorageSource,
+  useFirestoreDelegate,
+  useInitialiseFirebase,
+} from "@firecms/firebase";
+import { useCallback, useMemo } from "react";
+
+import {
+  CMS_ACCESS_DENIED_MESSAGE,
+  createAdminAuthenticator,
+} from "@/cms/admin-authenticator";
+import { animalsCollection } from "@/cms/collections/animals-collection";
+import { productsCollection } from "@/cms/collections/products-collection";
+import { regionsCollection } from "@/cms/collections/regions-collection";
+import { firebaseConfig } from "@/cms/firebase-config";
+
+export function FireCMSApp() {
+  const { firebaseApp, firebaseConfigLoading, configError } =
+    useInitialiseFirebase({ firebaseConfig, name: "EnedenCMS" });
+
+  const collectionsBuilder = useCallback(
+    () => [animalsCollection, regionsCollection, productsCollection],
+    [],
+  );
+
+  const modeController = useBuildModeController();
+  const firestoreDelegate = useFirestoreDelegate({
+    firebaseApp,
+    localTextSearchEnabled: false,
+  });
+  const storageSource = useFirebaseStorageSource({ firebaseApp });
+  const authController = useFirebaseAuthController({
+    firebaseApp,
+    signInOptions: ["google.com"] as FirebaseSignInProvider[],
+  });
+  const userConfigPersistence = useBuildLocalConfigurationPersistence();
+
+  const adminAuthenticator = useMemo(() => {
+    if (!firebaseApp) return undefined;
+    return createAdminAuthenticator(firebaseApp);
+  }, [firebaseApp]);
+
+  const { authLoading, canAccessMainView, notAllowedError } =
+    useValidateAuthenticator({
+      disabled: !firebaseApp,
+      authController,
+      authenticator: adminAuthenticator,
+      dataSourceDelegate: firestoreDelegate,
+      storageSource,
+    });
+
+  const navigationController = useBuildNavigationController({
+    // Relative to Router basename (/cms/admin) — do not repeat CMS_BASE_PATH here
+    basePath: "/",
+    collections: collectionsBuilder,
+    authController,
+    dataSourceDelegate: firestoreDelegate,
+  });
+
+  if (firebaseConfigLoading || !firebaseApp) {
+    return <CircularProgressCenter />;
+  }
+
+  if (configError) {
+    return <p className="p-8 text-red-600">{String(configError)}</p>;
+  }
+
+  return (
+    <SnackbarProvider>
+      <ModeControllerProvider value={modeController}>
+        <FireCMS
+          navigationController={navigationController}
+          authController={authController}
+          userConfigPersistence={userConfigPersistence}
+          dataSourceDelegate={firestoreDelegate}
+          storageSource={storageSource}
+        >
+          {({ loading }) => {
+            if (loading || authLoading) {
+              return <CircularProgressCenter />;
+            }
+
+            if (!canAccessMainView) {
+              return (
+                <FirebaseLoginView
+                  allowSkipLogin={false}
+                  signInOptions={["google.com"]}
+                  firebaseApp={firebaseApp}
+                  authController={authController}
+                  notAllowedError={
+                    notAllowedError ? CMS_ACCESS_DENIED_MESSAGE : undefined
+                  }
+                />
+              );
+            }
+
+            return (
+              <Scaffold autoOpenDrawer={false}>
+                <AppBar title="Eneden CMS" />
+                <Drawer />
+                <NavigationRoutes />
+                <SideDialogs />
+              </Scaffold>
+            );
+          }}
+        </FireCMS>
+      </ModeControllerProvider>
+    </SnackbarProvider>
+  );
+}

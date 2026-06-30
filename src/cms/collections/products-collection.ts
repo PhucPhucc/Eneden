@@ -1,0 +1,56 @@
+import { buildCollection } from "@firecms/core";
+
+export const productsCollection = buildCollection({
+  id: "products",
+  path: "products",
+  name: "Products",
+  singularName: "Product",
+  group: "Shop",
+  description: "Eco-merch catalog (Phase 2). Images: Cloudinary URLs.",
+  customId: true,
+  properties: {
+    slug: {
+      dataType: "string",
+      name: "Slug",
+      description: "Dùng cùng giá trị làm Document ID khi tạo mới",
+      validation: { required: true },
+    },
+    nameVi: {
+      dataType: "string",
+      name: "Name (VI)",
+      validation: { required: true },
+    },
+    nameEn: {
+      dataType: "string",
+      name: "Name (EN)",
+      validation: { required: true },
+    },
+    price: {
+      dataType: "number",
+      name: "Price (VND)",
+      validation: { required: true, min: 0 },
+    },
+    images: {
+      dataType: "array",
+      name: "Image URLs",
+      of: {
+        dataType: "string",
+        url: "image",
+      },
+    },
+    inStock: {
+      dataType: "boolean",
+      name: "In stock",
+    },
+    category: {
+      dataType: "string",
+      name: "Category",
+      enumValues: {
+        tote: "Tote bag",
+        keychain: "Keychain",
+        shirt: "Shirt",
+        other: "Other",
+      },
+    },
+  },
+});
