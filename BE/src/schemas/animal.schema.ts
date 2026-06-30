@@ -4,8 +4,10 @@ export const redListStatusSchema = z.enum(['EX', 'EW', 'CR', 'EN', 'VU', 'NT', '
 
 const factSchema = z
   .object({
-    vi: z.string().min(1),
-    en: z.string().min(1),
+    titleVi: z.string().min(1),
+    titleEn: z.string().min(1),
+    contentVi: z.string().min(1),
+    contentEn: z.string().min(1),
   })
   .strict();
 
@@ -44,6 +46,11 @@ export const updateAnimalSchema = createAnimalSchema.partial();
 export const getAnimalsQuerySchema = z.object({
   status: redListStatusSchema.optional(),
   regionSlug: z.string().min(1).optional(),
+});
+
+/** Query params for GET /api/animals/random */
+export const getRandomAnimalsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(20).default(6),
 });
 
 export type CreateAnimalInput = z.infer<typeof createAnimalSchema>;

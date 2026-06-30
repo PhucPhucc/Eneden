@@ -1,6 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import { prisma } from '../prisma/client.js';
-import { getAnimalsQuerySchema } from '../schemas/animal.schema.js';
+import {
+  getAnimalsQuerySchema,
+  getRandomAnimalsQuerySchema,
+} from '../schemas/animal.schema.js';
 
 const animalInclude = {
   regions: {
@@ -52,6 +55,44 @@ export async function getAnimals(
 
 interface AnimalParams {
   slug: string;
+}
+
+export async function getRandomAnimals(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = getRandomAnimalsQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid query params', details: parsed.error.flatten() });
+    }
+
+    const { limit } = parsed.data;
+    const total = await prisma.animal.count();
+    const take = Math.min(limit, total);
+
+    if (take === 0) {
+      return res.json([]);
+    }
+
+    const randomIds = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "Animal" ORDER BY RANDOM() LIMIT ${take}
+    `;
+
+    const ids = randomIds.map((row) => row.id);
+    const animals = await prisma.animal.findMany({
+      where: { id: { in: ids } },
+      include: animalInclude,
+    });
+
+    const order = new Map(ids.map((id, index) => [id, index]));
+    animals.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+
+    res.json(animals.map(formatAnimal));
+  } catch (e) {
+    next(e);
+  }
 }
 
 export async function getAnimalBySlug(

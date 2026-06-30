@@ -2,6 +2,7 @@
 
 import { Loader2Icon } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { RedListBadge } from "@/components/ui/RedListBadge";
@@ -25,31 +26,34 @@ interface RegionSheetProps {
 function AnimalThumbnail({
   animal,
   locale,
+  onNavigate,
 }: {
   animal: RegionAnimalSummary;
   locale: Locale;
+  onNavigate: (slug: string) => void;
 }) {
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+    <button
+      onClick={() => onNavigate(animal.slug)}
+      className="flex flex-col gap-2 text-left group cursor-pointer"
+    >
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted ring-1 ring-border transition-all group-hover:ring-primary group-hover:shadow-md">
         <img
           src={animal.heroImage}
-          // src="/eneden_logo_for_darkBG_withoutText.avif"
           alt={name}
-          // fill
-          className="object-cover"
+          className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
           sizes="120px"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="line-clamp-2 text-sm font-medium text-foreground">
+        <p className="line-clamp-2 text-sm font-medium text-foreground group-hover:text-primary transition-colors">
           {name}
         </p>
         <RedListBadge status={animal.redListStatus} />
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -76,6 +80,7 @@ function RegionSheetSkeleton() {
 
 export function RegionSheet({ locale }: RegionSheetProps) {
   const t = useTranslations("map.panel");
+  const router = useRouter();
   const selectedRegionSlug = useMapStore((s) => s.selectedRegionSlug);
   const clearSelection = useMapStore((s) => s.clearSelection);
 
@@ -87,6 +92,11 @@ export function RegionSheet({ locale }: RegionSheetProps) {
 
   const handleOpenChange = (open: boolean) => {
     if (!open) clearSelection();
+  };
+
+  const handleAnimalNavigate = (slug: string) => {
+    clearSelection();
+    router.push(`/${locale}/details/${slug}`);
   };
 
   const regionName =
@@ -152,6 +162,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
                       key={animal.id}
                       animal={animal}
                       locale={locale}
+                      onNavigate={handleAnimalNavigate}
                     />
                   ))}
                 </div>

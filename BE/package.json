@@ -19,6 +19,7 @@
     "db:deploy": "npm run db:generate && prisma migrate deploy --schema src/prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema src/prisma/schema.prisma",
     "db:seed": "prisma db seed",
+    "db:migrate-facts": "tsx src/prisma/migrate-facts-format.ts",
     "db:studio": "prisma studio --schema src/prisma/schema.prisma"
   },
   "dependencies": {

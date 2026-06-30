@@ -159,7 +159,7 @@ model Animal {
   storyVi           String         @db.Text
   storyEn           String         @db.Text
   threats           String[]
-  facts             Json           // [{ vi: string, en: string }]
+  facts             Json           // [{ titleVi: string, titleEn: string, contentVi: string, contentEn }]
   miniGame          Json           // { type: 'matching'|'puzzle'|'quiz'|'sort', config: {...} }
   conservationTrend String?
   population        String?

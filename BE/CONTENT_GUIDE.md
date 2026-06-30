@@ -54,9 +54,12 @@ Bấm **+ Thêm** cho từng mối đe dọa. Ví dụ:
 - `Săn bắt và buôn bán trái phép`
 
 #### Facts thú vị:
-Mỗi fact cần điền cả tiếng Việt (`vi`) và tiếng Anh (`en`):
-- VI: `Cá sấu có thể nhịn ăn lên đến 3 tháng`
-- EN: `Crocodiles can go without food for up to 3 months`
+Mỗi fact gồm tiêu đề và nội dung, điền cả tiếng Việt và tiếng Anh:
+
+| Trường | Ví dụ (VI) | Ví dụ (EN) |
+|--------|------------|------------|
+| Tiêu đề | `Thời gian nhịn ăn` | `Fasting duration` |
+| Nội dung | `Cá sấu có thể nhịn ăn lên đến 3 tháng` | `Crocodiles can go without food for up to 3 months` |
 
 #### Cấu hình Mini Game (Quiz):
 Copy đoạn JSON mẫu bên dưới vào ô **Config JSON**, rồi thay nội dung câu hỏi:
