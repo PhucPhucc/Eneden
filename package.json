@@ -31,6 +31,10 @@
     "lint": "npm run lint -w FE",
     "typecheck": "npm run typecheck -w FE"
   },
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
   "devDependencies": {
     "concurrently": "^10.0.3"
   }

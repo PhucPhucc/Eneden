@@ -1,4 +1,3 @@
-import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -17,4 +16,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPayload(withNextIntl(nextConfig));
+export default async () => {
+  const config = withNextIntl(nextConfig);
+  if (process.env.PAYLOAD_ENABLED === "true") {
+    const { withPayload } = await import("@payloadcms/next/withPayload");
+    return withPayload(config);
+  }
+  return config;
+};
