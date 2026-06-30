@@ -51,6 +51,7 @@ export default buildConfig({
     },
     // Use a separate schema so Payload tables don't conflict with main API tables
     schemaName: "cms",
+    push: true,
   }),
   sharp,
 });
