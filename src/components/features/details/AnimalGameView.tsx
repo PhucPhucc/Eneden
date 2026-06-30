@@ -1,0 +1,60 @@
+"use client";
+
+import { ArrowLeftIcon } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { GameRouter } from "@/components/games/GameRouter";
+import type { Locale } from "@/i18n/config";
+import { useAnimalBySlug } from "@/lib/queries";
+
+interface AnimalGameViewProps {
+  slug: string;
+  locale: Locale;
+}
+
+export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
+  const t = useTranslations("game");
+  const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-muted-foreground">{t("loading")}</p>
+      </div>
+    );
+  }
+
+  if (isError || !animal) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <p className="text-muted-foreground">{t("error")}</p>
+        <Link
+          href={`/${locale}/map`}
+          className="flex items-center gap-2 text-sm text-primary"
+        >
+          <ArrowLeftIcon className="size-4" />
+          {t("backToMap")}
+        </Link>
+      </div>
+    );
+  }
+
+  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
+
+  return (
+    <div className="min-h-screen bg-background py-16 px-6">
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href={`/${locale}/animal/${slug}`}
+          className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeftIcon className="size-4" />
+          {name}
+        </Link>
+        <h1 className="font-display mb-8 text-3xl font-bold">{t("title")}</h1>
+        <GameRouter animal={animal} locale={locale} />
+      </div>
+    </div>
+  );
+}
