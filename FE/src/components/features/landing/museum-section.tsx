@@ -1,10 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { RedListBadge } from "@/components/ui/RedListBadge";
+import type { Locale } from "@/i18n/config";
+import { useRandomAnimals } from "@/lib/queries";
+import type { Animal } from "@/types/animal";
 import type { RedListStatus } from "@/types/region";
 
 function TiltCard({
@@ -49,69 +52,65 @@ function TiltCard({
   );
 }
 
-interface Species {
+interface MuseumSpecies {
   id: string;
   name: string;
   scientificName: string;
   status: RedListStatus;
   statusLabel: string;
   image: string;
-  sketchfabId?: string;
-  habitat: string;
-  region: string;
-  encounter: string;
   description: string;
+  facts: { label: string; value: string }[];
 }
 
-const speciesAssets: Record<string, Pick<Species, "image" | "sketchfabId">> = {
-  "ca-heo-irrawaddy": {
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/a/ae/Irrawaddy_dolphin-Orcaella_brevirostris_by_2eight.jpg",
-  },
-  "te-te": {
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pangolin_borneo.jpg/330px-Pangolin_borneo.jpg",
-  },
-  "ca-sau-nuoc-man": {
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/330px-SaltwaterCrocodile%28%27Maximo%27%29.jpg",
-  },
-  "co-oc-dau-do": {
-    image:
-      "https://images.unsplash.com/photo-1444464666168-49d633b86797?w=800&q=80",
-  },
-  "rua-dong": {
-    image:
-      "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=800&q=80",
-  },
-  cadjutant: {
-    image:
-      "https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=800&q=80",
-  },
-};
-
-function getSpecies(speciesArray: Array<Partial<Species>>): Species[] {
-  return speciesArray.map((species) => ({
-    ...(species as Species),
-    ...speciesAssets[species.id as string],
+function mapAnimalToSpecies(
+  animal: Animal,
+  locale: Locale,
+  getStatusLabel: (status: RedListStatus) => string,
+): MuseumSpecies {
+  const facts = (animal.facts ?? []).slice(0, 3).map((fact) => ({
+    label: locale === "vi" ? fact.titleVi : fact.titleEn,
+    value: locale === "vi" ? fact.contentVi : fact.contentEn,
   }));
+
+  return {
+    id: animal.slug,
+    name: locale === "vi" ? animal.nameVi : animal.nameEn,
+    scientificName: animal.scientificName,
+    status: animal.redListStatus,
+    statusLabel: getStatusLabel(animal.redListStatus),
+    image: animal.heroImage,
+    description: locale === "vi" ? animal.descriptionVi : animal.descriptionEn,
+    facts,
+  };
 }
 
 export function MuseumSection() {
   const t = useTranslations("museum");
+  const locale = useLocale() as Locale;
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
-  const speciesList = getSpecies(t.raw("species") as Array<Partial<Species>>);
-  const [selectedId, setSelectedId] = useState(speciesList[0].id);
+  const { data: animals, isLoading, isError } = useRandomAnimals(6);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const selected =
-    speciesList.find((species) => species.id === selectedId) ?? speciesList[0];
+  const speciesList =
+    animals?.map((animal) =>
+      mapAnimalToSpecies(animal, locale, (status) =>
+        t(`redListStatus.${status}`),
+      ),
+    ) ?? [];
 
-  const factItems = [
-    { label: t("facts.habitat"), value: selected.habitat },
-    { label: t("facts.region"), value: selected.region },
-    { label: t("facts.encounter"), value: selected.encounter },
-  ];
+  const activeId =
+    selectedId && speciesList.some((species) => species.id === selectedId)
+      ? selectedId
+      : (speciesList[0]?.id ?? null);
+
+  const hasSpecies = speciesList.length > 0 && !!activeId;
+  const shouldAnimate = isInView || hasSpecies;
+  const selected = hasSpecies
+    ? (speciesList.find((species) => species.id === activeId) ?? speciesList[0])
+    : null;
+  const factItems = selected?.facts ?? [];
 
   return (
     <section
@@ -126,7 +125,7 @@ export function MuseumSection() {
       <div className="relative z-10 px-6 max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          animate={shouldAnimate ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-14"
         >
@@ -141,138 +140,163 @@ export function MuseumSection() {
           </p>
         </motion.div>
 
-        <div className="flex flex-col xl:flex-row gap-8 xl:gap-10">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-            className="w-full xl:w-[45%] grid grid-cols-2 gap-3 md:gap-4 auto-rows-fr"
-          >
-            {speciesList.map((species, index) => {
-              const isActive = species.id === selectedId;
+        {isLoading && (
+          <p className="font-body text-sm text-muted-foreground text-center">
+            {t("loading")}
+          </p>
+        )}
 
-              return (
-                <motion.div
-                  key={species.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.15 + index * 0.07,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <TiltCard
-                    onClick={() => setSelectedId(species.id)}
-                    className={`relative rounded-xl overflow-hidden text-left border transition-all duration-300 bg-card h-full ${
-                      isActive
-                        ? "border-accent/50 ring-1 ring-accent/20"
-                        : "border-border hover:border-accent/30"
-                    }`}
-                  >
-                    <div className="aspect-[4/3] w-full overflow-hidden relative">
-                      <motion.div
-                        className="w-full h-full bg-cover bg-center"
-                        style={{ backgroundImage: `url('${species.image}')` }}
-                        animate={{ scale: isActive ? 1.08 : 1 }}
-                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
-                    </div>
+        {!isLoading && (isError || !hasSpecies) && (
+          <p className="font-body text-sm text-muted-foreground text-center">
+            {t("empty")}
+          </p>
+        )}
 
-                    <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <RedListBadge status={species.status} />
-                      </div>
-                      <h3 className="font-body text-sm md:text-base font-medium text-foreground leading-tight">
-                        {species.name}
-                      </h3>
-                      <p className="font-body text-xs text-muted-foreground italic mt-0.5 truncate">
-                        {species.scientificName}
-                      </p>
-                    </div>
-
-                    {isActive && (
-                      <motion.div
-                        layoutId="speciesActiveDot"
-                        className="absolute top-3 right-3 size-2 rounded-full bg-accent"
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                  </TiltCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-
-          <AnimatePresence mode="wait">
+        {hasSpecies && selected && (
+          <div className="flex flex-col xl:flex-row gap-8 xl:gap-10">
             <motion.div
-              key={selectedId}
-              initial={{ opacity: 0, x: 30, filter: "blur(4px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: -20, filter: "blur(4px)" }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full xl:w-[55%] flex flex-col gap-5"
+              initial={{ opacity: 0, x: -30 }}
+              animate={shouldAnimate ? { opacity: 1, x: 0 } : {}}
+              transition={{
+                duration: 0.8,
+                ease: [0.22, 1, 0.36, 1],
+                delay: 0.1,
+              }}
+              className="w-full xl:w-[45%] grid grid-cols-2 gap-3 md:gap-4 auto-rows-fr"
             >
-              <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-[16/10] xl:aspect-[16/9]">
-                <motion.div
-                  key={selected.image}
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url('${selected.image}')` }}
-                  initial={{ scale: 1.05, opacity: 0.8 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
-                </motion.div>
-              </div>
+              {speciesList.map((species, index) => {
+                const isActive = species.id === activeId;
 
-              <div className="space-y-4 px-1">
-                <div>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <RedListBadge status={selected.status} />
-                    <span className="font-body text-xs text-muted-foreground">
-                      {selected.statusLabel}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-2xl md:text-3xl leading-tight tracking-tight text-foreground">
-                    {selected.name}
-                  </h3>
-                  <p className="font-body text-sm italic text-muted-foreground mt-0.5">
-                    {selected.scientificName}
-                  </p>
-                </div>
-
-                <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
-                  {selected.description}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  {factItems.map((item, index) => (
-                    <motion.div
-                      key={item.label}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.08, duration: 0.4 }}
-                      className="p-3 rounded-lg bg-card border border-border"
+                return (
+                  <motion.div
+                    key={species.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={shouldAnimate ? { opacity: 1, y: 0 } : {}}
+                    transition={{
+                      duration: 0.5,
+                      delay: 0.15 + index * 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <TiltCard
+                      onClick={() => setSelectedId(species.id)}
+                      className={`relative rounded-xl overflow-hidden text-left border transition-all duration-300 bg-card h-full ${
+                        isActive
+                          ? "border-accent/50 ring-1 ring-accent/20"
+                          : "border-border hover:border-accent/30"
+                      }`}
                     >
-                      <p className="font-body text-xs font-medium tracking-widest uppercase text-muted-foreground mb-1">
-                        {item.label}
-                      </p>
-                      <p className="font-body text-xs md:text-sm text-foreground/70 leading-snug">
-                        {item.value}
-                      </p>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
+                      <div className="aspect-[4/3] w-full overflow-hidden relative">
+                        <motion.div
+                          className="w-full h-full bg-cover bg-center"
+                          style={{
+                            backgroundImage: `url('${species.image}')`,
+                          }}
+                          animate={{ scale: isActive ? 1.08 : 1 }}
+                          transition={{
+                            duration: 0.6,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+                      </div>
+
+                      <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <RedListBadge status={species.status} />
+                        </div>
+                        <h3 className="font-body text-sm md:text-base font-medium text-foreground leading-tight">
+                          {species.name}
+                        </h3>
+                        <p className="font-body text-xs text-muted-foreground italic mt-0.5 truncate">
+                          {species.scientificName}
+                        </p>
+                      </div>
+
+                      {isActive && (
+                        <motion.div
+                          layoutId="speciesActiveDot"
+                          className="absolute top-3 right-3 size-2 rounded-full bg-accent"
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }}
+                        />
+                      )}
+                    </TiltCard>
+                  </motion.div>
+                );
+              })}
             </motion.div>
-          </AnimatePresence>
-        </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeId}
+                initial={{ opacity: 0, x: 30, filter: "blur(4px)" }}
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, x: -20, filter: "blur(4px)" }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full xl:w-[55%] flex flex-col gap-5"
+              >
+                <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-[16/10] xl:aspect-[16/9]">
+                  <motion.div
+                    key={selected.image}
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url('${selected.image}')` }}
+                    initial={{ scale: 1.05, opacity: 0.8 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                  </motion.div>
+                </div>
+
+                <div className="space-y-4 px-1">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <RedListBadge status={selected.status} />
+                      <span className="font-body text-xs text-muted-foreground">
+                        {selected.statusLabel}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-2xl md:text-3xl leading-tight tracking-tight text-foreground">
+                      {selected.name}
+                    </h3>
+                    <p className="font-body text-sm italic text-muted-foreground mt-0.5">
+                      {selected.scientificName}
+                    </p>
+                  </div>
+
+                  <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
+                    {selected.description}
+                  </p>
+
+                  {factItems.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                      {factItems.map((item, index) => (
+                        <motion.div
+                          key={`${selected.id}-fact-${index}`}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.08, duration: 0.4 }}
+                          className="p-3 rounded-lg bg-card border border-border"
+                        >
+                          <p className="font-body text-xs font-medium tracking-widest uppercase text-muted-foreground mb-1">
+                            {item.label}
+                          </p>
+                          <p className="font-body text-xs md:text-sm text-foreground/70 leading-snug">
+                            {item.value}
+                          </p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     </section>
   );

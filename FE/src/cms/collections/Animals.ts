@@ -1,7 +1,11 @@
 import type { CollectionConfig } from "payload";
 
 import { createSyncHooks } from "../hooks/sync-hooks";
-import { deleteAnimalFromPrisma, syncAnimalToPrisma } from "../sync/animal";
+import {
+  deleteAnimalFromPrisma,
+  normalizeFacts,
+  syncAnimalToPrisma,
+} from "../sync/animal";
 import type { CmsAnimalDoc } from "../sync/types";
 
 const animalSyncHooks = createSyncHooks<CmsAnimalDoc>({
@@ -33,6 +37,15 @@ export const Animals: CollectionConfig = {
   },
   access: { read: () => true },
   hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (!data?.facts) return data;
+        return {
+          ...data,
+          facts: normalizeFacts(data.facts as Parameters<typeof normalizeFacts>[0]),
+        };
+      },
+    ],
     afterChange: [animalSyncHooks.afterChange],
     afterDelete: [animalSyncHooks.afterDelete],
   },
@@ -164,15 +177,45 @@ export const Animals: CollectionConfig = {
       label: "Sự kiện thú vị (Facts)",
       fields: [
         {
-          type: "row",
-          fields: [
+          type: "tabs",
+          tabs: [
             {
-              name: "vi",
-              type: "text",
-              label: "Nội dung (VI)",
-              required: true,
+              label: "🇻🇳 Tiếng Việt",
+              fields: [
+                {
+                  name: "titleVi",
+                  type: "text",
+                  label: "Tiêu đề (VI)",
+                  required: true,
+                  admin: {
+                    description: "Ví dụ: Thời gian nhịn ăn, Môi trường sống",
+                  },
+                },
+                {
+                  name: "contentVi",
+                  type: "textarea",
+                  label: "Nội dung (VI)",
+                  required: true,
+                },
+              ],
             },
-            { name: "en", type: "text", label: "Content (EN)", required: true },
+            {
+              label: "🇬🇧 English",
+              fields: [
+                {
+                  name: "titleEn",
+                  type: "text",
+                  label: "Title (EN)",
+                  required: true,
+                },
+                {
+                  name: "contentEn",
+                  type: "textarea",
+                  label: "Content (EN)",
+                  required: true,
+                },
+              ],
+            },
           ],
         },
       ],

@@ -5,10 +5,34 @@ import type pg from "pg";
 import { getDb } from "./db";
 import type { CmsAnimalDoc } from "./types";
 
+type LegacyFact = { vi: string; en: string };
+type FactRecord = NonNullable<CmsAnimalDoc["facts"]>[number];
+
+function isLegacyFact(fact: FactRecord | LegacyFact): fact is LegacyFact {
+  return "vi" in fact && "en" in fact && !("titleVi" in fact);
+}
+
+export function normalizeFacts(
+  facts: (FactRecord | LegacyFact)[] | null | undefined,
+): FactRecord[] {
+  return (facts ?? []).map((fact) => {
+    if (isLegacyFact(fact)) {
+      return {
+        titleVi: "Sự thật thú vị",
+        titleEn: "Fun fact",
+        contentVi: fact.vi,
+        contentEn: fact.en,
+      };
+    }
+
+    return fact;
+  });
+}
+
 function mapAnimalFields(doc: CmsAnimalDoc) {
   const galleryImages = (doc.galleryImages ?? []).map((item) => item.url);
   const threats = (doc.threats ?? []).map((item) => item.threat);
-  const facts = doc.facts ?? [];
+  const facts = normalizeFacts(doc.facts);
   const miniGame = {
     type: doc.miniGame?.type ?? null,
     config: doc.miniGame?.config ?? {},

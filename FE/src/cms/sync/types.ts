@@ -27,7 +27,14 @@ export interface CmsAnimalDoc {
   conservationTrend?: string | null;
   population?: string | null;
   threats?: { threat: string }[] | null;
-  facts?: { vi: string; en: string }[] | null;
+  facts?:
+    | {
+        titleVi: string;
+        titleEn: string;
+        contentVi: string;
+        contentEn: string;
+      }[]
+    | null;
   miniGame?: {
     type?: string | null;
     config?: Record<string, unknown> | null;

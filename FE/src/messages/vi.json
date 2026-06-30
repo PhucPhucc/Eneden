@@ -83,78 +83,19 @@
     "comingSoon": "MÔ HÌNH 3D SẮP RA MẮT",
     "modelTitle": "Mô hình 3D",
     "facts": {
-      "habitat": "Sinh cảnh",
-      "region": "Khu vực",
-      "encounter": "Hiếm gặp vì"
+      "factLabel": "Sự thật {index}"
     },
-    "species": [
-      {
-        "id": "ca-heo-irrawaddy",
-        "name": "Cá heo Irrawaddy",
-        "scientificName": "Orcaella brevirostris",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Sông, cửa sông và vùng nước lợ",
-        "region": "An Giang, Kiên Giang",
-        "encounter": "Chỉ còn vài chục cá thể, thường ẩn mình dưới nước",
-        "description": "Cá heo nước ngọt hiếm, biểu tượng của sông Mekong. Chúng hiếm khi ló dạng trước mắt người dân nhưng vẫn sinh sống ở các đoạn sông được bảo vệ."
-      },
-      {
-        "id": "te-te",
-        "name": "Tê tê Java",
-        "scientificName": "Manis javanica",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Rừng thấp, đất ngập nước",
-        "region": "U Minh, rừng ngập mặn Nam Bộ",
-        "encounter": "Sống về đêm, dễ bị săn bắt trái phép",
-        "description": "Loài tê tê bản địa Nam Bộ, bị đe dọa nghiêm trọng bởi buôn bán trái phép. Gặp chúng ngoài tự nhiên là điều vô cùng hiếm hoi."
-      },
-      {
-        "id": "ca-sau-nuoc-man",
-        "name": "Cá sấu nước mặn",
-        "scientificName": "Crocodylus porosus",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Rừng ngập mặn, cửa sông",
-        "region": "Cà Mau, Bạc Liêu",
-        "encounter": "Quần thể nhỏ, tránh xa khu dân cư",
-        "description": "Cá sấu lớn nhất thế giới, từng phân bố rộng ở ĐBSCL. Ngày nay chỉ còn ở một số vùng rừng ngập mặn được bảo vệ nghiêm ngặt."
-      },
-      {
-        "id": "co-oc-dau-do",
-        "name": "Cò óc đầu đỏ",
-        "scientificName": "Anhinga melanogaster",
-        "status": "EN",
-        "statusLabel": "Nguy cấp",
-        "habitat": "Đầm lầy, hồ nước ngọt",
-        "region": "Tràm Chim, U Minh",
-        "encounter": "Kiếm ăn dưới nước, khó quan sát từ xa",
-        "description": "Chim nước hiếm, thường trú ở vùng đất ngập nước. Chúng là minh chứng cho sự phong phú của hệ sinh thái chim ĐBSCL."
-      },
-      {
-        "id": "rua-dong",
-        "name": "Rùa Ba Gừ",
-        "scientificName": "Batagur borneoensis",
-        "status": "CR",
-        "statusLabel": "Cực kỳ nguy cấp",
-        "habitat": "Sông, kênh rạch có bãi cát",
-        "region": "Sông Mekong, Đồng Tháp",
-        "encounter": "Chỉ lên bờ đẻ trứng, rất khó gặp",
-        "description": "Một trong những loài rùa nước ngọt lớn nhất Đông Nam Á. Quần thể trên sông Mekong đang ở mức báo động."
-      },
-      {
-        "id": "cadjutant",
-        "name": "Cò lớn",
-        "scientificName": "Leptoptilos javanicus",
-        "status": "EN",
-        "statusLabel": "Nguy cấp",
-        "habitat": "Đồng bằng ngập nước, vườn chim",
-        "region": "Tràm Chim, Vườn chim Bạc Liêu",
-        "encounter": "Số lượng ít, tập trung ở khu bảo tồn",
-        "description": "Loài cò lớn hiếm, dễ nhận diện với bộ lông hói trên đầu. Chúng phụ thuộc vào các vùng đất ngập nước còn nguyên vẹn."
-      }
-    ]
+    "redListStatus": {
+      "EX": "Tuyệt chủng",
+      "EW": "Tuyệt chủng ngoài tự nhiên",
+      "CR": "Cực kỳ nguy cấp",
+      "EN": "Nguy cấp",
+      "VU": "Dễ bị tổn thương",
+      "NT": "Sắp bị đe dọa",
+      "LC": "Ít lo ngại"
+    },
+    "loading": "Đang tải thư viện loài...",
+    "empty": "Chưa có dữ liệu loài động vật."
   },
   "cta": {
     "heading": "Sẵn sàng khám phá?",
@@ -169,6 +110,41 @@
     "details": "Chi tiết",
     "map": "Bản đồ"
   },
+  "details": {
+    "meta": {
+      "title": "Chi tiết loài",
+      "description": "Tìm hiểu về loài động vật bản địa Đồng bằng sông Cửu Long."
+    },
+    "backToMap": "Quay lại bản đồ",
+    "scientificName": "Danh pháp khoa học",
+    "conservationStatus": "Tình trạng bảo tồn",
+    "population": "Quần thể",
+    "conservationTrend": "Xu hướng",
+    "trend": {
+      "increasing": "Đang tăng",
+      "decreasing": "Đang giảm",
+      "stable": "Ổn định",
+      "unknown": "Chưa rõ"
+    },
+    "story": "Câu chuyện về loài",
+    "facts": "Sự thật thú vị",
+    "factLabel": "Sự thật #{index}",
+    "threats": "Mối đe dọa",
+    "gallery": "Thư viện ảnh",
+    "regions": "Phân bố khu vực",
+    "notFound": "Không tìm thấy loài này.",
+    "loading": "Đang tải thông tin loài...",
+    "error": "Không thể tải dữ liệu. Vui lòng thử lại.",
+    "redListStatus": {
+      "EX": "Tuyệt chủng",
+      "EW": "Tuyệt chủng ngoài tự nhiên",
+      "CR": "Cực kỳ nguy cấp",
+      "EN": "Nguy cấp",
+      "VU": "Dễ bị tổn thương",
+      "NT": "Sắp bị đe dọa",
+      "LC": "Ít lo ngại"
+    }
+  },
   "map": {
     "title": "Bản đồ Đồng bằng sông Cửu Long",
     "description": "Khám phá các tỉnh Đồng bằng sông Cửu Long và đa dạng sinh học bản địa.",
@@ -181,6 +157,9 @@
       "errorDescription": "Vui lòng thử lại sau.",
       "speciesCount": "{count, plural, =0 {Chưa có loài nào} other {# loài quý hiếm}}",
       "noAnimals": "Chưa có loài nào được ghi nhận tại khu vực này."
+    },
+    "button": {
+      "backToHome": "Quay lại trang chủ"
     }
   },
   "about": {
@@ -273,7 +252,7 @@
           "name": "Trương Duy Phúc",
           "role": "CPO",
           "url": "/member/4.png",
-          "bio": "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ"
+          "bio": "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm tiện đại học FPT Cần Thơ"
         },
         {
           "name": "Võ Thụy Quỳnh Anh",
