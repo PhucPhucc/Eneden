@@ -1,165 +1,134 @@
-# Eneden —  Wildlife Website
+# Eneden — Wildlife Website
 
-Website song ngữ (Việt/Anh) giáo dục về các loài động vật Sách Đỏ ở Đồng bằng sông Cửu Long.  
-Stack: **Next.js 16 · Express · PostgreSQL · Prisma · Cloudinary**
+Website song ngữ (Việt/Anh) giáo dục về động vật bản địa Đồng bằng sông Cửu Long.
 
-> **Đọc [`AGENTS.md`](./AGENTS.md) trước khi code** — đó là nguồn sự thật duy nhất về architecture, stack, và quy tắc code.
+**Stack:** Next.js 16 · React 19 · Tailwind v4 · Firebase (Firestore, Auth, Storage) · FireCMS v3 · Gemini AI
 
----
-
-## Yêu cầu cài đặt
-
-| Công cụ | Phiên bản tối thiểu | Link |
-|---|---|---|
-| Node.js | 22+ | https://nodejs.org |
-| Docker Desktop | bất kỳ | https://www.docker.com/products/docker-desktop |
-| Git | bất kỳ | https://git-scm.com |
+> Đọc [`AGENTS.md`](./AGENTS.md) trước khi code — nguồn sự thật duy nhất về architecture và quy tắc.
 
 ---
 
-## Lần đầu setup (copy-paste toàn bộ)
+## Yêu cầu
+
+| Công cụ | Phiên bản |
+|---------|-----------|
+| Node.js | 22+ |
+| npm | 10+ |
+| Firebase CLI | (tuỳ chọn, để deploy rules) |
+
+---
+
+## Lần đầu setup
 
 ```bash
-# 1. Clone và cài dependencies
-git clone git@github.com:PhucPhucc/Eneden.git && cd Eneden
+git clone <repo-url> && cd Eneden
 npm install
 
-# 2. Tạo file env
-cp BE/.env.example BE/.env        # rồi sửa JWT_SECRET
-cp FE/.env.example FE/.env.local
+cp .env.local.example .env.local
+# Điền Firebase config + AI_MODEL_API_KEY (xem .env.local.example)
 
-# 3. Bật DB 
-docker compose up -d # chạy docker compose kéo progreSQL về máy. -d để chạy ngầm 
-docker compose down -v # tắt database và xoá data, nếu không muốn xoá data thì bỏ -d
-
-# 4 migrate + seed 
-# trong /BE để tạo DB, 1 lần 
-cd /BE
-npx prisma migrate dev --name init
-npx prisma generate
-npx prisma db seed
-
-# 4. Chạy cả FE lẫn BE
-cd .. # về lại root, chạy cả BE và FE cùng lúc. 
 npm run dev
 ```
 
-Sau lần đầu, mỗi ngày chỉ cần:
+Mở http://localhost:3000 — mặc định redirect sang `/vi`.
+
+**Không có Firebase env?** App vẫn chạy với dữ liệu mẫu trong `src/data/seed-data.ts`.
+
+**Seed lên Firestore** (cần `FIREBASE_SERVICE_ACCOUNT_JSON`):
 
 ```bash
-docker compose up -d  # nếu Docker chưa chạy
-npm run dev
+npm run seed:firestore
 ```
 
 ---
 
-## Tất cả scripts (chạy từ root)
-
-### 🚀 Dev
+## Scripts
 
 | Lệnh | Mô tả |
-|---|---|
-| `npm run dev` | Chạy cả FE + BE song song |
-| `npm run dev:fe` | Chỉ Frontend → http://localhost:3000 |
-| `npm run dev:be` | Chỉ Backend → http://localhost:3001 |
-
-### 🐳 Docker
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm run docker:up` | Bật PostgreSQL + Adminer (chạy nền) |
-| `npm run docker:down` | Tắt containers (giữ data) |
-| `npm run docker:reset` | Tắt + xoá data + bật lại |
-| `npm run docker:logs` | Xem log PostgreSQL |
-
-
-### 🏗️ Build & Lint
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm run build` | Build cả FE + BE |
-| `npm run build:fe` | Build Frontend |
-| `npm run build:be` | Build Backend |
-| `npm run lint` | ESLint Frontend |
-| `npm run typecheck` | TypeScript check Frontend |
-
-## Docker containers
-
-Lệnh `npm run docker:up` bật 2 container:
-
-| Container | Mục đích | Địa chỉ |
-|---|---|---|
-| `eneden-db` | PostgreSQL 16 | `localhost:5432` |
-| `eneden-adminer` | GUI quản lý DB | http://localhost:8080 |
-
-**Đăng nhập Adminer** (xem/sửa DB trên browser):
-
-| Trường | Giá trị |
-|---|---|
-| System | PostgreSQL |
-| Server | `db` |
-| Username | `eneden` |
-| Password | `eneden` |
-| Database | `eneden_db` |
+|------|--------|
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Chạy bản build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm run format` | Prettier format |
+| `npm run format:check` | Kiểm tra format Prettier |
+| `npm run seed:firestore` | Push seed data lên Firestore |
+| `npm run firebase:deploy:rules` | Deploy Firestore + Storage rules |
 
 ---
 
-## Cấu hình môi trường
+## Cấu trúc dự án
 
-### Backend — `BE/.env`
-
-```env
-DATABASE_URL=postgresql://eneden:eneden@localhost:5432/eneden_db
-JWT_SECRET=change-this-to-a-random-string
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-PORT=3001
-FRONTEND_URL=http://localhost:3000
+```text
+Eneden/
+├── src/
+│   ├── app/
+│   │   ├── [locale]/           # Trang public (vi, en)
+│   │   │   ├── page.tsx        # Landing scrollytelling
+│   │   │   ├── map/
+│   │   │   ├── animal/[slug]/  # Chi tiết + /game
+│   │   │   ├── quiz-personality/
+│   │   │   ├── about-us/
+│   │   │   └── details/[slug]/ # Redirect legacy → /animal/[slug]
+│   │   ├── (cms)/cms/admin/    # FireCMS v3
+│   │   └── api/chat/           # AI Chatbot streaming
+│   ├── components/
+│   │   ├── features/           # landing, map, details, quiz, about
+│   │   ├── animal/             # ModelViewer3D, SponsorshipModal
+│   │   ├── games/              # GameRouter, QuizGame
+│   │   ├── chat/               # AiChatbot
+│   │   └── ui/
+│   ├── cms/                    # FireCMS collections config
+│   ├── data/seed-data.ts       # Fallback + seed script source
+│   ├── lib/                    # firebase, firestore, queries, ai
+│   ├── messages/               # i18n (vi, en)
+│   ├── store/                  # zustand (mapStore, userStore)
+│   └── types/
+├── public/
+├── scripts/
+│   └── seed-firestore.ts
+├── firebase.json
+├── firestore.rules
+├── storage.rules
+├── firestore.indexes.json
+├── .env.local.example
+├── package.json
+├── AGENTS.md
+└── BACKLOG.md
 ```
 
-### Frontend — `FE/.env.local`
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
-```
-
-> File `.env.example` đã có sẵn trong cả 2 workspace, chỉ cần `cp` và sửa.
+> **Lưu ý:** Nếu còn thư mục `FE/` hoặc `BE/` — đó là bản sao cũ trước khi flatten repo. Chỉ làm việc với `src/` ở root.
 
 ---
 
-## Cấu trúc repo
+## Routes chính
 
-```
-/
-├── FE/                  # Next.js 14 App Router + TypeScript
-├── BE/                  # Express + Prisma + PostgreSQL
-├── docker-compose.yml   # PostgreSQL + Adminer
-├── package.json         # npm workspaces root + tất cả scripts
-├── AGENTS.md            # Spec đầy đủ cho AI agent và dev
-└── README.md
-```
+| URL | Mô tả |
+|-----|--------|
+| `/vi` | Trang chủ |
+| `/vi/map` | Bản đồ ĐBSCL tương tác |
+| `/vi/animal/:slug` | Chi tiết loài + 3D + Sponsorship |
+| `/vi/animal/:slug/game` | Mini game quiz |
+| `/vi/quiz-personality` | Viral quiz tính cách |
+| `/vi/about-us` | Giới thiệu dự án |
+| `/cms/admin` | FireCMS (content team) |
+
+Locale: `vi` (mặc định), `en`. `/details/:slug` redirect sang `/animal/:slug`.
 
 ---
 
-## Gặp lỗi?
+## Firebase & CMS
 
-**`Cannot connect to database`** — kiểm tra Docker đang chạy:
-```bash
-docker compose ps
-# eneden-db phải ở trạng thái "healthy"
-```
+- Config CLI: `firebase.json`, `firestore.rules`, `storage.rules` ở **root repo**
+- Client SDK: `src/lib/firebase.ts`
+- CMS: FireCMS tại `/cms/admin` — collections `animals`, `regions`, `products`
+- Deploy rules: `npm run firebase:deploy:rules` (cần `firebase login` trước)
 
-**`Port 5432 already in use`** — máy đang chạy Postgres native:
-```bash
-sudo lsof -i :5432
-# tắt service đó, hoặc đổi port trong docker-compose.yml thành 5433
-# và cập nhật DATABASE_URL trong BE/.env
-```
+---
 
-**`Module not found` khi chạy BE** — `BE/src/` chưa đầy đủ. Xem hướng dẫn trong `AGENTS.md`.
+## Deploy
 
-**Reset DB sạch:**
-```bash
-npm run db:reset
-```
+- **Frontend:** Vercel (root = Next.js app)
+- **Database / Auth / Storage:** Firebase
+- **CMS:** FireCMS embedded trong Next.js hoặc Firebase Hosting

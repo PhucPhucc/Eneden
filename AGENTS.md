@@ -16,202 +16,217 @@ Website song ngữ (Việt/Anh) giáo dục về 10–20 loài động vật b�
 
 ``` text
 Next.js 16 (App Router) + TypeScript strict
-Tailwind CSS — không viết CSS tay
-Framer Motion — mọi animation
-11 (vi / en)
-react-simple-maps — bản đồ SVG TopoJSON
-@tanstack/react-query — mọi API call, không dùng useEffect+fetch trực tiếp
-zustand — global state (map selection, game state)
+Tailwind CSS v4 — không viết CSS tay
+Framer Motion — mọi animation & scrollytelling
+i18n (vi / en) — hỗ trợ đa ngôn ngữ
+react-simple-maps — bản đồ SVG TopoJSON ĐBSCL
+@tanstack/react-query — quản lý state và cache truy vấn dữ liệu
+zustand — global state (map selection, game state, user stamps)
 lucide-react — icons
+Vercel AI SDK (@ai-sdk/react) — tích hợp AI Chatbot trực tiếp trên web
+@google/model-viewer hoặc Spline — nhúng mô hình 3D chọn lọc (Lightweight 3D)
+html-to-image / html2canvas — xuất ảnh chia sẻ viral cho Quiz & Chứng nhận bảo tồn
 ```
 
-### Backend
+### Backend & Serverless Architecture
 
 ``` text
-Express + TypeScript (ts-node / tsx watch)
-Prisma ORM
-PostgreSQL
-Cloudinary — media (ảnh, video)
-Payload CMS — admin panel cho content team
-jsonwebtoken + express-jwt — auth admin
-zod — validate request body/query
-multer — nhận file upload trước khi đẩy lên Cloudinary
-cors + helmet — security middleware
+Firebase Firestore — NoSQL Database (lưu catalog động vật, khu vực, huy hiệu user, shop, affiliate)
+Firebase Auth — Google Login 1 chạm (cho hệ thống tem/badge/sponsorship) & Admin auth
+Cloudinary — lưu & CDN media (ảnh hero/gallery, âm thanh soundscape, file 3D GLTF/GLB)
+FireCMS v3 — CMS native cho Firestore dành cho content team quản lý nội dung song ngữ
+Gemini 2.5 Flash / OpenAI API — LLM xử lý AI Chatbot sinh thái (đưa Eneden data vào System Prompt)
+VietQR / PayOS API — tạo mã QR chuyển khoản ủng hộ từ 5.000đ & thanh toán Shop tự động
 ```
+
+> **Không dùng Firebase Storage** — Firestore chỉ lưu URL string trỏ tới Cloudinary. Content team upload trên Cloudinary dashboard (hoặc API upload sau), rồi dán URL vào FireCMS.
 
 ### Deploy
 
 ``` text
 Frontend → Vercel
-Backend + DB → Railway
-Media → Cloudinary 
+Database / Auth → Firebase (Firestore + Auth)
+CMS → FireCMS embedded trong Next.js (`/cms/admin`)
+Media → Cloudinary CDN
 ```
+
+Firebase CLI config ở **root repo** (`firebase.json`, `firestore.rules`). Deploy Firestore rules: `firebase deploy --only firestore:rules` (không deploy Storage).
 
 ### Env vars
 
 ``` env
-# frontend .env.local
-NEXT_PUBLIC_API_URL=http://localhost:3001
+# .env.local (root)
 
-# backend .env
-DATABASE_URL=
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-JWT_SECRET=
+# Firebase client (public) — lấy từ Project settings → Your apps → Web app
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=   # vẫn có trong Firebase web config; app không upload lên Storage
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+
+# Cloudinary (media CDN)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=     # public — dùng cho URL transform nếu cần
+CLOUDINARY_API_KEY=                    # server-only — upload API (Phase 2)
+CLOUDINARY_API_SECRET=                 # server-only — never commit
+
+# AI Chatbot (server-side only)
+AI_MODEL_API_KEY=
+
+# Firebase Admin — seed script only (never commit)
+FIREBASE_SERVICE_ACCOUNT_JSON=
 ```
+
+### Media workflow (Cloudinary)
+
+``` text
+1. Upload file lên Cloudinary (dashboard hoặc Media Library)
+   — Ảnh: folder eneden/animals/{slug}/, eneden/regions/{slug}/
+   — 3D/audio: resource type "raw" ( .glb, .mp3 )
+2. Copy secure/public URL (https://res.cloudinary.com/{cloud_name}/...)
+3. Dán URL vào field tương ứng trong FireCMS (heroImage, model3dUrl, galleryImages, …)
+4. Firestore lưu URL; frontend đọc URL — không qua Firebase Storage
+```
+
+Static assets cố định (logo, member photos) → `public/` trên Vercel, không cần Cloudinary.
 
 ---
 
 ## File/folder structure
 
 ``` text
-# FRONTEND
-app/
-  [locale]/
-    page.tsx                        ← Landing scrollytelling
-    map/page.tsx                    ← Bản đồ tương tác
-    area/[regionId]/page.tsx        ← Danh sách loài theo khu vực
-    animal/[slug]/page.tsx          ← Chi tiết loài
-    animal/[slug]/game/page.tsx     ← Mini game của loài
+# REPO ROOT — single Next.js app (source trong src/, không dùng FE/ hay BE/)
+Eneden/
+├── src/
+│   ├── app/
+│   │   ├── [locale]/                 # Trang public (vi, en)
+│   │   │   ├── page.tsx              # Landing scrollytelling
+│   │   │   ├── map/page.tsx          # Bản đồ ĐBSCL
+│   │   │   ├── animal/[slug]/        # Chi tiết loài + Sponsorship + 3D
+│   │   │   │   └── game/page.tsx     # Mini game quiz
+│   │   │   ├── quiz-personality/     # Viral quiz tính cách
+│   │   │   ├── about-us/
+│   │   │   └── details/[slug]/       # Legacy redirect → /animal/[slug]
+│   │   ├── (cms)/cms/admin/          # FireCMS v3
+│   │   └── api/chat/route.ts         # AI Chatbot streaming (Edge)
+│   ├── components/
+│   │   ├── features/
+│   │   │   ├── landing/              # hero, scroll-story, nav, footer…
+│   │   │   ├── map/                  # VietnamMap, RegionSheet, MapView
+│   │   │   ├── details/              # AnimalDetailView, AnimalGameView
+│   │   │   ├── quiz/                 # PersonalityQuizContent
+│   │   │   └── about/
+│   │   ├── animal/                   # ModelViewer3D, SponsorshipModal
+│   │   ├── games/                    # GameRouter, QuizGame
+│   │   ├── chat/                     # AiChatbot
+│   │   ├── providers/                # query-provider
+│   │   └── ui/                       # button, sheet, RedListBadge…
+│   ├── cms/                          # FireCMSApp + collections
+│   ├── data/                         # seed-data, map geo, provinces
+│   ├── i18n/                         # config, request
+│   ├── lib/                          # firebase, firestore, queries, ai
+│   ├── messages/                     # vi.json, en.json
+│   ├── store/                        # mapStore, userStore
+│   └── types/                        # animal, region, shop, user
+├── public/
+├── scripts/seed-firestore.ts
+├── firebase.json
+├── firestore.rules
+├── firestore.indexes.json
+├── .env.local.example
+├── package.json
+├── AGENTS.md
+├── BACKLOG.md
+└── README.md
 
-components/
-  landing/
-    HeroScene.tsx                   ← Full-screen hero video/image + text overlay
-    ScrollSection.tsx               ← Wrapper cho mỗi act trong scrollytelling
-    CounterStat.tsx                 ← Số liệu thống kê có counter animation
-  map/
-    VietnamMap.tsx                  ← react-simple-maps SVG, highlight ĐBSCL
-    RegionPanel.tsx                 ← Side panel khi click khu vực
-    LeaderLine.tsx                  ← SVG line nối region → info box
-  animal/
-    AnimalCard.tsx                  ← Card dùng ở listing (ảnh, tên, badge)
-    AnimalHero.tsx                  ← Hero section trang detail
-    FactGrid.tsx                    ← Grid fact cards có scroll animation
-    ThreatList.tsx                  ← List mối đe dọa có icon
-  games/
-    GameRouter.tsx                  ← Đọc miniGame.type từ API → render đúng game
-    MatchingGame.tsx
-    PuzzleGame.tsx
-    QuizGame.tsx
-    SortGame.tsx
-  ui/
-    RedListBadge.tsx                ← Badge CR / EN / VU / NT với màu chuẩn
-    LocaleSwitcher.tsx
-
-lib/
-  api.ts                            ← fetch wrapper, base URL từ env
-  queries.ts                        ← tất cả TanStack Query query/mutation functions
-
-store/
-  mapStore.ts                       ← zustand: selectedRegionId
-
-types/
-  animal.ts
-  region.ts
-
-messages/
-  vi.json                           ← UI strings only (button, nav, error, game instruction)
-  en.json
-
-# BACKEND
-src/
-  routes/
-    animals.routes.ts               ← GET /api/animals, GET /api/animals/:slug
-    regions.routes.ts               ← GET /api/regions, GET /api/regions/:slug
-    admin.routes.ts                 ← CRUD animals/regions, yêu cầu JWT middleware
-    upload.routes.ts                ← POST /api/admin/upload → Cloudinary → trả URL
-  controllers/
-    animals.controller.ts           ← logic xử lý request animals
-    regions.controller.ts           ← logic xử lý request regions
-    upload.controller.ts            ← nhận multer file → cloudinary.uploader.upload
-  middleware/
-    auth.middleware.ts              ← verify JWT, gắn req.user
-    validate.middleware.ts          ← zod schema validation factory
-    errorHandler.middleware.ts      ← global error handler
-  schemas/
-    animal.schema.ts                ← zod schemas cho create/update animal
-    region.schema.ts
-  prisma/
-    client.ts                       ← export prisma singleton
-    schema.prisma
-    seed.ts                         ← seed 2-3 loài mẫu để dev
-  app.ts                            ← khởi tạo express, gắn middleware, mount routes
-  server.ts                         ← listen port, import app.ts
+# Chưa có (Giai đoạn 2)
+src/app/[locale]/passport/
+src/app/[locale]/shop/
+src/components/shop/
+src/components/features/map/EcoTourPin.tsx   # planned
 ```
 
 ---
 
-## Database schema (Prisma)
+## Database schema (Firebase Firestore NoSQL structure)
 
-```prisma
-model Animal {
-  id                String         @id @default(cuid())
-  slug              String         @unique
-  nameVi            String
-  nameEn            String
-  scientificName    String
-  redListStatus     RedListStatus
-  heroImage         String
-  galleryImages     String[]
-  descriptionVi     String         @db.Text
-  descriptionEn     String         @db.Text
-  storyVi           String         @db.Text
-  storyEn           String         @db.Text
-  threats           String[]
-  facts             Json           // [{ titleVi: string, titleEn: string, contentVi: string, contentEn }]
-  miniGame          Json           // { type: 'matching'|'puzzle'|'quiz'|'sort', config: {...} }
-  conservationTrend String?
-  population        String?
-  regions           RegionAnimal[]
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+Do sử dụng NoSQL Firestore, dữ liệu được thiết kế theo hướng **Document/Collection Read-heavy**:
+
+```json
+// Collection: animals/{slug}
+{
+  "slug": "seu-dau-do",
+  "nameVi": "Sếu Đầu Đỏ",
+  "nameEn": "Sarus Crane",
+  "scientificName": "Antigone antigone",
+  "redListStatus": "CR",
+  "heroImage": "https://res.cloudinary.com/{cloud}/image/upload/v1/eneden/animals/seu-dau-do/hero.jpg",
+  "model3dUrl": "https://res.cloudinary.com/{cloud}/raw/upload/v1/eneden/animals/seu-dau-do/model.glb", // Optional — resource type raw
+  "soundscapeUrl": "https://res.cloudinary.com/{cloud}/video/upload/v1/eneden/animals/seu-dau-do/call.mp3",
+  "galleryImages": ["url1", "url2"],
+  "descriptionVi": "...",
+  "descriptionEn": "...",
+  "storyVi": "...",
+  "storyEn": "...",
+  "threats": ["Mất vùng đất ngập nước", "Thuốc trừ sâu"],
+  "facts": [{ "titleVi": "Cao tới 1.8m", "titleEn": "Up to 1.8m tall", "contentVi": "thông tin chi tiết", "contentEn": "Content..."}],
+  "miniGame": { "type": "quiz", "config": { ... } },
+  "regionSlugs": ["dong-thap", "kieng-giang"],
+  "greenEnergyScore": 1250 // Tích lũy từ lượt share của cộng đồng
 }
 
-model Region {
-  id            String         @id @default(cuid())
-  slug          String         @unique
-  nameVi        String
-  nameEn        String
-  province      String
-  lat           Float
-  lng           Float
-  heroImage     String
-  descriptionVi String         @db.Text
-  descriptionEn String         @db.Text
-  animals       RegionAnimal[]
+// Collection: regions/{slug}
+{
+  "slug": "dong-thap",
+  "nameVi": "Đồng Tháp",
+  "nameEn": "Dong Thap",
+  "province": "Đồng Tháp",
+  "lat": 10.45,
+  "lng": 105.63,
+  "heroImage": "url...",
+  "descriptionVi": "...",
+  "descriptionEn": "...",
+  "animalSlugs": ["seu-dau-do", "lu-ot"],
+  "ecoTours": [
+    {
+      "name": "Tour Trải Nghiệm Vườn Quốc Gia Tràm Chim",
+      "partner": "Tram Chim Eco Tour",
+      "affiliateUrl": "https://booking.com/...",
+      "discountInfo": "Giảm 10% khi có Eneden Passport"
+    }
+  ]
 }
 
-model RegionAnimal {
-  animalId  String
-  regionId  String
-  animal    Animal  @relation(fields: [animalId], references: [id])
-  region    Region  @relation(fields: [regionId], references: [id])
-  @@id([animalId, regionId])
+// Collection: users/{uid}
+{
+  "uid": "user_123",
+  "email": "user@gmail.com",
+  "displayName": "Nhà Bảo Tồn Trẻ",
+  "stamps": ["quiz_seu_dau_do", "game_lu_ot", "tarot_done"],
+  "discountCodes": ["ECOHERO-15-XYZ"], // Nhận được khi đủ 5 stamps
+  "createdAt": "TIMESTAMP"
 }
 
-enum RedListStatus { EX EW CR EN VU NT LC }
-```
+// Collection: sponsorships/{id}
+{
+  "userId": "user_123",
+  "userName": "Phúc",
+  "animalSlug": "seu-dau-do",
+  "amount": 50000,
+  "certificateCode": "END-2026-8899",
+  "message": "Chúc Sếu sớm về lại Tràm Chim!",
+  "createdAt": "TIMESTAMP"
+}
 
----
-
-## API endpoints
-
-``` text
-# Public
-GET  /api/animals                     ?status=CR&regionSlug=dong-thap
-GET  /api/animals/:slug
-GET  /api/regions
-GET  /api/regions/:slug
-GET  /api/regions/:slug/animals
-
-# Admin — yêu cầu Bearer JWT
-POST   /api/admin/animals
-PUT    /api/admin/animals/:id
-DELETE /api/admin/animals/:id
-POST   /api/admin/regions
-PUT    /api/admin/regions/:id
-POST   /api/admin/upload              → { url: string } (Cloudinary URL)
+// Collection: products/{slug}
+{
+  "slug": "tote-bag-seu-dau-do",
+  "nameVi": "Tote Bag Vải Bố Sếu Đầu Đỏ",
+  "price": 149000,
+  "images": ["url..."],
+  "inStock": true,
+  "category": "tote"
+}
 ```
 
 ---
@@ -223,13 +238,14 @@ POST   /api/admin/upload              → { url: string } (Cloudinary URL)
 export type RedListStatus = 'EX' | 'EW' | 'CR' | 'EN' | 'VU' | 'NT' | 'LC';
 
 export interface Animal {
-  id: string;
   slug: string;
   nameVi: string;
   nameEn: string;
   scientificName: string;
   redListStatus: RedListStatus;
   heroImage: string;
+  model3dUrl?: string;
+  soundscapeUrl?: string;
   galleryImages: string[];
   descriptionVi: string;
   descriptionEn: string;
@@ -238,12 +254,19 @@ export interface Animal {
   threats: string[];
   facts: { vi: string; en: string }[];
   miniGame: { type: 'matching' | 'puzzle' | 'quiz' | 'sort'; config: Record<string, unknown> };
-  regions: Region[];
+  regionSlugs: string[];
+  greenEnergyScore?: number;
 }
 
 // types/region.ts
+export interface EcoTour {
+  name: string;
+  partner: string;
+  affiliateUrl: string;
+  discountInfo?: string;
+}
+
 export interface Region {
-  id: string;
   slug: string;
   nameVi: string;
   nameEn: string;
@@ -253,64 +276,45 @@ export interface Region {
   heroImage: string;
   descriptionVi: string;
   descriptionEn: string;
-  animals?: Animal[];
-  totalRedListCount?: number;
+  animalSlugs: string[];
+  ecoTours?: EcoTour[];
 }
 ```
 
 ---
 
-## Từng trang — làm gì, dùng gì
+## Từng trang & Tính năng cốt lõi — Làm gì, dùng gì
 
 ### `/` — Landing scrollytelling
 
-- Framer Motion `useScroll` + `useTransform` cho parallax
-- Mỗi section scroll = 1 act (ví dụ: cảnh báo → số liệu → kêu gọi hành động)
-- Counter animation dùng `IntersectionObserver` khi scroll đến số liệu
-- Hero: full-screen video (team truyền thông cung cấp) + text overlay
-- CTA cuối trang → `/map`
-- Không gọi API, content tĩnh
+- Parallax & animation bằng Framer Motion. Hero video/image chất lượng cao.
+- Có widget **AI Chatbot Trợ lý sinh thái** ở góc dưới màn hình sẵn sàng trả lời mọi thắc mắc về ĐBSCL.
 
-### `/map` — Bản đồ tương tác
+### `/map` — Bản đồ tương tác & Affiliate Eco-Tours
 
-- `react-simple-maps` + TopoJSON Việt Nam chia theo tỉnh
-- Highlight 13 tỉnh ĐBSCL, phần còn lại mờ
-- Click tỉnh → zustand `setSelectedRegion(regionId)` → `RegionPanel` mở ra
-- `RegionPanel` hiện: tên khu vực, số loài, thumbnail 3–5 loài, nút → `/area/:regionId`
-- API: `GET /api/regions` (load 1 lần, cache bằng TanStack Query)
+- `react-simple-maps` SVG TopoJSON ĐBSCL. Click tỉnh mở `RegionPanel`.
+- Hiển thị danh sách loài động vật thuộc tỉnh + **Các điểm đến sinh thái / Homestay bảo tồn gắn link Affiliate** để tạo doanh thu bền vững.
 
-### `/area/:regionId` — Danh sách loài
+### `/animal/:slug` — Chi tiết loài + 3D Model + Sponsorship
 
-- Header: ảnh khu vực, tên, mô tả ngắn
-- Grid: `AnimalCard` (2 col mobile / 4 col desktop)
-- Filter client-side theo `redListStatus`
-- API: `GET /api/regions/:slug/animals`
+- Sections: Hero (kèm nút toggle **Lightweight 3D Model** nếu là loài flagship) → Story → FactGrid → ThreatList → Gallery.
+- **Tính năng Sponsorship (Ủng hộ từ 5k)**: Modal tích hợp VietQR tạo mã chuyển khoản tự động → Tạo **Digital Certificate (Chứng nhận bảo tồn số)** tải về máy.
+- **Cơ chế Share tích điểm**: Nút chia sẻ mạng xã hội. Mỗi lượt chia sẻ cộng 10 điểm vào `greenEnergyScore`. Khi đạt mốc (ví dụ 10.000 điểm), Quỹ đối tác sẽ tài trợ thực tế cho trạm cứu hộ (thay vì founder tự bỏ tiền túi $1/share).
 
-### `/animal/:slug` — Chi tiết loài
+### `/quiz-personality` — Viral Quiz "Bạn là loài động vật nào ở ĐBSCL?"
 
-Thứ tự section từ trên xuống:
+- Bộ 5–7 câu hỏi trắc nghiệm tính cách nhẹ nhàng (Tarot/MBTI sinh thái).
+- Trả về kết quả card dọc tỷ lệ 9:16 thiết kế tuyệt đẹp. Dùng `html-to-image` để user bấm 1 nút tải ảnh về đăng Story Instagram/Threads kéo traffic tự nhiên.
 
-1. `AnimalHero` — ảnh full-width, tên Việt/Latin, `RedListBadge`
-2. Story — narrative text + ảnh minh họa (cuộn xen kẽ)
-3. `FactGrid` — scroll-triggered animation từng card
-4. `ThreatList` — icon + text từng mối đe dọa
-5. Gallery — lightbox ảnh
-6. CTA → `/animal/:slug/game`
-  
-- API: `GET /api/animals/:slug`
+### `/passport` — Sổ tay Explorer Passport & Gamification
 
-### `/animal/:slug/game` — Mini game
+- Khi hoàn thành các Mini-game ở `/animal/:slug/game` hoặc làm xong Viral Quiz, user được nhận **Tem/Badge**.
+- Tích lũy đủ **5 Tem** → Hệ thống tự động cấp Mã giảm giá 10–15% áp dụng tại trang Shop.
 
-- `GameRouter` đọc `animal.miniGame.type` → render đúng component
-- Framer Motion cho drag, drop, animation transition
-- State lưu local (không cần persist)
-- Kết quả: score screen + nút chơi lại
+### `/shop` — Cửa hàng Eco-Merch (Print-on-Demand)
 
-| type | Component | Cơ chế |
-| `matching` | `MatchingGame` | Kéo thẻ ảnh nối với thẻ text |
-| `puzzle` | `PuzzleGame` | Ghép mảnh ảnh bị cắt |
-| `quiz` | `QuizGame` | 3–5 câu trắc nghiệm |
-| `sort` | `SortGame` | Drag-drop sắp xếp timeline |
+- Trưng bày các sản phẩm quà lưu niệm sinh thái (Móc khóa, Tote bag, Áo thun organic).
+- Đặt hàng nhanh chóng, thanh toán VietQR tiện lợi.
 
 ---
 
@@ -318,14 +322,13 @@ Thứ tự section từ trên xuống:
 
 ``` text
 TypeScript strict — không dùng `any`
-Tailwind only — không inline style, không CSS module
+Tailwind v4 only — không inline style, không CSS module
 Mobile-first — class base trước, sm: md: lg: sau
-Images — next/image + Cloudinary loader, priority cho ảnh hero
-API calls — TanStack Query, không useEffect+fetch
-UI strings — useTranslations() của next-intl, không hardcode text
-Content dài — lấy từ API field nameVi/nameEn/storyVi/storyEn
-Animation — useReducedMotion() để tắt khi người dùng yêu cầu
-Game config — đọc từ props, không hardcode bên trong component
+Images / 3D — next/image ưu tiên tối ưu; URL media từ Cloudinary (`res.cloudinary.com`); model 3D load lazy (<model-viewer>)
+Media fields — Firestore chỉ lưu URL string; không upload qua Firebase Storage
+Firebase queries — sử dụng TanStack Query bọc Firestore SDK để cache mượt mà
+UI strings — sử dụng i18n chuẩn, không hardcode text
+AI Chatbot — đưa toàn bộ dữ liệu động vật vào System Prompt để tránh hallucination
 ```
 
 ---
@@ -333,48 +336,65 @@ Game config — đọc từ props, không hardcode bên trong component
 ## Thứ tự build
 
 ``` text
-BACKEND (làm trước, unblock frontend)
-1. Express boilerplate: app.ts + server.ts + cors + helmet + global errorHandler
-2. Prisma connect PostgreSQL, chạy migrate, viết seed 3 loài mẫu (lu-ot, ca-sau, ran-ho-mang)
-3. animals.routes + regions.routes — public GET endpoints
-4. auth.middleware JWT + admin.routes — CRUD endpoints có guard
-5. upload.routes + multer + Cloudinary integration
-6. Payload CMS setup + hướng dẫn content team
-7. Deploy Railway
+GIAI ĐOẠN 1: MVP (Làm trước để launch)
+1. Setup Firebase (Firestore, Auth) + Cloudinary media + FireCMS v3 cho content team.
+2. Thiết lập UI/UX cơ bản (Next.js, Tailwind, Framer Motion) cho Trang chủ, Bản đồ (hiển thị tĩnh), và Chi tiết loài.
+3. Nhúng thử nghiệm 1 mô hình 3D (ví dụ: Sếu Đầu Đỏ) bằng <model-viewer> hoặc Spline ở trang chi tiết.
+4. Xây dựng Game Quiz (trắc nghiệm kiến thức) ở trang chi tiết của các loài.
+5. Tích hợp AI Chatbot `AiChatbot.tsx` (Vercel AI SDK + Gemini Flash) làm trợ lý ảo sinh thái.
+6. Xây dựng trang Viral Quiz "Bạn là loài động vật nào ở ĐBSCL?" (Dùng ảnh tĩnh tạo sẵn cho kết quả để làm nhanh).
+7. Tích hợp Quỹ quyên góp từ thiện từ 5k (Sponsorship Modal dùng VietQR) + HTML2Canvas xuất Chứng nhận số in tên người ủng hộ.
 
-FRONTEND (dùng mock data cho đến khi backend sẵn)
-1. Next.js setup + tất cả packages
-2. types/ + lib/api.ts + lib/queries.ts
-3. /animal/:slug page
-4. /area/:regionId page
-5. /map page
-6. / landing page
-7. /animal/:slug/game — QuizGame trước, rồi MatchingGame
-8. Swap mock data → API thật
-9. i18n: vi.json + en.json đầy đủ
+GIAI ĐOẠN 2: MỞ RỘNG (Ưu tiên sau khi Launch)
+8. Hoàn thiện hệ thống Tem/Badge `Explorer Passport` (Gamification).
+9. Thêm trang Cửa hàng `/shop` (Merch, POD) áp dụng mã giảm giá từ Passport.
+10. Thêm tính năng Affiliate Eco-Tours lên `RegionPanel` ở trang Bản đồ `/map`.
 ```
 
 ---
 
-## Cursor Cloud specific instructions
+## Firebase Console — checklist setup
+
+Chỉ cần **Firestore + Auth**. **Không bật Storage.**
+
+| # | Mục | Đường dẫn Console | Việc cần làm |
+|---|-----|-------------------|--------------|
+| 1 | Project | Đã tạo | Giữ nguyên project hiện tại |
+| 2 | Web app config | ⚙️ Project settings → General → Your apps | Copy `apiKey`, `authDomain`, `projectId`, … vào `.env.local` |
+| 3 | Firestore | Build → Firestore Database → Create database | Chọn region `asia-southeast1` (Singapore), **Production mode** |
+| 4 | Authentication | Build → Authentication → Get started | Bật **Google** sign-in provider |
+| 5 | Authorized domains | Authentication → **Settings** (tab) → Authorized domains | `localhost` có sẵn; thêm domain Vercel khi deploy |
+| 6 | Service account | Project settings → Service accounts → Generate new private key | Dùng cho `npm run seed:firestore` — **không commit** |
+| 7 | Admin claim | Không có trên Console — chạy script Admin SDK 1 lần | Set `admin: true` custom claim cho email CMS (FireCMS ghi Firestore) |
+| — | **Storage** | — | **Bỏ qua — không bật** |
+| 8 | Deploy rules (local) | Terminal | `firebase login` → `firebase use --add` → `firebase deploy --only firestore:rules` |
+| 9 | Seed data (local) | Terminal | `npm run seed:firestore` sau khi có service account JSON |
+
+**Cloudinary** (tách khỏi Firebase): tạo account → lấy `cloud_name` → điền `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` → upload media → dán URL vào FireCMS.
+
+---
 
 > The blueprint above is aspirational. These notes describe how the repository **actually** runs today.
 
 ### Repo layout & package manager
 
-- This is an **npm workspaces** monorepo (root `package.json` lists workspaces `FE` and `BE`). Both have `package-lock.json` → use **npm**, not pnpm/yarn. `FE/README.md` mentions `pnpm` but that is incorrect for this repo.
-- Install everything from the repo root with `npm install` (the update script already does this). This installs both workspaces.
-- Node 22 works fine. `FE/.husky/pre-commit` hardcodes a Node v24 path and calls `npm run type-check` (the real script is `typecheck`), but git hooks are not active in this environment, so commits are not blocked.
+- **Single Next.js app** tại root repo — source chính trong `src/`. Thư mục `FE/` và `BE/` (nếu còn) là bản sao cũ, **không dùng** — chỉ làm việc với `src/` ở root.
+- Dùng **npm** (không dùng pnpm/yarn). Cài dependencies: `npm install` từ root.
+- File `.npmrc` có `legacy-peer-deps=true` (peer conflict `react-simple-maps` + React 19).
+- Node 22+ hoạt động tốt.
 
-### FE (`/workspace/FE`) — the runnable product
+### Chạy & kiểm tra
 
-- "Eneden — Vanishing Canopies": Next.js 16 + React 19 + Tailwind v4 immersive storytelling site. This is the only currently runnable app.
-- Run/check from `FE/` (scripts in `FE/package.json`): `npm run dev` (Turbopack, `http://localhost:3000`), `npm run build`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
-- No env vars are needed for FE dev.
-- Routing: `/` redirects (307) to the default locale `/vi`. Locales are `vi` (default), `en`, `zh` (`src/i18n/config.ts`). Locale-routed pages live under `src/app/[lang]`.
-- `/[lang]/map` and `/[lang]/details` are intentional **stubs** — the map page shows only a loading cube / blank area. This is expected, not a bug.
-- The Next.js build/dev prints a harmless "multiple lockfiles / inferred workspace root" warning because of the root + `FE` lockfiles. Safe to ignore.
+- `npm run dev` → http://localhost:3000 (Turbopack)
+- `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format:check`
+- **Firebase env**: Copy `.env.local.example` → `.env.local`. Không có env → fallback `src/data/seed-data.ts`.
+- **Seed Firestore**: `npm run seed:firestore` (cần `FIREBASE_SERVICE_ACCOUNT_JSON`)
+- **Deploy rules**: `firebase deploy --only firestore:rules` (không cần bật Firebase Storage)
+- **Media**: Cloudinary — upload file, dán URL vào FireCMS
+- **CMS**: FireCMS v3 tại `/cms/admin`
 
-### BE (`/workspace/BE`) — incomplete skeleton, not runnable
+### Routing
 
-- `BE/server.js` imports `./src/app.js`, but `BE/src/` does not exist yet, so `npm run dev` (`node --watch server.js`) fails with `ERR_MODULE_NOT_FOUND`. `server.js` also references `mongoose` which is not a dependency. Do not expect the backend to start until `src/app.js` (and related code) is implemented.
+- `/` redirect 307 → `/vi`
+- Locales: `vi` (default), `en` (`src/i18n/config.ts`)
+- Chi tiết loài: `/[locale]/animal/[slug]` (`/details/[slug]` redirect sang đây)
