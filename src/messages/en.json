@@ -1,0 +1,421 @@
+{
+  "metadata": {
+    "title": "Eneden",
+    "description": "Discover native Mekong Delta wildlife — rare in daily life, protected, and still living in the wild."
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "zh": "中文"
+  },
+  "common": {
+    "loading": "Loading...",
+    "loading3d": "Loading 3D model…"
+  },
+  "nav": {
+    "logoAlt": "Eneden logo",
+    "links": [
+      {
+        "href": "",
+        "label": "Home",
+        "children": [
+          { "href": "#hero", "label": "Introduction" },
+          { "href": "#story", "label": "Story" },
+          { "href": "#species-library", "label": "Species Library" },
+          { "href": "#action", "label": "Take Action" }
+        ]
+      },
+      {
+        "href": "about-us",
+        "label": "About Eneden",
+        "children": [
+          { "href": "#what-is", "label": "What is ENEDEN?" },
+          { "href": "#why", "label": "Why ENEDEN?" },
+          { "href": "#mvv", "label": "Mission – Vision – Values" },
+          { "href": "#team", "label": "Our Team" },
+          { "href": "#features", "label": "Features" },
+          { "href": "#contact", "label": "Contact" }
+        ]
+      },
+      { "href": "map", "label": "Ecosystem" }
+    ],
+    "learn": "Learn More",
+    "protect": "Protect Now",
+    "openMenu": "Open nav menu",
+    "closeMenu": "Close nav menu"
+  },
+  "hero": {
+    "eyebrow": "Mekong Delta",
+    "heading": "Discover rare species living around us",
+    "subtitle": "Discover native animals, learn about their habitat and join ENEDEN in spreading conservation knowledge to the young community.",
+    "scrollHint": "Scroll to explore"
+  },
+  "quote": "Between canals, mangroves and rice fields, the Mekong Delta still hides rare animals — they seldom appear in everyday life, yet continue to exist in the wild when protected.",
+  "story": {
+    "panels": [
+      {
+        "id": "wetland",
+        "label": "Ecosystem",
+        "title": "A land of hidden life",
+        "body": "The Mekong Delta is more than rice and rivers. It is a network of wetlands, melaleuca forests and estuaries — home to hundreds of native species, many found only in Vietnam."
+      },
+      {
+        "id": "rare",
+        "label": "Rare sightings",
+        "title": "Why do we so rarely see them?",
+        "body": "Many species live far from towns, are active at night, or survive in tiny populations. They are rare in daily life — not because they are gone entirely, but because their habitat is shrinking."
+      },
+      {
+        "id": "protected",
+        "label": "Protected",
+        "title": "Species shielded by law",
+        "body": "Many native animals are listed in Vietnam's Red Data Book and protected by law. Hunting, trafficking or illegal keeping pushes them closer to extinction — and breaks the law."
+      },
+      {
+        "id": "awareness",
+        "label": "Awareness",
+        "title": "If you meet one in the wild — know what to do",
+        "body": "If you are lucky enough to encounter a rare species, observe from a distance, do not disturb, avoid flash photography, and report to authorities. Awareness is the first step toward protection."
+      }
+    ]
+  },
+  "museum": {
+    "badge": "Species Library",
+    "heading": "Native Animals of the Mekong Delta",
+    "description": "Rare in daily life, protected by law, and still found in the wild. Select a species to learn more.",
+    "comingSoon": "3D MODEL COMING SOON",
+    "modelTitle": "3D Model",
+    "facts": {
+      "factLabel": "Fact {index}"
+    },
+    "redListStatus": {
+      "EX": "Extinct",
+      "EW": "Extinct in the Wild",
+      "CR": "Critically Endangered",
+      "EN": "Endangered",
+      "VU": "Vulnerable",
+      "NT": "Near Threatened",
+      "LC": "Least Concern"
+    },
+    "loading": "Loading species library...",
+    "empty": "No animal data available yet."
+  },
+  "cta": {
+    "heading": "Ready to explore?",
+    "body": "Open the interactive map to see where each species lives across the Mekong Delta — and learn how to protect them together.",
+    "button": "Explore the map"
+  },
+  "footer": {
+    "copyright": "© 2026 Eneden. Raising awareness of native wildlife in the Mekong Delta.",
+    "links": ["Scientific Data", "Privacy Policy", "Contact Agency"]
+  },
+  "stubs": {
+    "details": "Details",
+    "map": "Map"
+  },
+  "details": {
+    "meta": {
+      "title": "Species Detail",
+      "description": "Learn about native wildlife of the Mekong Delta."
+    },
+    "backToMap": "Back to map",
+    "scientificName": "Scientific name",
+    "conservationStatus": "Conservation status",
+    "population": "Population",
+    "conservationTrend": "Trend",
+    "trend": {
+      "increasing": "Increasing",
+      "decreasing": "Decreasing",
+      "stable": "Stable",
+      "unknown": "Unknown"
+    },
+    "story": "Species Story",
+    "facts": "Fun Facts",
+    "factLabel": "Fact #{index}",
+    "threats": "Threats",
+    "gallery": "Photo Gallery",
+    "regions": "Distribution",
+    "notFound": "Species not found.",
+    "loading": "Loading species information...",
+    "error": "Could not load data. Please try again.",
+    "redListStatus": {
+      "EX": "Extinct",
+      "EW": "Extinct in the Wild",
+      "CR": "Critically Endangered",
+      "EN": "Endangered",
+      "VU": "Vulnerable",
+      "NT": "Near Threatened",
+      "LC": "Least Concern"
+    },
+    "view3d": "View 3D",
+    "view2d": "View 2D",
+    "model3d": "3D Model",
+    "model3dUnavailable": "No 3D model available for this species.",
+    "playGame": "Play knowledge quiz",
+    "sponsor": "Sponsor from 5k",
+    "share": "Share",
+    "greenEnergy": "Green score: {score}",
+    "chapterIntro": "Meet",
+    "chapterOverview": "Overview",
+    "chapterAction": "Take action with Eneden",
+    "chapterActionBody": "Play the quiz, sponsor conservation, or share to spread this species' story.",
+    "scrollHint": "Scroll to explore",
+    "soundscapeOn": "Play soundscape",
+    "soundscapeOff": "Mute soundscape",
+    "factsTapHint": "Tap an item to read more"
+  },
+  "game": {
+    "meta": {
+      "title": "Knowledge Quiz",
+      "description": "Test your knowledge about Mekong Delta wildlife."
+    },
+    "title": "Knowledge Quiz",
+    "loading": "Loading...",
+    "error": "Could not load game.",
+    "backToMap": "Back to map",
+    "noQuestions": "No questions available for this species.",
+    "progress": "Question {current}/{total}",
+    "scorePass": "Great! You earned an Explorer Passport stamp.",
+    "scoreFail": "Keep trying! Re-read the species info.",
+    "playAgain": "Play again"
+  },
+  "chatbot": {
+    "title": "Eco Assistant",
+    "open": "Open chatbot",
+    "close": "Close",
+    "welcome": "Hi! Ask me anything about Mekong Delta wildlife.",
+    "placeholder": "Ask about species, habitats...",
+    "send": "Send",
+    "typing": "Replying..."
+  },
+  "sponsorship": {
+    "title": "Conservation Sponsorship",
+    "subtitle": "Support {animal} from 5,000 VND — every contribution matters.",
+    "namePlaceholder": "Your name",
+    "messagePlaceholder": "Message (optional)",
+    "continue": "Continue",
+    "scanQr": "Scan QR to transfer",
+    "confirmPaid": "I have transferred",
+    "back": "Back",
+    "close": "Close",
+    "certificateTitle": "Digital Certificate",
+    "certificateOrganization": "Eneden Conservation",
+    "certificateHeading": "Conservation Hero",
+    "certificateBody": "Sponsored {amount} VND for {animal}",
+    "downloadCert": "Download certificate PNG",
+    "amountText": "{amount}"
+  },
+  "personalityQuiz": {
+    "logoText": "Eneden",
+    "linkText": "eneden.id.vn",
+    "meta": {
+      "title": "Which Mekong Delta animal are you?",
+      "description": "Take a personality quiz and discover your spirit animal."
+    },
+    "progress": "Question {current}/{total}",
+    "resultTitle": "You are...",
+    "download": "Download image for Story",
+    "options": {
+      "adventurous": "Explore and adventure",
+      "calm": "Peaceful and relaxed",
+      "social": "Connect with community",
+      "thoughtful": "Reflect and observe"
+    }
+  },
+  "map": {
+    "title": "Mekong Delta Map",
+    "description": "Explore the Mekong Delta provinces and their native biodiversity.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetView": "Reset view",
+    "panel": {
+      "loading": "Loading...",
+      "errorTitle": "Unable to load data",
+      "errorDescription": "Please try again later.",
+      "speciesCount": "{count, plural, =0 {No species recorded} one {# endangered species} other {# endangered species}}",
+      "noAnimals": "No species have been recorded in this region yet."
+    },
+    "button": {
+      "backToHome": "Back to Home"
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "About Us",
+      "description": "Learn about ENEDEN — a digital education platform for conserving Vietnam's native flora and fauna."
+    },
+    "hero": {
+      "eyebrow": "About ENEDEN",
+      "title": "Explore to understand. Understand to conserve.",
+      "subtitle": "ENEDEN is a digital education platform that helps young people discover native wildlife, learn about ecosystems, and raise awareness of nature conservation in Vietnam through visual, interactive, and accessible experiences."
+    },
+    "whatIs": {
+      "title": "What is ENEDEN?",
+      "paragraphs": [
+        "ENEDEN is a digital education platform dedicated to conserving Vietnam's native flora and fauna, built to help young people explore nature in a more visual, interactive, and approachable way.",
+        "Instead of learning through long, academic documents, ENEDEN combines Education, Entertainment, and Interactive Technology to deliver a lively and accessible learning experience.",
+        "The first version of ENEDEN focuses on the Mekong Delta ecosystem — a region rich in biodiversity but facing growing impacts from climate change and habitat loss. Through the website, users can explore native species, understand their value, and deepen their awareness of nature conservation.",
+        "ENEDEN is not just a website that shares knowledge — it is a place to inspire everyone to explore, love nature, and work together to conserve Vietnam's biodiversity."
+      ]
+    },
+    "why": {
+      "title": "Why was ENEDEN created?",
+      "paragraphs": [
+        "Vietnam is among the world's most biodiverse countries. Yet many native species are at risk of decline due to habitat loss, climate change, pollution, and human exploitation.",
+        "At the same time, our team noticed that while many young people care about nature, they struggle to access conservation knowledge. Much of the available information remains academic, lacks visual support, offers little interactivity, and fails to spark genuine curiosity.",
+        "From that reality, ENEDEN was created to offer a new approach to nature conservation education. By combining technology, visual storytelling, and interactive experiences, ENEDEN helps users discover Vietnam's native flora and fauna in a way that feels closer, more vivid, and easier to understand.",
+        "The first phase of the project focuses on the Mekong Delta — a region of exceptional biodiversity that is also under significant environmental pressure.",
+        "We believe that when knowledge is delivered through engaging experiences, people understand nature more deeply, grow to love native species, and become ready to protect them together."
+      ]
+    },
+    "mvv": {
+      "title": "Mission, Vision & Core Values",
+      "mission": {
+        "title": "Mission",
+        "body": "ENEDEN aims to raise community awareness — especially among young people — about the value of Vietnam's biodiversity through a visual, interactive digital education platform. We want to turn dry conservation knowledge into approachable, engaging learning experiences that encourage everyone to care more about nature and take action for the environment."
+      },
+      "vision": {
+        "title": "Vision",
+        "body": "ENEDEN aspires to become Vietnam's leading digital education platform for native flora and fauna, connecting knowledge, technology, and community to spread a culture of nature conservation. In the future, the project will expand from the Mekong Delta to ecosystems across Vietnam, creating a learning and exploration space for everyone."
+      },
+      "values": {
+        "title": "Core Values",
+        "items": [
+          {
+            "key": "education",
+            "title": "Education",
+            "body": "Deliver accurate, trustworthy, and accessible knowledge about Vietnam's natural world."
+          },
+          {
+            "key": "exploration",
+            "title": "Exploration",
+            "body": "Encourage users to discover the natural world through visual and interactive experiences."
+          },
+          {
+            "key": "conservation",
+            "title": "Conservation",
+            "body": "Spread awareness of protecting native species and inspire positive environmental action."
+          },
+          {
+            "key": "innovation",
+            "title": "Innovation",
+            "body": "Apply technology and new storytelling methods to elevate the learning experience."
+          },
+          {
+            "key": "connection",
+            "title": "Connection",
+            "body": "Build a community of nature lovers who share knowledge and work together to conserve Vietnam's biodiversity."
+          }
+        ]
+      }
+    },
+    "team": {
+      "title": "Development Team",
+      "intro": "ENEDEN is built by a student team united by a shared passion for technology, creativity, and nature conservation. Each member takes on a specialized role, working together to develop the platform and spread the project's values.",
+      "members": [
+        {
+          "name": "Trần Thảo Ngân",
+          "role": "CEO",
+          "bio": "K19 student, majoring in Multimedia Communication at FPT Can Tho University."
+        },
+        {
+          "name": "Đỗ Đức Hải",
+          "role": "CTO",
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
+        },
+        {
+          "name": "Trương Duy Phúc",
+          "role": "CPO",
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
+        },
+        {
+          "name": "Võ Thụy Quỳnh Anh",
+          "role": "CCO"
+        },
+        {
+          "name": "Nhan Thế Văn",
+          "role": "CMO",
+          "bio": "K19 student, majoring in Multimedia Communication at FPT Can Tho University."
+        },
+        {
+          "name": "Nguyễn Hoàng Long",
+          "role": "CFO",
+          "bio": "K19 student, majoring in Software Engineering at FPT Can Tho University."
+        }
+      ]
+    },
+    "features": {
+      "title": "Key Features",
+      "intro": "At ENEDEN, learning about nature is no longer about long, dry documents. We combine interactive technology, visual content, and storytelling to create a completely new learning experience.",
+      "items": [
+        {
+          "id": "species-library",
+          "title": "Species Library",
+          "subtitle": "Discover the world of native flora and fauna",
+          "body": "A digital library providing information on native Vietnamese species, especially in the Mekong Delta. Each species profile includes images, concise descriptions, conservation status, habitat, and fun facts to make knowledge easy to access."
+        },
+        {
+          "id": "habitat-map",
+          "title": "Interactive Habitat Map",
+          "subtitle": "Explore nature through an interactive map",
+          "body": "Instead of only reading information, users can directly explore where each species lives on an interactive map. With just a few clicks, you'll know where a species is found, which ecosystem it belongs to, and why that area needs protection."
+        },
+        {
+          "id": "scrollytelling",
+          "title": "Scrollytelling Experience",
+          "subtitle": "Storytelling through scroll-driven experiences",
+          "body": "Each story is built as a scrollytelling experience, where images, motion, and content appear as you scroll. Users don't just read — they journey through the story, making learning more vivid and emotionally engaging."
+        },
+        {
+          "id": "data-viz",
+          "title": "Data Visualization",
+          "subtitle": "Understand data in seconds",
+          "body": "Figures on biodiversity, population decline, and threats to flora and fauna are presented through charts and infographics, making information easier to observe and remember."
+        },
+        {
+          "id": "quiz",
+          "title": "Quiz & Interactive Activities",
+          "subtitle": "Learn by playing — play by learning",
+          "body": "After each topic, users can take quizzes, play mini games, or complete exploration challenges to test their knowledge — making learning more fun and improving retention."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact & Connect",
+      "thanks": "Thank you for joining ENEDEN on the journey to spread love for nature and conserve Vietnam's biodiversity.",
+      "invite": "If you have questions, feedback, or would like to collaborate with us, please don't hesitate to reach out. Every contribution helps ENEDEN improve and deliver better experiences for the community.",
+      "websiteLabel": "Website",
+      "websiteUrl": "https://eneden.id.vn",
+      "websiteDisplay": "eneden.id.vn",
+      "facebookLabel": "Facebook Fanpage",
+      "facebookUrl": "https://www.facebook.com/EnedenOfficial?locale=vi_VN",
+      "facebookDisplay": "EnedenOfficial",
+      "emailLabel": "Email",
+      "email": "enedenofficial@gmail.com",
+      "phoneLabel": "Phone",
+      "phone": "0369849030",
+      "phoneTel": "+84369849030",
+      "phoneNote": "Thảo Ngân — Leader",
+      "addressLabel": "Address",
+      "address": "600 Nguyen Van Cu Extended Street, An Binh Ward, Can Tho City",
+      "partnership": {
+        "title": "Partner with ENEDEN",
+        "intro": "We are always open to connecting with:",
+        "items": [
+          "High schools, universities, and educational institutions.",
+          "Environmental clubs and youth organizations.",
+          "Non-governmental organizations (NGOs) and conservation funds.",
+          "Businesses running CSR/ESG programs.",
+          "Individuals who love nature and want to contribute to the community."
+        ],
+        "closing": "If you'd like to collaborate on education, communication, or nature conservation activities, contact ENEDEN to create positive environmental impact together."
+      },
+      "follow": {
+        "title": "Follow ENEDEN",
+        "body": "Follow ENEDEN's Fanpage for the latest posts on native species, conservation stories, community activities, and new website features.",
+        "cta": "Follow Fanpage"
+      }
+    }
+  }
+}

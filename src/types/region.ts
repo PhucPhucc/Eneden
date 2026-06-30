@@ -1,0 +1,33 @@
+export type RedListStatus = "EX" | "EW" | "CR" | "EN" | "VU" | "NT" | "LC";
+
+export interface EcoTour {
+  name: string;
+  partner: string;
+  affiliateUrl: string;
+  discountInfo?: string;
+}
+
+export interface RegionAnimalSummary {
+  slug: string;
+  nameVi: string;
+  nameEn: string;
+  redListStatus: RedListStatus;
+  heroImage: string;
+}
+
+export interface Region {
+  slug: string;
+  nameVi: string;
+  nameEn: string;
+  province: string;
+  lat: number;
+  lng: number;
+  heroImage: string;
+  descriptionVi: string;
+  descriptionEn: string;
+  animalSlugs: string[];
+  ecoTours?: EcoTour[];
+  /** Hydrated at read time */
+  totalAnimals: number;
+  animals: RegionAnimalSummary[];
+}

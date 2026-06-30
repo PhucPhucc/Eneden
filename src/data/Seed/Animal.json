@@ -1,0 +1,236 @@
+[
+  {
+    "id": "6ae809f9-7095-4d27-bf5d-6667a1eb3169",
+    "slug": "giang-sen",
+    "nameVi": "Giang sen",
+    "nameEn": "Mycteria leucocephala",
+    "scientificName": "Mycteria leucocephala",
+    "redListStatus": "NT",
+    "heroImage": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmF6XsRW450Z2Zqqc8JyHuYrIVYJrPml_uvOyl4NxhwFPTzApx3bJtL5s3Qja_oEnVcnizeJb2XhpSEgB70Dg0ffHeAyiA40tnhjifxxWmmYvszArEA83Yzwwjbc7VjjPhi93ULP0Q7h0/s469/10.jpg",
+    "galleryImages": [
+      "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmF6XsRW450Z2Zqqc8JyHuYrIVYJrPml_uvOyl4NxhwFPTzApx3bJtL5s3Qja_oEnVcnizeJb2XhpSEgB70Dg0ffHeAyiA40tnhjifxxWmmYvszArEA83Yzwwjbc7VjjPhi93ULP0Q7h0/s469/10.jpg"
+    ],
+    "descriptionVi": "Giang sen là loài chim nước cỡ lớn thuộc họ Hạc. Chúng có chiều cao khoảng 1 mét, nổi bật với bộ lông trắng pha đen và những mảng lông màu hồng cánh sen ở phần cánh. Chiếc mỏ dài màu vàng cam hơi cong xuống giúp chúng dễ dàng bắt cá và các sinh vật thủy sinh. Khi sải cánh bay lượn trên các vùng đất ngập nước, Giang sen được xem là một trong những loài chim đẹp nhất của hệ sinh thái Đồng bằng sông Cửu Long.",
+    "descriptionEn": "The Common Heron is a large water bird belonging to the Heron family. Standing about 1 meter tall, it is distinguished by its black and white plumage with patches of pinkish-red feathers on its wings. Its long, slightly curved, orange-yellow beak helps it easily catch fish and other aquatic creatures. When soaring over wetlands, the Common Heron is considered one of the most beautiful birds in the Mekong Delta ecosystem.",
+    "storyVi": "hêhheehe",
+    "storyEn": "hehehehe",
+    "threats": [],
+    "facts": [
+      {
+        "id": "6a414e0a4cddb8d853a5770f",
+        "titleVi": "Đôi cánh màu hồng độc đáo ",
+        "titleEn": "Unique pink wings",
+        "contentVi": "Khi đứng dưới mặt đất, Giang sen trông giống một loài chim nước màu trắng bình thường. Tuy nhiên khi dang rộng đôi cánh, những mảng lông màu hồng cánh sen ở phần cánh sau sẽ hiện ra vô cùng nổi bật. Màu sắc này khiến Giang sen trở thành một trong những loài chim nước đẹp nhất châu Á và cũng là nguồn gốc cho tên gọi của chúng tại Việt Nam. 💡 Bạn có biết? Màu hồng trên cánh Giang sen thường đậm hơn vào mùa sinh sản.",
+        "contentEn": "When standing on the ground, the Painted Stork looks like a normal white waterbird. However, when it spreads its wings, the pinkish feathers on the hindwings become extremely prominent. This color makes the Painted Stork one of the most beautiful waterbirds in Asia and is the origin of its Vietnamese name. 💡 Did you know? The pink color on the Painted Stork's wings is usually darker during the breeding season."
+      },
+      {
+        "id": "6a414e214cddb8d853a57710",
+        "titleVi": "Săn mồi bằng cảm nhận thay vì nhìn ",
+        "titleEn": "Hunting by feel instead of sight",
+        "contentVi": "Không giống nhiều loài chim săn mồi khác, Giang sen thường mở hé mỏ dưới nước và cảm nhận chuyển động của con mồi. Khi cá hoặc động vật thủy sinh chạm vào mỏ, chúng sẽ lập tức khép mỏ lại với tốc độ rất nhanh. 💡 Bạn có biết? Giang sen có thể phát hiện con mồi ngay cả trong môi trường nước đục, nơi tầm nhìn bị hạn chế.",
+        "contentEn": "Unlike many other birds of prey, the Painted Stork often leaves its beak slightly open underwater and feels the movement of its prey. When fish or aquatic animals touch its beak, it immediately snaps it shut very quickly. 💡 Did you know? The Painted Stork can detect prey even in murky water where visibility is limited."
+      },
+      {
+        "id": "6a414e384cddb8d853a57711",
+        "titleVi": "Chung cư của các loài chim nước ",
+        "titleEn": "Apartment complex for waterbirds",
+        "contentVi": "Giang sen thường làm tổ tập thể trên cùng một cụm cây lớn với hàng chục hoặc hàng trăm cá thể khác. Việc sống thành đàn giúp chúng dễ dàng phát hiện kẻ săn mồi và bảo vệ con non tốt hơn. 💡 Bạn có biết? Một khu làm tổ lớn có thể chứa hơn 1.000 cá thể chim nước thuộc nhiều loài khác nhau.",
+        "contentEn": "Painted Storks often nest communally in the same large tree cluster with dozens or hundreds of other individuals. Living in flocks helps them easily detect predators and better protect their young. 💡 Did you know? A large nesting area can contain over 1,000 waterbirds of various species."
+      },
+      {
+        "id": "6a414e4b4cddb8d853a57712",
+        "titleVi": "Bay xa mà không tốn nhiều sức ",
+        "titleEn": "Flying far without much effort",
+        "contentVi": "Dù sở hữu cơ thể khá lớn, Giang sen vẫn có thể di chuyển quãng đường dài nhờ tận dụng các luồng khí nóng để lượn trên không. Thay vì liên tục đập cánh, chúng thường bay vòng tròn để lấy độ cao rồi lướt đi rất xa. 💡 Bạn có biết? Một đàn Giang sen có thể bay hàng chục kilomet mỗi ngày giữa nơi nghỉ ngơi và khu vực kiếm ăn.",
+        "contentEn": "Despite having a rather large body, Painted Storks can travel long distances by using thermal currents to glide in the air. Instead of continuously flapping their wings, they often fly in circles to gain altitude and then glide very far. 💡 Did you know? A flock of Painted Storks can fly dozens of kilometers per day between resting and foraging areas."
+      }
+    ],
+    "miniGame": {
+      "type": "matching",
+      "config": {}
+    },
+    "conservationTrend": "unknown",
+    "population": null,
+    "createdAt": "2026-06-28 16:42:38.369",
+    "updatedAt": "2026-06-29 04:01:07.773"
+  },
+  {
+    "id": "849b589d-1db3-4847-b5c8-ece5a0e5fa08",
+    "slug": "co-oc",
+    "nameVi": "Cò Ốc ",
+    "nameEn": "Asian Openbill Stork",
+    "scientificName": "Anastomus oscitans",
+    "redListStatus": "LC",
+    "heroImage": "https://cdnmedia.baotintuc.vn/2013/08/05/20/53/cooc.jpg",
+    "galleryImages": [
+      "https://cdnmedia.baotintuc.vn/2013/08/05/20/53/cooc.jpg"
+    ],
+    "descriptionVi": "Cò Ốc là loài chim nước cỡ lớn, có bộ lông màu trắng xám, cánh đen ánh xanh và đôi chân dài. Đặc điểm nổi bật nhất là chiếc mỏ có khe hở tự nhiên giữa mỏ trên và mỏ dưới, giúp chúng dễ dàng bắt và ăn các loài ốc nước ngọt.",
+    "descriptionEn": "The Snail-Eating Stork is a large water bird with grayish-white plumage, black wings with a bluish sheen, and long legs. Its most distinctive feature is its beak, which has a natural gap between the upper and lower beaks, allowing it to easily catch and eat freshwater snails.",
+    "storyVi": "hehehe",
+    "storyEn": "hehehehe",
+    "threats": [],
+    "facts": [
+      {
+        "id": "6a4146e973d126f2fadb319a",
+        "titleVi": "Loài chim có chiếc mỏ \"không khép kín\"",
+        "titleEn": "The bird with an \"unclosed\" beak",
+        "contentVi": "Nếu quan sát kỹ, bạn sẽ thấy mỏ của Cò ốc không giống các loài cò khác. Mỏ của chúng rất to, dày và hơi cong ở phần đầu. Đây không phải là ngẫu nhiên. Hình dạng đặc biệt này giúp Cò ốc dễ dàng kẹp chặt, tách vỏ và lấy phần thịt bên trong các loài ốc nước ngọt. Trong tự nhiên, rất ít loài chim có cấu tạo cơ thể chuyên biệt cho một loại thức ăn như Cò ốc. 💡 Bạn có biết? Tên tiếng Anh của Cò ốc là Asian Openbill Stork (Cò mỏ hở châu Á) vì giữa hai hàm mỏ của chúng luôn có một khe hở nhỏ, giúp việc gắp và xử lý ốc trở nên dễ dàng hơn.",
+        "contentEn": "If you look closely, you will see that the beak of the Asian Openbill is unlike other storks. Their beaks are very large, thick, and slightly curved at the tip. This is no coincidence. This special shape helps the Asian Openbill easily grip, pry open the shell, and extract the meat inside freshwater snails. In nature, very few birds have a body structure specialized for one type of food like the Asian Openbill. 💡 Did you know? Its English name is Asian Openbill Stork because there is always a small gap between its upper and lower mandibles, making it easier to grasp and process snails."
+      },
+      {
+        "id": "6a4146f973d126f2fadb319b",
+        "titleVi": "“Chiến binh diệt ốc” của đồng ruộng ",
+        "titleEn": "The \"snail killer\" of the fields",
+        "contentVi": "Khi nhìn thấy Cò ốc, nhiều người chỉ nghĩ đây là một loài chim quen thuộc xuất hiện trên các cánh đồng miền Tây. Thế nhưng, ít ai biết rằng chúng lại đóng vai trò như những “người bảo vệ mùa màng” thầm lặng của nông dân. Cò ốc sở hữu chiếc mỏ lớn, cong và khỏe, được thiết kế đặc biệt để tách vỏ và ăn các loài ốc nước ngọt. Món ăn yêu thích nhất của chúng chính là ốc bươu vàng – một trong những loài gây hại nghiêm trọng cho lúa và hoa màu. Nhờ kiểm soát số lượng ốc một cách tự nhiên, Cò ốc góp phần giảm áp lực sâu bệnh trên đồng ruộng và hỗ trợ cân bằng hệ sinh thái đất ngập nước. 💡 Bạn có biết? Một đàn Cò ốc có thể tiêu thụ hàng trăm con ốc bươu vàng trong một ngày, giúp bảo vệ mùa màng mà không cần sử dụng thuốc hóa học.",
+        "contentEn": "When seeing the Asian Openbill, many people just think it is a familiar bird appearing in the fields of the West. However, few know that they act as silent \"crop protectors\" for farmers. The Asian Openbill possesses a large, curved, and strong beak, specially designed to pry open and eat freshwater snails. Their favorite food is the golden apple snail - one of the serious pests to rice and crops. By naturally controlling the snail population, the Asian Openbill helps reduce pest pressure in the fields and supports the balance of wetland ecosystems. 💡 Did you know? A flock of Asian Openbills can consume hundreds of golden apple snails in a day, helping protect crops without using chemical pesticides."
+      },
+      {
+        "id": "6a41470d73d126f2fadb319c",
+        "titleVi": "Loài chim thích sống theo “hội nhóm” ",
+        "titleEn": "The bird that loves to live in groups",
+        "contentVi": "Không giống nhiều loài chim sống đơn lẻ, Cò ốc rất thích tụ tập thành đàn lớn. Chúng thường cùng nhau kiếm ăn trên các cánh đồng ngập nước, nghỉ ngơi trên những tán cây cao hoặc làm tổ thành từng cụm lớn trong mùa sinh sản. Việc sống theo đàn giúp chúng dễ dàng phát hiện nguy hiểm và tìm kiếm nguồn thức ăn hiệu quả hơn. 💡 Bạn có biết? Một khu vực làm tổ của Cò ốc có thể tập trung hàng trăm đến hàng nghìn cá thể cùng sinh sống trong một mùa sinh sản.",
+        "contentEn": "Unlike many solitary birds, the Asian Openbill loves to gather in large flocks. They often forage together in flooded fields, rest in tall tree canopies, or nest in large clusters during the breeding season. Living in flocks helps them easily detect danger and find food sources more efficiently. 💡 Did you know? A nesting area of Asian Openbills can gather hundreds to thousands of individuals living together during a single breeding season."
+      },
+      {
+        "id": "6a41472573d126f2fadb319d",
+        "titleVi": "Cò ốc từng rất hiếm gặp ở Việt Nam ",
+        "titleEn": "Asian Openbills were once very rare in Vietnam",
+        "contentVi": "Nhiều người nghĩ rằng Cò ốc vốn xuất hiện phổ biến ở Đồng bằng sông Cửu Long từ lâu. Tuy nhiên, trước đây loài chim này khá hiếm gặp tại Việt Nam. Những năm gần đây, nhờ sự mở rộng của các vùng đất ngập nước và nguồn thức ăn dồi dào, đặc biệt là sự xuất hiện của ốc bươu vàng, số lượng Cò ốc đã gia tăng đáng kể. Ngày nay, chúng có thể được quan sát tại nhiều tỉnh như Đồng Tháp, An Giang, Kiên Giang hay Long An. 💡 Bạn có biết? Có những thời điểm người dân ghi nhận hàng nghìn cá thể Cò ốc tập trung tại các cánh đồng và khu đất ngập nước ở miền Tây Nam Bộ.",
+        "contentEn": "Many people think that the Asian Openbill has been common in the Mekong Delta for a long time. However, in the past, this bird was quite rare in Vietnam. In recent years, thanks to the expansion of wetlands and abundant food sources, especially the appearance of the golden apple snail, the number of Asian Openbills has increased significantly. Today, they can be observed in many provinces such as Dong Thap, An Giang, Kien Giang, or Long An. 💡 Did you know? There are times when people record thousands of Asian Openbills gathering in the fields and wetlands in the Southwest region."
+      },
+      {
+        "id": "6a41473973d126f2fadb319e",
+        "titleVi": "“Chuyên gia dự báo mùa nước nổi” ",
+        "titleEn": "The \"expert forecaster of the flood season\"",
+        "contentVi": "Ở nhiều địa phương miền Tây, sự xuất hiện của những đàn Cò ốc thường gắn liền với mùa mưa và mùa nước nổi. Khi nước dâng lên, các vùng đất ngập nước trở thành nguồn thức ăn phong phú với nhiều loài ốc, cá và sinh vật thủy sinh. Đây cũng là thời điểm Cò ốc xuất hiện nhiều nhất. Vì vậy, người dân đôi khi xem chúng như một dấu hiệu báo hiệu sự thay đổi của mùa vụ tự nhiên. 💡 Bạn có biết? Những đàn Cò ốc bay về đồng ruộng thường được xem là một trong những hình ảnh đặc trưng của mùa nước nổi ở Đồng bằng sông Cửu Long.",
+        "contentEn": "In many western localities, the appearance of flocks of Asian Openbills is often associated with the rainy and flood seasons. When the water rises, wetlands become a rich food source with many species of snails, fish, and aquatic organisms. This is also the time when Asian Openbills appear the most. Therefore, locals sometimes see them as a sign of natural seasonal changes. 💡 Did you know? Flocks of Asian Openbills flying back to the fields are often seen as one of the characteristic images of the flood season in the Mekong Delta."
+      }
+    ],
+    "miniGame": {
+      "type": "quiz",
+      "config": {}
+    },
+    "conservationTrend": "unknown",
+    "population": null,
+    "createdAt": "2026-06-28 16:12:44.45",
+    "updatedAt": "2026-06-29 04:01:09.503"
+  },
+  {
+    "id": "96f89b86-ea36-446a-93ac-d535b8139c11",
+    "slug": "seu-dau-do",
+    "nameVi": "Sếu đầu đỏ",
+    "nameEn": "Antigone antigone",
+    "scientificName": "Antigone antigone ",
+    "redListStatus": "VU",
+    "heroImage": "https://seudongthap.vn/storage/uploads/sếu%208-1_1699454886.jpg",
+    "galleryImages": [
+      "https://seudongthap.vn/storage/uploads/sếu%208-1_1699454886.jpg"
+    ],
+    "descriptionVi": "Sếu đầu đỏ là loài chim biết bay cao lớn nhất thế giới, cao từ 1,5–1,8 mét. Chúng có bộ lông màu xám bạc, chân dài màu đỏ hồng và phần đầu, cổ trên không có lông với lớp da đỏ đặc trưng. Loài chim này nổi tiếng với những điệu múa giao phối đẹp mắt và được xem là biểu tượng của sự chung thủy.",
+    "descriptionEn": "The Red-headed Crane is the tallest flying bird in the world, standing between 1.5 and 1.8 meters tall. It features silvery-gray plumage, long pinkish-red legs, and a featherless head and upper neck with distinctive red skin. This bird is renowned for its spectacular mating dances and is regarded as a symbol of fidelity.",
+    "storyVi": "hihihi",
+    "storyEn": "hihihi",
+    "threats": [],
+    "facts": [
+      {
+        "id": "6a413d9c73d126f2fadb3195",
+        "titleVi": "Chim biết bay cao lớn nhất thế giới",
+        "titleEn": "Tallest flying bird in the world",
+        "contentVi": "Khi nhắc đến những loài chim khổng lồ, nhiều người thường nghĩ đến đà điểu. Tuy nhiên, đà điểu lại không thể bay. Nếu xét trong số các loài chim có khả năng bay, Sếu đầu đỏ chính là \"người khổng lồ\" thực thụ. Một cá thể trưởng thành có thể cao từ 1,5 đến 1,8 mét, gần bằng chiều cao của một người trưởng thành. Khi đứng thẳng giữa đồng cỏ ngập nước, chúng nổi bật với đôi chân dài màu đỏ hồng và chiếc cổ vươn cao đầy uy nghi. Dù có kích thước lớn, Sếu đầu đỏ vẫn có thể bay đường dài với những nhịp đập cánh mạnh mẽ để di chuyển giữa các khu vực kiếm ăn và sinh sản. 💡 Bạn có biết? Một con Sếu đầu đỏ trưởng thành có thể cao hơn nhiều học sinh trung học và được xem là loài chim biết bay cao lớn nhất thế giới.",
+        "contentEn": "When thinking of giant birds, many people often think of ostriches. However, ostriches cannot fly. If considering flying birds, the Sarus Crane is a true \"giant\". An adult can stand 1.5 to 1.8 meters tall, almost the height of an adult human. When standing upright in flooded grasslands, they stand out with their long pinkish-red legs and majestic long neck. Despite their large size, Sarus Cranes can fly long distances with powerful wingbeats to move between foraging and breeding areas. 💡 Did you know? An adult Sarus Crane can be taller than many high school students and is considered the tallest flying bird in the world."
+      },
+      {
+        "id": "6a413db573d126f2fadb3196",
+        "titleVi": "Biểu tượng của sự chung thủy",
+        "titleEn": "Symbol of fidelity",
+        "contentVi": "Trong nhiều nền văn hóa châu Á, Sếu đầu đỏ từ lâu đã trở thành biểu tượng của tình yêu bền vững và sự thủy chung. Không giống nhiều loài chim khác thay đổi bạn đời qua từng mùa sinh sản, Sếu đầu đỏ thường sống theo cặp lâu dài. Chim bố và chim mẹ cùng xây tổ, thay phiên ấp trứng và chăm sóc con non cho đến khi trưởng thành. Chính sự gắn kết này khiến hình ảnh Sếu đầu đỏ thường xuất hiện trong các câu chuyện dân gian, tranh vẽ và biểu tượng văn hóa như đại diện cho tình cảm bền chặt. 💡 Bạn có biết? Một cặp Sếu đầu đỏ có thể gắn bó với nhau trong nhiều năm và cùng nuôi dưỡng nhiều thế hệ con non.",
+        "contentEn": "In many Asian cultures, the Sarus Crane has long been a symbol of enduring love and fidelity. Unlike many other birds that change mates every breeding season, Sarus Cranes often pair for life. Both parents build the nest, take turns incubating the eggs, and care for the young until they mature. This strong bond is why the Sarus Crane often appears in folklore, paintings, and cultural symbols as a representation of strong affection. 💡 Did you know? A pair of Sarus Cranes can bond for many years and raise multiple generations of offspring together."
+      },
+      {
+        "id": "6a413dcf73d126f2fadb3197",
+        "titleVi": "Có điệu múa tán tỉnh nổi tiếng",
+        "titleEn": "Famous courtship dance",
+        "contentVi": "Sếu đầu đỏ được biết đến với một trong những màn tán tỉnh đẹp nhất trong tự nhiên. Vào mùa sinh sản, các cặp sếu thường cùng nhau thực hiện những điệu múa đặc biệt gồm nhảy cao, dang rộng đôi cánh, cúi đầu và tung cỏ lên không trung. Điều thú vị là những điệu múa này không chỉ xuất hiện khi tìm bạn đời. Ngay cả những cặp sếu đã gắn bó nhiều năm vẫn tiếp tục nhảy cùng nhau để duy trì mối liên kết. Các nhà khoa học cho rằng đây là cách giúp các cặp sếu củng cố mối quan hệ và phối hợp tốt hơn trong việc sinh sản cũng như chăm sóc con non. 💡 Điều thú vị: Những cặp Sếu đầu đỏ có thể \"nhảy cùng nhau\" trong suốt nhiều năm, giống như một nghi thức duy trì tình cảm đặc biệt.",
+        "contentEn": "Sarus Cranes are known for one of the most beautiful courtship displays in nature. During the breeding season, pairs often perform special dances together, including high jumps, spreading wings, bowing, and tossing grass into the air. Interestingly, these dances do not only occur when seeking a mate. Even pairs that have been together for years continue to dance to maintain their bond. Scientists believe this helps pairs strengthen their relationship and coordinate better in breeding and caring for their young. 💡 Fun fact: Sarus Crane pairs can \"dance together\" for many years, like a special ritual to maintain their affection."
+      },
+      {
+        "id": "6a413de673d126f2fadb3198",
+        "titleVi": "Tiếng kêu vang xa",
+        "titleEn": "Loud resonant call",
+        "contentVi": "Sếu đầu đỏ sở hữu một hệ thống khí quản đặc biệt dài hơn nhiều loài chim khác. Khí quản này cuộn lại bên trong xương ức, hoạt động giống như một chiếc \"loa tự nhiên\" giúp khuếch đại âm thanh. Nhờ đó, tiếng kêu của chúng có thể vang xa nhiều kilomet trên các cánh đồng ngập nước. Các cặp sếu thường sử dụng những tiếng gọi đặc trưng để nhận biết nhau, giữ liên lạc hoặc cảnh báo nguy hiểm. Âm thanh vang vọng của Sếu đầu đỏ từ lâu đã trở thành một phần quen thuộc của những vùng đất ngập nước như Tràm Chim hay Đồng Tháp Mười. 💡 Bạn có biết? Trong điều kiện thuận lợi, tiếng kêu của Sếu đầu đỏ có thể được nghe thấy từ khoảng cách hơn 2 km.",
+        "contentEn": "The Sarus Crane possesses a special trachea system that is much longer than many other birds. This trachea coils inside the sternum, acting like a \"natural loudspeaker\" to amplify sound. As a result, their calls can travel for kilometers across flooded fields. Pairs often use characteristic calls to recognize each other, stay in touch, or warn of danger. The echoing sound of the Sarus Crane has long been a familiar part of wetlands like Tram Chim or Dong Thap Muoi. 💡 Did you know? Under favorable conditions, the call of the Sarus Crane can be heard from over 2 km away."
+      },
+      {
+        "id": "6a413dfd73d126f2fadb3199",
+        "titleVi": "Biểu tượng của Tràm Chim",
+        "titleEn": "Symbol of Tram Chim",
+        "contentVi": "Các nhà bảo tồn thường gọi Sếu đầu đỏ là \"đại sứ của đất ngập nước\". Lý do là bởi loài chim này chỉ xuất hiện ở những nơi có môi trường sống còn tương đối nguyên vẹn, nguồn nước sạch và thức ăn dồi dào. Khi Sếu đầu đỏ quay trở lại một khu vực, đó thường là tín hiệu tích cực cho thấy hệ sinh thái đang được phục hồi. Ngược lại, sự biến mất của chúng cũng là lời cảnh báo về tình trạng suy thoái môi trường. Vì vậy, bảo vệ Sếu đầu đỏ không chỉ là bảo vệ một loài chim quý hiếm mà còn góp phần bảo vệ hàng trăm loài động thực vật khác cùng chung sống trong hệ sinh thái đất ngập nước. 💡 Điều thú vị: Chỉ cần một đàn Sếu đầu đỏ xuất hiện, các nhà khoa học có thể đánh giá được phần nào chất lượng môi trường của khu vực đó.",
+        "contentEn": "Conservationists often call the Sarus Crane the \"ambassador of the wetlands\". The reason is that this bird only appears in places where the habitat is relatively intact, with clean water and abundant food. When Sarus Cranes return to an area, it is usually a positive sign that the ecosystem is recovering. Conversely, their disappearance is a warning about environmental degradation. Therefore, protecting the Sarus Crane is not only protecting a rare bird but also contributing to the protection of hundreds of other flora and fauna sharing the wetland ecosystem. 💡 Fun fact: Just by the appearance of a flock of Sarus Cranes, scientists can somewhat assess the environmental quality of that area."
+      }
+    ],
+    "miniGame": {
+      "type": "quiz",
+      "config": {}
+    },
+    "conservationTrend": null,
+    "population": null,
+    "createdAt": "2026-06-28 15:31:53.877",
+    "updatedAt": "2026-06-29 04:01:11.448"
+  },
+  {
+    "id": "ff5c9f6c-a4bc-4211-90b4-532c80000e4b",
+    "slug": "bo-nong-chan-xam",
+    "nameVi": "Bồ nông chân xám",
+    "nameEn": "Pelecanus philippensis",
+    "scientificName": "Pelecanus philippensis",
+    "redListStatus": "NT",
+    "heroImage": "https://images.baoangiang.com.vn/image/fckeditor/upload/2026/20260409/images/bồ-nong-chan-xam--pelicanus-philippensis-2.jpg",
+    "galleryImages": [
+      "https://images.baoangiang.com.vn/image/fckeditor/upload/2026/20260409/images/bồ-nong-chan-xam--pelicanus-philippensis-2.jpg"
+    ],
+    "descriptionVi": "Bồ nông chân xám là loài chim nước cỡ lớn thuộc họ Bồ nông (Pelecanidae), có chiều dài cơ thể từ 125–152 cm và sải cánh có thể đạt hơn 2 mét. Chúng sở hữu chiếc mỏ dài đặc trưng cùng túi da lớn dưới họng dùng để bắt cá. Bộ lông chủ yếu màu xám nâu pha trắng, phần đầu và cổ có màu nhạt hơn. Khi bay, chúng thường xếp thành hàng hoặc đội hình chữ V trên bầu trời.",
+    "descriptionEn": "Grey-footed pelicans are large waterbirds belonging to the pelican family (Pelecanidae), with a body length of 125–152 cm and a wingspan that can reach over 2 meters. They possess a distinctive long beak and a large leather pouch under their throat used for catching fish. Their plumage is mainly greyish-brown with white streaks, while the head and neck are lighter in color. When flying, they often form rows or V-shaped formations in the sky.",
+    "storyVi": "hehehehe",
+    "storyEn": "heheheheh",
+    "threats": [],
+    "facts": [
+      {
+        "id": "6a41501a4cddb8d853a57714",
+        "titleVi": "Chiếc \"túi đựng cá\" khổng lồ  ",
+        "titleEn": "The giant \"fish pouch\"",
+        "contentVi": "Điểm nổi bật nhất của Bồ nông chân xám là chiếc túi da dưới mỏ có thể giãn nở rất lớn. Khi săn mồi, chúng dùng chiếc túi này như một chiếc vợt để xúc cả cá và nước vào bên trong. Sau đó, chúng sẽ đẩy nước ra ngoài và giữ lại con mồi để nuốt. 💡 Bạn có biết? Túi họng của một con bồ nông trưởng thành có thể chứa tới vài lít nước trong một lần bắt mồi.",
+        "contentEn": "The most striking feature of the Spot-billed Pelican is the expandable skin pouch under its beak. When hunting, they use this pouch like a net to scoop up both fish and water. Afterwards, they squeeze the water out and keep the prey to swallow. 💡 Did you know? The throat pouch of an adult pelican can hold up to several liters of water in a single catch."
+      },
+      {
+        "id": "6a4150354cddb8d853a57715",
+        "titleVi": "Săn cá theo nhóm cực kỳ thông minh ",
+        "titleEn": "Extremely smart group hunting",
+        "contentVi": "Không phải lúc nào Bồ nông chân xám cũng săn mồi một mình. Nhiều đàn bồ nông phối hợp với nhau để dồn cá vào vùng nước cạn rồi cùng bắt mồi. Chiến thuật này giúp chúng tiết kiệm năng lượng và tăng hiệu quả săn bắt. 💡 Bạn có biết? Một đàn bồ nông có thể bắt được lượng cá nhiều hơn gấp nhiều lần so với khi săn mồi đơn lẻ.",
+        "contentEn": "Spot-billed Pelicans do not always hunt alone. Many flocks coordinate to herd fish into shallow water and then catch them together. This tactic helps them save energy and increase hunting efficiency. 💡 Did you know? A flock of pelicans can catch many times more fish than when hunting individually."
+      },
+      {
+        "id": "6a4150454cddb8d853a57716",
+        "titleVi": "Sải cánh rộng hơn chiều cao của con người ",
+        "titleEn": "Wingspan wider than human height",
+        "contentVi": "Bồ nông chân xám sở hữu sải cánh dài từ 2 đến 2,5 mét, lớn hơn chiều cao của phần lớn người trưởng thành. Nhờ đôi cánh rộng, chúng có thể lượn hàng giờ trên không trung mà không cần đập cánh liên tục. 💡 Bạn có biết? Khi bay theo đội hình chữ V, đàn bồ nông giúp nhau giảm sức cản của gió và tiết kiệm năng lượng.",
+        "contentEn": "The Spot-billed Pelican possesses a wingspan of 2 to 2.5 meters, wider than the height of most adults. Thanks to their broad wings, they can glide for hours in the air without constantly flapping. 💡 Did you know? When flying in a V-formation, the pelican flock helps reduce wind resistance and save energy."
+      },
+      {
+        "id": "6a4150564cddb8d853a57717",
+        "titleVi": "Một trong những loài chim nước lớn nhất Việt Nam ",
+        "titleEn": "One of the largest waterbirds in Vietnam",
+        "contentVi": "Với trọng lượng từ 4–6 kg và kích thước đồ sộ, Bồ nông chân xám nằm trong nhóm những loài chim nước lớn nhất từng ghi nhận tại Việt Nam. Khi đậu trên cây hoặc sải cánh trên mặt nước, chúng tạo nên hình ảnh vô cùng ấn tượng. 💡 Bạn có biết? Một con Bồ nông chân xám trưởng thành có kích thước lớn gấp nhiều lần so với cò hay vạc thông thường.",
+        "contentEn": "Weighing 4-6 kg and having a massive size, the Spot-billed Pelican is among the largest waterbirds ever recorded in Vietnam. When perched on trees or soaring over the water, they create an incredibly impressive image. 💡 Did you know? An adult Spot-billed Pelican is many times larger than a common egret or heron."
+      }
+    ],
+    "miniGame": {
+      "type": "quiz",
+      "config": {}
+    },
+    "conservationTrend": "unknown",
+    "population": null,
+    "createdAt": "2026-06-28 16:50:45.87",
+    "updatedAt": "2026-06-29 04:01:05.982"
+  }
+]
