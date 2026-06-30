@@ -20,6 +20,12 @@ coverage/
 **/coverage/
 
 # =========================
+# Firebase service account keys
+# =========================
+firebase-adminsdk.json
+*-firebase-adminsdk-*.json
+
+# =========================
 # Environment files
 # =========================
 .env
@@ -53,7 +59,7 @@ Thumbs.db
 # =========================
 .vscode/
 .idea/
-
+.cursor/
 # =========================
 # TypeScript
 # =========================
@@ -63,11 +69,6 @@ Thumbs.db
 # Next.js
 # =========================
 .vercel/
-
-# =========================
-# Express uploads (nếu có)
-# =========================
-BE/uploads/
 
 # =========================
 # Cache
@@ -86,4 +87,3 @@ BE/uploads/
 # =========================
 tmp/
 temp/
-/generated/prisma
