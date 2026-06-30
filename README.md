@@ -39,7 +39,7 @@ npx prisma migrate dev --name init
 npx prisma generate
 npx prisma db seed
 
-# 4. Chạy cả FE lẫn BE
+# 4. Chạy cả FE lẫn BE ok
 cd .. # về lại root, chạy cả BE và FE cùng lúc. 
 npm run dev
 ```
