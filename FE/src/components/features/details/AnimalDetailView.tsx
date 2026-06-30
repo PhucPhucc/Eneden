@@ -38,10 +38,8 @@ function FactCard({
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
   const shouldReduce = useReducedMotion();
-  // const title = locale === "vi" ? fact.titleVi : fact.titleEn;
-  // const content = locale === "vi" ? fact.contentVi : fact.contentEn;
-  const title = fact.vi;
-  const content = fact.en;
+  const title = locale === "vi" ? fact.titleVi : fact.titleEn;
+  const content = locale === "vi" ? fact.contentVi : fact.contentEn;
 
   return (
     <motion.div
