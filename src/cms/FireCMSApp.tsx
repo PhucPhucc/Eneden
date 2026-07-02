@@ -19,10 +19,10 @@ import {
   FirebaseLoginView,
   type FirebaseSignInProvider,
   useFirebaseAuthController,
-  useFirebaseStorageSource,
   useFirestoreDelegate,
   useInitialiseFirebase,
 } from "@firecms/firebase";
+import { useCloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { useCallback, useMemo } from "react";
 
 import {
@@ -48,7 +48,8 @@ export function FireCMSApp() {
     firebaseApp,
     localTextSearchEnabled: false,
   });
-  const storageSource = useFirebaseStorageSource({ firebaseApp });
+  // Dùng Cloudinary làm storage thay vì Firebase Storage
+  const storageSource = useCloudinaryStorageSource();
   const authController = useFirebaseAuthController({
     firebaseApp,
     signInOptions: ["google.com"] as FirebaseSignInProvider[],

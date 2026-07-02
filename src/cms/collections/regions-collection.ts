@@ -43,9 +43,14 @@ export const regionsCollection = buildCollection({
     },
     heroImage: {
       dataType: "string",
-      name: "Hero image URL",
-      description: "Cloudinary URL",
-      url: "image",
+      name: "Hero image",
+      description: "Kéo thả hoặc chọn ảnh — tự động upload lên Cloudinary folder eneden/regions/{slug}",
+      storage: {
+        storagePath: (context: { values: Record<string, unknown> }) =>
+          `eneden/regions/${(context.values.slug as string) || "new"}`,
+        acceptedFiles: ["image/*"],
+        metadata: { contentType: "image/*" },
+      },
     },
     descriptionVi: {
       dataType: "string",
