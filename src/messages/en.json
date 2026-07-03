@@ -163,7 +163,8 @@
     "scrollHint": "Scroll to explore",
     "soundscapeOn": "Play soundscape",
     "soundscapeOff": "Mute soundscape",
-    "factsTapHint": "Tap an item to read more"
+    "factsTapHint": "Tap an item to read more",
+    "model3dPlaceholder": "3D model coming soon"
   },
   "game": {
     "meta": {

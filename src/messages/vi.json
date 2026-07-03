@@ -162,7 +162,8 @@
     "scrollHint": "Cuộn để khám phá",
     "soundscapeOn": "Nghe âm thanh",
     "soundscapeOff": "Tắt âm thanh",
-    "factsTapHint": "Nhấn vào từng mục để xem chi tiết"
+    "factsTapHint": "Nhấn vào từng mục để xem chi tiết",
+    "model3dPlaceholder": "Mô hình 3D sắp có"
   },
   "game": {
     "meta": {

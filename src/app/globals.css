@@ -318,6 +318,9 @@
     oklch(0.10 0.03  80) 100%
   );
 
+  /* Animal detail scrollytelling — vùng stage 3D tĩnh chờ model */
+  --surface-animal-stage: oklch(0.93 0.022 145);
+
   /* Animal hero overlay — tán rừng đậm phủ lên ảnh từ dưới lên */
   --gradient-canopy: linear-gradient(
     180deg,
@@ -388,6 +391,8 @@
     oklch(0.22 0.04 145) 0%,
     oklch(0.26 0.07  80) 100%
   );
+
+  --surface-animal-stage: oklch(0.20 0.028 145);
 
   /* Glass: nền tối trong suốt hơn */
   --gradient-glass: linear-gradient(
