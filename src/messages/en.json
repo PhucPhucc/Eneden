@@ -188,7 +188,12 @@
     "welcome": "Hi! Ask me anything about Mekong Delta wildlife.",
     "placeholder": "Ask about species, habitats...",
     "send": "Send",
-    "typing": "Replying..."
+    "typing": "Replying...",
+    "suggestions": {
+      "crane": "Tell me about Sarus Crane 🦩",
+      "endangered": "Which species are endangered? ⚠️",
+      "conserve": "How can I help conserve? 💚"
+    }
   },
   "sponsorship": {
     "title": "Conservation Sponsorship",

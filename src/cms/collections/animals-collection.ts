@@ -50,9 +50,15 @@ export const animalsCollection = buildCollection({
     },
     heroImage: {
       dataType: "string",
-      name: "Hero image URL",
-      description: "Cloudinary URL — res.cloudinary.com/...",
-      url: "image",
+      name: "Hero image",
+      description: "Kéo thả hoặc chọn ảnh — tự động upload lên Cloudinary folder eneden/animals/{slug}",
+      storage: {
+        // storagePath dưới đây được dùng làm `folder` khi gọis lên Cloudinary
+        storagePath: (context: { values: Record<string, unknown> }) =>
+          `eneden/animals/${(context.values.slug as string) || "new"}`,
+        acceptedFiles: ["image/*"],
+        metadata: { contentType: "image/*" },
+      },
       validation: { required: true },
     },
     model3dUrl: {
@@ -69,10 +75,15 @@ export const animalsCollection = buildCollection({
     },
     galleryImages: {
       dataType: "array",
-      name: "Gallery URLs",
+      name: "Gallery images",
+      description: "Kéo thả nhiều ảnh cùng lúc — mỗi ảnh tự upload lên Cloudinary",
       of: {
         dataType: "string",
-        url: "image",
+        storage: {
+          storagePath: (context: { values: Record<string, unknown> }) =>
+            `eneden/animals/${(context.values.slug as string) || "new"}/gallery`,
+          acceptedFiles: ["image/*"],
+        },
       },
     },
     descriptionVi: {

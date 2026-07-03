@@ -32,10 +32,15 @@ export const productsCollection = buildCollection({
     },
     images: {
       dataType: "array",
-      name: "Image URLs",
+      name: "Product images",
+      description: "Kéo thả nhiều ảnh — tự upload lên Cloudinary folder eneden/products/{slug}",
       of: {
         dataType: "string",
-        url: "image",
+        storage: {
+          storagePath: (context: { values: Record<string, unknown> }) =>
+            `eneden/products/${(context.values.slug as string) || "new"}`,
+          acceptedFiles: ["image/*"],
+        },
       },
     },
     inStock: {
