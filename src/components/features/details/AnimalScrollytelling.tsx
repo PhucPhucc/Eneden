@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   motion,
+  type MotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -24,10 +25,9 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { ModelViewer3D } from "@/components/animal/ModelViewer3D";
-import { ParallaxLayer } from "@/components/features/landing/parallax-layer";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import {
   Sheet,
@@ -55,7 +55,6 @@ interface Chapter {
   label: string;
   title: string;
   body: string;
-  image: string;
   accent: string;
   halo: string;
   position: string;
@@ -67,25 +66,25 @@ interface Chapter {
 
 const PANEL_LAYOUTS = [
   {
-    position: "top-[14%] left-[6%] md:left-[10%]",
-    panelClasses: "max-w-lg",
+    position: "top-[10%] right-[5%] md:right-[7%]",
+    panelClasses: "max-w-md",
     accent: "color-mix(in oklch, var(--primary) 78%, transparent)",
-    halo: "radial-gradient(circle at 28% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
+    halo: "radial-gradient(circle at 72% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
   },
   {
-    position: "top-[20%] right-[6%] md:right-[8%]",
+    position: "top-[22%] right-[5%] md:right-[7%]",
     panelClasses: "max-w-md",
     accent: "color-mix(in oklch, var(--accent) 90%, transparent)",
     halo: "radial-gradient(circle at 68% 28%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 44%)",
   },
   {
-    position: "bottom-[16%] left-[6%] md:left-[8%]",
+    position: "top-[34%] right-[5%] md:right-[7%]",
     panelClasses: "max-w-md",
     accent: "color-mix(in oklch, var(--chart-3) 88%, transparent)",
-    halo: "radial-gradient(circle at 34% 70%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 46%)",
+    halo: "radial-gradient(circle at 70% 70%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 46%)",
   },
   {
-    position: "top-[18%] right-[6%] md:right-[10%]",
+    position: "top-[16%] right-[5%] md:right-[7%]",
     panelClasses: "max-w-lg",
     accent: "color-mix(in oklch, var(--destructive) 82%, transparent)",
     halo: "radial-gradient(circle at 72% 38%, color-mix(in oklch, var(--destructive) 20%, transparent), transparent 48%)",
@@ -94,6 +93,115 @@ const PANEL_LAYOUTS = [
 
 function layoutForIndex(index: number) {
   return PANEL_LAYOUTS[index % PANEL_LAYOUTS.length];
+}
+
+function useChapterOpacity(
+  index: number,
+  total: number,
+  scrollYProgress: MotionValue<number>,
+) {
+  const segment = 1 / total;
+  const fade = segment * 0.35;
+  const start = index * segment;
+  const end = (index + 1) * segment;
+
+  return useTransform(
+    scrollYProgress,
+    [Math.max(0, start), start + fade, end - fade, Math.min(1, end)],
+    [0, 1, 1, 0],
+  );
+}
+
+function Model3DStage({
+  animal,
+  name,
+  show3d,
+  placeholder,
+}: {
+  animal: Animal;
+  name: string;
+  show3d: boolean;
+  placeholder: string;
+}) {
+  const hasModel = Boolean(animal.model3dUrl);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-6 md:justify-start md:pl-[8%]">
+      <div
+        className={`relative h-[min(52vh,440px)] w-[min(88vw,440px)] overflow-hidden rounded-3xl border border-border/50 bg-[var(--surface-animal-stage)] shadow-sm ${
+          hasModel ? "pointer-events-auto" : ""
+        }`}
+      >
+        {hasModel && show3d ? (
+          <ModelViewer3D src={animal.model3dUrl!} alt={name} />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+            <BoxIcon className="size-10 text-muted-foreground/40" />
+            <p className="max-w-xs font-body text-sm text-muted-foreground">
+              {placeholder}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChapterAccentGlow({
+  index,
+  total,
+  scrollYProgress,
+  halo,
+  shouldReduce,
+}: {
+  index: number;
+  total: number;
+  scrollYProgress: MotionValue<number>;
+  halo: string;
+  shouldReduce: boolean | null;
+}) {
+  const opacity = useChapterOpacity(index, total, scrollYProgress);
+  const glowOpacity = useTransform(
+    opacity,
+    [0, 1],
+    [0, shouldReduce ? 0.2 : 0.35],
+  );
+
+  return (
+    <motion.div
+      className="pointer-events-none absolute inset-0"
+      style={{ opacity: glowOpacity, background: halo }}
+    />
+  );
+}
+
+function ScrollChapterLayer({
+  index,
+  total,
+  scrollYProgress,
+  activeIndex,
+  className,
+  children,
+}: {
+  index: number;
+  total: number;
+  scrollYProgress: MotionValue<number>;
+  activeIndex: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const opacity = useChapterOpacity(index, total, scrollYProgress);
+
+  return (
+    <motion.div
+      className={`${className ?? ""} ${
+        activeIndex === index ? "pointer-events-auto" : "pointer-events-none"
+      }`}
+      style={{ opacity }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 function isMeaningfulText(value: string | null | undefined): value is string {
@@ -111,9 +219,6 @@ function buildChapters(
   const description =
     locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
   const story = locale === "vi" ? animal.storyVi : animal.storyEn;
-  const heroImage = animal.heroImage;
-  const gallery =
-    animal.galleryImages.length > 0 ? animal.galleryImages : [heroImage];
 
   const chapters: Chapter[] = [];
   let layoutIndex = 0;
@@ -126,7 +231,6 @@ function buildChapters(
     chapters.push({
       ...layout,
       ...chapter,
-      image: chapter.image || heroImage,
     });
   };
 
@@ -136,7 +240,6 @@ function buildChapters(
     label: t("chapterIntro"),
     title: name,
     body: animal.scientificName,
-    image: heroImage,
   });
 
   if (description.trim()) {
@@ -146,7 +249,6 @@ function buildChapters(
       label: t("chapterOverview"),
       title: name,
       body: description,
-      image: heroImage,
     });
   }
 
@@ -157,7 +259,6 @@ function buildChapters(
       label: t("story"),
       title: name,
       body: story,
-      image: gallery[1] ?? heroImage,
     });
   }
 
@@ -174,7 +275,6 @@ function buildChapters(
       label: t("facts"),
       title: t("facts"),
       body: "",
-      image: gallery[2] ?? gallery[0] ?? heroImage,
       facts: validFacts,
     });
   }
@@ -186,7 +286,6 @@ function buildChapters(
       label: t("threats"),
       title: t("threats"),
       body: animal.threats.map((threat) => `• ${threat}`).join("\n"),
-      image: gallery[gallery.length - 1] ?? heroImage,
     });
   }
 
@@ -197,7 +296,6 @@ function buildChapters(
       label: t("gallery"),
       title: t("gallery"),
       body: "",
-      image: gallery[0],
       galleryImages: animal.galleryImages,
     });
   }
@@ -212,7 +310,6 @@ function buildChapters(
       label: t("regions"),
       title: t("regions"),
       body: regionNames.join(" · "),
-      image: animal.regions[0]?.heroImage || heroImage,
       regionNames,
     });
   }
@@ -223,7 +320,6 @@ function buildChapters(
     label: t("chapterAction"),
     title: t("chapterAction"),
     body: "",
-    image: heroImage,
   });
 
   return chapters;
@@ -280,17 +376,11 @@ export function AnimalScrollytelling({
     offset: ["start start", "end end"],
   });
 
-  const layerScrollY = useTransform(scrollYProgress, [0, 1], [0, 1000]);
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.22]);
-  const imageOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.85, 1],
-    [1, 0.92, 0.88, 0.82],
-  );
-  const driftY = useTransform(scrollYProgress, [0, 0.5, 1], [-30, 20, -12]);
-
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const idx = Math.min(Math.floor(v * chapters.length), chapters.length - 1);
+    const idx = Math.min(
+      Math.max(0, Math.round(v * chapters.length - 0.5)),
+      chapters.length - 1,
+    );
     setActiveIndex(idx);
   });
 
@@ -336,67 +426,26 @@ export function AnimalScrollytelling({
       className="relative bg-background"
       style={{ height: `${chapters.length * 100}vh` }}
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Background layers */}
-        <div className="absolute inset-0">
-          {chapters.map((chapter, idx) => (
-            <motion.div
-              key={chapter.id}
-              className="absolute inset-0"
-              animate={{ opacity: activeIndex === idx ? 1 : 0 }}
-              transition={{
-                duration: shouldReduce ? 0 : 0.9,
-                ease: "easeInOut",
-              }}
-            >
-              {activeIndex === idx &&
-              show3d &&
-              animal.model3dUrl &&
-              chapter.type === "intro" ? (
-                <div className="absolute inset-0 bg-muted">
-                  <ModelViewer3D src={animal.model3dUrl} alt={name} />
-                </div>
-              ) : (
-                <motion.div
-                  className="absolute inset-0"
-                  style={
-                    shouldReduce
-                      ? undefined
-                      : { scale: activeIndex === idx ? imageScale : 1 }
-                  }
-                >
-                  <Image
-                    src={chapter.image}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="100vw"
-                    priority={idx === 0}
-                  />
-                </motion.div>
-              )}
-              <div
-                className="absolute inset-0 bg-background/55"
-                style={{ opacity: activeIndex === idx ? 1 : 0 }}
-              />
-              <ParallaxLayer
-                speed={0}
-                scrollY={layerScrollY}
-                className="absolute inset-0 pointer-events-none"
-                style={{ background: chapter.halo }}
-                animate={{ opacity: activeIndex === idx ? 0.45 : 0 }}
-                transition={{ duration: 0.8 }}
-              />
-            </motion.div>
-          ))}
-
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            style={shouldReduce ? undefined : { opacity: imageOpacity }}
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-background">
+        {/* Static background + subtle chapter accent glow */}
+        <div className="absolute inset-0 bg-[var(--gradient-hero)]" />
+        {chapters.map((chapter, idx) => (
+          <ChapterAccentGlow
+            key={chapter.id}
+            index={idx}
+            total={chapters.length}
+            scrollYProgress={scrollYProgress}
+            halo={chapter.halo}
+            shouldReduce={shouldReduce}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-transparent to-background/80" />
-        </div>
+        ))}
+
+        <Model3DStage
+          animal={animal}
+          name={name}
+          show3d={show3d}
+          placeholder={t("model3dPlaceholder")}
+        />
 
         {/* Progress rail */}
         <div className="absolute right-5 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2.5 md:right-8">
@@ -433,30 +482,25 @@ export function AnimalScrollytelling({
 
         {/* Chapter panels */}
         {chapters.map((chapter, idx) => {
-          const isActive = activeIndex === idx;
-          const isPast = activeIndex > idx;
-
           if (chapter.type === "facts" && chapter.facts) {
             return (
-              <motion.div
+              <ScrollChapterLayer
                 key={chapter.id}
-                className="absolute right-1/5 top-1/3 z-10 flex items-center justify-center px-6 pointer-events-none"
-                animate={{
-                  opacity: isActive ? 1 : 0,
-                  y: isActive ? 0 : isPast ? 24 : -24,
-                  pointerEvents: isActive ? "auto" : "none",
-                }}
-                transition={{ duration: shouldReduce ? 0 : 0.55 }}
+                index={idx}
+                total={chapters.length}
+                scrollYProgress={scrollYProgress}
+                activeIndex={activeIndex}
+                className="absolute inset-0 z-10 flex items-center justify-center px-6 md:justify-end md:pr-[8%]"
               >
-                <div className="w-full max-w-lg rounded-2xl border border-border/50 bg-card/80 p-6 shadow-lg backdrop-blur-md md:p-8">
-                  <motion.span
+                <div className="w-full max-w-md rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg backdrop-blur-md md:p-8">
+                  <span
                     className="mb-4 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide"
                     style={{ color: chapter.accent }}
                   >
                     <LightbulbIcon className="size-3.5" />
                     {chapter.label}
-                  </motion.span>
-                  <h2 className="font-display mb-2 text-3xl font-bold text-foreground md:text-4xl">
+                  </span>
+                  <h2 className="font-display mb-2 text-2xl font-bold text-foreground md:text-3xl">
                     {chapter.title}
                   </h2>
                   <p className="mb-5 font-body text-sm text-muted-foreground">
@@ -467,182 +511,145 @@ export function AnimalScrollytelling({
                       const title =
                         locale === "vi" ? fact.titleVi : fact.titleEn;
                       return (
-                        <motion.li
-                          key={`${title}-${i}`}
-                          initial={
-                            shouldReduce ? false : { opacity: 0, x: -12 }
-                          }
-                          animate={isActive ? { opacity: 1, x: 0 } : {}}
-                          transition={{
-                            delay: shouldReduce ? 0 : i * 0.06,
-                            duration: 0.35,
-                          }}
-                        >
+                        <li key={`${title}-${i}`}>
                           <button
                             type="button"
                             onClick={() => openFactDetail(fact)}
-                            className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/80"
+                            className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/80 px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/80"
                           >
-                            <span className="font-body text-sm font-medium text-foreground md:text-base">
+                            <span className="font-body text-sm font-medium text-foreground">
                               {title}
                             </span>
                             <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                           </button>
-                        </motion.li>
+                        </li>
                       );
                     })}
                   </ul>
                 </div>
-              </motion.div>
+              </ScrollChapterLayer>
             );
           }
 
           if (chapter.type === "gallery" && chapter.galleryImages) {
             return (
-              <motion.div
+              <ScrollChapterLayer
                 key={chapter.id}
-                className="absolute inset-0 z-10 flex items-center justify-center px-6 pointer-events-none"
-                animate={{
-                  opacity: isActive ? 1 : 0,
-                  y: isActive ? 0 : isPast ? 24 : -24,
-                  pointerEvents: isActive ? "auto" : "none",
-                }}
-                transition={{ duration: shouldReduce ? 0 : 0.55 }}
+                index={idx}
+                total={chapters.length}
+                scrollYProgress={scrollYProgress}
+                activeIndex={activeIndex}
+                className="absolute inset-0 z-10 flex items-center justify-center px-6 md:justify-end md:pr-[6%]"
               >
-                <div className="w-full max-w-4xl">
-                  <motion.span
+                <div className="w-full max-w-lg">
+                  <span
                     className="mb-4 inline-block rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide"
                     style={{ color: chapter.accent }}
                   >
                     {chapter.label}
-                  </motion.span>
-                  <h2 className="font-display mb-6 text-3xl font-bold text-foreground md:text-4xl">
+                  </span>
+                  <h2 className="font-display mb-6 text-2xl font-bold text-foreground md:text-3xl">
                     {chapter.title}
                   </h2>
-                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-3">
                     {chapter.galleryImages.map((src, i) => (
-                      <motion.div
+                      <div
                         key={src + i}
-                        className="relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card/80 backdrop-blur-sm"
-                        initial={
-                          shouldReduce ? false : { opacity: 0, scale: 0.94 }
-                        }
-                        animate={isActive ? { opacity: 1, scale: 1 } : {}}
-                        transition={{
-                          delay: shouldReduce ? 0 : i * 0.06,
-                          duration: 0.4,
-                        }}
+                        className="relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card"
                       >
                         <Image
                           src={src}
                           alt={`${name} ${i + 1}`}
                           fill
                           className="object-cover"
-                          sizes="(max-width: 768px) 50vw, 33vw"
+                          sizes="(max-width: 768px) 50vw, 25vw"
                         />
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </ScrollChapterLayer>
             );
           }
 
           if (chapter.type === "cta") {
             return (
-              <motion.div
+              <ScrollChapterLayer
                 key={chapter.id}
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-6 pointer-events-none"
-                animate={{
-                  opacity: isActive ? 1 : 0,
-                  scale: isActive ? 1 : 0.96,
-                  pointerEvents: isActive ? "auto" : "none",
-                }}
-                transition={{ duration: shouldReduce ? 0 : 0.55 }}
+                index={idx}
+                total={chapters.length}
+                scrollYProgress={scrollYProgress}
+                activeIndex={activeIndex}
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-6 md:items-end md:pr-[8%]"
               >
-                <motion.span className="inline-block rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide text-accent-foreground">
-                  {chapter.label}
-                </motion.span>
-                <h2 className="font-display text-center text-3xl font-bold text-foreground md:text-5xl">
-                  {name}
-                </h2>
-                <p className="max-w-md text-center text-sm text-muted-foreground md:text-base">
-                  {t("chapterActionBody")}
-                </p>
-                <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-                  <Link
-                    href={`/${locale}/animal/${animal.slug}/game`}
-                    className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                  >
-                    <Gamepad2Icon className="size-4" />
-                    {t("playGame")}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={onSponsor}
-                    className="flex items-center gap-2 rounded-xl border border-border bg-card/90 px-6 py-3 text-sm font-medium backdrop-blur-sm hover:bg-muted"
-                  >
-                    <HeartIcon className="size-4 text-red-500" />
-                    {t("sponsor")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="flex items-center gap-2 rounded-xl border border-border bg-card/90 px-6 py-3 text-sm font-medium backdrop-blur-sm hover:bg-muted"
-                  >
-                    <Share2Icon className="size-4" />
-                    {t("share")}
-                  </button>
-                </div>
-                {animal.greenEnergyScore != null && (
-                  <p className="text-sm text-muted-foreground">
-                    {t("greenEnergy", { score: animal.greenEnergyScore })}
+                <div className="flex w-full max-w-md flex-col items-center gap-5 md:items-start">
+                  <span className="inline-block rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide text-accent-foreground">
+                    {chapter.label}
+                  </span>
+                  <h2 className="font-display text-center text-3xl font-bold text-foreground md:text-left md:text-4xl">
+                    {name}
+                  </h2>
+                  <p className="text-center text-sm text-muted-foreground md:text-left md:text-base">
+                    {t("chapterActionBody")}
                   </p>
-                )}
-              </motion.div>
+                  <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap md:justify-start">
+                    <Link
+                      href={`/${locale}/animal/${animal.slug}/game`}
+                      className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                    >
+                      <Gamepad2Icon className="size-4" />
+                      {t("playGame")}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={onSponsor}
+                      className="flex items-center gap-2 rounded-xl border border-border bg-card/90 px-6 py-3 text-sm font-medium backdrop-blur-sm hover:bg-muted"
+                    >
+                      <HeartIcon className="size-4 text-red-500" />
+                      {t("sponsor")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="flex items-center gap-2 rounded-xl border border-border bg-card/90 px-6 py-3 text-sm font-medium backdrop-blur-sm hover:bg-muted"
+                    >
+                      <Share2Icon className="size-4" />
+                      {t("share")}
+                    </button>
+                  </div>
+                  {animal.greenEnergyScore != null && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("greenEnergy", { score: animal.greenEnergyScore })}
+                    </p>
+                  )}
+                </div>
+              </ScrollChapterLayer>
             );
           }
 
           return (
-            <motion.div
+            <ScrollChapterLayer
               key={chapter.id}
+              index={idx}
+              total={chapters.length}
+              scrollYProgress={scrollYProgress}
+              activeIndex={activeIndex}
               className={`absolute z-10 ${chapter.position} ${chapter.panelClasses}`}
-              style={shouldReduce ? undefined : { y: isActive ? driftY : 0 }}
-              animate={{
-                opacity: isActive ? 1 : 0,
-                scale: isActive ? 1 : 0.96,
-                y: isActive ? 0 : isPast ? 28 : -28,
-                pointerEvents: isActive ? "auto" : "none",
-              }}
-              transition={{
-                duration: shouldReduce ? 0 : 0.55,
-                ease: [0.25, 0.1, 0.25, 1],
-              }}
             >
-              <div className="rounded-2xl border border-border/50 bg-card/75 p-6 shadow-lg backdrop-blur-md md:p-8">
-                <motion.span
+              <div className="rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg backdrop-blur-md md:p-8">
+                <span
                   className="mb-4 inline-block rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide"
                   style={{ color: chapter.accent }}
-                  animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 8 }}
-                  transition={{ duration: 0.35, delay: isActive ? 0.08 : 0 }}
                 >
                   {chapter.label}
-                </motion.span>
+                </span>
 
-                <motion.h2
-                  className="font-display mb-3 text-3xl leading-tight tracking-tight text-foreground md:text-4xl"
-                  animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 10 }}
-                  transition={{ duration: 0.4, delay: isActive ? 0.12 : 0 }}
-                >
+                <h2 className="font-display mb-3 text-2xl leading-tight tracking-tight text-foreground md:text-3xl">
                   {chapter.title}
-                </motion.h2>
+                </h2>
 
                 {chapter.type === "intro" && (
-                  <motion.div
-                    className="mb-4 flex flex-wrap items-center gap-2"
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                    transition={{ delay: isActive ? 0.16 : 0 }}
-                  >
+                  <div className="mb-4 flex flex-wrap items-center gap-2">
                     <RedListBadge
                       status={animal.redListStatus}
                       className="px-2.5 py-0.5 text-xs"
@@ -656,40 +663,27 @@ export function AnimalScrollytelling({
                     {animal.conservationTrend && (
                       <TrendBadge trend={animal.conservationTrend} />
                     )}
-                  </motion.div>
+                  </div>
                 )}
 
                 {chapter.type === "intro" && (
-                  <motion.p
-                    className="mb-4 font-body text-sm italic text-muted-foreground"
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                    transition={{ delay: isActive ? 0.2 : 0 }}
-                  >
+                  <p className="mb-4 font-body text-sm italic text-muted-foreground">
                     {t("scientificName")}: {chapter.body}
-                  </motion.p>
+                  </p>
                 )}
 
                 {chapter.type !== "intro" && chapter.body && (
-                  <motion.p
+                  <p
                     className={`font-body text-sm leading-relaxed text-muted-foreground md:text-base ${
                       chapter.type === "threats" ? "whitespace-pre-line" : ""
                     }`}
-                    animate={{
-                      opacity: isActive ? 1 : 0,
-                      y: isActive ? 0 : 12,
-                    }}
-                    transition={{ duration: 0.45, delay: isActive ? 0.2 : 0 }}
                   >
                     {chapter.body}
-                  </motion.p>
+                  </p>
                 )}
 
                 {chapter.type === "regions" && chapter.regionNames && (
-                  <motion.ul
-                    className="mt-4 flex flex-col gap-2"
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                    transition={{ delay: isActive ? 0.24 : 0 }}
-                  >
+                  <ul className="mt-4 flex flex-col gap-2">
                     {animal.regions.map((region) => (
                       <li
                         key={region.slug}
@@ -705,27 +699,20 @@ export function AnimalScrollytelling({
                         </span>
                       </li>
                     ))}
-                  </motion.ul>
+                  </ul>
                 )}
 
                 {chapter.type === "threats" && (
-                  <motion.div
-                    className="mt-3 flex items-center gap-2 text-destructive"
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                  >
+                  <div className="mt-3 flex items-center gap-2 text-destructive">
                     <AlertTriangleIcon className="size-4" />
                     <span className="text-xs font-medium uppercase tracking-wide">
                       {t("threats")}
                     </span>
-                  </motion.div>
+                  </div>
                 )}
 
                 {chapter.type === "intro" && (
-                  <motion.div
-                    className="mt-5 flex flex-wrap gap-2"
-                    animate={{ opacity: isActive ? 1 : 0 }}
-                    transition={{ delay: isActive ? 0.28 : 0 }}
-                  >
+                  <div className="mt-5 flex flex-wrap gap-2">
                     {animal.model3dUrl && (
                       <button
                         type="button"
@@ -746,20 +733,15 @@ export function AnimalScrollytelling({
                         {soundPlaying ? t("soundscapeOff") : t("soundscapeOn")}
                       </button>
                     )}
-                  </motion.div>
+                  </div>
                 )}
 
-                <motion.div
-                  className="mt-5 h-px origin-left"
+                <div
+                  className="mt-5 h-px"
                   style={{ background: chapter.accent }}
-                  animate={{
-                    scaleX: isActive ? 1 : 0,
-                    opacity: isActive ? 1 : 0,
-                  }}
-                  transition={{ duration: 0.7, delay: isActive ? 0.32 : 0 }}
                 />
               </div>
-            </motion.div>
+            </ScrollChapterLayer>
           );
         })}
 
@@ -789,7 +771,7 @@ export function AnimalScrollytelling({
       </div>
 
       <Sheet open={factSheetOpen} onOpenChange={closeFactDetail}>
-        <SheetContent side="right" className="overflow-y-auto rounded-t-2xl">
+        <SheetContent side="right" className="overflow-y-auto rounded-tl-2xl">
           {selectedFact && (
             <>
               <SheetHeader className="pr-10 text-left">

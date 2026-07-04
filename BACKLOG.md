@@ -11,8 +11,8 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 
 ### Epic 1: Cấu trúc hạ tầng & Firebase (Foundation)
 
-- [ ] **Khởi tạo Firebase Project**: Setup Firestore, Storage, Auth trên Firebase Console (thao tác thủ công).
-- [ ] **Setup biến môi trường (Env)**: Copy `.env.local.example` → `.env.local`, điền Firebase + `AI_MODEL_API_KEY`.
+- [x] **Khởi tạo Firebase Project**: Setup Firestore, Storage, Auth trên Firebase Console (thao tác thủ công).
+- [x] **Setup biến môi trường (Env)**: Copy `.env.local.example` → `.env.local`, điền Firebase + `AI_MODEL_API_KEY`.
 - [x] **Tạo file `src/lib/firebase.ts`**: Khởi tạo app Firebase client-side.
 - [x] **Cài đặt & Cấu hình FireCMS v3**: CMS tại `/cms/admin`, collections trong `src/cms/`.
 - [x] **Viết script Seed data**: `scripts/seed-firestore.ts` — 3 loài mẫu + 13 tỉnh.
