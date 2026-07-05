@@ -5,7 +5,17 @@ import { DefaultChatTransport } from "ai";
 import { MessageCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import {
+  extractMessageText,
+  getNextVisibleTextLength,
+  getVisibleTextLength,
+  shouldShowAssistantLoading,
+  sliceTextByVisibleLength,
+} from "./chat-ui-state";
+
+const TYPEWRITER_INTERVAL_MS = 18;
 
 export function AiChatbot() {
   const t = useTranslations("chatbot");
@@ -14,6 +24,9 @@ export function AiChatbot() {
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
+
+  const latestAssistantMessageId = getLatestAssistantMessageId(messages);
+  const showAssistantLoading = shouldShowAssistantLoading(status, messages);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,41 +60,35 @@ export function AiChatbot() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="flex-1 space-y-3 overflow-y-auto p-4">
               {messages.length === 0 && (
                 <p className="text-sm text-muted-foreground">{t("welcome")}</p>
               )}
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`rounded-xl px-3 py-2 text-sm ${
-                    m.role === "user"
-                      ? "ml-8 bg-primary text-primary-foreground"
-                      : "mr-8 bg-muted text-foreground"
-                  }`}
-                >
-                  {m.parts
-                    .filter((p) => p.type === "text")
-                    .map((p) => (p.type === "text" ? p.text : ""))
-                    .join("")}
-                </div>
-              ))}
-              {status === "streaming" && (
-                <div className="mr-8 flex items-center gap-1.5 rounded-xl bg-muted px-4 py-3 w-fit">
-                  {[0, 1, 2].map((i) => (
-                    <motion.span
-                      key={i}
-                      className="size-2 rounded-full bg-muted-foreground/40"
-                      animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
-                      transition={{
-                        duration: 1.2,
-                        repeat: Infinity,
-                        delay: i * 0.2,
-                        ease: "easeInOut",
-                      }}
+              {messages.map((message) => {
+                const text = extractMessageText(message);
+                const isAssistant = message.role === "assistant";
+                const shouldAnimate =
+                  isAssistant && message.id === latestAssistantMessageId;
+
+                return (
+                  <div
+                    key={message.id}
+                    className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
+                      message.role === "user"
+                        ? "ml-8 bg-primary text-primary-foreground"
+                        : "mr-8 bg-muted text-foreground"
+                    }`}
+                  >
+                    <TypewriterText
+                      animate={shouldAnimate}
+                      text={text}
+                      textKey={message.id}
                     />
-                  ))}
-                </div>
+                  </div>
+                );
+              })}
+              {showAssistantLoading && (
+                <AssistantLoadingBubble label={t("typing")} />
               )}
             </div>
 
@@ -111,11 +118,98 @@ export function AiChatbot() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-4 right-4 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors"
+        className="fixed bottom-4 right-4 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
         aria-label={t("open")}
       >
         <MessageCircleIcon className="size-6" />
       </button>
     </>
+  );
+}
+
+function getLatestAssistantMessageId(
+  messages: readonly { id: string; role: string }[],
+): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message.role === "assistant") return message.id;
+  }
+
+  return null;
+}
+
+type TypewriterTextProps = {
+  animate: boolean;
+  text: string;
+  textKey: string;
+};
+
+function TypewriterText({ animate, text, textKey }: TypewriterTextProps) {
+  if (!animate) return <>{text}</>;
+
+  return <AnimatedTypewriterText key={textKey} text={text} />;
+}
+
+type AnimatedTypewriterTextProps = {
+  text: string;
+};
+
+function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
+  const [visibleLength, setVisibleLength] = useState(0);
+  const targetLength = getVisibleTextLength(text);
+
+  useEffect(() => {
+    if (visibleLength >= targetLength) return;
+
+    const timer = window.setTimeout(() => {
+      setVisibleLength((currentLength) =>
+        getNextVisibleTextLength(currentLength, text),
+      );
+    }, TYPEWRITER_INTERVAL_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [targetLength, text, visibleLength]);
+
+  const renderedText = sliceTextByVisibleLength(text, visibleLength);
+  const isTyping = visibleLength < targetLength;
+
+  return (
+    <>
+      {renderedText}
+      {isTyping && (
+        <span
+          aria-hidden="true"
+          className="ml-0.5 inline-block h-3 w-1 animate-pulse rounded-full bg-current align-[-1px] opacity-60"
+        />
+      )}
+    </>
+  );
+}
+
+type AssistantLoadingBubbleProps = {
+  label: string;
+};
+
+function AssistantLoadingBubble({ label }: AssistantLoadingBubbleProps) {
+  return (
+    <div
+      className="mr-8 flex w-fit items-center gap-1.5 rounded-xl bg-muted px-4 py-3"
+      aria-label={label}
+      role="status"
+    >
+      {[0, 1, 2].map((index) => (
+        <motion.span
+          key={index}
+          className="size-2 rounded-full bg-muted-foreground/40"
+          animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
+          transition={{
+            duration: 1.2,
+            repeat: Infinity,
+            delay: index * 0.2,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
   );
 }
