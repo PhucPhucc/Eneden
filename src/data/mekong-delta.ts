@@ -1,18 +1,17 @@
-/** Natural Earth `name` keys for the 13 Mekong Delta provinces (ĐBSCL). */
+/**
+ * Post-merger Mekong Delta (ĐBSCL) province keys.
+ *
+ * Per National Assembly Resolution 202/2025/QH15 (effective 1 July 2025) the
+ * region's former 13 units were consolidated into 5 provincial-level units
+ * (Long An moved to the Southeast region and is no longer part of ĐBSCL).
+ * These keys match `properties.name` in `vietnam-provinces.json`.
+ */
 export const MEKONG_DELTA_PROVINCE_NAMES = [
-  "Long An",
-  "Ðong Tháp",
-  "An Giang",
-  "Tiền Giang",
-  "Bến Tre",
+  "Cần Thơ",
   "Vĩnh Long",
-  "Trà Vinh",
-  "Hau Giang",
-  "Sóc Trăng",
-  "Bạc Liêu",
+  "Đồng Tháp",
+  "An Giang",
   "Cà Mau",
-  "Kiên Giang",
-  "Can Tho",
 ] as const;
 
 export type MekongDeltaProvinceName =

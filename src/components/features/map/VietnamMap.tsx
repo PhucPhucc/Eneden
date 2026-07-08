@@ -173,7 +173,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           opacity: isDelta ? 1 : 0.55,
                         },
                         hover: {
-                          fill: isDelta ? "var(--accent)" : "var(--primary)",
+                          fill: "var(--accent)",
                           outline: "none",
                           opacity: 1,
                         },
@@ -246,7 +246,6 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               park={park}
               locale={locale}
               labelScale={labelScale}
-              showLabel={showProvinceLabels}
               onSelect={setSelectedParkSlug}
             />
           ))}
