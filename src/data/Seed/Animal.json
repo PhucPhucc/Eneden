@@ -47,7 +47,84 @@
     ],
     "miniGame": {
       "type": "matching",
-      "config": {}
+      "config": {
+        "pairs": [
+          {
+            "leftVi": "Lông hồng trên cánh",
+            "leftEn": "Pink feathers on wings",
+            "rightVi": "Ẩn đi khi đứng, chỉ lộ ra khi dang rộng đôi cánh",
+            "rightEn": "Hidden when standing, revealed only when wings spread open"
+          },
+          {
+            "leftVi": "Kỹ thuật săn mồi",
+            "leftEn": "Hunting technique",
+            "rightVi": "Mở hé mỏ dưới nước, chờ cảm nhận chuyển động của cá",
+            "rightEn": "Holds beak slightly open underwater, feels fish movement"
+          },
+          {
+            "leftVi": "Cách làm tổ",
+            "leftEn": "Nesting style",
+            "rightVi": "Tập thể trên cụm cây — có thể chứa hơn 1.000 cá thể",
+            "rightEn": "Communal in tree clusters — can hold over 1,000 individuals"
+          },
+          {
+            "leftVi": "Bí quyết bay xa",
+            "leftEn": "Long-distance flight secret",
+            "rightVi": "Lượn trên luồng khí nóng thay vì đập cánh liên tục",
+            "rightEn": "Glides on thermal currents instead of continuous flapping"
+          }
+        ],
+        "questions": [
+          {
+            "questionVi": "Điều gì xảy ra khi Giang sen dang rộng đôi cánh?",
+            "questionEn": "What happens when the Painted Stork spreads its wings?",
+            "options": [
+              { "textVi": "Những mảng lông hồng nổi bật xuất hiện", "textEn": "Striking pink feathers appear", "correct": true },
+              { "textVi": "Cánh đổi sang màu xanh lá", "textEn": "Wings turn green", "correct": false },
+              { "textVi": "Lông trở nên hoàn toàn trắng", "textEn": "Feathers become all white", "correct": false },
+              { "textVi": "Cánh phát ra âm thanh đặc biệt", "textEn": "Wings make a special sound", "correct": false }
+            ],
+            "factRevealVi": "Khi đứng yên, Giang sen trông như chim nước màu trắng bình thường. Nhưng khi dang rộng đôi cánh, những mảng lông hồng cánh sen nổi bật bừng sáng — đây là nguồn gốc tên gọi của chúng ở Việt Nam!",
+            "factRevealEn": "When standing still, the Painted Stork looks like an ordinary white waterbird. But when it spreads its wings, the striking pink feathers light up — this is the origin of its Vietnamese name!"
+          },
+          {
+            "questionVi": "Giang sen săn mồi bằng cách nào?",
+            "questionEn": "How does the Painted Stork hunt for prey?",
+            "options": [
+              { "textVi": "Lao xuống từ trên cao bắt cá", "textEn": "Diving from above to catch fish", "correct": false },
+              { "textVi": "Cảm nhận chuyển động của con mồi qua mỏ", "textEn": "Feeling prey movement through its beak", "correct": true },
+              { "textVi": "Dùng chân quơ cào dưới nước", "textEn": "Raking with feet underwater", "correct": false },
+              { "textVi": "Nhìn từ xa rồi chạy đến bắt", "textEn": "Spotting from afar then running to catch", "correct": false }
+            ],
+            "factRevealVi": "Giang sen mở hé mỏ dưới nước và chờ cá chạm vào. Khi con mồi chạm mỏ, chúng khép mỏ cực nhanh — kỹ thuật này hiệu quả cả trong nước đục tầm nhìn hạn chế.",
+            "factRevealEn": "Painted Storks hold their beak slightly open underwater, waiting for fish to touch it. When prey makes contact, the beak snaps shut instantly — this works even in murky water with limited visibility."
+          },
+          {
+            "questionVi": "Giang sen thường làm tổ theo cách nào?",
+            "questionEn": "How does the Painted Stork typically nest?",
+            "options": [
+              { "textVi": "Một cặp, trong hốc cây", "textEn": "In pairs, inside tree hollows", "correct": false },
+              { "textVi": "Tập thể trên cùng một cụm cây lớn", "textEn": "In large communal colonies on the same tree cluster", "correct": true },
+              { "textVi": "Trên mặt đất ở đồng cỏ", "textEn": "On the ground in grasslands", "correct": false },
+              { "textVi": "Nổi trên mặt nước", "textEn": "Floating on water", "correct": false }
+            ],
+            "factRevealVi": "Một khu làm tổ tập thể của Giang sen có thể chứa hơn 1.000 cá thể chim nước thuộc nhiều loài. Việc sống đàn giúp chúng phát hiện kẻ săn mồi và bảo vệ con non tốt hơn.",
+            "factRevealEn": "A large Painted Stork nesting colony can house over 1,000 waterbirds from many species. Living communally helps them detect predators and better protect their young."
+          },
+          {
+            "questionVi": "Giang sen di chuyển quãng đường dài bằng cách nào dù thân hình khá lớn?",
+            "questionEn": "How does the Painted Stork travel long distances despite its large body?",
+            "options": [
+              { "textVi": "Đập cánh liên tục không nghỉ", "textEn": "Flapping wings continuously without rest", "correct": false },
+              { "textVi": "Bơi trên sông", "textEn": "Swimming along rivers", "correct": false },
+              { "textVi": "Lượn trên luồng khí nóng", "textEn": "Gliding on thermal air currents", "correct": true },
+              { "textVi": "Đi bộ dọc bờ sông", "textEn": "Walking along riverbanks", "correct": false }
+            ],
+            "factRevealVi": "Giang sen bay vòng tròn để leo lên luồng khí nóng, rồi lướt đi xa mà không cần đập cánh liên tục. Một đàn có thể bay hàng chục km mỗi ngày giữa nơi nghỉ và khu kiếm ăn.",
+            "factRevealEn": "Painted Storks circle upward on thermals, then glide long distances without continuous flapping. A flock can cover dozens of kilometers daily between roosting and foraging areas."
+          }
+        ]
+      }
     },
     "conservationTrend": "unknown",
     "population": null,
@@ -109,7 +186,70 @@
     ],
     "miniGame": {
       "type": "quiz",
-      "config": {}
+      "config": {
+        "questions": [
+          {
+            "questionVi": "Đặc điểm nổi bật nhất của mỏ Cò Ốc là gì?",
+            "questionEn": "What is the most distinctive feature of the Asian Openbill's beak?",
+            "options": [
+              { "textVi": "Mỏ cực ngắn và nhọn", "textEn": "Extremely short and sharp beak", "correct": false },
+              { "textVi": "Có khe hở tự nhiên giữa mỏ trên và mỏ dưới", "textEn": "Natural gap between upper and lower mandibles", "correct": true },
+              { "textVi": "Mỏ màu đỏ rực rỡ", "textEn": "Bright red beak", "correct": false },
+              { "textVi": "Mỏ có thể gấp lại được", "textEn": "Beak that can fold closed", "correct": false }
+            ],
+            "factRevealVi": "Cái khe hở trên mỏ không phải là khiếm khuyết — đó là công cụ chuyên biệt! Nó cho phép Cò Ốc kẹp chặt và tách vỏ ốc bươu vàng một cách cực kỳ hiệu quả mà các loài cò khác không làm được.",
+            "factRevealEn": "The gap in its beak is not a flaw — it's a specialized tool! It allows the Openbill to grip and pry open golden apple snails with incredible efficiency that other storks simply can't match."
+          },
+          {
+            "questionVi": "Cò Ốc được xem là \"người bảo vệ thầm lặng\" vì lý do nào?",
+            "questionEn": "Why is the Asian Openbill considered a \"silent crop protector\"?",
+            "options": [
+              { "textVi": "Chúng đuổi chuột ra khỏi ruộng", "textEn": "They chase rats out of fields", "correct": false },
+              { "textVi": "Tiếng kêu của chúng xua đuổi sâu bọ", "textEn": "Their calls repel insects", "correct": false },
+              { "textVi": "Chúng ăn ốc bươu vàng — sâu hại lúa", "textEn": "They eat golden apple snails — a major rice pest", "correct": true },
+              { "textVi": "Chúng phân bón đất tự nhiên", "textEn": "They naturally fertilize the soil", "correct": false }
+            ],
+            "factRevealVi": "Một đàn Cò Ốc có thể tiêu thụ hàng trăm con ốc bươu vàng mỗi ngày, giúp bảo vệ mùa màng hoàn toàn tự nhiên mà không cần thuốc trừ sâu. Đây là dịch vụ sinh thái vô giá!",
+            "factRevealEn": "A flock of Asian Openbills can consume hundreds of golden apple snails per day, protecting crops completely naturally without pesticides. This is an invaluable ecosystem service!"
+          },
+          {
+            "questionVi": "Ý nghĩa của tên tiếng Anh \"Asian Openbill Stork\" là gì?",
+            "questionEn": "What does the English name \"Asian Openbill Stork\" mean?",
+            "options": [
+              { "textVi": "Cò châu Á ăn ốc", "textEn": "Asian snail-eating stork", "correct": false },
+              { "textVi": "Cò mỏ hở châu Á", "textEn": "Asian open-beak stork", "correct": true },
+              { "textVi": "Cò cánh mở châu Á", "textEn": "Asian open-wing stork", "correct": false },
+              { "textVi": "Cò mắt to châu Á", "textEn": "Asian big-eye stork", "correct": false }
+            ],
+            "factRevealVi": "\"Openbill\" trực tiếp mô tả chiếc mỏ luôn có khe hở nhỏ ngay cả khi khép lại. Đây là đặc điểm giúp chúng được đặt tên và phân loại riêng biệt trong họ Hạc.",
+            "factRevealEn": "\"Openbill\" directly describes the beak that always has a small gap even when closed. This is the defining feature that gave them their unique name and classification in the stork family."
+          },
+          {
+            "questionVi": "Vào mùa nào thì Cò Ốc xuất hiện nhiều nhất ở Đồng bằng sông Cửu Long?",
+            "questionEn": "During which season do Asian Openbills appear most frequently in the Mekong Delta?",
+            "options": [
+              { "textVi": "Mùa hè khô hạn", "textEn": "Dry summer season", "correct": false },
+              { "textVi": "Mùa đông lạnh", "textEn": "Cold winter season", "correct": false },
+              { "textVi": "Mùa mưa và mùa nước nổi", "textEn": "Rainy season and flood season", "correct": true },
+              { "textVi": "Đầu xuân", "textEn": "Early spring", "correct": false }
+            ],
+            "factRevealVi": "Khi nước nổi dâng lên, đất ngập nước tràn đầy ốc, cá và sinh vật thủy sinh — bữa tiệc lý tưởng cho Cò Ốc! Người dân miền Tây xem đàn Cò Ốc bay về đồng là hình ảnh đặc trưng của mùa lũ.",
+            "factRevealEn": "When floodwaters rise, wetlands fill with snails, fish, and aquatic organisms — an ideal feast for Openbills! Locals in western Vietnam see flocks returning to the fields as a signature image of flood season."
+          },
+          {
+            "questionVi": "Vì sao Cò Ốc từng khá hiếm gặp ở Việt Nam trước đây?",
+            "questionEn": "Why were Asian Openbills once quite rare in Vietnam?",
+            "options": [
+              { "textVi": "Chúng di trú sang các nước khác", "textEn": "They migrated to other countries", "correct": false },
+              { "textVi": "Đây là câu hỏi đánh lừa — chúng luôn phổ biến", "textEn": "Trick question — they were always common", "correct": false },
+              { "textVi": "Vùng đất ngập nước và nguồn thức ăn chưa đủ dồi dào", "textEn": "Wetlands and food sources weren't abundant enough", "correct": true },
+              { "textVi": "Chúng chỉ sống ở miền Bắc", "textEn": "They only lived in northern Vietnam", "correct": false }
+            ],
+            "factRevealVi": "Sự bùng nổ dân số của ốc bươu vàng — vốn là loài nhập xâm hại — lại vô tình trở thành \"nguồn thức ăn mới\" cho Cò Ốc. Đây là một ví dụ thú vị về cách hệ sinh thái tự điều chỉnh.",
+            "factRevealEn": "The population explosion of the golden apple snail — an invasive species — inadvertently became a \"new food source\" for Openbills. This is a fascinating example of how ecosystems self-adjust."
+          }
+        ]
+      }
     },
     "conservationTrend": "unknown",
     "population": null,
@@ -171,7 +311,70 @@
     ],
     "miniGame": {
       "type": "quiz",
-      "config": {}
+      "config": {
+        "questions": [
+          {
+            "questionVi": "Sếu đầu đỏ được gọi là gì trong các loài chim?",
+            "questionEn": "What title does the Sarus Crane hold among all birds?",
+            "options": [
+              { "textVi": "Loài chim biết bay cao lớn nhất thế giới", "textEn": "The tallest flying bird in the world", "correct": true },
+              { "textVi": "Loài chim có giọng hót hay nhất", "textEn": "The bird with the most beautiful singing voice", "correct": false },
+              { "textVi": "Loài chim bay nhanh nhất", "textEn": "The fastest flying bird", "correct": false },
+              { "textVi": "Loài chim sống lâu nhất", "textEn": "The longest-living bird", "correct": false }
+            ],
+            "factRevealVi": "Sếu đầu đỏ trưởng thành cao từ 1,5–1,8m — gần bằng chiều cao người trưởng thành. Đó là loài chim biết bay cao lớn nhất, không phải đà điểu (vì đà điểu không thể bay).",
+            "factRevealEn": "Adult Sarus Cranes stand 1.5–1.8m tall — nearly the height of an adult human. They are the tallest flying bird in the world, not the ostrich (which cannot fly)."
+          },
+          {
+            "questionVi": "Sếu đầu đỏ là biểu tượng của điều gì trong văn hóa châu Á?",
+            "questionEn": "What do Sarus Cranes symbolize in Asian cultures?",
+            "options": [
+              { "textVi": "Sức mạnh và chiến đấu", "textEn": "Strength and combat", "correct": false },
+              { "textVi": "Tình yêu bền vững và sự chung thủy", "textEn": "Enduring love and fidelity", "correct": true },
+              { "textVi": "Sự giàu có và thịnh vượng", "textEn": "Wealth and prosperity", "correct": false },
+              { "textVi": "Trí tuệ và sự khôn ngoan", "textEn": "Intelligence and wisdom", "correct": false }
+            ],
+            "factRevealVi": "Sếu đầu đỏ thường sống theo cặp lâu dài, cùng nhau xây tổ, ấp trứng và nuôi con. Thậm chí những cặp đã gắn bó lâu năm vẫn tiếp tục nhảy múa cùng nhau như một nghi thức duy trì tình cảm.",
+            "factRevealEn": "Sarus Cranes often pair for life, building nests, incubating eggs, and raising young together. Even long-bonded pairs continue dancing together as a ritual to maintain their affection."
+          },
+          {
+            "questionVi": "Tiếng kêu của Sếu đầu đỏ có thể vang xa bao nhiêu?",
+            "questionEn": "How far can the Sarus Crane's call be heard?",
+            "options": [
+              { "textVi": "Khoảng 200 mét", "textEn": "About 200 meters", "correct": false },
+              { "textVi": "Hơn 2 km", "textEn": "Over 2 kilometers", "correct": true },
+              { "textVi": "Khoảng 500 mét", "textEn": "About 500 meters", "correct": false },
+              { "textVi": "Chỉ nghe được trong tầm gần", "textEn": "Only audible up close", "correct": false }
+            ],
+            "factRevealVi": "Bí mật là chiếc khí quản đặc biệt cuộn bên trong xương ức — hoạt động như \"loa tự nhiên\". Nhờ đó các cặp sếu có thể giao tiếp và cảnh báo nhau từ khoảng cách rất xa trên đồng ngập nước.",
+            "factRevealEn": "The secret is a special trachea coiled inside the sternum — acting as a \"natural loudspeaker\". This allows crane pairs to communicate and warn each other from very long distances across flooded fields."
+          },
+          {
+            "questionVi": "Điệu múa của Sếu đầu đỏ chỉ xuất hiện khi nào?",
+            "questionEn": "When does the Sarus Crane's dance occur?",
+            "options": [
+              { "textVi": "Chỉ khi tìm bạn đời mới", "textEn": "Only when seeking a new mate", "correct": false },
+              { "textVi": "Khi nguy hiểm tiếp cận", "textEn": "When danger approaches", "correct": false },
+              { "textVi": "Cả khi tìm bạn lẫn khi đã gắn bó lâu năm", "textEn": "Both when seeking a mate and in long-bonded pairs", "correct": true },
+              { "textVi": "Chỉ vào ban đêm", "textEn": "Only at night", "correct": false }
+            ],
+            "factRevealVi": "Điệu múa gồm nhảy cao, dang rộng cánh, cúi đầu và tung cỏ lên không. Các nhà khoa học tin rằng đây giúp cặp sếu phối hợp tốt hơn trong việc sinh sản và chăm sóc con non.",
+            "factRevealEn": "The dance includes high jumps, spreading wings, bowing, and tossing grass into the air. Scientists believe this helps crane pairs coordinate better in breeding and raising their young."
+          },
+          {
+            "questionVi": "Vì sao sự xuất hiện của Sếu đầu đỏ là tín hiệu tốt cho môi trường?",
+            "questionEn": "Why is the appearance of Sarus Cranes a positive environmental signal?",
+            "options": [
+              { "textVi": "Chúng mang theo mưa và phù sa", "textEn": "They bring rain and sediment", "correct": false },
+              { "textVi": "Chúng chỉ xuất hiện ở nơi hệ sinh thái còn nguyên vẹn", "textEn": "They only appear where the ecosystem is relatively intact", "correct": true },
+              { "textVi": "Chúng xua đuổi các loài có hại", "textEn": "They drive away harmful species", "correct": false },
+              { "textVi": "Tiếng kêu của chúng thu hút các loài khác", "textEn": "Their calls attract other species", "correct": false }
+            ],
+            "factRevealVi": "Sếu đầu đỏ được gọi là \"đại sứ đất ngập nước\". Khi chúng quay lại, đó là dấu hiệu hệ sinh thái đang phục hồi. Bảo vệ Sếu = bảo vệ hàng trăm loài khác cùng chung sống trong vùng đất ngập nước.",
+            "factRevealEn": "Sarus Cranes are called \"wetland ambassadors\". When they return, it signals ecosystem recovery. Protecting Sarus Cranes = protecting hundreds of other species sharing the same wetland ecosystem."
+          }
+        ]
+      }
     },
     "conservationTrend": null,
     "population": null,
@@ -226,7 +429,58 @@
     ],
     "miniGame": {
       "type": "quiz",
-      "config": {}
+      "config": {
+        "questions": [
+          {
+            "questionVi": "Đặc điểm nổi bật nhất của Bồ nông chân xám là gì?",
+            "questionEn": "What is the most distinctive feature of the Spot-billed Pelican?",
+            "options": [
+              { "textVi": "Túi da lớn dưới họng dùng để bắt cá", "textEn": "Large skin pouch under the throat for catching fish", "correct": true },
+              { "textVi": "Đôi mắt to phát sáng ban đêm", "textEn": "Large eyes that glow at night", "correct": false },
+              { "textVi": "Bộ lông màu sặc sỡ nhiều màu", "textEn": "Colorful multi-colored plumage", "correct": false },
+              { "textVi": "Đôi chân có màng bơi rất lớn", "textEn": "Very large webbed feet", "correct": false }
+            ],
+            "factRevealVi": "Chiếc túi họng của Bồ nông hoạt động như một chiếc vợt — xúc cả cá và nước vào, rồi đẩy nước ra và giữ lại cá. Một con trưởng thành có thể chứa tới vài lít nước trong một lần bắt mồi!",
+            "factRevealEn": "The pelican's throat pouch works like a net — scooping up both fish and water, then squeezing out the water and keeping the fish. An adult can hold several liters of water in a single catch!"
+          },
+          {
+            "questionVi": "Sải cánh của Bồ nông chân xám dài bao nhiêu?",
+            "questionEn": "How wide is the Spot-billed Pelican's wingspan?",
+            "options": [
+              { "textVi": "50–80 cm", "textEn": "50–80 cm", "correct": false },
+              { "textVi": "1–1.5 m", "textEn": "1–1.5 m", "correct": false },
+              { "textVi": "2–2.5 m", "textEn": "2–2.5 m", "correct": true },
+              { "textVi": "3–4 m", "textEn": "3–4 m", "correct": false }
+            ],
+            "factRevealVi": "Sải cánh 2–2.5m lớn hơn chiều cao của phần lớn người trưởng thành! Nhờ đôi cánh rộng, Bồ nông có thể lượn hàng giờ trên không mà không cần đập cánh liên tục.",
+            "factRevealEn": "A 2–2.5m wingspan is wider than most adult humans are tall! Thanks to these broad wings, pelicans can glide for hours in the air without continuously flapping."
+          },
+          {
+            "questionVi": "Khi bay thành đàn, Bồ nông chân xám thường xếp thành hình gì?",
+            "questionEn": "When flying in flocks, what formation do Spot-billed Pelicans typically form?",
+            "options": [
+              { "textVi": "Hình tròn", "textEn": "Circle formation", "correct": false },
+              { "textVi": "Hình chữ V", "textEn": "V-formation", "correct": true },
+              { "textVi": "Hình tam giác", "textEn": "Triangle formation", "correct": false },
+              { "textVi": "Bay ngẫu nhiên không có trật tự", "textEn": "Random without order", "correct": false }
+            ],
+            "factRevealVi": "Bay hình chữ V không chỉ đẹp mà còn rất thông minh — các con chim phía sau được hưởng lợi từ lực nâng do cánh con trước tạo ra, giúp cả đàn tiết kiệm năng lượng đáng kể.",
+            "factRevealEn": "V-formation isn't just beautiful, it's smart — birds behind benefit from the updraft created by wings ahead, helping the whole flock save significant energy."
+          },
+          {
+            "questionVi": "Bồ nông chân xám nặng bao nhiêu kg?",
+            "questionEn": "How much does a Spot-billed Pelican weigh?",
+            "options": [
+              { "textVi": "1–2 kg", "textEn": "1–2 kg", "correct": false },
+              { "textVi": "4–6 kg", "textEn": "4–6 kg", "correct": true },
+              { "textVi": "8–10 kg", "textEn": "8–10 kg", "correct": false },
+              { "textVi": "12–15 kg", "textEn": "12–15 kg", "correct": false }
+            ],
+            "factRevealVi": "Dù nặng 4–6 kg, Bồ nông chân xám vẫn bay được và thậm chí bay rất giỏi! Chúng là một trong những loài chim nước lớn nhất từng được ghi nhận tại Việt Nam.",
+            "factRevealEn": "Despite weighing 4–6 kg, the Spot-billed Pelican can fly and even flies remarkably well! They are among the largest waterbirds ever recorded in Vietnam."
+          }
+        ]
+      }
     },
     "conservationTrend": "unknown",
     "population": null,

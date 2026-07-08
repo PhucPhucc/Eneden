@@ -104,6 +104,7 @@ Eneden/
 │   │   │   ├── map/page.tsx          # Bản đồ ĐBSCL
 │   │   │   ├── animal/[slug]/        # Chi tiết loài + Sponsorship + 3D
 │   │   │   │   └── game/page.tsx     # Mini game quiz
+│   │   │   ├── park/[slug]/          # Vườn đối tác — bản đồ minh hoạ + khu vực loài (Giai đoạn 3)
 │   │   │   ├── quiz-personality/     # Viral quiz tính cách
 │   │   │   ├── about-us/
 │   │   │   └── details/[slug]/       # Legacy redirect → /animal/[slug]
@@ -112,8 +113,9 @@ Eneden/
 │   ├── components/
 │   │   ├── features/
 │   │   │   ├── landing/              # hero, scroll-story, nav, footer…
-│   │   │   ├── map/                  # VietnamMap, RegionSheet, MapView
+│   │   │   ├── map/                  # VietnamMap, RegionSheet, MapView, ParkPin, ParkSheet
 │   │   │   ├── details/              # AnimalDetailView, AnimalGameView
+│   │   │   ├── park/                 # ParkDetailView, ParkAnimalManagementCard (Giai đoạn 3)
 │   │   │   ├── quiz/                 # PersonalityQuizContent
 │   │   │   └── about/
 │   │   ├── animal/                   # ModelViewer3D, SponsorshipModal
@@ -121,15 +123,15 @@ Eneden/
 │   │   ├── chat/                     # AiChatbot
 │   │   ├── providers/                # query-provider
 │   │   └── ui/                       # button, sheet, RedListBadge…
-│   ├── cms/                          # FireCMSApp + collections
-│   ├── data/                         # seed-data, map geo, provinces
+│   ├── cms/                          # FireCMSApp + collections (animals, regions, products, parks, parkAnimalRecords)
+│   ├── data/                         # seed-data, seed-parks, map geo, provinces
 │   ├── i18n/                         # config, request
 │   ├── lib/                          # firebase, firestore, queries, ai
 │   ├── messages/                     # vi.json, en.json
 │   ├── store/                        # mapStore, userStore
-│   └── types/                        # animal, region, shop, user
+│   └── types/                        # animal, region, shop, user, park, parkAnimalRecord
 ├── public/
-├── scripts/seed-firestore.ts
+├── scripts/seed-firestore.ts, set-admin-claim.ts, set-partner-claim.ts
 ├── firebase.json
 ├── firestore.rules
 ├── firestore.indexes.json
@@ -144,6 +146,14 @@ src/app/[locale]/passport/
 src/app/[locale]/shop/
 src/components/shop/
 src/components/features/map/EcoTourPin.tsx   # planned
+
+# Giai đoạn 3 — Vườn đối tác (xem BACKLOG.md Epic 11–12)
+src/types/park.ts, src/types/parkAnimalRecord.ts
+src/data/seed-parks.ts                        # Vườn Quốc gia Tràm Chim mẫu
+src/app/[locale]/park/[slug]/page.tsx
+src/components/features/park/
+src/cms/collections/parks-collection.ts, park-animal-records-collection.ts
+scripts/set-partner-claim.ts                  # custom claim partnerParkSlug cho tổ chức đối tác
 ```
 
 ---
@@ -227,6 +237,61 @@ Do sử dụng NoSQL Firestore, dữ liệu được thiết kế theo hướng 
   "inStock": true,
   "category": "tote"
 }
+
+// Collection: parks/{slug} — Giai đoạn 3, vườn quốc gia / khu bảo tồn đối tác
+{
+  "slug": "tram-chim",
+  "nameVi": "Vườn Quốc gia Tràm Chim",
+  "nameEn": "Tram Chim National Park",
+  "type": "national_park", // national_park | sanctuary | rescue_center | eco_reserve
+  "partnerOrgName": "Ban Quản lý Vườn Quốc gia Tràm Chim",
+  "regionSlug": "dong-thap",
+  "lat": 10.7167, "lng": 105.5667,
+  "heroImage": "https://res.cloudinary.com/{cloud}/image/upload/v1/eneden/parks/tram-chim/hero.jpg",
+  "illustratedMapImage": "https://res.cloudinary.com/{cloud}/image/upload/v1/eneden/parks/tram-chim/map.jpg", // ảnh minh hoạ isometric tĩnh
+  "descriptionVi": "...",
+  "zones": [
+    {
+      "id": "khu-a1",
+      "nameVi": "Khu A1 — Đồng cỏ ngập nước",
+      "hotspot": { "xPct": 32, "yPct": 62 },
+      "habitatDescriptionVi": "...",
+      "animalSlugs": ["seu-dau-do"]
+    }
+  ],
+  "animalSlugs": ["seu-dau-do", "giang-sen", "co-oc", "bo-nong-chan-xam"],
+  "visitorInfo": { "openHours": "6:00–17:00", "estimatedMonthlyVisitors": 3200 },
+  "onlineInteraction": { "virtualTourEnabled": false, "liveChatContext": "..." },
+  "ecoTours": [{ "name": "Tour thuyền ngắm Sếu", "partner": "...", "affiliateUrl": "..." }],
+  "status": "active"
+}
+
+// Collection: parkAnimalRecords/{parkSlug}_{animalSlug} — hồ sơ quản lý vận hành, cập nhật định kỳ bởi đối tác
+{
+  "parkSlug": "tram-chim",
+  "animalSlug": "seu-dau-do",
+  "zoneId": "khu-a1",
+  "populationCount": 18,
+  "populationHistory": [{ "date": "2026-01-15", "count": 18 }],
+  "growthBreakdown": { "adult": 15, "juvenile": 2, "newborn": 1 },
+  "healthStatus": "monitoring", // healthy | monitoring | needs_rescue | rescued
+  "healthNotesVi": "...",
+  "localThreats": ["Mực nước điều tiết chưa tối ưu", "Cháy đồng cỏ mùa khô"],
+  "feedingProgram": null, // chỉ áp dụng cho rescue_center/sanctuary có can thiệp nuôi dưỡng
+  "habitatNotesVi": "...",
+  "lastUpdatedBy": "Phòng Khoa học & Bảo tồn",
+  "lastUpdatedAt": "2026-06-20T08:00:00+07:00"
+}
+
+// Sub-collection: parkAnimalRecords/{id}/sightings/{sightingId} — camera bẫy, xác nhận thủ công (không real-time)
+{
+  "dateObserved": "2026-06-18",
+  "zoneId": "khu-a1",
+  "photoUrl": "https://res.cloudinary.com/{cloud}/image/upload/v1/eneden/parks/tram-chim/sightings/...",
+  "confirmedBy": "Kiểm lâm Nguyễn Văn A",
+  "status": "confirmed", // confirmed | not_found | injured
+  "noteVi": "Ghi nhận 6 cá thể kiếm ăn tại Đồng A1 lúc 6h sáng."
+}
 ```
 
 ---
@@ -279,6 +344,71 @@ export interface Region {
   animalSlugs: string[];
   ecoTours?: EcoTour[];
 }
+
+// types/park.ts — Giai đoạn 3
+export type ParkType = 'national_park' | 'sanctuary' | 'rescue_center' | 'eco_reserve';
+
+export interface ParkZone {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  hotspot: { xPct: number; yPct: number };   // toạ độ % trên illustratedMapImage
+  habitatDescriptionVi: string;
+  habitatDescriptionEn: string;
+  animalSlugs: string[];
+}
+
+export interface Park {
+  slug: string;
+  nameVi: string;
+  nameEn: string;
+  type: ParkType;
+  partnerOrgName: string;
+  regionSlug: string;               // liên kết ngược về Region hiện có
+  lat: number;
+  lng: number;
+  heroImage: string;
+  illustratedMapImage: string;      // ảnh bản đồ isometric/3D tĩnh
+  descriptionVi: string;
+  descriptionEn: string;
+  zones: ParkZone[];
+  animalSlugs: string[];
+  visitorInfo: { openHours?: string; estimatedMonthlyVisitors?: number; /* ... */ };
+  onlineInteraction: { virtualTourEnabled: boolean; liveChatContext?: string };
+  ecoTours: EcoTour[];
+  status: 'active' | 'coming_soon';
+}
+
+// types/parkAnimalRecord.ts — Giai đoạn 3, dữ liệu vận hành theo từng vườn (khác Animal toàn cầu)
+export type HealthStatus = 'healthy' | 'monitoring' | 'needs_rescue' | 'rescued';
+
+export interface ParkAnimalRecord {
+  id: string;                       // `${parkSlug}_${animalSlug}`
+  parkSlug: string;
+  animalSlug: string;
+  zoneId?: string;
+  populationCount: number;
+  populationHistory: { date: string; count: number }[];
+  growthBreakdown?: { adult: number; juvenile: number; newborn: number };
+  healthStatus: HealthStatus;
+  healthNotesVi?: string;
+  localThreats: string[];           // đe dọa CỤ THỂ tại vườn này, khác Animal.threats toàn loài
+  feedingProgram?: { dietVi: string; scheduleVi?: string; foodSourceVi?: string };
+  habitatNotesVi?: string;
+  lastUpdatedBy: string;
+  lastUpdatedAt: string;
+}
+
+// Sub-collection: parkAnimalRecords/{id}/sightings
+export interface SightingLog {
+  id: string;
+  dateObserved: string;
+  zoneId?: string;
+  photoUrl: string;                 // ảnh camera bẫy, upload thủ công qua Cloudinary
+  confirmedBy: string;
+  status: 'confirmed' | 'not_found' | 'injured';
+  noteVi?: string;
+}
 ```
 
 ---
@@ -300,6 +430,13 @@ export interface Region {
 - Sections: Hero (kèm nút toggle **Lightweight 3D Model** nếu là loài flagship) → Story → FactGrid → ThreatList → Gallery.
 - **Tính năng Sponsorship (Ủng hộ từ 5k)**: Modal tích hợp VietQR tạo mã chuyển khoản tự động → Tạo **Digital Certificate (Chứng nhận bảo tồn số)** tải về máy.
 - **Cơ chế Share tích điểm**: Nút chia sẻ mạng xã hội. Mỗi lượt chia sẻ cộng 10 điểm vào `greenEnergyScore`. Khi đạt mốc (ví dụ 10.000 điểm), Quỹ đối tác sẽ tài trợ thực tế cho trạm cứu hộ (thay vì founder tự bỏ tiền túi $1/share).
+
+### `/park/:slug` — Vườn đối tác: Bản đồ vườn + Quản lý minh bạch (Giai đoạn 3)
+
+- Chồng `ParkPin` lên bản đồ tỉnh ở `/map` (không thay thế bản đồ tỉnh) — click pin mở `ParkSheet` xem nhanh → CTA "Xem bản đồ vườn".
+- Trang riêng hiển thị `illustratedMapImage` (ảnh minh hoạ isometric/3D tĩnh do đối tác/thiết kế cung cấp) với hotspot % đánh dấu từng `ParkZone`; click hotspot → danh sách loài trong khu.
+- Mỗi loài trong khu hiển thị **Panel quản lý minh bạch** (`ParkAnimalManagementCard`): số lượng, sức khỏe, sinh trưởng, đe dọa cục bộ, thức ăn (nếu là rescue_center/sanctuary), nơi ở, lần ghi nhận camera bẫy gần nhất — dữ liệu từ `ParkAnimalRecord` + `SightingLog`, do đối tác cập nhật thủ công qua CMS (không phải camera IoT real-time).
+- Component panel này được tái sử dụng ở chapter mới trong `AnimalScrollytelling.tsx` để tổng hợp dữ liệu quản lý của loài đó tại mọi vườn đối tác.
 
 ### `/quiz-personality` — Viral Quiz "Bạn là loài động vật nào ở ĐBSCL?"
 
@@ -349,6 +486,10 @@ GIAI ĐOẠN 2: MỞ RỘNG (Ưu tiên sau khi Launch)
 8. Hoàn thiện hệ thống Tem/Badge `Explorer Passport` (Gamification).
 9. Thêm trang Cửa hàng `/shop` (Merch, POD) áp dụng mã giảm giá từ Passport.
 10. Thêm tính năng Affiliate Eco-Tours lên `RegionPanel` ở trang Bản đồ `/map`.
+
+GIAI ĐOẠN 3: HỢP TÁC VƯỜN ĐỐI TÁC (xem BACKLOG.md Epic 11–12)
+11. Data model `Park`/`ParkZone` + `ParkPin` chồng lên bản đồ tỉnh + trang `/park/:slug` với ảnh minh hoạ isometric.
+12. Data model `ParkAnimalRecord`/`SightingLog` (quản lý thủ công qua CMS) + Panel quản lý minh bạch trên trang vườn & trang loài + phân quyền `partnerParkSlug` cho tổ chức đối tác.
 ```
 
 ---
@@ -398,3 +539,4 @@ Chỉ cần **Firestore + Auth**. **Không bật Storage.**
 - `/` redirect 307 → `/vi`
 - Locales: `vi` (default), `en` (`src/i18n/config.ts`)
 - Chi tiết loài: `/[locale]/animal/[slug]` (`/details/[slug]` redirect sang đây)
+- Vườn đối tác (Giai đoạn 3): `/[locale]/park/[slug]` — không thay thế `/map` (bản đồ tỉnh), chỉ chồng thêm `ParkPin`

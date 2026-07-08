@@ -11,6 +11,7 @@ import {
 } from "react-simple-maps";
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
+import { ParkPin } from "@/components/features/map/ParkPin";
 import { countryGeo, provinceGeo } from "@/data/map-geo";
 import { clampPosition, computeMapZoomConfig } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
@@ -22,6 +23,7 @@ import {
   useMapIntroAnimation,
 } from "@/hook/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
+import { useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 import type { CountryCollection, ProvinceCollection } from "@/types/geo";
 
@@ -71,6 +73,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
   const { ref, width, height, hasMeasured } = useContainerSize();
   const provinces = provinceGeo as ProvinceCollection;
   const setSelectedRegionSlug = useMapStore((s) => s.setSelectedRegionSlug);
+  const setSelectedParkSlug = useMapStore((s) => s.setSelectedParkSlug);
+  const { data: parks } = useParks();
 
   const zoomConfig = useMemo(
     () => computeMapZoomConfig(provinces, width, height),
@@ -235,6 +239,17 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               </Marker>
             );
           })}
+
+          {parks?.map((park) => (
+            <ParkPin
+              key={park.slug}
+              park={park}
+              locale={locale}
+              labelScale={labelScale}
+              showLabel={showProvinceLabels}
+              onSelect={setSelectedParkSlug}
+            />
+          ))}
         </ZoomableGroup>
       </ComposableMap>
 

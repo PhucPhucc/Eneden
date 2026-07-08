@@ -130,7 +130,7 @@
       "unknown": "Chưa rõ"
     },
     "story": "Câu chuyện về loài",
-    "facts": "Sự thật thú vị",
+    "facts": "Bạn có biết?",
     "factLabel": "Sự thật #{index}",
     "threats": "Mối đe dọa",
     "gallery": "Thư viện ảnh",
@@ -157,6 +157,8 @@
     "greenEnergy": "Điểm xanh: {score}",
     "chapterIntro": "Gặp gỡ",
     "chapterOverview": "Tổng quan",
+    "chapterManagement": "Quản lý minh bạch",
+    "chapterManagementBody": "Dữ liệu số lượng, sức khỏe và ghi nhận thực địa do các vườn đối tác cập nhật định kỳ.",
     "chapterAction": "Hành động cùng Eneden",
     "chapterActionBody": "Chơi game, ủng hộ bảo tồn hoặc chia sẻ để lan tỏa câu chuyện của loài này.",
     "scrollHint": "Cuộn để khám phá",
@@ -165,20 +167,49 @@
     "factsTapHint": "Nhấn vào từng mục để xem chi tiết",
     "model3dPlaceholder": "Mô hình 3D sắp có"
   },
+  "matching": {
+    "meta": {
+      "title": "Game ghép đôi",
+      "description": "Ghép đúng đặc điểm với mô tả của loài động vật."
+    },
+    "instruction": "Chọn thẻ bên trái, rồi chọn thẻ bên phải tương ứng để ghép đôi",
+    "leftLabel": "Đặc điểm",
+    "rightLabel": "Giải thích",
+    "hint": "Bây giờ chọn thẻ bên phải tương ứng →",
+    "noPairs": "Chưa có dữ liệu ghép đôi cho loài này.",
+    "progress": "{matched}/{total} cặp",
+    "allMatched": "Ghép hết rồi!",
+    "mistakesCount": "{count, plural, =0 {Ghép hoàn hảo, không sai lần nào!} one {# lần ghép sai} other {# lần ghép sai}}",
+    "stampAdded": "🎖️ Tem \"{name}\" đã được thêm vào Passport",
+    "playAgain": "Chơi lại",
+    "backToDetail": "Về trang loài",
+    "comingSoon": "Game ghép đôi sắp ra mắt."
+  },
   "game": {
     "meta": {
       "title": "Game kiến thức",
       "description": "Kiểm tra kiến thức về loài động vật ĐBSCL."
     },
-    "title": "Game kiến thức",
+    "title": "Quiz Kiến Thức",
+    "subtitle": "Bạn biết gì về loài này?",
     "loading": "Đang tải...",
     "error": "Không thể tải game.",
+    "backToAnimal": "Quay lại trang loài",
     "backToMap": "Quay lại bản đồ",
     "noQuestions": "Chưa có câu hỏi cho loài này.",
-    "progress": "Câu {current}/{total}",
-    "scorePass": "Tuyệt vời! Bạn đã nhận được một tem Explorer Passport.",
-    "scoreFail": "Cố gắng thêm nhé! Hãy đọc lại thông tin loài.",
-    "playAgain": "Chơi lại"
+    "progress": "Câu {current} / {total}",
+    "correct": "Chính xác!",
+    "incorrect": "Chưa đúng",
+    "factRevealLabel": "💡 Bạn có biết?",
+    "nextQuestion": "Câu tiếp theo",
+    "seeResult": "Xem kết quả",
+    "scoreTitle": "{score}/{total} câu đúng",
+    "scorePass": "Xuất sắc! Bạn vừa nhận được một tem Explorer Passport 🎖️",
+    "scoreFail": "Cố lên! Đọc thêm về loài này và thử lại nhé.",
+    "playAgain": "Chơi lại",
+    "backToDetail": "Về trang loài",
+    "optionLabels": ["A", "B", "C", "D"],
+    "stampAdded": "🎖️ Tem \"{name}\" đã được thêm vào Passport"
   },
   "chatbot": {
     "title": "Trợ lý Sinh thái",
@@ -241,8 +272,58 @@
       "speciesCount": "{count, plural, =0 {Chưa có loài nào} other {# loài quý hiếm}}",
       "noAnimals": "Chưa có loài nào được ghi nhận tại khu vực này."
     },
+    "parkPanel": {
+      "loading": "Đang tải...",
+      "errorTitle": "Không thể tải dữ liệu",
+      "errorDescription": "Vui lòng thử lại sau.",
+      "speciesCount": "{count, plural, =0 {Chưa có loài nào} other {# loài đang được bảo tồn}}",
+      "viewParkMap": "Xem bản đồ vườn"
+    },
     "button": {
       "backToHome": "Quay lại trang chủ"
+    }
+  },
+  "park": {
+    "meta": {
+      "title": "Vườn đối tác",
+      "description": "Khám phá bản đồ vườn quốc gia và khu bảo tồn đối tác của Eneden ở Đồng bằng sông Cửu Long."
+    },
+    "backToMap": "Quay lại bản đồ",
+    "notFound": "Không tìm thấy vườn này.",
+    "type": {
+      "national_park": "Vườn quốc gia",
+      "sanctuary": "Khu bảo tồn",
+      "rescue_center": "Trạm cứu hộ",
+      "eco_reserve": "Khu dự trữ sinh thái"
+    },
+    "zonesTitle": "Khu vực trong vườn",
+    "selectZoneHint": "Chọn một khu vực trên bản đồ để xem các loài sinh sống tại đó và tình trạng quản lý hiện tại.",
+    "visitorInfoTitle": "Thông tin tham quan",
+    "openHours": "Giờ mở cửa",
+    "estimatedVisitors": "~{count} khách/tháng (số liệu tham khảo do đối tác cung cấp)",
+    "ecoToursTitle": "Tour sinh thái liên kết",
+    "bookTour": "Đặt tour",
+    "management": {
+      "population": "Số lượng cá thể",
+      "adult": "Trưởng thành",
+      "juvenile": "Chưa trưởng thành",
+      "threats": "Đe dọa tại khu vực này",
+      "food": "Chế độ dinh dưỡng",
+      "habitat": "Nơi ở",
+      "lastSighting": "Lần ghi nhận gần nhất",
+      "noSighting": "Chưa có ghi nhận camera bẫy.",
+      "lastUpdated": "Cập nhật lần cuối",
+      "health": {
+        "healthy": "Khỏe mạnh",
+        "monitoring": "Đang theo dõi",
+        "needs_rescue": "Cần cứu hộ",
+        "rescued": "Đã cứu hộ thành công"
+      },
+      "sightingStatus": {
+        "confirmed": "Đã xác nhận",
+        "not_found": "Không tìm thấy",
+        "injured": "Bị thương"
+      }
     }
   },
   "about": {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ParkSheet } from "@/components/features/map/ParkSheet";
 import { RegionSheet } from "@/components/features/map/RegionSheet";
 import { VietnamMap } from "@/components/features/map/VietnamMap";
 import type { Locale } from "@/i18n/config";
@@ -13,6 +14,7 @@ export function MapView({ locale }: MapViewProps) {
     <>
       <VietnamMap locale={locale} />
       <RegionSheet locale={locale} />
+      <ParkSheet locale={locale} />
     </>
   );
 }

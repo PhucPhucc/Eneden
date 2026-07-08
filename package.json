@@ -14,8 +14,9 @@
     "test": "node --import tsx --test src/components/chat/chat-ui-state.test.ts",
     "seed:firestore": "tsx scripts/seed-firestore.ts",
     "cms:set-admin": "tsx scripts/set-admin-claim.ts",
-    "firebase:deploy:rules": "firebase deploy --only firestore:rules",
-    "firebase:deploy": "firebase deploy --only firestore,storage"
+    "cms:set-partner": "tsx scripts/set-partner-claim.ts",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules --project eneden-project",
+    "firebase:deploy": "firebase deploy --only firestore,storage --project eneden-project"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.3",
@@ -66,6 +67,7 @@
     "eslint-plugin-simple-import-sort": "^13.0.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "firebase-admin": "^14.1.0",
+    "firebase-tools": "^14.27.0",
     "prettier": "^3.8.3",
     "tailwindcss": "^4",
     "typescript": "^5"

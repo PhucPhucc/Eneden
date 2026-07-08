@@ -81,3 +81,30 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 - [/] **Bổ sung Data**: `ecoTours[]` trong seed regions (một số tỉnh đã có).
 - [ ] **Map UI Update**: Component `EcoTourPin.tsx` trên bản đồ.
 - [ ] **Affiliate CTA**: Nút đặt Tour trong RegionPanel.
+
+---
+
+## GIAI ĐOẠN 3: HỢP TÁC VƯỜN ĐỐI TÁC (PHASE 3)
+
+> Xem tài liệu thiết kế đầy đủ: `.cursor/plans/vườn_đối_tác_&_quản_lý_động_vật_77296843.plan.md`. Nguyên tắc: mọi dữ liệu quản lý (số lượng, sức khỏe, sinh trưởng, đe dọa, thức ăn, nơi ở) đều có mặt hiển thị công khai trên frontend ("Quản lý → Tương tác").
+
+### Epic 11: Vườn đối tác & Bản đồ vườn
+
+- [x] **Data model**: `Park`, `ParkZone` (`src/types/park.ts`).
+- [x] **Seed data mẫu**: Vườn Quốc gia Tràm Chim + 2 khu vực (`src/data/seed-parks.ts`).
+- [x] **Data layer**: `getParks`, `getParkBySlug` — Firestore + fallback seed (`src/lib/firestore.ts`, `src/lib/queries.ts`).
+- [x] **Map UI**: `ParkPin` chồng lên bản đồ tỉnh ĐBSCL + `ParkSheet` xem nhanh (đối tác, ảnh, CTA).
+- [x] **Trang `/park/[slug]`**: ảnh minh hoạ isometric tĩnh + hotspot khu vực + danh sách loài theo khu.
+- [x] **CMS collection `parks`**: FireCMS, media qua Cloudinary.
+- [ ] **Ảnh minh hoạ isometric thật**: hiện dùng ảnh placeholder Unsplash — cần thiết kế ảnh bản đồ vườn thật cho từng vườn đối tác.
+
+### Epic 12: Quản lý động vật theo vườn (Minh bạch hoá bảo tồn)
+
+- [x] **Data model**: `ParkAnimalRecord`, `SightingLog` (`src/types/parkAnimalRecord.ts`) — số lượng, sức khỏe, sinh trưởng, đe dọa cục bộ, thức ăn (rescue/sanctuary), nơi ở.
+- [x] **Seed data mẫu**: hồ sơ quản lý cho 4 loài tại Tràm Chim, kèm lịch sử ghi nhận camera bẫy thủ công.
+- [x] **Data layer**: `getParkAnimalRecords`, `getParkAnimalRecordsByAnimalSlug`, `getSightingLogs` (`src/lib/firestore.ts`).
+- [x] **UI "Panel quản lý minh bạch"**: `ParkAnimalManagementCard` — dùng lại ở trang vườn (theo khu) và chapter mới trong `AnimalScrollytelling.tsx`.
+- [x] **CMS collection `parkAnimalRecords`**: form nhập liệu định kỳ cho đối tác.
+- [x] **Phân quyền đối tác**: custom claim `partnerParkSlug`, giới hạn CMS + `firestore.rules` chỉ sửa được dữ liệu vườn của mình (`scripts/set-partner-claim.ts`).
+- [ ] **Tích hợp Sponsorship**: hiển thị tình trạng loài đã tài trợ ngay trong `SponsorshipModal`/chứng nhận số (chưa làm — cần bàn thêm UX).
+- [ ] **Camera IoT/AI tự động** (Giai đoạn 4, để ngỏ): kiến trúc `SightingLog` đã tách nguồn ghi để không cần đổi schema khi có đối tác camera thật.

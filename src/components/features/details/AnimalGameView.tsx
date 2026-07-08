@@ -43,16 +43,21 @@ export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
 
   return (
-    <div className="min-h-screen bg-background py-16 px-6">
+    <div className=" px-6 py-16">
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/${locale}/animal/${slug}`}
           className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" />
-          {name}
+          {t("backToAnimal")} — {name}
         </Link>
-        <h1 className="font-display mb-8 text-3xl font-bold">{t("title")}</h1>
+        <div className="mb-8">
+          <h1 className="font-display text-3xl font-bold text-foreground">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
         <GameRouter animal={animal} locale={locale} />
       </div>
     </div>

@@ -22,14 +22,16 @@ import {
   useFirestoreDelegate,
   useInitialiseFirebase,
 } from "@firecms/firebase";
-import { useCloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { useCallback, useMemo } from "react";
 
 import {
   CMS_ACCESS_DENIED_MESSAGE,
   createAdminAuthenticator,
 } from "@/cms/admin-authenticator";
+import { useCloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
+import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
+import { parksCollection } from "@/cms/collections/parks-collection";
 import { productsCollection } from "@/cms/collections/products-collection";
 import { regionsCollection } from "@/cms/collections/regions-collection";
 import { firebaseConfig } from "@/cms/firebase-config";
@@ -39,7 +41,13 @@ export function FireCMSApp() {
     useInitialiseFirebase({ firebaseConfig, name: "EnedenCMS" });
 
   const collectionsBuilder = useCallback(
-    () => [animalsCollection, regionsCollection, productsCollection],
+    () => [
+      animalsCollection,
+      regionsCollection,
+      productsCollection,
+      parksCollection,
+      parkAnimalRecordsCollection,
+    ],
     [],
   );
 

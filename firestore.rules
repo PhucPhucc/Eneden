@@ -5,6 +5,12 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    // Đối tác vườn: custom claim `partnerParkSlug` giới hạn quyền sửa chỉ với
+    // dữ liệu của vườn họ quản lý (đặt qua `npm run cms:set-partner`).
+    function isParkPartner(parkSlug) {
+      return request.auth != null && request.auth.token.partnerParkSlug == parkSlug;
+    }
+
     match /animals/{slug} {
       allow read: if true;
       allow write: if isAdmin();
@@ -29,6 +35,26 @@ service cloud.firestore {
       allow read: if true;
       allow create: if true;
       allow update, delete: if isAdmin();
+    }
+
+    // Giai đoạn 3 — Vườn đối tác
+    match /parks/{slug} {
+      allow read: if true;
+      allow write: if isAdmin() || isParkPartner(slug);
+    }
+
+    match /parkAnimalRecords/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || isParkPartner(request.resource.data.parkSlug);
+      allow update, delete: if isAdmin() || isParkPartner(resource.data.parkSlug);
+
+      // Ghi nhận camera bẫy thủ công — chỉ đối tác của đúng vườn (qua doc cha)
+      // hoặc admin mới được ghi.
+      match /sightings/{sightingId} {
+        allow read: if true;
+        allow write: if isAdmin() ||
+          isParkPartner(get(/databases/$(database)/documents/parkAnimalRecords/$(id)).data.parkSlug);
+      }
     }
   }
 }

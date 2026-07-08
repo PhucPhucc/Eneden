@@ -51,7 +51,8 @@ export const animalsCollection = buildCollection({
     heroImage: {
       dataType: "string",
       name: "Hero image",
-      description: "Kéo thả hoặc chọn ảnh — tự động upload lên Cloudinary folder eneden/animals/{slug}",
+      description:
+        "Kéo thả hoặc chọn ảnh — tự động upload lên Cloudinary folder eneden/animals/{slug}",
       storage: {
         // storagePath dưới đây được dùng làm `folder` khi gọis lên Cloudinary
         storagePath: (context: { values: Record<string, unknown> }) =>
@@ -76,7 +77,8 @@ export const animalsCollection = buildCollection({
     galleryImages: {
       dataType: "array",
       name: "Gallery images",
-      description: "Kéo thả nhiều ảnh cùng lúc — mỗi ảnh tự upload lên Cloudinary",
+      description:
+        "Kéo thả nhiều ảnh cùng lúc — mỗi ảnh tự upload lên Cloudinary",
       of: {
         dataType: "string",
         storage: {
@@ -143,18 +145,111 @@ export const animalsCollection = buildCollection({
       properties: {
         type: {
           dataType: "string",
-          name: "Type",
+          name: "Game type",
           enumValues: {
-            quiz: "Quiz",
-            matching: "Matching",
-            puzzle: "Puzzle",
-            sort: "Sort",
+            quiz: "Quiz (câu hỏi trắc nghiệm)",
+            matching: "Matching (ghép đôi)",
+            puzzle: "Puzzle (ghép mảnh)",
+            sort: "Sort (sắp xếp thứ tự)",
           },
         },
         config: {
           dataType: "map",
-          name: "Config (JSON)",
-          keyValue: true,
+          name: "Game config",
+          description:
+            "Quiz: điền vào 'questions'. Matching: điền vào 'pairs'. Chỉ điền phần tương ứng với type đã chọn ở trên.",
+          properties: {
+            // ── Quiz ──────────────────────────────────────────────────────────
+            questions: {
+              dataType: "array",
+              name: "Quiz — danh sách câu hỏi",
+              of: {
+                dataType: "map",
+                name: "Question",
+                properties: {
+                  questionVi: {
+                    dataType: "string",
+                    name: "Câu hỏi (Tiếng Việt)",
+                    validation: { required: true },
+                  },
+                  questionEn: {
+                    dataType: "string",
+                    name: "Question (English)",
+                    validation: { required: true },
+                  },
+                  factRevealVi: {
+                    dataType: "string",
+                    name: "Fact reveal sau khi trả lời (VI)",
+                    description: "Kiến thức thú vị hiển thị sau khi chọn đáp án",
+                    markdown: true,
+                  },
+                  factRevealEn: {
+                    dataType: "string",
+                    name: "Fact reveal after answering (EN)",
+                    markdown: true,
+                  },
+                  options: {
+                    dataType: "array",
+                    name: "Options — các đáp án (2–4 lựa chọn)",
+                    of: {
+                      dataType: "map",
+                      name: "Option",
+                      properties: {
+                        textVi: {
+                          dataType: "string",
+                          name: "Đáp án (Tiếng Việt)",
+                          validation: { required: true },
+                        },
+                        textEn: {
+                          dataType: "string",
+                          name: "Option text (English)",
+                          validation: { required: true },
+                        },
+                        correct: {
+                          dataType: "boolean",
+                          name: "Đây là đáp án đúng?",
+                          defaultValue: false,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            // ── Matching ──────────────────────────────────────────────────────
+            pairs: {
+              dataType: "array",
+              name: "Matching — danh sách cặp ghép đôi",
+              of: {
+                dataType: "map",
+                name: "Pair",
+                properties: {
+                  leftVi: {
+                    dataType: "string",
+                    name: "Thẻ trái — đặc điểm (Tiếng Việt)",
+                    description: "Từ khóa ngắn gọn, ví dụ: 'Lông hồng trên cánh'",
+                    validation: { required: true },
+                  },
+                  leftEn: {
+                    dataType: "string",
+                    name: "Left card — trait (English)",
+                    validation: { required: true },
+                  },
+                  rightVi: {
+                    dataType: "string",
+                    name: "Thẻ phải — giải thích (Tiếng Việt)",
+                    description: "Mô tả tương ứng với đặc điểm ở thẻ trái",
+                    validation: { required: true },
+                  },
+                  rightEn: {
+                    dataType: "string",
+                    name: "Right card — description (English)",
+                    validation: { required: true },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },

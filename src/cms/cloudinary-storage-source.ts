@@ -156,10 +156,7 @@ export function useCloudinaryStorageSource(): StorageSource {
      * Lấy File object từ path — không hỗ trợ (Cloudinary không cấp raw file về).
      * Trả về null để FireCMS fallback về hiển thị preview URL.
      */
-    getFile: async (
-      _path: string,
-      _bucket?: string,
-    ): Promise<File | null> => {
+    getFile: async (_path: string, _bucket?: string): Promise<File | null> => {
       return null;
     },
 

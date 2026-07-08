@@ -158,6 +158,8 @@
     "greenEnergy": "Green score: {score}",
     "chapterIntro": "Meet",
     "chapterOverview": "Overview",
+    "chapterManagement": "Transparent Conservation",
+    "chapterManagementBody": "Population, health and field sighting data updated periodically by partner parks.",
     "chapterAction": "Take action with Eneden",
     "chapterActionBody": "Play the quiz, sponsor conservation, or share to spread this species' story.",
     "scrollHint": "Scroll to explore",
@@ -166,20 +168,49 @@
     "factsTapHint": "Tap an item to read more",
     "model3dPlaceholder": "3D model coming soon"
   },
+  "matching": {
+    "meta": {
+      "title": "Matching Game",
+      "description": "Match each trait to the correct description for this species."
+    },
+    "instruction": "Select a card on the left, then select the matching card on the right",
+    "leftLabel": "Trait",
+    "rightLabel": "Description",
+    "hint": "Now select the matching card on the right →",
+    "noPairs": "No matching pairs available for this species yet.",
+    "progress": "{matched}/{total} pairs",
+    "allMatched": "All matched!",
+    "mistakesCount": "{count, plural, =0 {Perfect — no mistakes!} one {# mistake} other {# mistakes}}",
+    "stampAdded": "🎖️ \"{name}\" stamp added to your Passport",
+    "playAgain": "Play again",
+    "backToDetail": "Back to species",
+    "comingSoon": "Matching game coming soon."
+  },
   "game": {
     "meta": {
       "title": "Knowledge Quiz",
       "description": "Test your knowledge about Mekong Delta wildlife."
     },
     "title": "Knowledge Quiz",
+    "subtitle": "How much do you know about this species?",
     "loading": "Loading...",
     "error": "Could not load game.",
+    "backToAnimal": "Back to species page",
     "backToMap": "Back to map",
     "noQuestions": "No questions available for this species.",
-    "progress": "Question {current}/{total}",
-    "scorePass": "Great! You earned an Explorer Passport stamp.",
-    "scoreFail": "Keep trying! Re-read the species info.",
-    "playAgain": "Play again"
+    "progress": "Question {current} / {total}",
+    "correct": "Correct!",
+    "incorrect": "Not quite",
+    "factRevealLabel": "💡 Did you know?",
+    "nextQuestion": "Next question",
+    "seeResult": "See result",
+    "scoreTitle": "{score}/{total} correct",
+    "scorePass": "Excellent! You just earned an Explorer Passport stamp 🎖️",
+    "scoreFail": "Keep going! Read more about this species and try again.",
+    "playAgain": "Play again",
+    "backToDetail": "Back to species",
+    "optionLabels": ["A", "B", "C", "D"],
+    "stampAdded": "🎖️ \"{name}\" stamp added to your Passport"
   },
   "chatbot": {
     "title": "Eco Assistant",
@@ -242,8 +273,58 @@
       "speciesCount": "{count, plural, =0 {No species recorded} one {# endangered species} other {# endangered species}}",
       "noAnimals": "No species have been recorded in this region yet."
     },
+    "parkPanel": {
+      "loading": "Loading...",
+      "errorTitle": "Unable to load data",
+      "errorDescription": "Please try again later.",
+      "speciesCount": "{count, plural, =0 {No species recorded} one {# species under conservation} other {# species under conservation}}",
+      "viewParkMap": "View park map"
+    },
     "button": {
       "backToHome": "Back to Home"
+    }
+  },
+  "park": {
+    "meta": {
+      "title": "Partner Park",
+      "description": "Explore Eneden's partner national parks and wildlife reserves across the Mekong Delta."
+    },
+    "backToMap": "Back to map",
+    "notFound": "Park not found.",
+    "type": {
+      "national_park": "National Park",
+      "sanctuary": "Sanctuary",
+      "rescue_center": "Rescue Center",
+      "eco_reserve": "Eco Reserve"
+    },
+    "zonesTitle": "Zones within the park",
+    "selectZoneHint": "Select a zone on the map to see which species live there and their current management status.",
+    "visitorInfoTitle": "Visitor Information",
+    "openHours": "Opening hours",
+    "estimatedVisitors": "~{count} visitors/month (reference figure provided by the partner)",
+    "ecoToursTitle": "Affiliated Eco-Tours",
+    "bookTour": "Book tour",
+    "management": {
+      "population": "Population count",
+      "adult": "Adult",
+      "juvenile": "Juvenile",
+      "threats": "Threats in this area",
+      "food": "Feeding program",
+      "habitat": "Habitat",
+      "lastSighting": "Latest sighting",
+      "noSighting": "No camera-trap sighting recorded yet.",
+      "lastUpdated": "Last updated",
+      "health": {
+        "healthy": "Healthy",
+        "monitoring": "Monitoring",
+        "needs_rescue": "Needs rescue",
+        "rescued": "Rescued"
+      },
+      "sightingStatus": {
+        "confirmed": "Confirmed",
+        "not_found": "Not found",
+        "injured": "Injured"
+      }
     }
   },
   "about": {

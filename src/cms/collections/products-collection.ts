@@ -33,7 +33,8 @@ export const productsCollection = buildCollection({
     images: {
       dataType: "array",
       name: "Product images",
-      description: "Kéo thả nhiều ảnh — tự upload lên Cloudinary folder eneden/products/{slug}",
+      description:
+        "Kéo thả nhiều ảnh — tự upload lên Cloudinary folder eneden/products/{slug}",
       of: {
         dataType: "string",
         storage: {

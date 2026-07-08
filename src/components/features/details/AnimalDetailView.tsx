@@ -6,9 +6,12 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { SponsorshipModal } from "@/components/animal/SponsorshipModal";
-import { AnimalScrollytelling } from "@/components/features/details/AnimalScrollytelling";
+import { AnimalStaticDetail } from "@/components/features/details/AnimalStaticDetail";
 import type { Locale } from "@/i18n/config";
-import { useAnimalBySlug } from "@/lib/queries";
+import {
+  useAnimalBySlug,
+  useParkAnimalRecordsByAnimalSlug,
+} from "@/lib/queries";
 
 interface AnimalDetailViewProps {
   slug: string;
@@ -31,7 +34,7 @@ function LoadingSkeleton() {
 export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
   const t = useTranslations("details");
   const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
-  const [show3d, setShow3d] = useState(false);
+  const { data: parkRecords } = useParkAnimalRecordsByAnimalSlug(slug);
   const [sponsorOpen, setSponsorOpen] = useState(false);
 
   if (isLoading) return <LoadingSkeleton />;
@@ -63,12 +66,11 @@ export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
         </Link>
       </div>
 
-      <AnimalScrollytelling
+      <AnimalStaticDetail
         animal={animal}
         locale={locale}
-        show3d={show3d}
-        onToggle3d={() => setShow3d((v) => !v)}
         onSponsor={() => setSponsorOpen(true)}
+        parkRecords={parkRecords}
       />
 
       <SponsorshipModal

@@ -28,6 +28,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { ModelViewer3D } from "@/components/animal/ModelViewer3D";
+import { ParkAnimalManagementCard } from "@/components/features/park/ParkAnimalManagementCard";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import {
   Sheet,
@@ -38,6 +39,7 @@ import {
 } from "@/components/ui/sheet";
 import type { Locale } from "@/i18n/config";
 import type { Animal, AnimalFact } from "@/types/animal";
+import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
 type ChapterType =
   | "intro"
@@ -47,6 +49,7 @@ type ChapterType =
   | "threats"
   | "gallery"
   | "regions"
+  | "management"
   | "cta";
 
 interface Chapter {
@@ -62,6 +65,7 @@ interface Chapter {
   facts?: AnimalFact[];
   galleryImages?: string[];
   regionNames?: string[];
+  parkRecords?: ParkAnimalRecordWithPark[];
 }
 
 const PANEL_LAYOUTS = [
@@ -214,6 +218,7 @@ function buildChapters(
   animal: Animal,
   locale: Locale,
   t: ReturnType<typeof useTranslations>,
+  parkRecords: ParkAnimalRecordWithPark[],
 ): Chapter[] {
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
   const description =
@@ -314,6 +319,17 @@ function buildChapters(
     });
   }
 
+  if (parkRecords.length > 0) {
+    pushChapter({
+      id: "management",
+      type: "management",
+      label: t("chapterManagement"),
+      title: t("chapterManagement"),
+      body: t("chapterManagementBody"),
+      parkRecords,
+    });
+  }
+
   pushChapter({
     id: "cta",
     type: "cta",
@@ -348,6 +364,7 @@ interface AnimalScrollytellingProps {
   show3d: boolean;
   onToggle3d: () => void;
   onSponsor: () => void;
+  parkRecords?: ParkAnimalRecordWithPark[];
 }
 
 export function AnimalScrollytelling({
@@ -356,6 +373,7 @@ export function AnimalScrollytelling({
   show3d,
   onToggle3d,
   onSponsor,
+  parkRecords = [],
 }: AnimalScrollytellingProps) {
   const t = useTranslations("details");
   const shouldReduce = useReducedMotion();
@@ -367,8 +385,8 @@ export function AnimalScrollytelling({
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const chapters = useMemo(
-    () => buildChapters(animal, locale, t),
-    [animal, locale, t],
+    () => buildChapters(animal, locale, t, parkRecords),
+    [animal, locale, t, parkRecords],
   );
 
   const { scrollYProgress } = useScroll({
@@ -565,6 +583,49 @@ export function AnimalScrollytelling({
                           sizes="(max-width: 768px) 50vw, 25vw"
                         />
                       </div>
+                    ))}
+                  </div>
+                </div>
+              </ScrollChapterLayer>
+            );
+          }
+
+          if (chapter.type === "management" && chapter.parkRecords) {
+            return (
+              <ScrollChapterLayer
+                key={chapter.id}
+                index={idx}
+                total={chapters.length}
+                scrollYProgress={scrollYProgress}
+                activeIndex={activeIndex}
+                className="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto px-6 py-24 md:justify-end md:pr-[6%]"
+              >
+                <div className="w-full max-w-lg">
+                  <span
+                    className="mb-4 inline-block rounded-full bg-accent/15 px-3 py-0.5 font-body text-xs font-medium uppercase tracking-wide"
+                    style={{ color: chapter.accent }}
+                  >
+                    {chapter.label}
+                  </span>
+                  <h2 className="font-display mb-2 text-2xl font-bold text-foreground md:text-3xl">
+                    {chapter.title}
+                  </h2>
+                  <p className="mb-5 font-body text-sm text-muted-foreground">
+                    {chapter.body}
+                  </p>
+                  <div className="flex max-h-[55vh] flex-col gap-4 overflow-y-auto pr-1">
+                    {chapter.parkRecords.map((record) => (
+                      <ParkAnimalManagementCard
+                        key={record.id}
+                        record={record}
+                        locale={locale}
+                        title={
+                          locale === "vi"
+                            ? record.parkNameVi
+                            : record.parkNameEn
+                        }
+                        titleHref={`/${locale}/park/${record.parkSlug}`}
+                      />
                     ))}
                   </div>
                 </div>
