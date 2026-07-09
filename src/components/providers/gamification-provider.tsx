@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { normalizeUserProgress } from "@/lib/gamification";
+import { createProgressSaveQueue } from "@/lib/progress-save-queue";
 import {
   mergeAndSaveUserProgress,
   saveUserProgress,
@@ -27,25 +28,22 @@ const getProgressSnapshot = (): UserGamificationProgress => {
   });
 };
 
-const serializeProgressSnapshot = (
-  progress: UserGamificationProgress,
-): string => JSON.stringify(normalizeUserProgress(progress));
-
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : "Failed to sync Passport progress";
 
 export function GamificationProvider({ children }: GamificationProviderProps) {
   const { user, isConfigured } = useAuth();
-  const lastSavedSnapshotRef = useRef<string | null>(null);
-  const pendingSnapshotRef = useRef<string | null>(null);
+  const saveQueueRef = useRef<ReturnType<
+    typeof createProgressSaveQueue
+  > | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
     let unsubscribe: (() => void) | undefined;
 
     const resetTracking = () => {
-      lastSavedSnapshotRef.current = null;
-      pendingSnapshotRef.current = null;
+      saveQueueRef.current?.reset();
+      saveQueueRef.current = null;
     };
 
     if (!isConfigured || !user) {
@@ -57,21 +55,27 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
       };
     }
 
-    const saveSnapshot = async (
-      snapshot: UserGamificationProgress,
-      serializedSnapshot: string,
-    ) => {
-      pendingSnapshotRef.current = serializedSnapshot;
-      await saveUserProgress(user, snapshot);
+    const saveQueue = createProgressSaveQueue({
+      save: (progress) => saveUserProgress(user, progress),
+      onSaved: (savedProgress) => {
+        if (isCancelled) {
+          return;
+        }
 
-      if (isCancelled) {
-        return;
-      }
+        useUserStore.getState().replaceProgress(savedProgress);
+        useUserStore.getState().setSyncStatus("synced");
+      },
+      onError: (error) => {
+        if (isCancelled) {
+          return;
+        }
 
-      lastSavedSnapshotRef.current = serializedSnapshot;
-      pendingSnapshotRef.current = null;
-      useUserStore.getState().setSyncStatus("synced");
-    };
+        useUserStore.getState().setSyncStatus("error", getErrorMessage(error));
+      },
+      isCancelled: () => isCancelled,
+    });
+
+    saveQueueRef.current = saveQueue;
 
     const subscribeToLocalChanges = () =>
       useUserStore.subscribe((state) => {
@@ -81,27 +85,7 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
           discountCodes: state.discountCodes,
           trackedActions: state.trackedActions,
         });
-        const serializedProgress = serializeProgressSnapshot(progress);
-
-        if (
-          serializedProgress === lastSavedSnapshotRef.current ||
-          serializedProgress === pendingSnapshotRef.current
-        ) {
-          return;
-        }
-
-        void saveSnapshot(progress, serializedProgress).catch(
-          (error: unknown) => {
-            if (isCancelled) {
-              return;
-            }
-
-            pendingSnapshotRef.current = null;
-            useUserStore
-              .getState()
-              .setSyncStatus("error", getErrorMessage(error));
-          },
-        );
+        saveQueue.enqueue(progress);
       });
 
     const syncOnLogin = async () => {
@@ -121,24 +105,21 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
         useUserStore.getState().trackPassportSynced();
 
         const postSyncProgress = getProgressSnapshot();
-        const serializedPostSyncProgress =
-          serializeProgressSnapshot(postSyncProgress);
-
-        await saveSnapshot(postSyncProgress, serializedPostSyncProgress);
+        const savedPostSyncProgress = await saveUserProgress(
+          user,
+          postSyncProgress,
+        );
 
         if (isCancelled) {
           return;
         }
 
+        saveQueue.markSaved(savedPostSyncProgress);
+        useUserStore.getState().replaceProgress(savedPostSyncProgress);
+        useUserStore.getState().setSyncStatus("synced");
+
         unsubscribe = subscribeToLocalChanges();
-
-        const currentProgress = getProgressSnapshot();
-        const serializedCurrentProgress =
-          serializeProgressSnapshot(currentProgress);
-
-        if (serializedCurrentProgress !== lastSavedSnapshotRef.current) {
-          await saveSnapshot(currentProgress, serializedCurrentProgress);
-        }
+        saveQueue.enqueue(getProgressSnapshot());
       } catch (error) {
         if (isCancelled) {
           return;

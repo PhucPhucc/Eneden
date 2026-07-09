@@ -5,6 +5,7 @@ import { createEmptyTrackedActions } from "@/lib/gamification";
 import {
   buildUserProgressWritePayload,
   type FirestoreTimestampValue,
+  mergeRemoteUserProgressForSave,
 } from "@/lib/user-progress-sync";
 
 const timestamp = (label: string): FirestoreTimestampValue =>
@@ -93,4 +94,37 @@ test("buildUserProgressWritePayload preserves discount codes and only sets creat
     completedPersonalityQuiz: false,
     syncedPassport: true,
   });
+});
+
+test("mergeRemoteUserProgressForSave preserves remote progress before writing local saves", () => {
+  const merged = mergeRemoteUserProgressForSave(
+    {
+      stamps: ["quiz_seu-dau-do"],
+      achievements: [],
+      discountCodes: ["LOCAL10"],
+      trackedActions: {
+        ...createEmptyTrackedActions(),
+        completedGameIds: ["quiz_seu-dau-do"],
+      },
+    },
+    {
+      stamps: ["share_ca-cat"],
+      achievements: [],
+      discountCodes: ["REMOTE10"],
+      trackedActions: {
+        ...createEmptyTrackedActions(),
+        sharedAnimalSlugs: ["ca-cat"],
+      },
+    },
+  );
+
+  assert.deepEqual(merged.stamps, ["quiz_seu-dau-do", "share_ca-cat"]);
+  assert.deepEqual(merged.discountCodes, ["LOCAL10", "REMOTE10"]);
+  assert.deepEqual(merged.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.deepEqual(merged.trackedActions.sharedAnimalSlugs, ["ca-cat"]);
+  assert.deepEqual(merged.achievements, [
+    "first_deep_observation",
+    "first_lesson",
+    "first_signal_boost",
+  ]);
 });

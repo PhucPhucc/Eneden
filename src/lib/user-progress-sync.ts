@@ -91,6 +91,12 @@ const getUserProgressDocRef = (uid: string) => {
 const normalizeUserProgressDoc = (value: DocumentData | undefined) =>
   normalizeUserProgress(value ?? {});
 
+export const mergeRemoteUserProgressForSave = (
+  localProgress: UserGamificationProgress,
+  remoteProgress: unknown,
+): UserGamificationProgress =>
+  mergeUserProgress(localProgress, normalizeUserProgress(remoteProgress));
+
 export async function mergeAndSaveUserProgress(
   user: User,
   localProgress: UserGamificationProgress,
@@ -119,15 +125,21 @@ export async function mergeAndSaveUserProgress(
 export async function saveUserProgress(
   user: User,
   progress: UserGamificationProgress,
-): Promise<void> {
+): Promise<UserGamificationProgress> {
   const userRef = getUserProgressDocRef(user.uid);
+  const snapshot = await getDoc(userRef);
+  const progressToSave = snapshot.exists()
+    ? mergeRemoteUserProgressForSave(progress, snapshot.data())
+    : normalizeUserProgress(progress);
 
   await setDoc(
     userRef,
-    buildUserProgressWritePayload(toUserDocIdentity(user), progress, {
+    buildUserProgressWritePayload(toUserDocIdentity(user), progressToSave, {
       isNewUser: false,
       serverTimestamp: serverTimestamp(),
     }),
     { merge: true },
   );
+
+  return progressToSave;
 }
