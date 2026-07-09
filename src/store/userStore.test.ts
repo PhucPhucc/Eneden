@@ -85,6 +85,61 @@ test("addStamp quiz compatibility infers tracked actions and unlocks achievement
   ]);
 });
 
+test("addStamp tarot_done compatibility stores the canonical personality quiz stamp", () => {
+  useUserStore.getState().addStamp("tarot_done");
+
+  const state = useUserStore.getState();
+  const queuedIds = state.unlockQueue.map((unlock) => unlock.id);
+  const personalityUnlock = state.unlockQueue.find(
+    (unlock) => unlock.id === "personality_quiz" && unlock.type === "stamp",
+  );
+
+  assert.deepEqual(state.stamps, ["personality_quiz"]);
+  assert.equal(state.trackedActions.completedPersonalityQuiz, true);
+  assert.deepEqual(state.achievements, ["spirit_animal"]);
+  assert.deepEqual(queuedIds, ["personality_quiz", "spirit_animal"]);
+  assert.ok(personalityUnlock);
+  assert.equal(personalityUnlock.titleVi, "Linh Vat Ban Menh");
+  assert.equal(personalityUnlock.titleEn, "Spirit Animal");
+  assert.match(personalityUnlock.descriptionVi, /quiz tinh cach/i);
+  assert.match(personalityUnlock.descriptionEn, /personality quiz/i);
+});
+
+test("duplicate animal progress actions do not enqueue duplicate unlock notifications", () => {
+  const store = useUserStore.getState();
+
+  store.addStamp("quiz_seu-dau-do");
+  store.addStamp("quiz_seu-dau-do");
+
+  let state = useUserStore.getState();
+
+  assert.deepEqual(
+    state.unlockQueue.map((unlock) => unlock.id),
+    ["quiz_seu-dau-do", "first_deep_observation", "first_lesson"],
+  );
+
+  store.completeAnimalGame({
+    animalSlug: "ca-cat",
+    gameType: "quiz",
+  });
+  store.completeAnimalGame({
+    animalSlug: "ca-cat",
+    gameType: "quiz",
+  });
+
+  state = useUserStore.getState();
+
+  assert.deepEqual(
+    state.unlockQueue.map((unlock) => unlock.id),
+    [
+      "quiz_seu-dau-do",
+      "first_deep_observation",
+      "first_lesson",
+      "quiz_ca-cat",
+    ],
+  );
+});
+
 test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
   useUserStore.setState({
     stamps: ["share_ca-cat"],

@@ -58,6 +58,25 @@ test("normalizeUserProgress safely upgrades old persisted passport state", () =>
   ]);
 });
 
+test("normalizeUserProgress canonicalizes legacy tarot_done into personality quiz progress", () => {
+  const normalized = normalizeUserProgress({
+    stamps: ["tarot_done"],
+  });
+
+  assert.deepEqual(normalized.stamps, ["personality_quiz"]);
+  assert.deepEqual(normalized.trackedActions, {
+    completedGameIds: [],
+    exploredAnimalSlugs: [],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: [],
+    sharedAnimalSlugs: [],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: true,
+    syncedPassport: false,
+  });
+  assert.deepEqual(normalized.achievements, ["spirit_animal"]);
+});
+
 test("normalizeUserProgress merges inferred legacy stamp actions with explicit tracked actions", () => {
   const normalized = normalizeUserProgress({
     stamps: [

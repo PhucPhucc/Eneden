@@ -12,6 +12,22 @@ const compareStrings = (left: string, right: string): number =>
 const sortStrings = (values: string[]): string[] =>
   [...values].sort(compareStrings);
 
+const LEGACY_STAMP_ALIASES = {
+  tarot_done: PERSONALITY_STAMP.id,
+} as const;
+
+export const canonicalizeStampId = (stampId: string): string => {
+  const normalized = stampId.trim();
+
+  if (!normalized) {
+    return "";
+  }
+
+  return LEGACY_STAMP_ALIASES[
+    normalized as keyof typeof LEGACY_STAMP_ALIASES
+  ] ?? normalized;
+};
+
 const normalizeStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) {
     return [];
@@ -25,6 +41,30 @@ const normalizeStringArray = (value: unknown): string[] => {
     }
 
     const normalized = item.trim();
+
+    if (!normalized) {
+      continue;
+    }
+
+    unique.add(normalized);
+  }
+
+  return sortStrings([...unique]);
+};
+
+const normalizeStampArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const unique = new Set<string>();
+
+  for (const item of value) {
+    if (typeof item !== "string") {
+      continue;
+    }
+
+    const normalized = canonicalizeStampId(item);
 
     if (!normalized) {
       continue;
@@ -260,7 +300,7 @@ export const normalizeUserProgress = (
   value: unknown,
 ): UserGamificationProgress => {
   const source = isRecord(value) ? value : {};
-  const stamps = normalizeStringArray(source.stamps);
+  const stamps = normalizeStampArray(source.stamps);
   const trackedActions = mergeTrackedActions(
     normalizeTrackedActions(source.trackedActions),
     inferTrackedActionsFromLegacyStamps(stamps),

@@ -6,6 +6,7 @@ import {
 import {
   buildAnimalStampId,
   buildGameId,
+  canonicalizeStampId,
   createEmptyTrackedActions,
   deriveUnlockedAchievementIds,
   getPersonalityStampId,
@@ -278,7 +279,9 @@ export const useUserStore = create<UserStoreState>()(
       ...DEFAULT_RUNTIME_STATE,
       addStamp: (stampId) =>
         set((state) => {
-          if (state.stamps.includes(stampId)) {
+          const canonicalStampId = canonicalizeStampId(stampId);
+
+          if (!canonicalStampId || state.stamps.includes(canonicalStampId)) {
             return state;
           }
 
@@ -286,7 +289,7 @@ export const useUserStore = create<UserStoreState>()(
             ...state,
             ...applyProgressUpdate(state, (progress) => ({
               ...progress,
-              stamps: [...progress.stamps, stampId],
+              stamps: [...progress.stamps, canonicalStampId],
             })),
           };
         }),
