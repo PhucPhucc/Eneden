@@ -225,6 +225,14 @@
       "conserve": "Làm thế nào để bảo tồn? 💚"
     }
   },
+  "gamification": {
+    "feedback": {
+      "stampUnlocked": "Da mo tem",
+      "achievementUnlocked": "Da mo thanh tuu",
+      "continue": "Tiep tuc",
+      "close": "Dong"
+    }
+  },
   "sponsorship": {
     "title": "Ủng hộ bảo tồn",
     "subtitle": "Ủng hộ {animal} từ 5.000đ — mọi đóng góp đều có ý nghĩa.",

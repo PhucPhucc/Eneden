@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
 import { AiChatbot } from "@/components/chat/AiChatbot";
+import { UnlockFeedback } from "@/components/gamification/UnlockFeedback";
 import { AppProviders } from "@/components/providers/app-providers";
 import { hasLocale, locales } from "@/i18n/config";
 
@@ -48,6 +49,7 @@ export default async function LocaleLayout({
       <AppProviders>
         {children}
         <AiChatbot />
+        <UnlockFeedback />
       </AppProviders>
     </NextIntlClientProvider>
   );

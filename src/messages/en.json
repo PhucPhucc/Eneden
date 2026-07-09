@@ -226,6 +226,14 @@
       "conserve": "How can I help conserve? 💚"
     }
   },
+  "gamification": {
+    "feedback": {
+      "stampUnlocked": "Stamp unlocked",
+      "achievementUnlocked": "Achievement unlocked",
+      "continue": "Continue",
+      "close": "Close"
+    }
+  },
   "sponsorship": {
     "title": "Conservation Sponsorship",
     "subtitle": "Support {animal} from 5,000 VND — every contribution matters.",
