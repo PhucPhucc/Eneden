@@ -99,6 +99,52 @@ test("normalizeUserProgress canonicalizes legacy underscore animal stamps into c
   ]);
 });
 
+test("normalizeUserProgress keeps unknown prefixed legacy stamps inert", () => {
+  const normalized = normalizeUserProgress({
+    stamps: [
+      "quiz_special_event_2026",
+      "matching_event_badge_1",
+      "share_campaign_2026",
+    ],
+  });
+
+  assert.deepEqual(normalized.stamps, [
+    "matching_event_badge_1",
+    "quiz_special_event_2026",
+    "share_campaign_2026",
+  ]);
+  assert.deepEqual(normalized.trackedActions, {
+    completedGameIds: [],
+    exploredAnimalSlugs: [],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: [],
+    sharedAnimalSlugs: [],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
+  assert.deepEqual(normalized.achievements, []);
+});
+
+test("normalizeUserProgress canonicalizes legacy underscore share stamps for known animals", () => {
+  const normalized = normalizeUserProgress({
+    stamps: ["share_ca_cat"],
+  });
+
+  assert.deepEqual(normalized.stamps, ["share_ca-cat"]);
+  assert.deepEqual(normalized.trackedActions, {
+    completedGameIds: [],
+    exploredAnimalSlugs: [],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: [],
+    sharedAnimalSlugs: ["ca-cat"],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
+  assert.deepEqual(normalized.achievements, ["first_signal_boost"]);
+});
+
 test("normalizeUserProgress canonicalizes explicit legacy tracked actions", () => {
   const normalized = normalizeUserProgress({
     discountCodes: ["KEEP10"],

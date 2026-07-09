@@ -1,4 +1,8 @@
-import { ACHIEVEMENTS, PERSONALITY_STAMP } from "@/data/gamification";
+import {
+  ACHIEVEMENTS,
+  KNOWN_PASSPORT_ANIMAL_SLUGS,
+  PERSONALITY_STAMP,
+} from "@/data/gamification";
 import type {
   AchievementMetric,
   AchievementProgress,
@@ -11,6 +15,10 @@ const compareStrings = (left: string, right: string): number =>
 
 const sortStrings = (values: string[]): string[] =>
   [...values].sort(compareStrings);
+
+const KNOWN_PASSPORT_ANIMAL_SLUG_SET = new Set<string>(
+  KNOWN_PASSPORT_ANIMAL_SLUGS,
+);
 
 const LEGACY_STAMP_ALIASES = {
   tarot_done: PERSONALITY_STAMP.id,
@@ -49,9 +57,9 @@ export const canonicalizeStampId = (stampId: string): string => {
       continue;
     }
 
-    const slug = aliased.slice(prefix.length);
+    const slug = getKnownPassportAnimalSlug(aliased.slice(prefix.length));
 
-    return slug ? `${prefix}${slug.replaceAll("_", "-")}` : aliased;
+    return slug ? `${prefix}${slug}` : aliased;
   }
 
   return aliased;
@@ -61,6 +69,14 @@ const canonicalizeCompatibleSlug = (value: string): string => {
   const normalized = value.trim();
 
   return normalized ? normalized.replaceAll("_", "-") : "";
+};
+
+const getKnownPassportAnimalSlug = (value: string): string | null => {
+  const normalized = canonicalizeCompatibleSlug(value);
+
+  return normalized && KNOWN_PASSPORT_ANIMAL_SLUG_SET.has(normalized)
+    ? normalized
+    : null;
 };
 
 const canonicalizeTrackedGameId = (value: string): string => {
@@ -301,9 +317,7 @@ const getLegacyStampSlug = (stampId: string, prefix: string): string | null => {
     return null;
   }
 
-  const slug = stampId.slice(prefix.length).trim();
-
-  return slug ? slug : null;
+  return getKnownPassportAnimalSlug(stampId.slice(prefix.length));
 };
 
 const inferTrackedActionsFromLegacyStamps = (

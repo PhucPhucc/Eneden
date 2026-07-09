@@ -4,6 +4,17 @@ import type {
   StampTemplate,
 } from "@/types/gamification";
 
+export const KNOWN_PASSPORT_ANIMAL_SLUGS = [
+  "giang-sen",
+  "co-oc",
+  "seu-dau-do",
+  "bo-nong-chan-xam",
+  "ca-cat",
+  "lu-ot",
+  "rai-ca",
+  "ran-ho-mang",
+] as const;
+
 export const STAMP_TEMPLATES = {
   quiz: {
     category: "learning",
