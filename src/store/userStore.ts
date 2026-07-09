@@ -1,30 +1,206 @@
+import { ACHIEVEMENTS } from "@/data/gamification";
+import {
+  buildAnimalStampId,
+  buildGameId,
+  createEmptyTrackedActions,
+  deriveUnlockedAchievementIds,
+  getPersonalityStampId,
+  normalizeUserProgress,
+} from "@/lib/gamification";
+import type {
+  TrackedActions,
+  UnlockNotification,
+  UserGamificationProgress,
+} from "@/types/gamification";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-interface UserState {
+type SyncStatus = "idle" | "syncing" | "synced" | "error";
+type GameType = "quiz" | "matching" | "puzzle" | "sort";
+
+interface CompleteAnimalGameInput {
+  animalSlug: string;
+  gameType: GameType;
+}
+
+interface UserStoreState {
   stamps: string[];
+  achievements: string[];
+  trackedActions: TrackedActions;
   discountCodes: string[];
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  unlockQueue: UnlockNotification[];
   addStamp: (stampId: string) => void;
   addDiscountCode: (code: string) => void;
   hasStamp: (stampId: string) => boolean;
+  completeAnimalGame: (input: CompleteAnimalGameInput) => void;
+  completePersonalityQuiz: () => void;
+  trackAnimalExplored: (animalSlug: string) => void;
+  trackRegionExplored: (regionSlug: string) => void;
+  trackPartnerParkVisited: (parkSlug: string) => void;
+  trackAnimalShared: (animalSlug: string) => void;
+  trackAnimalSponsored: (animalSlug: string) => void;
+  trackPassportSynced: () => void;
+  replaceProgress: (progress: UserGamificationProgress) => void;
+  setSyncStatus: (status: SyncStatus, error?: string) => void;
+  dismissUnlock: (id: string) => void;
 }
 
-export const useUserStore = create<UserState>()(
+type PersistedUserStoreState = Pick<
+  UserStoreState,
+  "stamps" | "achievements" | "trackedActions" | "discountCodes"
+>;
+
+const DEFAULT_PERSISTED_STATE: PersistedUserStoreState = {
+  stamps: [],
+  achievements: [],
+  trackedActions: createEmptyTrackedActions(),
+  discountCodes: [],
+};
+
+const DEFAULT_RUNTIME_STATE = {
+  syncStatus: "idle" as SyncStatus,
+  syncError: null as string | null,
+  unlockQueue: [] as UnlockNotification[],
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const appendUnique = (existing: string[], values: string[]): string[] => {
+  const seen = new Set(existing);
+  const result = [...existing];
+
+  for (const value of values) {
+    const normalized = value.trim();
+
+    if (!normalized || seen.has(normalized)) {
+      continue;
+    }
+
+    seen.add(normalized);
+    result.push(normalized);
+  }
+
+  return result;
+};
+
+const normalizePersistedState = (value: unknown): PersistedUserStoreState => {
+  const normalized = normalizeUserProgress(value);
+
+  return {
+    stamps: normalized.stamps,
+    achievements: normalized.achievementIds,
+    trackedActions: normalized.trackedActions,
+    discountCodes: normalized.discountCodes,
+  };
+};
+
+const toGamificationProgress = (
+  state: Pick<UserStoreState, "stamps" | "trackedActions" | "discountCodes">,
+): UserGamificationProgress => ({
+  stamps: state.stamps,
+  achievementIds: [],
+  trackedActions: state.trackedActions,
+  discountCodes: state.discountCodes,
+});
+
+const buildStampNotification = (stampId: string): UnlockNotification => ({
+  type: "stamp_unlocked",
+  id: stampId,
+  title: "New stamp unlocked",
+  description: stampId,
+});
+
+const buildAchievementNotification = (
+  achievementId: string,
+): UnlockNotification => {
+  const definition = ACHIEVEMENTS.find(
+    (achievement) => achievement.id === achievementId,
+  );
+
+  if (!definition) {
+    return {
+      type: "achievement_unlocked",
+      id: achievementId,
+      title: "Achievement unlocked",
+      description: achievementId,
+    };
+  }
+
+  return {
+    type: "achievement_unlocked",
+    id: achievementId,
+    title: `${definition.title} (${definition.rarity})`,
+    description: definition.description,
+  };
+};
+
+const queueUnlocks = (
+  existingQueue: UnlockNotification[],
+  stampIds: string[],
+  achievementIds: string[],
+): UnlockNotification[] => [
+  ...existingQueue,
+  ...stampIds.map(buildStampNotification),
+  ...achievementIds.map(buildAchievementNotification),
+];
+
+const getGameCompletionStampId = (
+  animalSlug: string,
+  gameType: GameType,
+): string => {
+  if (gameType === "matching") {
+    return buildAnimalStampId("matching", animalSlug);
+  }
+
+  return buildAnimalStampId("quiz", animalSlug);
+};
+
+const applyProgressUpdate = (
+  state: UserStoreState,
+  updater: (progress: UserGamificationProgress) => UserGamificationProgress,
+): Pick<UserStoreState, "stamps" | "achievements" | "trackedActions" | "unlockQueue"> => {
+  const currentProgress = toGamificationProgress(state);
+  const nextProgress = normalizeUserProgress(updater(currentProgress));
+  const newStampIds = nextProgress.stamps.filter(
+    (stampId) => !state.stamps.includes(stampId),
+  );
+  const newAchievementIds = nextProgress.achievementIds.filter(
+    (achievementId) => !state.achievements.includes(achievementId),
+  );
+
+  return {
+    stamps: nextProgress.stamps,
+    achievements: appendUnique(state.achievements, newAchievementIds),
+    trackedActions: nextProgress.trackedActions,
+    unlockQueue: queueUnlocks(
+      state.unlockQueue,
+      newStampIds,
+      newAchievementIds,
+    ),
+  };
+};
+
+export const useUserStore = create<UserStoreState>()(
   persist(
     (set, get) => ({
-      stamps: [],
-      discountCodes: [],
+      ...DEFAULT_PERSISTED_STATE,
+      ...DEFAULT_RUNTIME_STATE,
       addStamp: (stampId) =>
         set((state) => {
-          if (state.stamps.includes(stampId)) return state;
-          const stamps = [...state.stamps, stampId];
-          const updates: Partial<UserState> = { stamps };
-          if (stamps.length >= 5 && state.discountCodes.length === 0) {
-            updates.discountCodes = [
-              `ECOHERO-15-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-            ];
+          if (state.stamps.includes(stampId)) {
+            return state;
           }
-          return { ...state, ...updates };
+
+          return {
+            ...state,
+            ...applyProgressUpdate(state, (progress) => ({
+              ...progress,
+              stamps: [...progress.stamps, stampId],
+            })),
+          };
         }),
       addDiscountCode: (code) =>
         set((state) => ({
@@ -33,7 +209,172 @@ export const useUserStore = create<UserState>()(
             : [...state.discountCodes, code],
         })),
       hasStamp: (stampId) => get().stamps.includes(stampId),
+      completeAnimalGame: ({ animalSlug, gameType }) =>
+        set((state) => {
+          const gameId = buildGameId(gameType, animalSlug);
+          const stampId = getGameCompletionStampId(animalSlug, gameType);
+
+          return {
+            ...state,
+            ...applyProgressUpdate(state, (progress) => ({
+              ...progress,
+              stamps: [...progress.stamps, stampId],
+              trackedActions: {
+                ...progress.trackedActions,
+                completedGameIds: [
+                  ...progress.trackedActions.completedGameIds,
+                  gameId,
+                ],
+                exploredAnimalSlugs: [
+                  ...progress.trackedActions.exploredAnimalSlugs,
+                  animalSlug,
+                ],
+              },
+            })),
+          };
+        }),
+      completePersonalityQuiz: () =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            stamps: [...progress.stamps, getPersonalityStampId()],
+            trackedActions: {
+              ...progress.trackedActions,
+              completedPersonalityQuiz: true,
+            },
+          })),
+        })),
+      trackAnimalExplored: (animalSlug) =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            stamps: [
+              ...progress.stamps,
+              buildAnimalStampId("explore", animalSlug),
+            ],
+            trackedActions: {
+              ...progress.trackedActions,
+              exploredAnimalSlugs: [
+                ...progress.trackedActions.exploredAnimalSlugs,
+                animalSlug,
+              ],
+            },
+          })),
+        })),
+      trackRegionExplored: (regionSlug) =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            trackedActions: {
+              ...progress.trackedActions,
+              exploredRegionSlugs: [
+                ...progress.trackedActions.exploredRegionSlugs,
+                regionSlug,
+              ],
+            },
+          })),
+        })),
+      trackPartnerParkVisited: (parkSlug) =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            trackedActions: {
+              ...progress.trackedActions,
+              visitedParkSlugs: [
+                ...progress.trackedActions.visitedParkSlugs,
+                parkSlug,
+              ],
+            },
+          })),
+        })),
+      trackAnimalShared: (animalSlug) =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            stamps: [...progress.stamps, buildAnimalStampId("share", animalSlug)],
+            trackedActions: {
+              ...progress.trackedActions,
+              sharedAnimalSlugs: [
+                ...progress.trackedActions.sharedAnimalSlugs,
+                animalSlug,
+              ],
+            },
+          })),
+        })),
+      trackAnimalSponsored: (animalSlug) =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            stamps: [
+              ...progress.stamps,
+              buildAnimalStampId("sponsor", animalSlug),
+            ],
+            trackedActions: {
+              ...progress.trackedActions,
+              sponsoredAnimalSlugs: [
+                ...progress.trackedActions.sponsoredAnimalSlugs,
+                animalSlug,
+              ],
+            },
+          })),
+        })),
+      trackPassportSynced: () =>
+        set((state) => ({
+          ...state,
+          syncStatus: "synced",
+          syncError: null,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            trackedActions: {
+              ...progress.trackedActions,
+              syncedPassport: true,
+            },
+          })),
+        })),
+      replaceProgress: (progress) =>
+        set((state) => {
+          const nextProgress = normalizeUserProgress(progress);
+
+          return {
+            ...state,
+            stamps: nextProgress.stamps,
+            achievements: nextProgress.achievementIds,
+            trackedActions: nextProgress.trackedActions,
+          };
+        }),
+      setSyncStatus: (status, error) =>
+        set(() => ({
+          syncStatus: status,
+          syncError: status === "error" ? error ?? null : null,
+        })),
+      dismissUnlock: (id) =>
+        set((state) => ({
+          unlockQueue: state.unlockQueue.filter((unlock) => unlock.id !== id),
+        })),
     }),
-    { name: "eneden-user-store" },
+    {
+      name: "eneden-user-store",
+      version: 2,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state): PersistedUserStoreState => ({
+        stamps: state.stamps,
+        achievements: state.achievements,
+        trackedActions: state.trackedActions,
+        discountCodes: state.discountCodes,
+      }),
+      migrate: (persistedState) => {
+        const source = isRecord(persistedState)
+          ? persistedState
+          : DEFAULT_PERSISTED_STATE;
+
+        return normalizePersistedState(source);
+      },
+    },
   ),
 );

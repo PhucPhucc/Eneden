@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { ACHIEVEMENTS } from "@/data/gamification";
 import {
   EMPTY_TRACKED_ACTIONS,
   buildAnimalStampId,
@@ -268,4 +269,24 @@ test("id helpers reject blank animal slugs", () => {
     () => buildGameId("quiz", "   "),
     /animalSlug must be a non-empty string/,
   );
+});
+
+test("does not duplicate derived achievement ids", () => {
+  const progress = {
+    stamps: ["personality_quiz"],
+    achievementIds: ["spirit_animal"],
+    discountCodes: [],
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      completedPersonalityQuiz: true,
+    },
+  };
+  const unlocked = deriveUnlockedAchievementIds(progress);
+  const merged = Array.from(new Set([...progress.achievementIds, ...unlocked]));
+
+  assert.equal(
+    ACHIEVEMENTS.some((achievement) => achievement.id === "spirit_animal"),
+    true,
+  );
+  assert.deepEqual(merged, ["spirit_animal"]);
 });
