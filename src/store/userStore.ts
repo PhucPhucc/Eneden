@@ -299,7 +299,13 @@ export const useUserStore = create<UserStoreState>()(
             ? state.discountCodes
             : [...state.discountCodes, code],
         })),
-      hasStamp: (stampId) => get().stamps.includes(stampId),
+      hasStamp: (stampId) => {
+        const canonicalStampId = canonicalizeStampId(stampId);
+
+        return canonicalStampId
+          ? get().stamps.includes(canonicalStampId)
+          : false;
+      },
       completeAnimalGame: ({ animalSlug, gameType }) =>
         set((state) => {
           const gameId = buildGameId(gameType, animalSlug);

@@ -77,6 +77,28 @@ test("normalizeUserProgress canonicalizes legacy tarot_done into personality qui
   assert.deepEqual(normalized.achievements, ["spirit_animal"]);
 });
 
+test("normalizeUserProgress canonicalizes legacy underscore animal stamps into canonical progress", () => {
+  const normalized = normalizeUserProgress({
+    stamps: ["quiz_seu_dau_do"],
+  });
+
+  assert.deepEqual(normalized.stamps, ["quiz_seu-dau-do"]);
+  assert.deepEqual(normalized.trackedActions, {
+    completedGameIds: ["quiz_seu-dau-do"],
+    exploredAnimalSlugs: ["seu-dau-do"],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: [],
+    sharedAnimalSlugs: [],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
+  assert.deepEqual(normalized.achievements, [
+    "first_deep_observation",
+    "first_lesson",
+  ]);
+});
+
 test("normalizeUserProgress merges inferred legacy stamp actions with explicit tracked actions", () => {
   const normalized = normalizeUserProgress({
     stamps: [
@@ -228,6 +250,34 @@ test("mergeUserProgress unions arrays, ORs booleans, and derives unlocks", () =>
     "partner_park_visitor",
     "passport_synced",
     "spirit_animal",
+  ]);
+});
+
+test("mergeUserProgress deduplicates legacy underscore stamp progress with canonical stamp progress", () => {
+  const merged = mergeUserProgress(
+    normalizeUserProgress({
+      stamps: ["quiz_seu_dau_do"],
+    }),
+    normalizeUserProgress({
+      stamps: ["quiz_seu-dau-do"],
+      trackedActions: {
+        ...createEmptyTrackedActions(),
+        completedGameIds: ["quiz_seu-dau-do"],
+        exploredAnimalSlugs: ["seu-dau-do"],
+      },
+    }),
+  );
+
+  assert.deepEqual(merged.stamps, ["quiz_seu-dau-do"]);
+  assert.deepEqual(merged.trackedActions.completedGameIds, [
+    "quiz_seu-dau-do",
+  ]);
+  assert.deepEqual(merged.trackedActions.exploredAnimalSlugs, [
+    "seu-dau-do",
+  ]);
+  assert.deepEqual(merged.achievements, [
+    "first_deep_observation",
+    "first_lesson",
   ]);
 });
 

@@ -86,7 +86,9 @@ test("addStamp quiz compatibility infers tracked actions and unlocks achievement
 });
 
 test("addStamp tarot_done compatibility stores the canonical personality quiz stamp", () => {
-  useUserStore.getState().addStamp("tarot_done");
+  const store = useUserStore.getState();
+
+  store.addStamp("tarot_done");
 
   const state = useUserStore.getState();
   const queuedIds = state.unlockQueue.map((unlock) => unlock.id);
@@ -97,12 +99,28 @@ test("addStamp tarot_done compatibility stores the canonical personality quiz st
   assert.deepEqual(state.stamps, ["personality_quiz"]);
   assert.equal(state.trackedActions.completedPersonalityQuiz, true);
   assert.deepEqual(state.achievements, ["spirit_animal"]);
+  assert.equal(store.hasStamp("tarot_done"), true);
+  assert.equal(store.hasStamp("personality_quiz"), true);
   assert.deepEqual(queuedIds, ["personality_quiz", "spirit_animal"]);
   assert.ok(personalityUnlock);
   assert.equal(personalityUnlock.titleVi, "Linh Vat Ban Menh");
   assert.equal(personalityUnlock.titleEn, "Spirit Animal");
   assert.match(personalityUnlock.descriptionVi, /quiz tinh cach/i);
   assert.match(personalityUnlock.descriptionEn, /personality quiz/i);
+});
+
+test("addStamp legacy underscore animal stamps store canonical ids and match both forms", () => {
+  const store = useUserStore.getState();
+
+  store.addStamp("quiz_seu_dau_do");
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.stamps, ["quiz_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
+  assert.equal(store.hasStamp("quiz_seu_dau_do"), true);
+  assert.equal(store.hasStamp("quiz_seu-dau-do"), true);
 });
 
 test("duplicate animal progress actions do not enqueue duplicate unlock notifications", () => {

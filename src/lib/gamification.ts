@@ -16,6 +16,16 @@ const LEGACY_STAMP_ALIASES = {
   tarot_done: PERSONALITY_STAMP.id,
 } as const;
 
+const LEGACY_STAMP_PREFIXES = {
+  quiz: "quiz_",
+  matching: "matching_",
+  explore: "explore_",
+  share: "share_",
+  sponsor: "sponsor_",
+} as const;
+
+const LEGACY_ANIMAL_STAMP_PREFIXES = Object.values(LEGACY_STAMP_PREFIXES);
+
 export const canonicalizeStampId = (stampId: string): string => {
   const normalized = stampId.trim();
 
@@ -23,9 +33,22 @@ export const canonicalizeStampId = (stampId: string): string => {
     return "";
   }
 
-  return LEGACY_STAMP_ALIASES[
+  const aliased =
+    LEGACY_STAMP_ALIASES[
     normalized as keyof typeof LEGACY_STAMP_ALIASES
-  ] ?? normalized;
+    ] ?? normalized;
+
+  for (const prefix of LEGACY_ANIMAL_STAMP_PREFIXES) {
+    if (!aliased.startsWith(prefix)) {
+      continue;
+    }
+
+    const slug = aliased.slice(prefix.length);
+
+    return slug ? `${prefix}${slug.replaceAll("_", "-")}` : aliased;
+  }
+
+  return aliased;
 };
 
 const normalizeStringArray = (value: unknown): string[] => {
@@ -195,14 +218,6 @@ export const createEmptyTrackedActions = (): TrackedActions => ({
 });
 
 export const EMPTY_TRACKED_ACTIONS = FROZEN_EMPTY_TRACKED_ACTIONS;
-
-const LEGACY_STAMP_PREFIXES = {
-  quiz: "quiz_",
-  matching: "matching_",
-  explore: "explore_",
-  share: "share_",
-  sponsor: "sponsor_",
-} as const;
 
 const getLegacyStampSlug = (stampId: string, prefix: string): string | null => {
   if (!stampId.startsWith(prefix)) {
