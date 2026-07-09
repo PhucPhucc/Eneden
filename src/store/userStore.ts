@@ -1,13 +1,19 @@
-import { ACHIEVEMENTS } from "@/data/gamification";
+import {
+  ACHIEVEMENTS,
+  PERSONALITY_STAMP,
+  STAMP_TEMPLATES,
+} from "@/data/gamification";
 import {
   buildAnimalStampId,
   buildGameId,
   createEmptyTrackedActions,
   deriveUnlockedAchievementIds,
   getPersonalityStampId,
+  mergeUserProgress,
   normalizeUserProgress,
 } from "@/lib/gamification";
 import type {
+  StampSourceType,
   TrackedActions,
   UnlockNotification,
   UserGamificationProgress,
@@ -109,14 +115,82 @@ const toGamificationProgress = (
   discountCodes: state.discountCodes,
 });
 
-const buildStampNotification = (stampId: string): UnlockNotification => ({
-  type: "stamp",
-  id: stampId,
-  titleVi: "Tem moi da mo khoa",
-  titleEn: "New stamp unlocked",
-  descriptionVi: `Ban vua nhan duoc tem ${stampId}.`,
-  descriptionEn: `You just unlocked the ${stampId} stamp.`,
-});
+const STAMP_PREFIX_TO_SOURCE_TYPE: Record<string, StampSourceType> = {
+  quiz_: "quiz",
+  matching_: "matching",
+  explore_: "explore",
+  share_: "share",
+  sponsor_: "sponsor",
+};
+
+const HUMANIZE_STAMP_SLUG_PATTERN = /[-_]+/g;
+
+const humanizeStampSlug = (slug: string): string =>
+  slug
+    .trim()
+    .replace(HUMANIZE_STAMP_SLUG_PATTERN, " ")
+    .replace(/\s+/g, " ");
+
+const resolveAnimalStampSourceType = (
+  stampId: string,
+): Exclude<StampSourceType, "personality_quiz"> | null => {
+  for (const [prefix, sourceType] of Object.entries(STAMP_PREFIX_TO_SOURCE_TYPE)) {
+    if (stampId.startsWith(prefix)) {
+      return sourceType as Exclude<StampSourceType, "personality_quiz">;
+    }
+  }
+
+  return null;
+};
+
+const buildStampNotification = (stampId: string): UnlockNotification => {
+  if (stampId === PERSONALITY_STAMP.id) {
+    return {
+      type: "stamp",
+      id: stampId,
+      titleVi: PERSONALITY_STAMP.titleVi,
+      titleEn: PERSONALITY_STAMP.titleEn,
+      descriptionVi: PERSONALITY_STAMP.descriptionVi,
+      descriptionEn: PERSONALITY_STAMP.descriptionEn,
+    };
+  }
+
+  const sourceType = resolveAnimalStampSourceType(stampId);
+
+  if (sourceType) {
+    const template = STAMP_TEMPLATES[sourceType];
+    const slug = stampId.slice(`${sourceType}_`.length);
+    const animal = humanizeStampSlug(slug);
+    const replacements = {
+      "{animal}": animal || "loai dong vat nay",
+      "{animalEn}": animal || "this animal",
+    };
+
+    return {
+      type: "stamp",
+      id: stampId,
+      titleVi: template.titleVi,
+      titleEn: template.titleEn,
+      descriptionVi: template.descriptionVi.replaceAll(
+        "{animal}",
+        replacements["{animal}"],
+      ),
+      descriptionEn: template.descriptionEn.replaceAll(
+        "{animal}",
+        replacements["{animalEn}"],
+      ),
+    };
+  }
+
+  return {
+    type: "stamp",
+    id: stampId,
+    titleVi: "Tem moi da mo khoa",
+    titleEn: "New stamp unlocked",
+    descriptionVi: "Ban vua nhan duoc mot con tem moi trong Eneden Passport.",
+    descriptionEn: "You just unlocked a new Eneden Passport stamp.",
+  };
+};
 
 const buildAchievementNotification = (
   achievementId: string,
@@ -353,16 +427,19 @@ export const useUserStore = create<UserStoreState>()(
         })),
       replaceProgress: (progress) =>
         set((state) => {
-          const nextProgress = normalizeUserProgress(progress);
+          const nextProgress = mergeUserProgress(
+            toGamificationProgress(state),
+            progress,
+          );
 
           return {
             stamps: nextProgress.stamps,
             achievements: nextProgress.achievements,
             trackedActions: nextProgress.trackedActions,
-            discountCodes: appendUnique(
-              state.discountCodes,
-              nextProgress.discountCodes,
-            ),
+            discountCodes: nextProgress.discountCodes,
+            syncStatus: state.syncStatus,
+            syncError: state.syncError,
+            unlockQueue: state.unlockQueue,
           };
         }),
       setSyncStatus: (status, error) =>

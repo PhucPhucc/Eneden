@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { createEmptyTrackedActions } from "@/lib/gamification";
+import { useUserStore } from "@/store/userStore";
+
+const resetUserStore = () => {
+  useUserStore.setState({
+    stamps: [],
+    achievements: [],
+    trackedActions: createEmptyTrackedActions(),
+    discountCodes: [],
+    syncStatus: "idle",
+    syncError: null,
+    unlockQueue: [],
+  });
+};
+
+test.beforeEach(() => {
+  resetUserStore();
+});
+
+test("completeAnimalGame puzzle tracks progress without inventing a quiz stamp", () => {
+  useUserStore.getState().completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameType: "puzzle",
+  });
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.trackedActions.completedGameIds, ["puzzle_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
+  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
+});
+
+test("completeAnimalGame quiz adds the stamp and bilingual notification copy", () => {
+  useUserStore.getState().completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameType: "quiz",
+  });
+
+  const state = useUserStore.getState();
+  const stampUnlock = state.unlockQueue.find((unlock) => unlock.id === "quiz_seu-dau-do");
+
+  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.equal(state.stamps.includes("quiz_seu-dau-do"), true);
+  assert.ok(stampUnlock);
+  assert.equal(stampUnlock.type, "stamp");
+  assert.equal(stampUnlock.titleVi, "Tem Quiz");
+  assert.equal(stampUnlock.titleEn, "Quiz Stamp");
+  assert.match(stampUnlock.descriptionVi, /seu dau do/i);
+  assert.match(stampUnlock.descriptionEn, /seu dau do/i);
+});
+
+test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
+  useUserStore.setState({
+    stamps: ["share_ca-cat"],
+    achievements: [],
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      exploredAnimalSlugs: ["ca-cat"],
+      sharedAnimalSlugs: ["ca-cat"],
+    },
+    discountCodes: ["LOCAL10"],
+  });
+
+  useUserStore.getState().replaceProgress({
+    stamps: ["quiz_seu-dau-do"],
+    achievements: [],
+    discountCodes: ["REMOTE10"],
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      completedGameIds: ["quiz_seu-dau-do"],
+      exploredAnimalSlugs: ["seu-dau-do"],
+    },
+  });
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.stamps, ["quiz_seu-dau-do", "share_ca-cat"]);
+  assert.deepEqual(state.discountCodes, ["LOCAL10", "REMOTE10"]);
+  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["ca-cat", "seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.sharedAnimalSlugs, ["ca-cat"]);
+});
+
+test("replaceProgress preserves runtime sync state and unlock queue", () => {
+  useUserStore.setState({
+    syncStatus: "error",
+    syncError: "network down",
+    unlockQueue: [
+      {
+        type: "stamp",
+        id: "share_ca-cat",
+        titleVi: "Tem Lan Toa",
+        titleEn: "Signal Boost Stamp",
+        descriptionVi: "Existing queue item",
+        descriptionEn: "Existing queue item",
+      },
+    ],
+  });
+
+  useUserStore.getState().replaceProgress({
+    stamps: ["quiz_seu-dau-do"],
+    achievements: [],
+    discountCodes: [],
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      completedGameIds: ["quiz_seu-dau-do"],
+    },
+  });
+
+  const state = useUserStore.getState();
+
+  assert.equal(state.syncStatus, "error");
+  assert.equal(state.syncError, "network down");
+  assert.deepEqual(state.unlockQueue, [
+    {
+      type: "stamp",
+      id: "share_ca-cat",
+      titleVi: "Tem Lan Toa",
+      titleEn: "Signal Boost Stamp",
+      descriptionVi: "Existing queue item",
+      descriptionEn: "Existing queue item",
+    },
+  ]);
+});
