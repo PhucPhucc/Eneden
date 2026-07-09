@@ -96,6 +96,7 @@ export interface AchievementDefinition {
     | "completed_personality_quiz"
     | "explored_animals"
     | "explored_regions"
+    | "visited_partner_parks"
     | "shared_animals"
     | "sponsored_animals"
     | "synced_passport"
@@ -116,6 +117,7 @@ export interface TrackedActions {
   completedGameIds: string[];
   exploredAnimalSlugs: string[];
   exploredRegionSlugs: string[];
+  visitedParkSlugs: string[];
   sharedAnimalSlugs: string[];
   sponsoredAnimalSlugs: string[];
   completedPersonalityQuiz: boolean;
@@ -185,6 +187,7 @@ Existing components should stop thinking directly in terms of only `addStamp(sta
 - `completePersonalityQuiz()`
 - `trackAnimalExplored(animalSlug)`
 - `trackRegionExplored(regionSlug)`
+- `trackPartnerParkVisited(parkSlug)`
 - `trackAnimalShared(animalSlug)`
 - `trackAnimalSponsored(animalSlug)`
 - `trackPassportSynced()`
