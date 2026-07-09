@@ -182,6 +182,29 @@ test("normalizeUserProgress canonicalizes explicit legacy tracked actions", () =
   });
 });
 
+test("normalizeUserProgress keeps unknown prefixed tracked game ids unchanged", () => {
+  const normalized = normalizeUserProgress({
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      completedGameIds: [
+        "quiz_special_event_2026",
+        "matching_event_badge_1",
+        " quiz_seu_dau_do ",
+      ],
+    },
+  });
+
+  assert.deepEqual(normalized.trackedActions.completedGameIds, [
+    "matching_event_badge_1",
+    "quiz_seu-dau-do",
+    "quiz_special_event_2026",
+  ]);
+  assert.deepEqual(normalized.trackedActions.exploredAnimalSlugs, []);
+  assert.deepEqual(normalized.achievements, [
+    "first_lesson",
+  ]);
+});
+
 test("normalizeUserProgress merges inferred legacy stamp actions with explicit tracked actions", () => {
   const normalized = normalizeUserProgress({
     stamps: [

@@ -92,11 +92,26 @@ const canonicalizeTrackedGameId = (value: string): string => {
     }
 
     const suffix = normalized.slice(prefix.length);
+    const canonicalSlug = getKnownPassportAnimalSlug(suffix);
 
-    return suffix ? `${prefix}${suffix.replaceAll("_", "-")}` : normalized;
+    return canonicalSlug ? `${prefix}${canonicalSlug}` : normalized;
   }
 
   return normalized;
+};
+
+const isKnownPassportGameId = (value: string): boolean => {
+  const normalized = value.trim();
+
+  for (const prefix of KNOWN_GAME_ID_PREFIXES) {
+    if (!normalized.startsWith(prefix)) {
+      continue;
+    }
+
+    return getKnownPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
+  }
+
+  return false;
 };
 
 const normalizeStringArray = (value: unknown): string[] => {
@@ -221,7 +236,9 @@ const getMetricValue = (
 ): number => {
   switch (metric) {
     case "completed_games":
-      return progress.trackedActions.completedGameIds.length;
+      return progress.trackedActions.completedGameIds.filter(
+        isKnownPassportGameId,
+      ).length;
     case "completed_personality_quiz":
       return progress.trackedActions.completedPersonalityQuiz ? 1 : 0;
     case "explored_animals":
