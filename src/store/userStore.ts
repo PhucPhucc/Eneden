@@ -1,3 +1,6 @@
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+
 import {
   ACHIEVEMENTS,
   PERSONALITY_STAMP,
@@ -8,7 +11,6 @@ import {
   buildGameId,
   canonicalizeStampId,
   createEmptyTrackedActions,
-  deriveUnlockedAchievementIds,
   getPersonalityStampId,
   isPassportStampId,
   mergeUserProgress,
@@ -20,8 +22,6 @@ import type {
   UnlockNotification,
   UserGamificationProgress,
 } from "@/types/gamification";
-import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 
 type SyncStatus = "idle" | "syncing" | "synced" | "error";
 type GameType = "quiz" | "matching" | "puzzle" | "sort";
@@ -128,15 +128,14 @@ const STAMP_PREFIX_TO_SOURCE_TYPE: Record<string, StampSourceType> = {
 const HUMANIZE_STAMP_SLUG_PATTERN = /[-_]+/g;
 
 const humanizeStampSlug = (slug: string): string =>
-  slug
-    .trim()
-    .replace(HUMANIZE_STAMP_SLUG_PATTERN, " ")
-    .replace(/\s+/g, " ");
+  slug.trim().replace(HUMANIZE_STAMP_SLUG_PATTERN, " ").replace(/\s+/g, " ");
 
 const resolveAnimalStampSourceType = (
   stampId: string,
 ): Exclude<StampSourceType, "personality_quiz"> | null => {
-  for (const [prefix, sourceType] of Object.entries(STAMP_PREFIX_TO_SOURCE_TYPE)) {
+  for (const [prefix, sourceType] of Object.entries(
+    STAMP_PREFIX_TO_SOURCE_TYPE,
+  )) {
     if (stampId.startsWith(prefix)) {
       return sourceType as Exclude<StampSourceType, "personality_quiz">;
     }
@@ -250,7 +249,10 @@ const getGameCompletionStampId = (
 const applyProgressUpdate = (
   state: UserStoreState,
   updater: (progress: UserGamificationProgress) => UserGamificationProgress,
-): Pick<UserStoreState, "stamps" | "achievements" | "trackedActions" | "unlockQueue"> => {
+): Pick<
+  UserStoreState,
+  "stamps" | "achievements" | "trackedActions" | "unlockQueue"
+> => {
   const currentProgress = toGamificationProgress(state);
   const nextProgress = normalizeUserProgress(updater(currentProgress));
   const newStampIds = nextProgress.stamps.filter(
@@ -393,7 +395,10 @@ export const useUserStore = create<UserStoreState>()(
           ...state,
           ...applyProgressUpdate(state, (progress) => ({
             ...progress,
-            stamps: [...progress.stamps, buildAnimalStampId("share", animalSlug)],
+            stamps: [
+              ...progress.stamps,
+              buildAnimalStampId("share", animalSlug),
+            ],
             trackedActions: {
               ...progress.trackedActions,
               sharedAnimalSlugs: [
@@ -424,8 +429,6 @@ export const useUserStore = create<UserStoreState>()(
       trackPassportSynced: () =>
         set((state) => ({
           ...state,
-          syncStatus: "synced",
-          syncError: null,
           ...applyProgressUpdate(state, (progress) => ({
             ...progress,
             trackedActions: {
@@ -454,7 +457,7 @@ export const useUserStore = create<UserStoreState>()(
       setSyncStatus: (status, error) =>
         set(() => ({
           syncStatus: status,
-          syncError: status === "error" ? error ?? null : null,
+          syncError: status === "error" ? (error ?? null) : null,
         })),
       dismissUnlock: (id) =>
         set((state) => ({
