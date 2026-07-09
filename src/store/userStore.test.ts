@@ -65,6 +65,26 @@ test("completeAnimalGame quiz adds the stamp and bilingual notification copy", (
   assert.match(stampUnlock.descriptionEn, /seu dau do/i);
 });
 
+test("addStamp quiz compatibility infers tracked actions and unlocks achievements", () => {
+  useUserStore.getState().addStamp("quiz_seu-dau-do");
+
+  const state = useUserStore.getState();
+  const queuedIds = state.unlockQueue.map((unlock) => unlock.id);
+
+  assert.deepEqual(state.stamps, ["quiz_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
+  assert.deepEqual(state.achievements, [
+    "first_deep_observation",
+    "first_lesson",
+  ]);
+  assert.deepEqual(queuedIds, [
+    "quiz_seu-dau-do",
+    "first_deep_observation",
+    "first_lesson",
+  ]);
+});
+
 test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
   useUserStore.setState({
     stamps: ["share_ca-cat"],

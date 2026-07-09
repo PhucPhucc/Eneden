@@ -88,6 +88,39 @@ const getMetricValue = (
 const unionArrays = (left: string[], right: string[]): string[] =>
   sortStrings([...new Set([...left, ...right].filter(Boolean))]);
 
+const mergeTrackedActions = (
+  left: TrackedActions,
+  right: TrackedActions,
+): TrackedActions => ({
+  completedGameIds: unionArrays(
+    left.completedGameIds,
+    right.completedGameIds,
+  ),
+  exploredAnimalSlugs: unionArrays(
+    left.exploredAnimalSlugs,
+    right.exploredAnimalSlugs,
+  ),
+  exploredRegionSlugs: unionArrays(
+    left.exploredRegionSlugs,
+    right.exploredRegionSlugs,
+  ),
+  visitedParkSlugs: unionArrays(
+    left.visitedParkSlugs,
+    right.visitedParkSlugs,
+  ),
+  sharedAnimalSlugs: unionArrays(
+    left.sharedAnimalSlugs,
+    right.sharedAnimalSlugs,
+  ),
+  sponsoredAnimalSlugs: unionArrays(
+    left.sponsoredAnimalSlugs,
+    right.sponsoredAnimalSlugs,
+  ),
+  completedPersonalityQuiz:
+    left.completedPersonalityQuiz || right.completedPersonalityQuiz,
+  syncedPassport: left.syncedPassport || right.syncedPassport,
+});
+
 type ReadonlyTrackedActions = {
   readonly completedGameIds: readonly string[];
   readonly exploredAnimalSlugs: readonly string[];
@@ -123,6 +156,84 @@ export const createEmptyTrackedActions = (): TrackedActions => ({
 
 export const EMPTY_TRACKED_ACTIONS = FROZEN_EMPTY_TRACKED_ACTIONS;
 
+const LEGACY_STAMP_PREFIXES = {
+  quiz: "quiz_",
+  matching: "matching_",
+  explore: "explore_",
+  share: "share_",
+  sponsor: "sponsor_",
+} as const;
+
+const getLegacyStampSlug = (stampId: string, prefix: string): string | null => {
+  if (!stampId.startsWith(prefix)) {
+    return null;
+  }
+
+  const slug = stampId.slice(prefix.length).trim();
+
+  return slug ? slug : null;
+};
+
+const inferTrackedActionsFromLegacyStamps = (
+  stamps: readonly string[],
+): TrackedActions => {
+  const inferred = createEmptyTrackedActions();
+
+  for (const stampId of stamps) {
+    const quizSlug = getLegacyStampSlug(stampId, LEGACY_STAMP_PREFIXES.quiz);
+
+    if (quizSlug) {
+      inferred.completedGameIds.push(stampId);
+      inferred.exploredAnimalSlugs.push(quizSlug);
+      continue;
+    }
+
+    const matchingSlug = getLegacyStampSlug(
+      stampId,
+      LEGACY_STAMP_PREFIXES.matching,
+    );
+
+    if (matchingSlug) {
+      inferred.completedGameIds.push(stampId);
+      inferred.exploredAnimalSlugs.push(matchingSlug);
+      continue;
+    }
+
+    const exploredSlug = getLegacyStampSlug(
+      stampId,
+      LEGACY_STAMP_PREFIXES.explore,
+    );
+
+    if (exploredSlug) {
+      inferred.exploredAnimalSlugs.push(exploredSlug);
+      continue;
+    }
+
+    const sharedSlug = getLegacyStampSlug(stampId, LEGACY_STAMP_PREFIXES.share);
+
+    if (sharedSlug) {
+      inferred.sharedAnimalSlugs.push(sharedSlug);
+      continue;
+    }
+
+    const sponsoredSlug = getLegacyStampSlug(
+      stampId,
+      LEGACY_STAMP_PREFIXES.sponsor,
+    );
+
+    if (sponsoredSlug) {
+      inferred.sponsoredAnimalSlugs.push(sponsoredSlug);
+      continue;
+    }
+
+    if (stampId === PERSONALITY_STAMP.id) {
+      inferred.completedPersonalityQuiz = true;
+    }
+  }
+
+  return normalizeTrackedActions(inferred);
+};
+
 const assertValidAnimalSlug = (animalSlug: string): string => {
   const trimmedSlug = animalSlug.trim();
 
@@ -149,8 +260,11 @@ export const normalizeUserProgress = (
   value: unknown,
 ): UserGamificationProgress => {
   const source = isRecord(value) ? value : {};
-  const trackedActions = normalizeTrackedActions(source.trackedActions);
   const stamps = normalizeStringArray(source.stamps);
+  const trackedActions = mergeTrackedActions(
+    normalizeTrackedActions(source.trackedActions),
+    inferTrackedActionsFromLegacyStamps(stamps),
+  );
   const achievements = unionArrays(
     normalizeStringArray(source.achievements),
     normalizeLegacyAchievementArray(source.achievementIds),
@@ -211,38 +325,10 @@ export const mergeUserProgress = (
       normalizedLocal.discountCodes,
       normalizedRemote.discountCodes,
     ),
-    trackedActions: {
-      completedGameIds: unionArrays(
-        normalizedLocal.trackedActions.completedGameIds,
-        normalizedRemote.trackedActions.completedGameIds,
-      ),
-      exploredAnimalSlugs: unionArrays(
-        normalizedLocal.trackedActions.exploredAnimalSlugs,
-        normalizedRemote.trackedActions.exploredAnimalSlugs,
-      ),
-      exploredRegionSlugs: unionArrays(
-        normalizedLocal.trackedActions.exploredRegionSlugs,
-        normalizedRemote.trackedActions.exploredRegionSlugs,
-      ),
-      visitedParkSlugs: unionArrays(
-        normalizedLocal.trackedActions.visitedParkSlugs,
-        normalizedRemote.trackedActions.visitedParkSlugs,
-      ),
-      sharedAnimalSlugs: unionArrays(
-        normalizedLocal.trackedActions.sharedAnimalSlugs,
-        normalizedRemote.trackedActions.sharedAnimalSlugs,
-      ),
-      sponsoredAnimalSlugs: unionArrays(
-        normalizedLocal.trackedActions.sponsoredAnimalSlugs,
-        normalizedRemote.trackedActions.sponsoredAnimalSlugs,
-      ),
-      completedPersonalityQuiz:
-        normalizedLocal.trackedActions.completedPersonalityQuiz ||
-        normalizedRemote.trackedActions.completedPersonalityQuiz,
-      syncedPassport:
-        normalizedLocal.trackedActions.syncedPassport ||
-        normalizedRemote.trackedActions.syncedPassport,
-    },
+    trackedActions: mergeTrackedActions(
+      normalizedLocal.trackedActions,
+      normalizedRemote.trackedActions,
+    ),
   };
 
   return {
