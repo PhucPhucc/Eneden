@@ -183,6 +183,24 @@ test("unknown stamps stay preserved but do not unlock stamp collector", () => {
   );
 });
 
+test("unknown prefixed stamps stay inert without unlock notifications", () => {
+  const store = useUserStore.getState();
+
+  store.addStamp("quiz_special_event_2026");
+  store.addStamp("matching_event_badge_1");
+  store.addStamp("share_campaign_2026");
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.stamps, [
+    "matching_event_badge_1",
+    "quiz_special_event_2026",
+    "share_campaign_2026",
+  ]);
+  assert.deepEqual(state.achievements, []);
+  assert.deepEqual(state.unlockQueue, []);
+});
+
 test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
   useUserStore.setState({
     stamps: ["share_ca-cat"],

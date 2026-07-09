@@ -240,6 +240,28 @@ test("normalizeUserProgress keeps unknown prefixed tracked game ids unchanged", 
   ]);
 });
 
+test("normalizeUserProgress preserves unknown animal tracked actions without achievement progress", () => {
+  const normalized = normalizeUserProgress({
+    trackedActions: {
+      ...createEmptyTrackedActions(),
+      exploredAnimalSlugs: ["mystery_slug_1"],
+      sharedAnimalSlugs: ["campaign_bonus_2026"],
+      sponsoredAnimalSlugs: ["unknown_sponsor_slug"],
+    },
+  });
+
+  assert.deepEqual(normalized.trackedActions.exploredAnimalSlugs, [
+    "mystery_slug_1",
+  ]);
+  assert.deepEqual(normalized.trackedActions.sharedAnimalSlugs, [
+    "campaign_bonus_2026",
+  ]);
+  assert.deepEqual(normalized.trackedActions.sponsoredAnimalSlugs, [
+    "unknown_sponsor_slug",
+  ]);
+  assert.deepEqual(normalized.achievements, []);
+});
+
 test("normalizeUserProgress merges inferred legacy stamp actions with explicit tracked actions", () => {
   const normalized = normalizeUserProgress({
     stamps: [

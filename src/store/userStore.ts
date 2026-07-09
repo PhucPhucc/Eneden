@@ -10,6 +10,7 @@ import {
   createEmptyTrackedActions,
   deriveUnlockedAchievementIds,
   getPersonalityStampId,
+  isPassportStampId,
   mergeUserProgress,
   normalizeUserProgress,
 } from "@/lib/gamification";
@@ -144,7 +145,7 @@ const resolveAnimalStampSourceType = (
   return null;
 };
 
-const buildStampNotification = (stampId: string): UnlockNotification => {
+const buildStampNotification = (stampId: string): UnlockNotification | null => {
   if (stampId === PERSONALITY_STAMP.id) {
     return {
       type: "stamp",
@@ -154,6 +155,10 @@ const buildStampNotification = (stampId: string): UnlockNotification => {
       descriptionVi: PERSONALITY_STAMP.descriptionVi,
       descriptionEn: PERSONALITY_STAMP.descriptionEn,
     };
+  }
+
+  if (!isPassportStampId(stampId)) {
+    return null;
   }
 
   const sourceType = resolveAnimalStampSourceType(stampId);
@@ -183,14 +188,7 @@ const buildStampNotification = (stampId: string): UnlockNotification => {
     };
   }
 
-  return {
-    type: "stamp",
-    id: stampId,
-    titleVi: "Tem moi da mo khoa",
-    titleEn: "New stamp unlocked",
-    descriptionVi: "Ban vua nhan duoc mot con tem moi trong Eneden Passport.",
-    descriptionEn: "You just unlocked a new Eneden Passport stamp.",
-  };
+  return null;
 };
 
 const buildAchievementNotification = (
@@ -228,7 +226,9 @@ const queueUnlocks = (
   achievementIds: string[],
 ): UnlockNotification[] => [
   ...existingQueue,
-  ...stampIds.map(buildStampNotification),
+  ...stampIds
+    .map(buildStampNotification)
+    .filter((unlock): unlock is UnlockNotification => unlock !== null),
   ...achievementIds.map(buildAchievementNotification),
 ];
 

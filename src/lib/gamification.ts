@@ -79,7 +79,7 @@ const isKnownPassportAnimalStampId = (stampId: string): boolean => {
   return false;
 };
 
-const isPassportStampId = (stampId: string): boolean => {
+export const isPassportStampId = (stampId: string): boolean => {
   const canonicalStampId = canonicalizeStampId(stampId);
 
   return (
@@ -100,6 +100,19 @@ const getKnownPassportAnimalSlug = (value: string): string | null => {
   return normalized && KNOWN_PASSPORT_ANIMAL_SLUG_SET.has(normalized)
     ? normalized
     : null;
+};
+
+export const isKnownPassportAnimalSlug = (value: string): boolean =>
+  getKnownPassportAnimalSlug(value) !== null;
+
+const canonicalizeTrackedAnimalSlug = (value: string): string => {
+  const normalized = value.trim();
+
+  if (!normalized) {
+    return "";
+  }
+
+  return getKnownPassportAnimalSlug(normalized) ?? normalized;
 };
 
 const canonicalizeTrackedGameId = (value: string): string => {
@@ -230,7 +243,7 @@ const normalizeTrackedActions = (value: unknown): TrackedActions => {
     ),
     exploredAnimalSlugs: normalizeCanonicalizedStringArray(
       source.exploredAnimalSlugs,
-      canonicalizeCompatibleSlug,
+      canonicalizeTrackedAnimalSlug,
     ),
     exploredRegionSlugs: normalizeCanonicalizedStringArray(
       source.exploredRegionSlugs,
@@ -242,11 +255,11 @@ const normalizeTrackedActions = (value: unknown): TrackedActions => {
     ),
     sharedAnimalSlugs: normalizeCanonicalizedStringArray(
       source.sharedAnimalSlugs,
-      canonicalizeCompatibleSlug,
+      canonicalizeTrackedAnimalSlug,
     ),
     sponsoredAnimalSlugs: normalizeCanonicalizedStringArray(
       source.sponsoredAnimalSlugs,
-      canonicalizeCompatibleSlug,
+      canonicalizeTrackedAnimalSlug,
     ),
     completedPersonalityQuiz: normalizeBoolean(source.completedPersonalityQuiz),
     syncedPassport: normalizeBoolean(source.syncedPassport),
@@ -265,13 +278,19 @@ const getMetricValue = (
     case "completed_personality_quiz":
       return progress.trackedActions.completedPersonalityQuiz ? 1 : 0;
     case "explored_animals":
-      return progress.trackedActions.exploredAnimalSlugs.length;
+      return progress.trackedActions.exploredAnimalSlugs.filter(
+        isKnownPassportAnimalSlug,
+      ).length;
     case "explored_regions":
       return progress.trackedActions.exploredRegionSlugs.length;
     case "shared_animals":
-      return progress.trackedActions.sharedAnimalSlugs.length;
+      return progress.trackedActions.sharedAnimalSlugs.filter(
+        isKnownPassportAnimalSlug,
+      ).length;
     case "sponsored_animals":
-      return progress.trackedActions.sponsoredAnimalSlugs.length;
+      return progress.trackedActions.sponsoredAnimalSlugs.filter(
+        isKnownPassportAnimalSlug,
+      ).length;
     case "stamps_collected":
       return progress.stamps.filter(isPassportStampId).length;
     case "synced_passport":
