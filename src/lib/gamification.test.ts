@@ -99,6 +99,43 @@ test("normalizeUserProgress canonicalizes legacy underscore animal stamps into c
   ]);
 });
 
+test("normalizeUserProgress canonicalizes explicit legacy tracked actions", () => {
+  const normalized = normalizeUserProgress({
+    discountCodes: ["KEEP10"],
+    trackedActions: {
+      completedGameIds: [
+        "quiz_seu_dau_do",
+        "matching_giang_sen",
+        " custom_remote_id ",
+        "",
+      ],
+      exploredAnimalSlugs: ["seu_dau_do", "seu-dau-do", " "],
+      exploredRegionSlugs: [],
+      visitedParkSlugs: ["tram_chim", "tram-chim"],
+      sharedAnimalSlugs: ["ca_cat", "ca-cat"],
+      sponsoredAnimalSlugs: [],
+      completedPersonalityQuiz: false,
+      syncedPassport: false,
+    },
+  });
+
+  assert.deepEqual(normalized.discountCodes, ["KEEP10"]);
+  assert.deepEqual(normalized.trackedActions, {
+    completedGameIds: [
+      "custom_remote_id",
+      "matching_giang-sen",
+      "quiz_seu-dau-do",
+    ],
+    exploredAnimalSlugs: ["seu-dau-do"],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: ["tram-chim"],
+    sharedAnimalSlugs: ["ca-cat"],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
+});
+
 test("normalizeUserProgress merges inferred legacy stamp actions with explicit tracked actions", () => {
   const normalized = normalizeUserProgress({
     stamps: [
@@ -279,6 +316,46 @@ test("mergeUserProgress deduplicates legacy underscore stamp progress with canon
     "first_deep_observation",
     "first_lesson",
   ]);
+});
+
+test("mergeUserProgress deduplicates legacy underscore tracked actions with canonical tracked actions", () => {
+  const merged = mergeUserProgress(
+    normalizeUserProgress({
+      discountCodes: ["KEEP10"],
+      trackedActions: {
+        ...createEmptyTrackedActions(),
+        completedGameIds: ["quiz_seu_dau_do", "matching_giang_sen"],
+        exploredAnimalSlugs: ["seu_dau_do"],
+        exploredRegionSlugs: ["dong_thap"],
+        visitedParkSlugs: ["tram_chim"],
+        sharedAnimalSlugs: ["ca_cat"],
+        sponsoredAnimalSlugs: ["giang_sen"],
+      },
+    }),
+    normalizeUserProgress({
+      trackedActions: {
+        ...createEmptyTrackedActions(),
+        completedGameIds: ["quiz_seu-dau-do", "matching_giang-sen"],
+        exploredAnimalSlugs: ["seu-dau-do"],
+        exploredRegionSlugs: ["dong-thap"],
+        visitedParkSlugs: ["tram-chim"],
+        sharedAnimalSlugs: ["ca-cat"],
+        sponsoredAnimalSlugs: ["giang-sen"],
+      },
+    }),
+  );
+
+  assert.deepEqual(merged.discountCodes, ["KEEP10"]);
+  assert.deepEqual(merged.trackedActions, {
+    completedGameIds: ["matching_giang-sen", "quiz_seu-dau-do"],
+    exploredAnimalSlugs: ["seu-dau-do"],
+    exploredRegionSlugs: ["dong-thap"],
+    visitedParkSlugs: ["tram-chim"],
+    sharedAnimalSlugs: ["ca-cat"],
+    sponsoredAnimalSlugs: ["giang-sen"],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
 });
 
 test("deriveAchievementProgress unlocks the passport milestones from actions", () => {

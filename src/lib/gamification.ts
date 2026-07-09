@@ -25,6 +25,12 @@ const LEGACY_STAMP_PREFIXES = {
 } as const;
 
 const LEGACY_ANIMAL_STAMP_PREFIXES = Object.values(LEGACY_STAMP_PREFIXES);
+const KNOWN_GAME_ID_PREFIXES = [
+  "quiz_",
+  "matching_",
+  "puzzle_",
+  "sort_",
+] as const;
 
 export const canonicalizeStampId = (stampId: string): string => {
   const normalized = stampId.trim();
@@ -49,6 +55,32 @@ export const canonicalizeStampId = (stampId: string): string => {
   }
 
   return aliased;
+};
+
+const canonicalizeCompatibleSlug = (value: string): string => {
+  const normalized = value.trim();
+
+  return normalized ? normalized.replaceAll("_", "-") : "";
+};
+
+const canonicalizeTrackedGameId = (value: string): string => {
+  const normalized = value.trim();
+
+  if (!normalized) {
+    return "";
+  }
+
+  for (const prefix of KNOWN_GAME_ID_PREFIXES) {
+    if (!normalized.startsWith(prefix)) {
+      continue;
+    }
+
+    const suffix = normalized.slice(prefix.length);
+
+    return suffix ? `${prefix}${suffix.replaceAll("_", "-")}` : normalized;
+  }
+
+  return normalized;
 };
 
 const normalizeStringArray = (value: unknown): string[] => {
@@ -99,6 +131,33 @@ const normalizeStampArray = (value: unknown): string[] => {
   return sortStrings([...unique]);
 };
 
+const normalizeCanonicalizedStringArray = (
+  value: unknown,
+  canonicalize: (item: string) => string,
+): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const unique = new Set<string>();
+
+  for (const item of value) {
+    if (typeof item !== "string") {
+      continue;
+    }
+
+    const normalized = canonicalize(item);
+
+    if (!normalized) {
+      continue;
+    }
+
+    unique.add(normalized);
+  }
+
+  return sortStrings([...unique]);
+};
+
 const normalizeLegacyAchievementArray = (value: unknown): string[] =>
   normalizeStringArray(value);
 
@@ -111,12 +170,30 @@ const normalizeTrackedActions = (value: unknown): TrackedActions => {
   const source = isRecord(value) ? value : {};
 
   return {
-    completedGameIds: normalizeStringArray(source.completedGameIds),
-    exploredAnimalSlugs: normalizeStringArray(source.exploredAnimalSlugs),
-    exploredRegionSlugs: normalizeStringArray(source.exploredRegionSlugs),
-    visitedParkSlugs: normalizeStringArray(source.visitedParkSlugs),
-    sharedAnimalSlugs: normalizeStringArray(source.sharedAnimalSlugs),
-    sponsoredAnimalSlugs: normalizeStringArray(source.sponsoredAnimalSlugs),
+    completedGameIds: normalizeCanonicalizedStringArray(
+      source.completedGameIds,
+      canonicalizeTrackedGameId,
+    ),
+    exploredAnimalSlugs: normalizeCanonicalizedStringArray(
+      source.exploredAnimalSlugs,
+      canonicalizeCompatibleSlug,
+    ),
+    exploredRegionSlugs: normalizeCanonicalizedStringArray(
+      source.exploredRegionSlugs,
+      canonicalizeCompatibleSlug,
+    ),
+    visitedParkSlugs: normalizeCanonicalizedStringArray(
+      source.visitedParkSlugs,
+      canonicalizeCompatibleSlug,
+    ),
+    sharedAnimalSlugs: normalizeCanonicalizedStringArray(
+      source.sharedAnimalSlugs,
+      canonicalizeCompatibleSlug,
+    ),
+    sponsoredAnimalSlugs: normalizeCanonicalizedStringArray(
+      source.sponsoredAnimalSlugs,
+      canonicalizeCompatibleSlug,
+    ),
     completedPersonalityQuiz: normalizeBoolean(source.completedPersonalityQuiz),
     syncedPassport: normalizeBoolean(source.syncedPassport),
   };
