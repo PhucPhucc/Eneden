@@ -3,17 +3,21 @@ import type {
   StampDefinition,
   StampTemplate,
 } from "@/types/gamification";
+import { SEED_ANIMALS } from "@/data/seed-data";
 
-export const KNOWN_PASSPORT_ANIMAL_SLUGS = [
-  "giang-sen",
-  "co-oc",
-  "seu-dau-do",
-  "bo-nong-chan-xam",
+const LEGACY_PASSPORT_ANIMAL_SLUGS = [
   "ca-cat",
   "lu-ot",
   "rai-ca",
   "ran-ho-mang",
 ] as const;
+
+export const KNOWN_PASSPORT_ANIMAL_SLUGS = Array.from(
+  new Set([
+    ...SEED_ANIMALS.map((animal) => animal.slug),
+    ...LEGACY_PASSPORT_ANIMAL_SLUGS,
+  ]),
+).sort();
 
 export const STAMP_TEMPLATES = {
   quiz: {

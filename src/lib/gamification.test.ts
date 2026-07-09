@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ACHIEVEMENTS } from "@/data/gamification";
+import { ACHIEVEMENTS, KNOWN_PASSPORT_ANIMAL_SLUGS } from "@/data/gamification";
+import { SEED_ANIMALS } from "@/data/seed-data";
 import {
   EMPTY_TRACKED_ACTIONS,
   buildAnimalStampId,
@@ -21,6 +22,18 @@ const getAchievementDefinition = (id: string) => {
 
   return definition;
 };
+
+test("known Passport animal slugs cover the active seed catalog", () => {
+  const knownSlugs = new Set(KNOWN_PASSPORT_ANIMAL_SLUGS);
+
+  for (const animal of SEED_ANIMALS) {
+    assert.equal(
+      knownSlugs.has(animal.slug),
+      true,
+      `${animal.slug} is missing from Passport slug canonicalization`,
+    );
+  }
+});
 
 test("normalizeUserProgress safely upgrades old persisted passport state", () => {
   const normalized = normalizeUserProgress({
