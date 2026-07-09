@@ -6,8 +6,11 @@ import type {
   UserGamificationProgress,
 } from "@/types/gamification";
 
+const compareStrings = (left: string, right: string): number =>
+  left < right ? -1 : left > right ? 1 : 0;
+
 const sortStrings = (values: string[]): string[] =>
-  [...values].sort((left, right) => left.localeCompare(right));
+  [...values].sort(compareStrings);
 
 const normalizeStringArray = (value: unknown): string[] => {
   if (!Array.isArray(value)) {
@@ -82,7 +85,29 @@ const getMetricValue = (
 const unionArrays = (left: string[], right: string[]): string[] =>
   sortStrings([...new Set([...left, ...right].filter(Boolean))]);
 
-export const EMPTY_TRACKED_ACTIONS: TrackedActions = {
+type ReadonlyTrackedActions = {
+  readonly completedGameIds: readonly string[];
+  readonly exploredAnimalSlugs: readonly string[];
+  readonly exploredRegionSlugs: readonly string[];
+  readonly visitedParkSlugs: readonly string[];
+  readonly sharedAnimalSlugs: readonly string[];
+  readonly sponsoredAnimalSlugs: readonly string[];
+  readonly completedPersonalityQuiz: boolean;
+  readonly syncedPassport: boolean;
+};
+
+const FROZEN_EMPTY_TRACKED_ACTIONS: ReadonlyTrackedActions = Object.freeze({
+  completedGameIds: Object.freeze([] as string[]),
+  exploredAnimalSlugs: Object.freeze([] as string[]),
+  exploredRegionSlugs: Object.freeze([] as string[]),
+  visitedParkSlugs: Object.freeze([] as string[]),
+  sharedAnimalSlugs: Object.freeze([] as string[]),
+  sponsoredAnimalSlugs: Object.freeze([] as string[]),
+  completedPersonalityQuiz: false,
+  syncedPassport: false,
+});
+
+export const createEmptyTrackedActions = (): TrackedActions => ({
   completedGameIds: [],
   exploredAnimalSlugs: [],
   exploredRegionSlugs: [],
@@ -91,17 +116,29 @@ export const EMPTY_TRACKED_ACTIONS: TrackedActions = {
   sponsoredAnimalSlugs: [],
   completedPersonalityQuiz: false,
   syncedPassport: false,
+});
+
+export const EMPTY_TRACKED_ACTIONS = FROZEN_EMPTY_TRACKED_ACTIONS;
+
+const assertValidAnimalSlug = (animalSlug: string): string => {
+  const trimmedSlug = animalSlug.trim();
+
+  if (!trimmedSlug) {
+    throw new Error("animalSlug must be a non-empty string");
+  }
+
+  return trimmedSlug;
 };
 
 export const buildAnimalStampId = (
   source: "quiz" | "matching" | "explore" | "share" | "sponsor",
   animalSlug: string,
-): string => `${source}_${animalSlug.trim()}`;
+): string => `${source}_${assertValidAnimalSlug(animalSlug)}`;
 
 export const buildGameId = (
   gameType: "quiz" | "matching" | "puzzle" | "sort",
   animalSlug: string,
-): string => `${gameType}_${animalSlug.trim()}`;
+): string => `${gameType}_${assertValidAnimalSlug(animalSlug)}`;
 
 export const getPersonalityStampId = (): string => PERSONALITY_STAMP.id;
 

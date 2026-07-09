@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  EMPTY_TRACKED_ACTIONS,
   buildAnimalStampId,
   buildGameId,
+  createEmptyTrackedActions,
   deriveAchievementProgress,
   deriveUnlockedAchievementIds,
   getPersonalityStampId,
@@ -30,6 +32,32 @@ test("normalizeUserProgress safely upgrades old persisted passport state", () =>
     syncedPassport: false,
   });
   assert.deepEqual(normalized.achievementIds, []);
+});
+
+test("normalizeUserProgress(null) returns fresh tracked-action arrays", () => {
+  const first = normalizeUserProgress(null);
+  const second = normalizeUserProgress(null);
+  const empty = createEmptyTrackedActions();
+
+  assert.notStrictEqual(
+    first.trackedActions.completedGameIds,
+    second.trackedActions.completedGameIds,
+  );
+
+  first.trackedActions.completedGameIds.push("quiz_seu-dau-do");
+
+  assert.deepEqual(second.trackedActions.completedGameIds, []);
+  assert.deepEqual(empty, {
+    completedGameIds: [],
+    exploredAnimalSlugs: [],
+    exploredRegionSlugs: [],
+    visitedParkSlugs: [],
+    sharedAnimalSlugs: [],
+    sponsoredAnimalSlugs: [],
+    completedPersonalityQuiz: false,
+    syncedPassport: false,
+  });
+  assert.deepEqual(EMPTY_TRACKED_ACTIONS.completedGameIds, []);
 });
 
 test("mergeUserProgress unions arrays, ORs booleans, and derives unlocks", () => {
@@ -229,4 +257,15 @@ test("stamp and game ids stay stable for animal progress tracking", () => {
   );
   assert.equal(buildGameId("sort", "lu-ot"), "sort_lu-ot");
   assert.equal(getPersonalityStampId(), "personality_quiz");
+});
+
+test("id helpers reject blank animal slugs", () => {
+  assert.throws(
+    () => buildAnimalStampId("quiz", "   "),
+    /animalSlug must be a non-empty string/,
+  );
+  assert.throws(
+    () => buildGameId("quiz", "   "),
+    /animalSlug must be a non-empty string/,
+  );
 });
