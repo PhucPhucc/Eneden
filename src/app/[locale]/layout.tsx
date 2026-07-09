@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
 import { AiChatbot } from "@/components/chat/AiChatbot";
-import { QueryProvider } from "@/components/providers/query-provider";
+import { AppProviders } from "@/components/providers/app-providers";
 import { hasLocale, locales } from "@/i18n/config";
 
 interface LocaleLayoutProps {
@@ -45,10 +45,10 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <QueryProvider>
+      <AppProviders>
         {children}
         <AiChatbot />
-      </QueryProvider>
+      </AppProviders>
     </NextIntlClientProvider>
   );
 }
