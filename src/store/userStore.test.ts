@@ -33,6 +33,19 @@ test("completeAnimalGame puzzle tracks progress without inventing a quiz stamp",
   assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
 });
 
+test("completeAnimalGame sort tracks progress without inventing a quiz stamp", () => {
+  useUserStore.getState().completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameType: "sort",
+  });
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.trackedActions.completedGameIds, ["sort_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
+  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
+});
+
 test("completeAnimalGame quiz adds the stamp and bilingual notification copy", () => {
   useUserStore.getState().completeAnimalGame({
     animalSlug: "seu-dau-do",
