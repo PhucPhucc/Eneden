@@ -2,9 +2,9 @@ import type { User } from "firebase/auth";
 import {
   doc,
   type DocumentData,
-  getDoc,
+  type Firestore,
+  runTransaction,
   serverTimestamp,
-  setDoc,
 } from "firebase/firestore";
 
 import { getDb } from "@/lib/firebase";
@@ -78,15 +78,18 @@ export const buildUserProgressWritePayload = (
   return payload;
 };
 
-const getUserProgressDocRef = (uid: string) => {
+const getDbOrThrow = (): Firestore => {
   const db = getDb();
 
   if (!db) {
     throw new Error("Firestore is not configured");
   }
 
-  return doc(db, USERS_COLLECTION, uid);
+  return db;
 };
+
+const getUserProgressDocRef = (db: Firestore, uid: string) =>
+  doc(db, USERS_COLLECTION, uid);
 
 const normalizeUserProgressDoc = (value: DocumentData | undefined) =>
   normalizeUserProgress(value ?? {});
@@ -101,45 +104,53 @@ export async function mergeAndSaveUserProgress(
   user: User,
   localProgress: UserGamificationProgress,
 ): Promise<SyncedUserProgress> {
-  const userRef = getUserProgressDocRef(user.uid);
-  const snapshot = await getDoc(userRef);
-  const existed = snapshot.exists();
-  const remoteProgress = snapshot.exists()
-    ? normalizeUserProgressDoc(snapshot.data())
-    : normalizeUserProgress({});
-  const mergedProgress = mergeUserProgress(localProgress, remoteProgress);
+  const db = getDbOrThrow();
+  const userRef = getUserProgressDocRef(db, user.uid);
 
-  await setDoc(
-    userRef,
-    buildUserProgressWritePayload(toUserDocIdentity(user), mergedProgress, {
-      isNewUser: !snapshot.exists(),
-      serverTimestamp: serverTimestamp(),
-      createdAt: snapshot.data()?.createdAt,
-    }),
-    { merge: true },
-  );
+  return runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userRef);
+    const existed = snapshot.exists();
+    const remoteProgress = existed
+      ? normalizeUserProgressDoc(snapshot.data())
+      : normalizeUserProgress({});
+    const mergedProgress = mergeUserProgress(localProgress, remoteProgress);
 
-  return { progress: mergedProgress, existed };
+    transaction.set(
+      userRef,
+      buildUserProgressWritePayload(toUserDocIdentity(user), mergedProgress, {
+        isNewUser: !existed,
+        serverTimestamp: serverTimestamp(),
+        createdAt: snapshot.data()?.createdAt,
+      }),
+      { merge: true },
+    );
+
+    return { progress: mergedProgress, existed };
+  });
 }
 
 export async function saveUserProgress(
   user: User,
   progress: UserGamificationProgress,
 ): Promise<UserGamificationProgress> {
-  const userRef = getUserProgressDocRef(user.uid);
-  const snapshot = await getDoc(userRef);
-  const progressToSave = snapshot.exists()
-    ? mergeRemoteUserProgressForSave(progress, snapshot.data())
-    : normalizeUserProgress(progress);
+  const db = getDbOrThrow();
+  const userRef = getUserProgressDocRef(db, user.uid);
 
-  await setDoc(
-    userRef,
-    buildUserProgressWritePayload(toUserDocIdentity(user), progressToSave, {
-      isNewUser: false,
-      serverTimestamp: serverTimestamp(),
-    }),
-    { merge: true },
-  );
+  return runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userRef);
+    const progressToSave = snapshot.exists()
+      ? mergeRemoteUserProgressForSave(progress, snapshot.data())
+      : normalizeUserProgress(progress);
 
-  return progressToSave;
+    transaction.set(
+      userRef,
+      buildUserProgressWritePayload(toUserDocIdentity(user), progressToSave, {
+        isNewUser: false,
+        serverTimestamp: serverTimestamp(),
+      }),
+      { merge: true },
+    );
+
+    return progressToSave;
+  });
 }

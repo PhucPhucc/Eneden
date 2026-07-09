@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createEmptyTrackedActions } from "@/lib/gamification";
@@ -10,6 +11,16 @@ import {
 
 const timestamp = (label: string): FirestoreTimestampValue =>
   ({ __timestamp: label }) as unknown as FirestoreTimestampValue;
+
+test("user progress saves use Firestore transactions for concurrent remote merges", () => {
+  const source = readFileSync(
+    new URL("./user-progress-sync.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(source, /runTransaction/);
+  assert.doesNotMatch(source, /saveUserProgress[\s\S]+getDoc\(userRef\)/);
+});
 
 test("buildUserProgressWritePayload preserves discount codes and only sets createdAt for new users", () => {
   const serverTimestamp = timestamp("server");
