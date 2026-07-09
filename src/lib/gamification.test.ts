@@ -126,6 +126,28 @@ test("normalizeUserProgress keeps unknown prefixed legacy stamps inert", () => {
   assert.deepEqual(normalized.achievements, []);
 });
 
+test("normalizeUserProgress keeps unknown stamps out of stamp collector progress", () => {
+  const normalized = normalizeUserProgress({
+    stamps: [
+      "event_badge_alpha",
+      "event_badge_beta",
+      "quiz_special_event_2026",
+      "matching_event_badge_1",
+      "share_campaign_2026",
+    ],
+  });
+
+  assert.deepEqual(normalized.stamps, [
+    "event_badge_alpha",
+    "event_badge_beta",
+    "matching_event_badge_1",
+    "quiz_special_event_2026",
+    "share_campaign_2026",
+  ]);
+  assert.equal(normalized.achievements.includes("stamp_collector"), false);
+  assert.deepEqual(normalized.achievements, []);
+});
+
 test("normalizeUserProgress canonicalizes legacy underscore share stamps for known animals", () => {
   const normalized = normalizeUserProgress({
     stamps: ["share_ca_cat"],

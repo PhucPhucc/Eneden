@@ -158,6 +158,31 @@ test("duplicate animal progress actions do not enqueue duplicate unlock notifica
   );
 });
 
+test("unknown stamps stay preserved but do not unlock stamp collector", () => {
+  const store = useUserStore.getState();
+
+  store.addStamp("event_badge_alpha");
+  store.addStamp("event_badge_beta");
+  store.addStamp("quiz_special_event_2026");
+  store.addStamp("matching_event_badge_1");
+  store.addStamp("share_campaign_2026");
+
+  const state = useUserStore.getState();
+
+  assert.deepEqual(state.stamps, [
+    "event_badge_alpha",
+    "event_badge_beta",
+    "matching_event_badge_1",
+    "quiz_special_event_2026",
+    "share_campaign_2026",
+  ]);
+  assert.deepEqual(state.achievements, []);
+  assert.equal(
+    state.unlockQueue.some((unlock) => unlock.id === "stamp_collector"),
+    false,
+  );
+});
+
 test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
   useUserStore.setState({
     stamps: ["share_ca-cat"],

@@ -65,6 +65,29 @@ export const canonicalizeStampId = (stampId: string): string => {
   return aliased;
 };
 
+const isKnownPassportAnimalStampId = (stampId: string): boolean => {
+  const normalized = stampId.trim();
+
+  for (const prefix of LEGACY_ANIMAL_STAMP_PREFIXES) {
+    if (!normalized.startsWith(prefix)) {
+      continue;
+    }
+
+    return getKnownPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
+  }
+
+  return false;
+};
+
+const isPassportStampId = (stampId: string): boolean => {
+  const canonicalStampId = canonicalizeStampId(stampId);
+
+  return (
+    canonicalStampId === PERSONALITY_STAMP.id ||
+    isKnownPassportAnimalStampId(canonicalStampId)
+  );
+};
+
 const canonicalizeCompatibleSlug = (value: string): string => {
   const normalized = value.trim();
 
@@ -250,7 +273,7 @@ const getMetricValue = (
     case "sponsored_animals":
       return progress.trackedActions.sponsoredAnimalSlugs.length;
     case "stamps_collected":
-      return progress.stamps.length;
+      return progress.stamps.filter(isPassportStampId).length;
     case "synced_passport":
       return progress.trackedActions.syncedPassport ? 1 : 0;
     case "visited_partner_parks":
