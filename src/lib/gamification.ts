@@ -36,6 +36,9 @@ const normalizeStringArray = (value: unknown): string[] => {
   return sortStrings([...unique]);
 };
 
+const normalizeLegacyAchievementArray = (value: unknown): string[] =>
+  normalizeStringArray(value);
+
 const normalizeBoolean = (value: unknown): boolean => value === true;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -148,18 +151,25 @@ export const normalizeUserProgress = (
   const source = isRecord(value) ? value : {};
   const trackedActions = normalizeTrackedActions(source.trackedActions);
   const stamps = normalizeStringArray(source.stamps);
+  const achievements = unionArrays(
+    normalizeStringArray(source.achievements),
+    normalizeLegacyAchievementArray(source.achievementIds),
+  );
   const discountCodes = normalizeStringArray(source.discountCodes);
 
   const normalized: UserGamificationProgress = {
     stamps,
-    achievementIds: [],
+    achievements,
     discountCodes,
     trackedActions,
   };
 
   return {
     ...normalized,
-    achievementIds: deriveUnlockedAchievementIds(normalized),
+    achievements: unionArrays(
+      normalized.achievements,
+      deriveUnlockedAchievementIds(normalized),
+    ),
   };
 };
 
@@ -170,14 +180,10 @@ export const deriveAchievementProgress = (
     const current = getMetricValue(achievement.metric, progress);
 
     return {
-      achievementId: achievement.id,
-      category: achievement.category,
-      rarity: achievement.rarity,
-      metric: achievement.metric,
+      definition: achievement,
       current,
       target: achievement.target,
       unlocked: current >= achievement.target,
-      featured: achievement.featured === true,
     };
   });
 
@@ -186,7 +192,7 @@ export const deriveUnlockedAchievementIds = (
 ): string[] =>
   deriveAchievementProgress(progress)
     .filter((achievement) => achievement.unlocked)
-    .map((achievement) => achievement.achievementId);
+    .map((achievement) => achievement.definition.id);
 
 export const mergeUserProgress = (
   local: UserGamificationProgress,
@@ -197,7 +203,10 @@ export const mergeUserProgress = (
 
   const merged: UserGamificationProgress = {
     stamps: unionArrays(normalizedLocal.stamps, normalizedRemote.stamps),
-    achievementIds: [],
+    achievements: unionArrays(
+      normalizedLocal.achievements,
+      normalizedRemote.achievements,
+    ),
     discountCodes: unionArrays(
       normalizedLocal.discountCodes,
       normalizedRemote.discountCodes,
@@ -238,6 +247,9 @@ export const mergeUserProgress = (
 
   return {
     ...merged,
-    achievementIds: deriveUnlockedAchievementIds(merged),
+    achievements: unionArrays(
+      merged.achievements,
+      deriveUnlockedAchievementIds(merged),
+    ),
   };
 };

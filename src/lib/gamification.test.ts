@@ -14,6 +14,14 @@ import {
   normalizeUserProgress,
 } from "@/lib/gamification";
 
+const getAchievementDefinition = (id: string) => {
+  const definition = ACHIEVEMENTS.find((achievement) => achievement.id === id);
+
+  assert.ok(definition);
+
+  return definition;
+};
+
 test("normalizeUserProgress safely upgrades old persisted passport state", () => {
   const normalized = normalizeUserProgress({
     stamps: ["share_ca-cat", "", "quiz_seu-dau-do", "share_ca-cat"],
@@ -32,7 +40,7 @@ test("normalizeUserProgress safely upgrades old persisted passport state", () =>
     completedPersonalityQuiz: false,
     syncedPassport: false,
   });
-  assert.deepEqual(normalized.achievementIds, []);
+  assert.deepEqual(normalized.achievements, []);
 });
 
 test("normalizeUserProgress(null) returns fresh tracked-action arrays", () => {
@@ -64,6 +72,7 @@ test("normalizeUserProgress(null) returns fresh tracked-action arrays", () => {
 test("mergeUserProgress unions arrays, ORs booleans, and derives unlocks", () => {
   const local = normalizeUserProgress({
     stamps: ["share_ca-cat", "quiz_seu-dau-do"],
+    achievements: ["first_lesson"],
     discountCodes: ["LOCAL10"],
     trackedActions: {
       completedGameIds: [buildGameId("quiz", "seu-dau-do"), "", "quiz_lu-ot"],
@@ -78,6 +87,7 @@ test("mergeUserProgress unions arrays, ORs booleans, and derives unlocks", () =>
   });
   const remote = normalizeUserProgress({
     stamps: ["explore_giang-sen", "quiz_seu-dau-do"],
+    achievements: ["passport_synced"],
     discountCodes: ["REMOTE10"],
     trackedActions: {
       completedGameIds: [
@@ -127,17 +137,17 @@ test("mergeUserProgress unions arrays, ORs booleans, and derives unlocks", () =>
   assert.deepEqual(merged.trackedActions.sponsoredAnimalSlugs, ["seu-dau-do"]);
   assert.equal(merged.trackedActions.completedPersonalityQuiz, true);
   assert.equal(merged.trackedActions.syncedPassport, true);
-  assert.deepEqual(merged.achievementIds, [
-    "first_lesson",
-    "field_scholar",
-    "spirit_animal",
-    "first_deep_observation",
-    "delta_cartographer",
-    "partner_park_visitor",
-    "first_signal_boost",
+  assert.deepEqual(merged.achievements, [
     "community_signal",
+    "delta_cartographer",
+    "field_scholar",
+    "first_deep_observation",
+    "first_lesson",
+    "first_signal_boost",
     "first_sponsor_record",
+    "partner_park_visitor",
     "passport_synced",
+    "spirit_animal",
   ]);
 });
 
@@ -174,68 +184,44 @@ test("deriveAchievementProgress unlocks the passport milestones from actions", (
 
   const achievementProgress = deriveAchievementProgress(progress);
   const byId = new Map(
-    achievementProgress.map((entry) => [entry.achievementId, entry]),
+    achievementProgress.map((entry) => [entry.definition.id, entry]),
   );
 
   assert.deepEqual(byId.get("field_scholar"), {
-    achievementId: "field_scholar",
-    category: "learning",
-    rarity: "rare",
-    metric: "completed_games",
+    definition: getAchievementDefinition("field_scholar"),
     current: 3,
     target: 3,
     unlocked: true,
-    featured: false,
   });
   assert.deepEqual(byId.get("wetland_pathfinder"), {
-    achievementId: "wetland_pathfinder",
-    category: "exploration",
-    rarity: "rare",
-    metric: "explored_animals",
+    definition: getAchievementDefinition("wetland_pathfinder"),
     current: 5,
     target: 5,
     unlocked: true,
-    featured: false,
   });
   assert.deepEqual(byId.get("delta_cartographer"), {
-    achievementId: "delta_cartographer",
-    category: "exploration",
-    rarity: "rare",
-    metric: "explored_regions",
+    definition: getAchievementDefinition("delta_cartographer"),
     current: 3,
     target: 3,
     unlocked: true,
-    featured: false,
   });
   assert.deepEqual(byId.get("partner_park_visitor"), {
-    achievementId: "partner_park_visitor",
-    category: "exploration",
-    rarity: "common",
-    metric: "visited_partner_parks",
+    definition: getAchievementDefinition("partner_park_visitor"),
     current: 1,
     target: 1,
     unlocked: true,
-    featured: false,
   });
   assert.deepEqual(byId.get("passport_synced"), {
-    achievementId: "passport_synced",
-    category: "community",
-    rarity: "common",
-    metric: "synced_passport",
+    definition: getAchievementDefinition("passport_synced"),
     current: 1,
     target: 1,
     unlocked: true,
-    featured: false,
   });
   assert.deepEqual(byId.get("stamp_collector"), {
-    achievementId: "stamp_collector",
-    category: "community",
-    rarity: "epic",
-    metric: "stamps_collected",
+    definition: getAchievementDefinition("stamp_collector"),
     current: 5,
     target: 5,
     unlocked: true,
-    featured: true,
   });
   assert.deepEqual(deriveUnlockedAchievementIds(progress), [
     "first_lesson",
@@ -271,22 +257,31 @@ test("id helpers reject blank animal slugs", () => {
   );
 });
 
-test("does not duplicate derived achievement ids", () => {
-  const progress = {
+test("derived achievements do not duplicate existing achievements", () => {
+  const progress = normalizeUserProgress({
     stamps: ["personality_quiz"],
-    achievementIds: ["spirit_animal"],
+    achievements: ["spirit_animal", "spirit_animal"],
     discountCodes: [],
     trackedActions: {
       ...createEmptyTrackedActions(),
       completedPersonalityQuiz: true,
     },
-  };
-  const unlocked = deriveUnlockedAchievementIds(progress);
-  const merged = Array.from(new Set([...progress.achievementIds, ...unlocked]));
+  });
 
   assert.equal(
     ACHIEVEMENTS.some((achievement) => achievement.id === "spirit_animal"),
     true,
   );
-  assert.deepEqual(merged, ["spirit_animal"]);
+  assert.deepEqual(progress.achievements, ["spirit_animal"]);
+});
+
+test("legacy achievementIds normalize into achievements", () => {
+  const normalized = normalizeUserProgress({
+    achievementIds: ["passport_synced", "first_lesson", "passport_synced"],
+  });
+
+  assert.deepEqual(normalized.achievements, [
+    "first_lesson",
+    "passport_synced",
+  ]);
 });

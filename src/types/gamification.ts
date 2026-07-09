@@ -35,8 +35,10 @@ export interface StampDefinition {
   id: string;
   category: StampCategory;
   sourceType: StampSourceType;
-  label: string;
-  description: string;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
   featured?: boolean;
   animalSlug?: string;
 }
@@ -44,8 +46,10 @@ export interface StampDefinition {
 export interface StampTemplate {
   category: StampCategory;
   sourceType: Exclude<StampSourceType, "personality_quiz">;
-  label: string;
-  description: string;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
 }
 
 export interface AchievementDefinition {
@@ -54,8 +58,10 @@ export interface AchievementDefinition {
   rarity: AchievementRarity;
   metric: AchievementMetric;
   target: number;
-  title: string;
-  description: string;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
   featured?: boolean;
 }
 
@@ -72,30 +78,26 @@ export interface TrackedActions {
 
 export interface UserGamificationProgress {
   stamps: string[];
-  achievementIds: string[];
+  achievements: string[];
   discountCodes: string[];
   trackedActions: TrackedActions;
 }
 
 export interface AchievementProgress {
-  achievementId: string;
-  category: AchievementCategory;
-  rarity: AchievementRarity;
-  metric: AchievementMetric;
+  definition: AchievementDefinition;
   current: number;
   target: number;
   unlocked: boolean;
-  featured: boolean;
 }
 
-export type UnlockNotificationType =
-  | "stamp_unlocked"
-  | "achievement_unlocked"
-  | "discount_unlocked";
+export type UnlockNotificationType = "stamp" | "achievement";
 
 export interface UnlockNotification {
   type: UnlockNotificationType;
   id: string;
-  title: string;
-  description: string;
+  rarity?: AchievementRarity;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
 }

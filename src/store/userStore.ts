@@ -91,26 +91,31 @@ const normalizePersistedState = (value: unknown): PersistedUserStoreState => {
 
   return {
     stamps: normalized.stamps,
-    achievements: normalized.achievementIds,
+    achievements: normalized.achievements,
     trackedActions: normalized.trackedActions,
     discountCodes: normalized.discountCodes,
   };
 };
 
 const toGamificationProgress = (
-  state: Pick<UserStoreState, "stamps" | "trackedActions" | "discountCodes">,
+  state: Pick<
+    UserStoreState,
+    "stamps" | "achievements" | "trackedActions" | "discountCodes"
+  >,
 ): UserGamificationProgress => ({
   stamps: state.stamps,
-  achievementIds: [],
+  achievements: state.achievements,
   trackedActions: state.trackedActions,
   discountCodes: state.discountCodes,
 });
 
 const buildStampNotification = (stampId: string): UnlockNotification => ({
-  type: "stamp_unlocked",
+  type: "stamp",
   id: stampId,
-  title: "New stamp unlocked",
-  description: stampId,
+  titleVi: "Tem moi da mo khoa",
+  titleEn: "New stamp unlocked",
+  descriptionVi: `Ban vua nhan duoc tem ${stampId}.`,
+  descriptionEn: `You just unlocked the ${stampId} stamp.`,
 });
 
 const buildAchievementNotification = (
@@ -122,18 +127,23 @@ const buildAchievementNotification = (
 
   if (!definition) {
     return {
-      type: "achievement_unlocked",
+      type: "achievement",
       id: achievementId,
-      title: "Achievement unlocked",
-      description: achievementId,
+      titleVi: "Thanh tich moi da mo khoa",
+      titleEn: "Achievement unlocked",
+      descriptionVi: `Ban vua mo khoa thanh tich ${achievementId}.`,
+      descriptionEn: `You just unlocked the ${achievementId} achievement.`,
     };
   }
 
   return {
-    type: "achievement_unlocked",
+    type: "achievement",
     id: achievementId,
-    title: `${definition.title} (${definition.rarity})`,
-    description: definition.description,
+    rarity: definition.rarity,
+    titleVi: definition.titleVi,
+    titleEn: definition.titleEn,
+    descriptionVi: definition.descriptionVi,
+    descriptionEn: definition.descriptionEn,
   };
 };
 
@@ -150,12 +160,16 @@ const queueUnlocks = (
 const getGameCompletionStampId = (
   animalSlug: string,
   gameType: GameType,
-): string => {
+): string | null => {
   if (gameType === "matching") {
     return buildAnimalStampId("matching", animalSlug);
   }
 
-  return buildAnimalStampId("quiz", animalSlug);
+  if (gameType === "quiz") {
+    return buildAnimalStampId("quiz", animalSlug);
+  }
+
+  return null;
 };
 
 const applyProgressUpdate = (
@@ -167,7 +181,7 @@ const applyProgressUpdate = (
   const newStampIds = nextProgress.stamps.filter(
     (stampId) => !state.stamps.includes(stampId),
   );
-  const newAchievementIds = nextProgress.achievementIds.filter(
+  const newAchievementIds = nextProgress.achievements.filter(
     (achievementId) => !state.achievements.includes(achievementId),
   );
 
@@ -218,7 +232,7 @@ export const useUserStore = create<UserStoreState>()(
             ...state,
             ...applyProgressUpdate(state, (progress) => ({
               ...progress,
-              stamps: [...progress.stamps, stampId],
+              stamps: stampId ? [...progress.stamps, stampId] : progress.stamps,
               trackedActions: {
                 ...progress.trackedActions,
                 completedGameIds: [
@@ -342,10 +356,13 @@ export const useUserStore = create<UserStoreState>()(
           const nextProgress = normalizeUserProgress(progress);
 
           return {
-            ...state,
             stamps: nextProgress.stamps,
-            achievements: nextProgress.achievementIds,
+            achievements: nextProgress.achievements,
             trackedActions: nextProgress.trackedActions,
+            discountCodes: appendUnique(
+              state.discountCodes,
+              nextProgress.discountCodes,
+            ),
           };
         }),
       setSyncStatus: (status, error) =>
