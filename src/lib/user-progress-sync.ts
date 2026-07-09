@@ -41,6 +41,11 @@ interface UserProgressWritePayload {
   createdAt?: FirestoreTimestampValue;
 }
 
+export interface SyncedUserProgress {
+  progress: UserGamificationProgress;
+  existed: boolean;
+}
+
 const toUserDocIdentity = (user: User): UserProgressIdentity => ({
   uid: user.uid,
   email: user.email,
@@ -89,9 +94,10 @@ const normalizeUserProgressDoc = (value: DocumentData | undefined) =>
 export async function mergeAndSaveUserProgress(
   user: User,
   localProgress: UserGamificationProgress,
-): Promise<UserGamificationProgress> {
+): Promise<SyncedUserProgress> {
   const userRef = getUserProgressDocRef(user.uid);
   const snapshot = await getDoc(userRef);
+  const existed = snapshot.exists();
   const remoteProgress = snapshot.exists()
     ? normalizeUserProgressDoc(snapshot.data())
     : normalizeUserProgress({});
@@ -107,7 +113,7 @@ export async function mergeAndSaveUserProgress(
     { merge: true },
   );
 
-  return mergedProgress;
+  return { progress: mergedProgress, existed };
 }
 
 export async function saveUserProgress(

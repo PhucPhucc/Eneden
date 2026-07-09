@@ -57,11 +57,58 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
       };
     }
 
+    const saveSnapshot = async (
+      snapshot: UserGamificationProgress,
+      serializedSnapshot: string,
+    ) => {
+      pendingSnapshotRef.current = serializedSnapshot;
+      await saveUserProgress(user, snapshot);
+
+      if (isCancelled) {
+        return;
+      }
+
+      lastSavedSnapshotRef.current = serializedSnapshot;
+      pendingSnapshotRef.current = null;
+      useUserStore.getState().setSyncStatus("synced");
+    };
+
+    const subscribeToLocalChanges = () =>
+      useUserStore.subscribe((state) => {
+        const progress = normalizeUserProgress({
+          stamps: state.stamps,
+          achievements: state.achievements,
+          discountCodes: state.discountCodes,
+          trackedActions: state.trackedActions,
+        });
+        const serializedProgress = serializeProgressSnapshot(progress);
+
+        if (
+          serializedProgress === lastSavedSnapshotRef.current ||
+          serializedProgress === pendingSnapshotRef.current
+        ) {
+          return;
+        }
+
+        void saveSnapshot(progress, serializedProgress).catch(
+          (error: unknown) => {
+            if (isCancelled) {
+              return;
+            }
+
+            pendingSnapshotRef.current = null;
+            useUserStore
+              .getState()
+              .setSyncStatus("error", getErrorMessage(error));
+          },
+        );
+      });
+
     const syncOnLogin = async () => {
       useUserStore.getState().setSyncStatus("syncing");
 
       try {
-        const mergedProgress = await mergeAndSaveUserProgress(
+        const { progress } = await mergeAndSaveUserProgress(
           user,
           getProgressSnapshot(),
         );
@@ -70,62 +117,28 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
           return;
         }
 
-        useUserStore.getState().replaceProgress(mergedProgress);
+        useUserStore.getState().replaceProgress(progress);
         useUserStore.getState().trackPassportSynced();
 
         const postSyncProgress = getProgressSnapshot();
         const serializedPostSyncProgress =
           serializeProgressSnapshot(postSyncProgress);
 
-        await saveUserProgress(user, postSyncProgress);
+        await saveSnapshot(postSyncProgress, serializedPostSyncProgress);
 
         if (isCancelled) {
           return;
         }
 
-        lastSavedSnapshotRef.current = serializedPostSyncProgress;
-        pendingSnapshotRef.current = null;
-        useUserStore.getState().setSyncStatus("synced");
+        unsubscribe = subscribeToLocalChanges();
 
-        unsubscribe = useUserStore.subscribe((state) => {
-          const progress = normalizeUserProgress({
-            stamps: state.stamps,
-            achievements: state.achievements,
-            discountCodes: state.discountCodes,
-            trackedActions: state.trackedActions,
-          });
-          const serializedProgress = serializeProgressSnapshot(progress);
+        const currentProgress = getProgressSnapshot();
+        const serializedCurrentProgress =
+          serializeProgressSnapshot(currentProgress);
 
-          if (
-            serializedProgress === lastSavedSnapshotRef.current ||
-            serializedProgress === pendingSnapshotRef.current
-          ) {
-            return;
-          }
-
-          pendingSnapshotRef.current = serializedProgress;
-
-          void saveUserProgress(user, progress)
-            .then(() => {
-              if (isCancelled) {
-                return;
-              }
-
-              lastSavedSnapshotRef.current = serializedProgress;
-              pendingSnapshotRef.current = null;
-              useUserStore.getState().setSyncStatus("synced");
-            })
-            .catch((error: unknown) => {
-              if (isCancelled) {
-                return;
-              }
-
-              pendingSnapshotRef.current = null;
-              useUserStore
-                .getState()
-                .setSyncStatus("error", getErrorMessage(error));
-            });
-        });
+        if (serializedCurrentProgress !== lastSavedSnapshotRef.current) {
+          await saveSnapshot(currentProgress, serializedCurrentProgress);
+        }
       } catch (error) {
         if (isCancelled) {
           return;
