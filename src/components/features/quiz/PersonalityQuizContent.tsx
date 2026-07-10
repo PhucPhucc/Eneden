@@ -66,7 +66,9 @@ const TRAIT_TO_SLUG: Record<Trait, string> = {
 export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
   const t = useTranslations("personalityQuiz");
   const cardRef = useRef<HTMLDivElement>(null);
-  const addStamp = useUserStore((s) => s.addStamp);
+  const completePersonalityQuiz = useUserStore(
+    (s) => s.completePersonalityQuiz,
+  );
   const { data: animals = [] } = useAllAnimals();
 
   const [step, setStep] = useState(0);
@@ -90,7 +92,7 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
       )[0][0];
       const slug = TRAIT_TO_SLUG[winner];
       setResultSlug(slug);
-      addStamp("tarot_done");
+      completePersonalityQuiz();
     } else {
       setStep((s) => s + 1);
     }
