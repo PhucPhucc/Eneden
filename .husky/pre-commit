@@ -1,6 +1,6 @@
 #!/bin/sh
+echo "✨ Formatting & linting staged files..."
+npx lint-staged
+
 echo "🔍 Running TypeScript check..."
 npm run typecheck
-
-echo "🔍 Running ESLint..."
-npm run lint

@@ -16,7 +16,17 @@
     "cms:set-admin": "tsx scripts/set-admin-claim.ts",
     "cms:set-partner": "tsx scripts/set-partner-claim.ts",
     "firebase:deploy:rules": "firebase deploy --only firestore:rules --project eneden-project",
-    "firebase:deploy": "firebase deploy --only firestore,storage --project eneden-project"
+    "firebase:deploy": "firebase deploy --only firestore,storage --project eneden-project",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.3",
@@ -68,6 +78,8 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "firebase-admin": "^14.1.0",
     "firebase-tools": "^14.27.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
     "prettier": "^3.8.3",
     "tailwindcss": "^4",
     "typescript": "^5"
