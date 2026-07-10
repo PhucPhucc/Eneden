@@ -17,6 +17,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import { useRegionBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
+import { useUserStore } from "@/store/userStore";
 import type { RegionAnimalSummary } from "@/types/region";
 
 interface RegionSheetProps {
@@ -83,6 +84,9 @@ export function RegionSheet({ locale }: RegionSheetProps) {
   const router = useRouter();
   const selectedRegionSlug = useMapStore((s) => s.selectedRegionSlug);
   const clearSelection = useMapStore((s) => s.clearSelection);
+  const trackRegionExplored = useUserStore(
+    (state) => state.trackRegionExplored,
+  );
 
   const {
     data: region,
@@ -95,6 +99,9 @@ export function RegionSheet({ locale }: RegionSheetProps) {
   };
 
   const handleAnimalNavigate = (slug: string) => {
+    if (selectedRegionSlug) {
+      trackRegionExplored(selectedRegionSlug);
+    }
     clearSelection();
     router.push(`/${locale}/animal/${slug}`);
   };

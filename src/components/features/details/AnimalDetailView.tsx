@@ -12,6 +12,7 @@ import {
   useAnimalBySlug,
   useParkAnimalRecordsByAnimalSlug,
 } from "@/lib/queries";
+import { useUserStore } from "@/store/userStore";
 
 interface AnimalDetailViewProps {
   slug: string;
@@ -36,6 +37,9 @@ export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
   const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
   const { data: parkRecords } = useParkAnimalRecordsByAnimalSlug(slug);
   const [sponsorOpen, setSponsorOpen] = useState(false);
+  const trackAnimalSponsored = useUserStore(
+    (state) => state.trackAnimalSponsored,
+  );
 
   if (isLoading) return <LoadingSkeleton />;
 
@@ -78,6 +82,7 @@ export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
         locale={locale}
         open={sponsorOpen}
         onClose={() => setSponsorOpen(false)}
+        onSponsored={trackAnimalSponsored}
       />
     </article>
   );

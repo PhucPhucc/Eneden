@@ -16,6 +16,7 @@ interface SponsorshipModalProps {
   locale: Locale;
   open: boolean;
   onClose: () => void;
+  onSponsored?: (animalSlug: string) => void;
 }
 
 const AMOUNTS = [5000, 10000, 50000, 100000];
@@ -39,6 +40,7 @@ export function SponsorshipModal({
   locale,
   open,
   onClose,
+  onSponsored,
 }: SponsorshipModalProps) {
   const t = useTranslations("sponsorship");
   const certRef = useRef<HTMLDivElement>(null);
@@ -54,6 +56,7 @@ export function SponsorshipModal({
     const code = generateCertificateCode();
     setCertificateCode(code);
 
+    let sponsorshipRecorded = false;
     const db = getDb();
     if (db) {
       try {
@@ -65,9 +68,14 @@ export function SponsorshipModal({
           message: message || null,
           createdAt: serverTimestamp(),
         });
+        sponsorshipRecorded = true;
       } catch {
         // dev: continue even if Firestore write fails
       }
+    }
+
+    if (sponsorshipRecorded) {
+      onSponsored?.(animal.slug);
     }
 
     setStep("cert");
