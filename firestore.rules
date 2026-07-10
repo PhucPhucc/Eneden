@@ -5,6 +5,87 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isNullableString(value) {
+      return value == null || value is string;
+    }
+
+    function isTrackedActionsMap() {
+      return request.resource.data.trackedActions is map &&
+        request.resource.data.trackedActions.keys().hasAll([
+          "completedGameIds",
+          "exploredAnimalSlugs",
+          "exploredRegionSlugs",
+          "visitedParkSlugs",
+          "sharedAnimalSlugs",
+          "sponsoredAnimalSlugs",
+          "completedPersonalityQuiz",
+          "syncedPassport"
+        ]) &&
+        request.resource.data.trackedActions.keys().hasOnly([
+          "completedGameIds",
+          "exploredAnimalSlugs",
+          "exploredRegionSlugs",
+          "visitedParkSlugs",
+          "sharedAnimalSlugs",
+          "sponsoredAnimalSlugs",
+          "completedPersonalityQuiz",
+          "syncedPassport"
+        ]) &&
+        request.resource.data.trackedActions.completedGameIds is list &&
+        request.resource.data.trackedActions.exploredAnimalSlugs is list &&
+        request.resource.data.trackedActions.exploredRegionSlugs is list &&
+        request.resource.data.trackedActions.visitedParkSlugs is list &&
+        request.resource.data.trackedActions.sharedAnimalSlugs is list &&
+        request.resource.data.trackedActions.sponsoredAnimalSlugs is list &&
+        request.resource.data.trackedActions.completedPersonalityQuiz is bool &&
+        request.resource.data.trackedActions.syncedPassport is bool;
+    }
+
+    function isUserProgressDoc(uid) {
+      return request.resource.data.keys().hasAll([
+          "uid",
+          "email",
+          "displayName",
+          "photoURL",
+          "stamps",
+          "achievements",
+          "discountCodes",
+          "trackedActions",
+          "updatedAt"
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          "uid",
+          "email",
+          "displayName",
+          "photoURL",
+          "stamps",
+          "achievements",
+          "achievementIds",
+          "discountCodes",
+          "trackedActions",
+          "createdAt",
+          "updatedAt"
+        ]) &&
+        request.resource.data.uid == uid &&
+        isNullableString(request.resource.data.email) &&
+        isNullableString(request.resource.data.displayName) &&
+        isNullableString(request.resource.data.photoURL) &&
+        request.resource.data.stamps is list &&
+        request.resource.data.achievements is list &&
+        (!("achievementIds" in request.resource.data) ||
+          request.resource.data.achievementIds is list) &&
+        request.resource.data.discountCodes is list &&
+        isTrackedActionsMap() &&
+        (!("createdAt" in request.resource.data) ||
+          request.resource.data.createdAt is timestamp ||
+          request.resource.data.createdAt is string) &&
+        request.resource.data.updatedAt is timestamp;
+    }
+
     // Đối tác vườn: custom claim `partnerParkSlug` giới hạn quyền sửa chỉ với
     // dữ liệu của vườn họ quản lý (đặt qua `npm run cms:set-partner`).
     function isParkPartner(parkSlug) {
@@ -27,8 +108,10 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      allow read, write: if isAdmin();
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && isUserProgressDoc(uid);
+      allow delete: if isOwner(uid) || isAdmin();
+      allow write: if isAdmin();
     }
 
     match /sponsorships/{id} {
