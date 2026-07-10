@@ -114,7 +114,7 @@ interface MatchingGameProps {
 export function MatchingGame({ animal, locale }: MatchingGameProps) {
   const t = useTranslations("matching");
   const shouldReduce = useReducedMotion();
-  const addStamp = useUserStore((s) => s.addStamp);
+  const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
   const hasStamp = useUserStore((s) => s.hasStamp);
 
   const pairs = useMemo(
@@ -157,7 +157,12 @@ export function MatchingGame({ animal, locale }: MatchingGameProps) {
 
       if (next.size === total) {
         setTimeout(() => {
-          if (!alreadyHasStamp) addStamp(stampId);
+          if (!alreadyHasStamp) {
+            completeAnimalGame({
+              animalSlug: animal.slug,
+              gameType: "matching",
+            });
+          }
           setFinished(true);
         }, 500);
       }

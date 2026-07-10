@@ -21,6 +21,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import { useParkBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
+import { useUserStore } from "@/store/userStore";
 
 interface ParkSheetProps {
   locale: Locale;
@@ -44,6 +45,9 @@ export function ParkSheet({ locale }: ParkSheetProps) {
   const router = useRouter();
   const selectedParkSlug = useMapStore((s) => s.selectedParkSlug);
   const clearSelection = useMapStore((s) => s.clearSelection);
+  const trackPartnerParkVisited = useUserStore(
+    (state) => state.trackPartnerParkVisited,
+  );
 
   const { data: park, isLoading, isError } = useParkBySlug(selectedParkSlug);
 
@@ -53,6 +57,7 @@ export function ParkSheet({ locale }: ParkSheetProps) {
 
   const handleViewParkMap = () => {
     if (!park) return;
+    trackPartnerParkVisited(park.slug);
     clearSelection();
     router.push(`/${locale}/park/${park.slug}`);
   };

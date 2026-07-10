@@ -38,6 +38,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { Locale } from "@/i18n/config";
+import { useUserStore } from "@/store/userStore";
 import type { Animal, AnimalFact } from "@/types/animal";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
@@ -378,11 +379,16 @@ export function AnimalScrollytelling({
   const t = useTranslations("details");
   const shouldReduce = useReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const exploredRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [soundPlaying, setSoundPlaying] = useState(false);
   const [selectedFact, setSelectedFact] = useState<AnimalFact | null>(null);
   const [factSheetOpen, setFactSheetOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const trackAnimalExplored = useUserStore(
+    (state) => state.trackAnimalExplored,
+  );
+  const trackAnimalShared = useUserStore((state) => state.trackAnimalShared);
 
   const chapters = useMemo(
     () => buildChapters(animal, locale, t, parkRecords),
@@ -400,6 +406,11 @@ export function AnimalScrollytelling({
       chapters.length - 1,
     );
     setActiveIndex(idx);
+
+    if (!exploredRef.current && v >= 0.65) {
+      exploredRef.current = true;
+      trackAnimalExplored(animal.slug);
+    }
   });
 
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
@@ -421,6 +432,7 @@ export function AnimalScrollytelling({
     } else {
       await navigator.clipboard.writeText(url);
     }
+    trackAnimalShared(animal.slug);
   };
 
   const toggleSoundscape = () => {

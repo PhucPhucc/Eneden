@@ -10,7 +10,9 @@ import { HeroSection } from "@/components/features/details/sections/HeroSection"
 import { ManagementSection } from "@/components/features/details/sections/ManagementSection";
 import { RegionsSection } from "@/components/features/details/sections/RegionsSection";
 import { ThreatsSection } from "@/components/features/details/sections/ThreatsSection";
+import { useDeepAnimalExploration } from "@/hook/use-deep-animal-exploration";
 import type { Locale } from "@/i18n/config";
+import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
@@ -29,11 +31,14 @@ export function AnimalStaticDetail({
 }: AnimalStaticDetailProps) {
   const [soundPlaying, setSoundPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const trackAnimalShared = useUserStore((state) => state.trackAnimalShared);
 
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
   const description =
     locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
   const story = locale === "vi" ? animal.storyVi : animal.storyEn;
+
+  useDeepAnimalExploration(animal.slug);
 
   const toggleSoundscape = () => {
     if (!animal.soundscapeUrl) return;
@@ -57,9 +62,10 @@ export function AnimalStaticDetail({
     const url = `${window.location.origin}/${locale}/animal/${animal.slug}`;
     if (navigator.share) {
       await navigator.share({ url, title: name });
-      return;
+    } else {
+      await navigator.clipboard.writeText(url);
     }
-    await navigator.clipboard.writeText(url);
+    trackAnimalShared(animal.slug);
   };
 
   return (

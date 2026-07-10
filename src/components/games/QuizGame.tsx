@@ -62,7 +62,7 @@ type GamePhase = "question" | "reveal" | "result";
 export function QuizGame({ animal, locale }: QuizGameProps) {
   const t = useTranslations("game");
   const shouldReduce = useReducedMotion();
-  const addStamp = useUserStore((s) => s.addStamp);
+  const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
   const hasStamp = useUserStore((s) => s.hasStamp);
 
   const questions = useMemo(
@@ -103,7 +103,7 @@ export function QuizGame({ animal, locale }: QuizGameProps) {
     if (isLastQuestion) {
       const passed = finalScore >= Math.ceil(total * 0.6);
       if (passed && !alreadyHasStamp) {
-        addStamp(stampId);
+        completeAnimalGame({ animalSlug: animal.slug, gameType: "quiz" });
       }
       setPhase("result");
     } else {

@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/components/chat/chat-ui-state.test.ts",
+    "test": "node --import tsx --test src/components/chat/chat-ui-state.test.ts src/components/games/passport-wiring.test.ts src/components/passport-tracking-wiring.test.ts src/lib/firestore-rules.test.ts src/lib/gamification.test.ts src/lib/passport-dashboard.test.ts src/lib/progress-save-queue.test.ts src/lib/unlock-feedback.test.ts src/lib/user-progress-sync.test.ts src/store/userStore.test.ts",
     "seed:firestore": "tsx scripts/seed-firestore.ts",
     "cms:set-admin": "tsx scripts/set-admin-claim.ts",
     "cms:set-partner": "tsx scripts/set-partner-claim.ts",
