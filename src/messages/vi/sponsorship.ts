@@ -31,6 +31,14 @@ export const sponsorship = {
   waitingPayment: "Đang chờ xác nhận thanh toán...",
   certificateAutoHint:
     "Chứng nhận sẽ tự động xuất hiện sau khi ngân hàng xác nhận",
+  setupError:
+    "Không thể tạo yêu cầu ủng hộ. Kiểm tra kết nối Firebase rồi thử lại.",
+  listenerError:
+    "Không thể theo dõi trạng thái thanh toán. Vui lòng tải lại trang.",
+  creatingPending: "Đang tạo mã thanh toán...",
+  checkPayment: "Kiểm tra lại thanh toán",
+  stillPending:
+    "Chưa nhận được xác nhận từ ngân hàng. Casso thường cập nhật sau 1–3 phút.",
   anonymous: "Ẩn danh",
   linkText: "eneden.id.vn",
   shareTitle: "Tôi vừa ủng hộ bảo tồn tại Eneden!",

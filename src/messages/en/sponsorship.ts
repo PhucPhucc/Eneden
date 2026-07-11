@@ -31,6 +31,13 @@ export const sponsorship = {
   waitingPayment: "Waiting for payment confirmation...",
   certificateAutoHint:
     "Your certificate will appear automatically once the bank confirms payment",
+  setupError:
+    "Could not create sponsorship request. Check Firebase connection and try again.",
+  listenerError: "Could not track payment status. Please reload the page.",
+  creatingPending: "Creating payment request...",
+  checkPayment: "Check payment again",
+  stillPending:
+    "No bank confirmation yet. Casso usually updates within 1–3 minutes.",
   anonymous: "Anonymous",
   linkText: "eneden.id.vn",
   shareTitle: "I just supported conservation on Eneden!",

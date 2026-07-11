@@ -14,23 +14,25 @@ Website song ngữ (Việt/Anh) giáo dục về 10–20 loài động vật b�
 
 ### Frontend
 
-``` text
+```text
 Next.js 16 (App Router) + TypeScript strict
 Tailwind CSS v4 — không viết CSS tay
-Framer Motion — mọi animation & scrollytelling
-i18n (vi / en) — hỗ trợ đa ngôn ngữ
+Motion (package `motion`, import `motion/react`) — mọi animation & scrollytelling
+next-intl (vi / en) — hỗ trợ đa ngôn ngữ
 react-simple-maps — bản đồ SVG TopoJSON ĐBSCL
 @tanstack/react-query — quản lý state và cache truy vấn dữ liệu
 zustand — global state (map selection, game state, user stamps)
 lucide-react — icons
-Vercel AI SDK (@ai-sdk/react) — tích hợp AI Chatbot trực tiếp trên web
-@google/model-viewer hoặc Spline — nhúng mô hình 3D chọn lọc (Lightweight 3D)
-html-to-image / html2canvas — xuất ảnh chia sẻ viral cho Quiz & Chứng nhận bảo tồn
+Vercel AI SDK (@ai-sdk/react + @ai-sdk/google) — tích hợp AI Chatbot trực tiếp trên web
+@google/model-viewer — nhúng mô hình 3D chọn lọc (Lightweight 3D)
+html-to-image — xuất ảnh chia sẻ viral cho Quiz & Chứng nhận bảo tồn
 ```
+
+> As-built: animation dùng package **`motion`** (Motion for React), không phải `framer-motion`. i18n dùng **`next-intl`**. Chỉ dùng **`html-to-image`** (không có `html2canvas`). `typesense` có trong `package.json` nhưng **chưa import** trong `src/`.
 
 ### Backend & Serverless Architecture
 
-``` text
+```text
 Firebase Firestore — NoSQL Database (lưu catalog động vật, khu vực, huy hiệu user, shop, affiliate)
 Firebase Auth — Google Login 1 chạm (cho hệ thống tem/badge/sponsorship) & Admin auth
 Cloudinary — lưu & CDN media (ảnh hero/gallery, âm thanh soundscape, file 3D GLTF/GLB)
@@ -43,7 +45,7 @@ VietQR / PayOS API — tạo mã QR chuyển khoản ủng hộ từ 5.000đ & t
 
 ### Deploy
 
-``` text
+```text
 Frontend → Vercel
 Database / Auth → Firebase (Firestore + Auth)
 CMS → FireCMS embedded trong Next.js (`/cms/admin`)
@@ -54,7 +56,7 @@ Firebase CLI config ở **root repo** (`firebase.json`, `firestore.rules`). Depl
 
 ### Env vars
 
-``` env
+```env
 # .env.local (root)
 
 # Firebase client (public) — lấy từ Project settings → Your apps → Web app
@@ -73,13 +75,27 @@ CLOUDINARY_API_SECRET=                 # server-only — never commit
 # AI Chatbot (server-side only)
 AI_MODEL_API_KEY=
 
-# Firebase Admin — seed script only (never commit)
-FIREBASE_SERVICE_ACCOUNT_JSON=
+# Firebase Admin — seed / claim scripts only (never commit)
+# Cách 1 (khuyến nghị): lưu key thành firebase-adminsdk.json ở root
+FIREBASE_SERVICE_ACCOUNT_PATH=./firebase-adminsdk.json
+# Cách 2 (thay thế): JSON inline 1 dòng
+# FIREBASE_SERVICE_ACCOUNT_JSON=
+
+# Sponsorship VietQR (optional — dev dùng placeholder)
+NEXT_PUBLIC_VIETQR_BANK_ID=
+NEXT_PUBLIC_VIETQR_ACCOUNT_NO=
+NEXT_PUBLIC_VIETQR_ACCOUNT_NAME=
+
+# Casso webhook — xác nhận CK tự động (server-only, không commit)
+# Webhook URL: https://eneden.id.vn/api/webhook/casso
+CASSO_WEBHOOK_SECRET=
 ```
+
+> As-built: file mẫu thực tế là [`.env.local.example`](.env.local.example) — dùng `FIREBASE_SERVICE_ACCOUNT_PATH` (hoặc `_JSON`), bộ `NEXT_PUBLIC_VIETQR_*`, và `CASSO_WEBHOOK_SECRET` (Key bảo mật Webhook V2 trên Casso Dashboard).
 
 ### Media workflow (Cloudinary)
 
-``` text
+```text
 1. Upload file lên Cloudinary (dashboard hoặc Media Library)
    — Ảnh: folder eneden/animals/{slug}/, eneden/regions/{slug}/
    — 3D/audio: resource type "raw" ( .glb, .mp3 )
@@ -94,7 +110,7 @@ Static assets cố định (logo, member photos) → `public/` trên Vercel, kh�
 
 ## File/folder structure
 
-``` text
+```text
 # REPO ROOT — single Next.js app (source trong src/, không dùng FE/ hay BE/)
 Eneden/
 ├── src/
@@ -106,32 +122,36 @@ Eneden/
 │   │   │   │   └── game/page.tsx     # Mini game quiz
 │   │   │   ├── park/[slug]/          # Vườn đối tác — bản đồ minh hoạ + khu vực loài (Giai đoạn 3)
 │   │   │   ├── quiz-personality/     # Viral quiz tính cách
+│   │   │   ├── passport/             # Explorer Passport (đã có — Giai đoạn 2, PARTIAL)
 │   │   │   ├── about-us/
 │   │   │   └── details/[slug]/       # Legacy redirect → /animal/[slug]
 │   │   ├── (cms)/cms/admin/          # FireCMS v3
-│   │   └── api/chat/route.ts         # AI Chatbot streaming (Edge)
+│   │   ├── api/chat/route.ts         # AI Chatbot streaming (runtime nodejs)
+│   │   └── api/webhook/casso/route.ts # Webhook xác nhận thanh toán Sponsorship
 │   ├── components/
 │   │   ├── features/
 │   │   │   ├── landing/              # hero, scroll-story, nav, footer…
 │   │   │   ├── map/                  # VietnamMap, RegionSheet, MapView, ParkPin, ParkSheet
-│   │   │   ├── details/              # AnimalDetailView, AnimalGameView
-│   │   │   ├── park/                 # ParkDetailView, ParkAnimalManagementCard (Giai đoạn 3)
+│   │   │   ├── details/              # AnimalDetailView → AnimalStaticDetail (UX chính), sections/*, AnimalGameView
+│   │   │   ├── park/                 # ParkDetailView, ParkAnimalManagementCard (Giai đoạn 3 — đã có)
 │   │   │   ├── quiz/                 # PersonalityQuizContent
+│   │   │   ├── passport/             # PassportContent (Giai đoạn 2 — đã có)
 │   │   │   └── about/
-│   │   ├── animal/                   # ModelViewer3D, SponsorshipModal
-│   │   ├── games/                    # GameRouter, QuizGame
+│   │   ├── animal/                   # ModelViewer3D (chưa wire vào trang loài live), SponsorshipModal
+│   │   ├── games/                    # GameRouter, QuizGame, MatchingGame
+│   │   ├── gamification/             # UnlockFeedback (toast tem/badge)
 │   │   ├── chat/                     # AiChatbot
-│   │   ├── providers/                # query-provider
+│   │   ├── providers/                # query, auth, gamification, app-providers
 │   │   └── ui/                       # button, sheet, RedListBadge…
 │   ├── cms/                          # FireCMSApp + collections (animals, regions, products, parks, parkAnimalRecords)
-│   ├── data/                         # seed-data, seed-parks, map geo, provinces
+│   ├── data/                         # seed-data, Seed/*.json (Animal, Region), seed-parks, gamification, map geo
 │   ├── i18n/                         # config, request
 │   ├── lib/                          # firebase, firestore, queries, ai
-│   ├── messages/                     # vi.json, en.json
+│   ├── messages/                     # vi/*.ts + en/*.ts (tách module, gộp qua index.ts)
 │   ├── store/                        # mapStore, userStore
-│   └── types/                        # animal, region, shop, user, park, parkAnimalRecord
+│   └── types/                        # animal, region, shop, user, gamification, park, parkAnimalRecord
 ├── public/
-├── scripts/seed-firestore.ts, set-admin-claim.ts, set-partner-claim.ts
+├── scripts/set-admin-claim.ts, set-partner-claim.ts   # seed-firestore.ts được npm script tham chiếu nhưng CHƯA có trong repo
 ├── firebase.json
 ├── firestore.rules
 ├── firestore.indexes.json
@@ -141,13 +161,17 @@ Eneden/
 ├── BACKLOG.md
 └── README.md
 
-# Chưa có (Giai đoạn 2)
-src/app/[locale]/passport/
+# Đã có (Giai đoạn 2 — PARTIAL)
+src/app/[locale]/passport/                    # Explorer Passport (page + auth + sync)
+src/components/features/passport/, src/components/gamification/
+src/components/providers/auth-provider.tsx    # Google sign-in
+
+# Chưa có (Giai đoạn 2 — NOT STARTED)
 src/app/[locale]/shop/
 src/components/shop/
-src/components/features/map/EcoTourPin.tsx   # planned
+src/components/features/map/EcoTourPin.tsx    # planned
 
-# Giai đoạn 3 — Vườn đối tác (xem BACKLOG.md Epic 11–12)
+# Đã có (Giai đoạn 3 — Vườn đối tác, xem BACKLOG.md Epic 11–12)
 src/types/park.ts, src/types/parkAnimalRecord.ts
 src/data/seed-parks.ts                        # Vườn Quốc gia Tràm Chim mẫu
 src/app/[locale]/park/[slug]/page.tsx
@@ -299,8 +323,16 @@ Do sử dụng NoSQL Firestore, dữ liệu được thiết kế theo hướng 
 ## TypeScript types (frontend)
 
 ```typescript
+// types/region.ts — RedListStatus export ở đây, animal.ts import lại
+export type RedListStatus = "EX" | "EW" | "CR" | "EN" | "VU" | "NT" | "LC";
+
 // types/animal.ts
-export type RedListStatus = 'EX' | 'EW' | 'CR' | 'EN' | 'VU' | 'NT' | 'LC';
+export interface AnimalFact {
+  titleVi: string;
+  titleEn: string;
+  contentVi: string;
+  contentEn: string;
+}
 
 export interface Animal {
   slug: string;
@@ -317,8 +349,11 @@ export interface Animal {
   storyVi: string;
   storyEn: string;
   threats: string[];
-  facts: { vi: string; en: string }[];
-  miniGame: { type: 'matching' | 'puzzle' | 'quiz' | 'sort'; config: Record<string, unknown> };
+  facts: AnimalFact[]; // { titleVi, titleEn, contentVi, contentEn }, KHÔNG phải { vi, en }
+  miniGame: {
+    type: "matching" | "puzzle" | "quiz" | "sort";
+    config: Record<string, unknown>;
+  };
   regionSlugs: string[];
   greenEnergyScore?: number;
 }
@@ -346,13 +381,14 @@ export interface Region {
 }
 
 // types/park.ts — Giai đoạn 3
-export type ParkType = 'national_park' | 'sanctuary' | 'rescue_center' | 'eco_reserve';
+export type ParkType =
+  "national_park" | "sanctuary" | "rescue_center" | "eco_reserve";
 
 export interface ParkZone {
   id: string;
   nameVi: string;
   nameEn: string;
-  hotspot: { xPct: number; yPct: number };   // toạ độ % trên illustratedMapImage
+  hotspot: { xPct: number; yPct: number }; // toạ độ % trên illustratedMapImage
   habitatDescriptionVi: string;
   habitatDescriptionEn: string;
   animalSlugs: string[];
@@ -364,26 +400,30 @@ export interface Park {
   nameEn: string;
   type: ParkType;
   partnerOrgName: string;
-  regionSlug: string;               // liên kết ngược về Region hiện có
+  regionSlug: string; // liên kết ngược về Region hiện có
   lat: number;
   lng: number;
   heroImage: string;
-  illustratedMapImage: string;      // ảnh bản đồ isometric/3D tĩnh
+  illustratedMapImage: string; // ảnh bản đồ isometric/3D tĩnh
   descriptionVi: string;
   descriptionEn: string;
   zones: ParkZone[];
   animalSlugs: string[];
-  visitorInfo: { openHours?: string; estimatedMonthlyVisitors?: number; /* ... */ };
+  visitorInfo: {
+    openHours?: string;
+    estimatedMonthlyVisitors?: number; /* ... */
+  };
   onlineInteraction: { virtualTourEnabled: boolean; liveChatContext?: string };
   ecoTours: EcoTour[];
-  status: 'active' | 'coming_soon';
+  status: "active" | "coming_soon";
 }
 
 // types/parkAnimalRecord.ts — Giai đoạn 3, dữ liệu vận hành theo từng vườn (khác Animal toàn cầu)
-export type HealthStatus = 'healthy' | 'monitoring' | 'needs_rescue' | 'rescued';
+export type HealthStatus =
+  "healthy" | "monitoring" | "needs_rescue" | "rescued";
 
 export interface ParkAnimalRecord {
-  id: string;                       // `${parkSlug}_${animalSlug}`
+  id: string; // `${parkSlug}_${animalSlug}`
   parkSlug: string;
   animalSlug: string;
   zoneId?: string;
@@ -392,8 +432,12 @@ export interface ParkAnimalRecord {
   growthBreakdown?: { adult: number; juvenile: number; newborn: number };
   healthStatus: HealthStatus;
   healthNotesVi?: string;
-  localThreats: string[];           // đe dọa CỤ THỂ tại vườn này, khác Animal.threats toàn loài
-  feedingProgram?: { dietVi: string; scheduleVi?: string; foodSourceVi?: string };
+  localThreats: string[]; // đe dọa CỤ THỂ tại vườn này, khác Animal.threats toàn loài
+  feedingProgram?: {
+    dietVi: string;
+    scheduleVi?: string;
+    foodSourceVi?: string;
+  };
   habitatNotesVi?: string;
   lastUpdatedBy: string;
   lastUpdatedAt: string;
@@ -404,9 +448,9 @@ export interface SightingLog {
   id: string;
   dateObserved: string;
   zoneId?: string;
-  photoUrl: string;                 // ảnh camera bẫy, upload thủ công qua Cloudinary
+  photoUrl: string; // ảnh camera bẫy, upload thủ công qua Cloudinary
   confirmedBy: string;
-  status: 'confirmed' | 'not_found' | 'injured';
+  status: "confirmed" | "not_found" | "injured";
   noteVi?: string;
 }
 ```
@@ -422,14 +466,16 @@ export interface SightingLog {
 
 ### `/map` — Bản đồ tương tác & Affiliate Eco-Tours
 
-- `react-simple-maps` SVG TopoJSON ĐBSCL. Click tỉnh mở `RegionPanel`.
+- `react-simple-maps` SVG TopoJSON ĐBSCL. Click tỉnh mở `RegionSheet`.
 - Hiển thị danh sách loài động vật thuộc tỉnh + **Các điểm đến sinh thái / Homestay bảo tồn gắn link Affiliate** để tạo doanh thu bền vững.
+- As-built: `RegionSheet` hiện chỉ liệt kê loài; CTA Eco-Tour affiliate **chưa** hiển thị ở tỉnh (đã có ở trang `/park`). `EcoTourPin.tsx` chưa tồn tại.
 
 ### `/animal/:slug` — Chi tiết loài + 3D Model + Sponsorship
 
 - Sections: Hero (kèm nút toggle **Lightweight 3D Model** nếu là loài flagship) → Story → FactGrid → ThreatList → Gallery.
 - **Tính năng Sponsorship (Ủng hộ từ 5k)**: Modal tích hợp VietQR tạo mã chuyển khoản tự động → Tạo **Digital Certificate (Chứng nhận bảo tồn số)** tải về máy.
 - **Cơ chế Share tích điểm**: Nút chia sẻ mạng xã hội. Mỗi lượt chia sẻ cộng 10 điểm vào `greenEnergyScore`. Khi đạt mốc (ví dụ 10.000 điểm), Quỹ đối tác sẽ tài trợ thực tế cho trạm cứu hộ (thay vì founder tự bỏ tiền túi $1/share).
+- As-built: UX chính là `AnimalStaticDetail` (các `sections/*`), **không** phải `AnimalScrollytelling` (file tồn tại nhưng chưa wire). Toggle 3D **chưa** có trên trang loài live (`ModelViewer3D` chỉ tham chiếu trong scrollytelling). Share hiện chỉ track tem passport; `greenEnergyScore` **chưa** được increment trên Firestore. Sponsorship: VietQR tạo QR → user CK → Casso gọi `https://eneden.id.vn/api/webhook/casso` → Firestore `status=paid` → modal tự chuyển sang chứng nhận qua `onSnapshot`.
 
 ### `/park/:slug` — Vườn đối tác: Bản đồ vườn + Quản lý minh bạch (Giai đoạn 3)
 
@@ -443,21 +489,27 @@ export interface SightingLog {
 - Bộ 5–7 câu hỏi trắc nghiệm tính cách nhẹ nhàng (Tarot/MBTI sinh thái).
 - Trả về kết quả card dọc tỷ lệ 9:16 thiết kế tuyệt đẹp. Dùng `html-to-image` để user bấm 1 nút tải ảnh về đăng Story Instagram/Threads kéo traffic tự nhiên.
 
-### `/passport` — Sổ tay Explorer Passport & Gamification
+### `/animal/:slug/game` — Mini-game kiến thức
+
+- As-built: `GameRouter` hỗ trợ **quiz** và **matching**; `puzzle`/`sort` hiện là "coming soon". Thắng game cấp tem passport.
+
+### `/passport` — Sổ tay Explorer Passport & Gamification (PARTIAL)
 
 - Khi hoàn thành các Mini-game ở `/animal/:slug/game` hoặc làm xong Viral Quiz, user được nhận **Tem/Badge**.
 - Tích lũy đủ **5 Tem** → Hệ thống tự động cấp Mã giảm giá 10–15% áp dụng tại trang Shop.
+- As-built: page + Google Auth + đồng bộ Firestore `users/{uid}` **đã có** (`PassportContent`, `auth-provider`, `user-progress-sync`). **Chưa** có logic tự động sinh mã giảm giá khi đủ 5 tem (`addDiscountCode` hiện thủ công).
 
-### `/shop` — Cửa hàng Eco-Merch (Print-on-Demand)
+### `/shop` — Cửa hàng Eco-Merch (Print-on-Demand) (NOT STARTED)
 
 - Trưng bày các sản phẩm quà lưu niệm sinh thái (Móc khóa, Tote bag, Áo thun organic).
 - Đặt hàng nhanh chóng, thanh toán VietQR tiện lợi.
+- As-built: chưa có route/UI/query; mới có type `shop.ts` + CMS collection `products` + seed rỗng.
 
 ---
 
 ## Quy tắc code — không ngoại lệ
 
-``` text
+```text
 TypeScript strict — không dùng `any`
 Tailwind v4 only — không inline style, không CSS module
 Mobile-first — class base trước, sm: md: lg: sau
@@ -472,24 +524,24 @@ AI Chatbot — đưa toàn bộ dữ liệu động vật vào System Prompt đ�
 
 ## Thứ tự build
 
-``` text
+```text
 GIAI ĐOẠN 1: MVP (Làm trước để launch)
-1. Setup Firebase (Firestore, Auth) + Cloudinary media + FireCMS v3 cho content team.
-2. Thiết lập UI/UX cơ bản (Next.js, Tailwind, Framer Motion) cho Trang chủ, Bản đồ (hiển thị tĩnh), và Chi tiết loài.
-3. Nhúng thử nghiệm 1 mô hình 3D (ví dụ: Sếu Đầu Đỏ) bằng <model-viewer> hoặc Spline ở trang chi tiết.
-4. Xây dựng Game Quiz (trắc nghiệm kiến thức) ở trang chi tiết của các loài.
-5. Tích hợp AI Chatbot `AiChatbot.tsx` (Vercel AI SDK + Gemini Flash) làm trợ lý ảo sinh thái.
-6. Xây dựng trang Viral Quiz "Bạn là loài động vật nào ở ĐBSCL?" (Dùng ảnh tĩnh tạo sẵn cho kết quả để làm nhanh).
-7. Tích hợp Quỹ quyên góp từ thiện từ 5k (Sponsorship Modal dùng VietQR) + HTML2Canvas xuất Chứng nhận số in tên người ủng hộ.
+1. [x] Setup Firebase (Firestore, Auth) + Cloudinary media + FireCMS v3 cho content team.
+2. [x] Thiết lập UI/UX cơ bản (Next.js, Tailwind, Motion) cho Trang chủ, Bản đồ, và Chi tiết loài.
+3. [/] Nhúng 3D (ModelViewer3D đã có) — nhưng CHƯA wire vào trang loài live; cần model .glb + toggle.
+4. [x] Xây dựng Game Quiz (trắc nghiệm kiến thức) ở trang chi tiết + thêm Matching.
+5. [x] Tích hợp AI Chatbot `AiChatbot.tsx` (Vercel AI SDK + Gemini 2.5 Flash) — API runtime nodejs.
+6. [x] Xây dựng trang Viral Quiz "Bạn là loài động vật nào ở ĐBSCL?" (layout HTML động + html-to-image).
+7. [x] Tích hợp Quỹ quyên góp từ 5k (Sponsorship Modal VietQR) + html-to-image xuất Chứng nhận số.
 
 GIAI ĐOẠN 2: MỞ RỘNG (Ưu tiên sau khi Launch)
-8. Hoàn thiện hệ thống Tem/Badge `Explorer Passport` (Gamification).
-9. Thêm trang Cửa hàng `/shop` (Merch, POD) áp dụng mã giảm giá từ Passport.
-10. Thêm tính năng Affiliate Eco-Tours lên `RegionPanel` ở trang Bản đồ `/map`.
+8. [/] Hệ thống Tem/Badge `Explorer Passport` — page + Auth + sync xong; CHƯA auto mã giảm giá.
+9. [ ] Thêm trang Cửa hàng `/shop` (Merch, POD) áp dụng mã giảm giá từ Passport.
+10. [/] Affiliate Eco-Tours — data/CMS field có; CHƯA có UI trên `RegionSheet` + `EcoTourPin.tsx`.
 
 GIAI ĐOẠN 3: HỢP TÁC VƯỜN ĐỐI TÁC (xem BACKLOG.md Epic 11–12)
-11. Data model `Park`/`ParkZone` + `ParkPin` chồng lên bản đồ tỉnh + trang `/park/:slug` với ảnh minh hoạ isometric.
-12. Data model `ParkAnimalRecord`/`SightingLog` (quản lý thủ công qua CMS) + Panel quản lý minh bạch trên trang vườn & trang loài + phân quyền `partnerParkSlug` cho tổ chức đối tác.
+11. [x] Data model `Park`/`ParkZone` + `ParkPin` chồng lên bản đồ tỉnh + trang `/park/:slug` (ảnh isometric hiện là placeholder).
+12. [x] Data model `ParkAnimalRecord`/`SightingLog` (CMS thủ công) + Panel quản lý minh bạch + phân quyền `partnerParkSlug`.
 ```
 
 ---
@@ -498,18 +550,19 @@ GIAI ĐOẠN 3: HỢP TÁC VƯỜN ĐỐI TÁC (xem BACKLOG.md Epic 11–12)
 
 Chỉ cần **Firestore + Auth**. **Không bật Storage.**
 
-| # | Mục | Đường dẫn Console | Việc cần làm |
-|---|-----|-------------------|--------------|
-| 1 | Project | Đã tạo | Giữ nguyên project hiện tại |
-| 2 | Web app config | ⚙️ Project settings → General → Your apps | Copy `apiKey`, `authDomain`, `projectId`, … vào `.env.local` |
-| 3 | Firestore | Build → Firestore Database → Create database | Chọn region `asia-southeast1` (Singapore), **Production mode** |
-| 4 | Authentication | Build → Authentication → Get started | Bật **Google** sign-in provider |
-| 5 | Authorized domains | Authentication → **Settings** (tab) → Authorized domains | `localhost` có sẵn; thêm domain Vercel khi deploy |
-| 6 | Service account | Project settings → Service accounts → Generate new private key | Dùng cho `npm run seed:firestore` — **không commit** |
-| 7 | Admin claim | Không có trên Console — chạy script Admin SDK 1 lần | Set `admin: true` custom claim cho email CMS (FireCMS ghi Firestore) |
-| — | **Storage** | — | **Bỏ qua — không bật** |
-| 8 | Deploy rules (local) | Terminal | `firebase login` → `firebase use --add` → `firebase deploy --only firestore:rules` |
-| 9 | Seed data (local) | Terminal | `npm run seed:firestore` sau khi có service account JSON |
+| #   | Mục                         | Đường dẫn Console                                              | Việc cần làm                                                                                                          |
+| --- | --------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | Project                     | Đã tạo                                                         | Giữ nguyên project hiện tại                                                                                           |
+| 2   | Web app config              | ⚙️ Project settings → General → Your apps                      | Copy `apiKey`, `authDomain`, `projectId`, … vào `.env.local`                                                          |
+| 3   | Firestore                   | Build → Firestore Database → Create database                   | Chọn region `asia-southeast1` (Singapore), **Production mode**                                                        |
+| 4   | Authentication              | Build → Authentication → Get started                           | Bật **Google** sign-in provider                                                                                       |
+| 5   | Authorized domains          | Authentication → **Settings** (tab) → Authorized domains       | `localhost` có sẵn; thêm domain Vercel khi deploy                                                                     |
+| 6   | Service account             | Project settings → Service accounts → Generate new private key | Dùng cho `npm run seed:firestore` — **không commit**                                                                  |
+| 7   | Admin claim                 | Không có trên Console — chạy script Admin SDK 1 lần            | Set `admin: true` custom claim cho email CMS (FireCMS ghi Firestore)                                                  |
+| —   | **Storage**                 | —                                                              | **Bỏ qua — không bật**                                                                                                |
+| 8   | Deploy rules (local)        | Terminal                                                       | `firebase login` → `firebase use --add` → `firebase deploy --only firestore:rules`                                    |
+| 9   | Seed data (local)           | Terminal                                                       | `npm run seed:firestore` sau khi có service account JSON — LƯU Ý: `scripts/seed-firestore.ts` hiện chưa có trong repo |
+| 10  | Partner claim (Giai đoạn 3) | Terminal                                                       | `npm run cms:set-partner` — set `partnerParkSlug` cho tổ chức đối tác                                                 |
 
 **Cloudinary** (tách khỏi Firebase): tạo account → lấy `cloud_name` → điền `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` → upload media → dán URL vào FireCMS.
 
@@ -517,26 +570,52 @@ Chỉ cần **Firestore + Auth**. **Không bật Storage.**
 
 > The blueprint above is aspirational. These notes describe how the repository **actually** runs today.
 
+### Trạng thái triển khai (Implementation Status)
+
+> Blueprint ở trên là mục tiêu. Bảng dưới là thực tế trong `src/` hôm nay. Đọc bảng này trước khi giả định một tính năng đã xong.
+
+| Tính năng                          | Trạng thái     | Ghi chú                                                                                                                                     |
+| ---------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Landing scrollytelling + AiChatbot | ✅ IMPLEMENTED | `src/app/[locale]/page.tsx`, widget trong `layout.tsx`                                                                                      |
+| Map + RegionSheet                  | ✅ IMPLEMENTED | `MapView.tsx`, `VietnamMap.tsx`                                                                                                             |
+| Animal detail (static sections)    | ✅ IMPLEMENTED | `AnimalStaticDetail.tsx` — **không** phải `AnimalScrollytelling`                                                                            |
+| Mini-game (quiz + matching)        | ✅ IMPLEMENTED | `GameRouter.tsx`; `puzzle`/`sort` là "coming soon"                                                                                          |
+| AI Chatbot (Gemini 2.5 Flash)      | ✅ IMPLEMENTED | `api/chat/route.ts` (`runtime = "nodejs"`, không phải Edge)                                                                                 |
+| Viral personality quiz             | ✅ IMPLEMENTED | `PersonalityQuizContent.tsx`, export PNG bằng `html-to-image`                                                                               |
+| Sponsorship VietQR + certificate   | ✅ IMPLEMENTED | `SponsorshipModal.tsx` + Casso webhook `api/webhook/casso/route.ts`                                                                         |
+| CMS FireCMS + Cloudinary           | ✅ IMPLEMENTED | `src/cms/`, `cloudinary-storage-source.ts`                                                                                                  |
+| Vườn đối tác (Giai đoạn 3)         | ✅ IMPLEMENTED | `park/[slug]`, `ParkPin`, `ParkAnimalManagementCard`, partner claim                                                                         |
+| Passport / Gamification / Auth     | 🟡 PARTIAL     | Page + Google Auth + Firestore sync **đã có**; auto mã giảm giá khi đủ 5 tem **chưa**                                                       |
+| 3D model trên trang loài           | 🟡 PARTIAL     | `ModelViewer3D.tsx` chỉ wired trong `AnimalScrollytelling` (chưa dùng); trang loài live không có toggle 3D                                  |
+| Eco-Tour affiliate                 | 🟡 PARTIAL     | Hiển thị ở trang `/park`; `RegionSheet` chưa có CTA tour; thiếu `EcoTourPin.tsx`                                                            |
+| Share → `greenEnergyScore`         | 🟡 PARTIAL     | Chỉ track tem passport; chưa increment `greenEnergyScore` trên Firestore                                                                    |
+| Shop `/shop`                       | 🔴 NOT STARTED | Chưa có route/UI/query; chỉ có type + CMS collection + seed rỗng                                                                            |
+| `scripts/seed-firestore.ts`        | 🔴 MISSING     | `npm run seed:firestore` reference file này nhưng **chưa có trong repo**; dev fallback qua `src/data/seed-data.ts` + `src/data/Seed/*.json` |
+
 ### Repo layout & package manager
 
-- **Single Next.js app** tại root repo — source chính trong `src/`. Thư mục `FE/` và `BE/` (nếu còn) là bản sao cũ, **không dùng** — chỉ làm việc với `src/` ở root.
+- **Single Next.js app** tại root repo — source chính trong `src/`. Thư mục `FE/` và `BE/` legacy **đã được xóa** khỏi disk (BACKLOG vẫn ghi todo — bỏ qua).
 - Dùng **npm** (không dùng pnpm/yarn). Cài dependencies: `npm install` từ root.
 - File `.npmrc` có `legacy-peer-deps=true` (peer conflict `react-simple-maps` + React 19).
 - Node 22+ hoạt động tốt.
+- **Storage**: blueprint nói "không bật Storage" (media qua Cloudinary — đúng cho content team). Nhưng repo vẫn có `storage.rules`, `firebase.json` khai báo storage, và `firebase:deploy` script deploy cả storage — chỉ là hạ tầng, app không upload media loài/vườn qua Firebase Storage.
 
 ### Chạy & kiểm tra
 
-- `npm run dev` → http://localhost:3000 (Turbopack)
-- `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format:check`
-- **Firebase env**: Copy `.env.local.example` → `.env.local`. Không có env → fallback `src/data/seed-data.ts`.
-- **Seed Firestore**: `npm run seed:firestore` (cần `FIREBASE_SERVICE_ACCOUNT_JSON`)
-- **Deploy rules**: `firebase deploy --only firestore:rules` (không cần bật Firebase Storage)
+- `npm run dev` → http://localhost:3000 (dùng `--webpack`, không phải Turbopack)
+- `npm run build` (webpack) · `npm run lint` · `npm run typecheck` · `npm run format:check`
+- `npm test` — unit tests (gamification, passport sync, firestore rules shape, chat UI state…)
+- **Firebase env**: Copy `.env.local.example` → `.env.local`. Không có env → fallback `src/data/seed-data.ts` + `src/data/Seed/*.json` (hiện có 4 loài, 13 tỉnh; mục tiêu 10–20 loài).
+- **Seed Firestore**: `npm run seed:firestore` — LƯU Ý: `scripts/seed-firestore.ts` **chưa có trong repo**, script sẽ fail cho tới khi được tạo lại.
+- **Deploy rules**: `firebase deploy --only firestore:rules` (media dùng Cloudinary, không upload lên Storage)
 - **Media**: Cloudinary — upload file, dán URL vào FireCMS
 - **CMS**: FireCMS v3 tại `/cms/admin`
+- **Không commit**: `.env.local`, service account JSON.
 
 ### Routing
 
-- `/` redirect 307 → `/vi`
+- `/` redirect → `/vi`
+- Locale routing qua `src/proxy.ts` (Next 16, thay cho `middleware.ts`)
 - Locales: `vi` (default), `en` (`src/i18n/config.ts`)
 - Chi tiết loài: `/[locale]/animal/[slug]` (`/details/[slug]` redirect sang đây)
 - Vườn đối tác (Giai đoạn 3): `/[locale]/park/[slug]` — không thay thế `/map` (bản đồ tỉnh), chỉ chồng thêm `ParkPin`

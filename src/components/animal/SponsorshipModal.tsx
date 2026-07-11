@@ -4,6 +4,7 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   onSnapshot,
   serverTimestamp,
 } from "firebase/firestore";
@@ -329,6 +330,11 @@ export function SponsorshipModal({
   const [qrLoading, setQrLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [creatingPending, setCreatingPending] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [listenerError, setListenerError] = useState<string | null>(null);
+  const [checkingPayment, setCheckingPayment] = useState(false);
+  const [pendingNotice, setPendingNotice] = useState<string | null>(null);
 
   const animalName = locale === "vi" ? animal.nameVi : animal.nameEn;
   const { account, name: accountName } = getVietQrConfig();
@@ -341,26 +347,57 @@ export function SponsorshipModal({
     onSponsored?.(animal.slug);
   }, [animal.slug, onSponsored]);
 
-  // ── Realtime Listener for payment webhook ──────────────────────────────────
+  const markPaidIfReady = useCallback(
+    (status: unknown) => {
+      if (status === "paid") {
+        recordSponsorship();
+        setStep("cert");
+        setPendingNotice(null);
+        return true;
+      }
+      return false;
+    },
+    [recordSponsorship],
+  );
+
+  const checkPaymentStatus = useCallback(async () => {
+    if (!docId) return false;
+    const db = getDb();
+    if (!db) return false;
+
+    const docSnap = await getDoc(doc(db, "sponsorships", docId));
+    if (!docSnap.exists()) return false;
+    return markPaidIfReady(docSnap.data().status);
+  }, [docId, markPaidIfReady]);
+
+  // Realtime listener + polling dự phòng (webhook chạy server-side, không hiện trong DevTools)
   useEffect(() => {
     if (!docId || step !== "qr") return;
     const db = getDb();
     if (!db) return;
 
-    // Lắng nghe sự thay đổi của document trên Firestore
-    const unsub = onSnapshot(doc(db, "sponsorships", docId), (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        // Nếu webhook của Casso cập nhật trạng thái là paid, tự động nhảy sang bước certificate
-        if (data.status === "paid") {
-          recordSponsorship();
-          setStep("cert");
+    const unsub = onSnapshot(
+      doc(db, "sponsorships", docId),
+      (docSnap) => {
+        if (docSnap.exists()) {
+          markPaidIfReady(docSnap.data().status);
         }
-      }
-    });
+      },
+      (error) => {
+        console.error("Sponsorship listener error:", error);
+        setListenerError(t("listenerError"));
+      },
+    );
 
-    return () => unsub();
-  }, [docId, step, recordSponsorship]);
+    const poll = setInterval(() => {
+      void checkPaymentStatus();
+    }, 4000);
+
+    return () => {
+      unsub();
+      clearInterval(poll);
+    };
+  }, [docId, step, markPaidIfReady, checkPaymentStatus, t]);
 
   useEffect(() => {
     if (step === "cert") {
@@ -373,26 +410,35 @@ export function SponsorshipModal({
   const handleGoToQr = async () => {
     const code = generateCertificateCode();
     setCertificateCode(code);
-    setQrLoading(true);
-    setStep("qr");
+    setSetupError(null);
+    setListenerError(null);
+    setCreatingPending(true);
 
-    // Tạo record pending trong Firestore trước khi thanh toán
     const db = getDb();
-    if (db) {
-      try {
-        const docRef = await addDoc(collection(db, "sponsorships"), {
-          userName: userName.trim() || "Anonymous",
-          animalSlug: animal.slug,
-          amount,
-          certificateCode: code,
-          message: message.trim() || null,
-          status: "pending",
-          createdAt: serverTimestamp(),
-        });
-        setDocId(docRef.id);
-      } catch (e) {
-        console.error("Error creating pending sponsorship document:", e);
-      }
+    if (!db) {
+      setSetupError(t("setupError"));
+      setCreatingPending(false);
+      return;
+    }
+
+    try {
+      const docRef = await addDoc(collection(db, "sponsorships"), {
+        userName: userName.trim() || "Anonymous",
+        animalSlug: animal.slug,
+        amount,
+        certificateCode: code,
+        message: message.trim() || null,
+        status: "pending",
+        createdAt: serverTimestamp(),
+      });
+      setDocId(docRef.id);
+      setQrLoading(true);
+      setStep("qr");
+    } catch (e) {
+      console.error("Error creating pending sponsorship document:", e);
+      setSetupError(t("setupError"));
+    } finally {
+      setCreatingPending(false);
     }
   };
 
@@ -455,15 +501,33 @@ export function SponsorshipModal({
     setCertificateCode("");
     setDocId(null);
     setQrLoading(true);
+    setCreatingPending(false);
+    setSetupError(null);
+    setListenerError(null);
+    setPendingNotice(null);
     sponsorshipRecorded.current = false;
     onClose();
+  };
+
+  const handleCheckPayment = async () => {
+    setCheckingPayment(true);
+    setPendingNotice(null);
+    try {
+      const paid = await checkPaymentStatus();
+      if (!paid) setPendingNotice(t("stillPending"));
+    } catch (error) {
+      console.error("Manual payment check failed:", error);
+      setListenerError(t("listenerError"));
+    } finally {
+      setCheckingPayment(false);
+    }
   };
 
   if (!open) return null;
 
   const qrUrl =
     isVietQrConfigured() && certificateCode
-      ? buildVietQrUrl(amount, `ENEDEN ${certificateCode}`)
+      ? buildVietQrUrl(amount, certificateCode)
       : null;
 
   return (
@@ -550,10 +614,23 @@ export function SponsorshipModal({
                   <button
                     type="button"
                     onClick={handleGoToQr}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]"
+                    disabled={creatingPending}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98] disabled:opacity-60"
                   >
-                    {t("continue")}
+                    {creatingPending ? (
+                      <>
+                        <Loader2Icon className="size-4 animate-spin" />
+                        {t("creatingPending")}
+                      </>
+                    ) : (
+                      t("continue")
+                    )}
                   </button>
+                  {setupError ? (
+                    <p className="mt-3 text-center text-sm text-red-600">
+                      {setupError}
+                    </p>
+                  ) : null}
                 </motion.div>
               )}
 
@@ -643,7 +720,28 @@ export function SponsorshipModal({
                     <p className="text-center text-xs text-muted-foreground">
                       {t("certificateAutoHint")}
                     </p>
+                    {listenerError ? (
+                      <p className="text-center text-xs text-red-600">
+                        {listenerError}
+                      </p>
+                    ) : null}
+                    {pendingNotice ? (
+                      <p className="text-center text-xs text-amber-700">
+                        {pendingNotice}
+                      </p>
+                    ) : null}
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleCheckPayment}
+                    disabled={checkingPayment}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-60"
+                  >
+                    {checkingPayment ? (
+                      <Loader2Icon className="size-4 animate-spin" />
+                    ) : null}
+                    {t("checkPayment")}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setStep("form")}

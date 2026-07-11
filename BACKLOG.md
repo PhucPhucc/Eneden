@@ -15,13 +15,13 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 - [x] **Setup biến môi trường (Env)**: Copy `.env.local.example` → `.env.local`, điền Firebase + `AI_MODEL_API_KEY`.
 - [x] **Tạo file `src/lib/firebase.ts`**: Khởi tạo app Firebase client-side.
 - [x] **Cài đặt & Cấu hình FireCMS v3**: CMS tại `/cms/admin`, collections trong `src/cms/`.
-- [x] **Viết script Seed data**: `scripts/seed-firestore.ts` — 3 loài mẫu + 13 tỉnh.
+- [ ] **Viết script Seed data**: `scripts/seed-firestore.ts` — npm script đã tham chiếu nhưng file CHƯA có trong repo (dev fallback qua `src/data/seed-data.ts` + `Seed/*.json`).
 - [x] **Firebase rules**: `firestore.rules`, `storage.rules` tại root.
 
 ### Epic 2: UI/UX Cơ bản (Landing, Bản đồ, Chi tiết)
 
 - [x] **Dọn dẹp code rác**: Xóa Express/Prisma/Postgres, flatten repo về root `src/`.
-- [ ] **Xóa thư mục legacy**: `FE/` và `BE/` (bản sao cũ) nếu vẫn còn trên disk.
+- [x] **Xóa thư mục legacy**: `FE/` và `BE/` đã được xóa khỏi disk.
 - [x] **UI - Landing Page (`/`)**: Scrollytelling với Framer Motion.
 - [x] **UI - Map Page (`/map`)**: Bản đồ ĐBSCL, click tỉnh mở RegionSheet.
 - [x] **UI - Animal Detail Page (`/animal/:slug`)**: Story, Facts, Threats, Gallery, CTA.
@@ -31,7 +31,7 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 
 - [ ] **Chuẩn bị model**: Upload file `.glb` thật lên Firebase Storage (hiện dùng model demo).
 - [x] **Component `ModelViewer3D.tsx`**: `<model-viewer>` web component.
-- [x] **Tích hợp vào trang chi tiết**: Toggle View 2D / View 3D khi có `model3dUrl`.
+- [/] **Tích hợp vào trang chi tiết**: Toggle 2D/3D mới chỉ nằm trong `AnimalScrollytelling` (chưa wire); trang loài live (`AnimalStaticDetail`) CHƯA có toggle.
 
 ### Epic 4: Game Quiz Kiến thức Động vật
 
@@ -44,7 +44,7 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 - [x] **Setup Vercel AI SDK**: `@ai-sdk/react` + `@ai-sdk/google`.
 - [x] **System Prompt Context**: `src/lib/ai.ts` — gom data động vật làm knowledge base.
 - [x] **Component `AiChatbot.tsx`**: Widget góc phải màn hình.
-- [x] **Streaming API Route**: `src/app/api/chat/route.ts` (Edge).
+- [x] **Streaming API Route**: `src/app/api/chat/route.ts` (`runtime = "nodejs"`).
 
 ### Epic 6: Viral Quiz ("Bạn là loài động vật nào ở ĐBSCL?")
 
@@ -66,9 +66,9 @@ Tài liệu này phân rã chi tiết các công việc cần làm dựa trên p
 
 ### Epic 8: Hệ thống Gamification (Passport & Stamps)
 
-- [ ] **Auth Setup**: Firebase Google Auth (Login 1 chạm).
-- [ ] **Passport Page (`/passport`)**: UI sổ tay hiển thị các tem/badge đã thu thập.
-- [/] **Logic cấp Tem**: `userStore` local + stamp khi thắng quiz; cần sync Firestore `users/{uid}`.
+- [x] **Auth Setup**: Firebase Google Auth (`auth-provider.tsx`).
+- [x] **Passport Page (`/passport`)**: UI sổ tay hiển thị các tem/badge (`PassportContent`).
+- [/] **Logic cấp Tem**: `userStore` + stamp + sync Firestore `users/{uid}` (`user-progress-sync`) đã có; CHƯA auto sinh mã giảm giá khi đủ 5 tem.
 
 ### Epic 9: Eco-Merch Shop
 

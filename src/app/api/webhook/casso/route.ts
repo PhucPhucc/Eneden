@@ -1,160 +1,163 @@
-import { createHmac } from "crypto";
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
+import {
+  type CassoWebhookBody,
+  getBankTransactionId,
+  getTransactionDescription,
+  normalizeCassoTransactions,
+  parseCertificateCode,
+  verifyCassoV1SecureToken,
+  verifyCassoV2Signature,
+  verifyCassoV2SignatureRawBody,
+} from "@/lib/casso-webhook";
 import { getAdminDb } from "@/lib/firebase-admin";
 
-// Cấu trúc dữ liệu body từ Casso gửi về
-interface CassoTransaction {
-  id: number;
-  tid: string;
-  description: string;
-  amount: number;
-  cusum_balance: number;
-  when: string;
-  subAccount: string;
-  bankName: string;
-}
+export const runtime = "nodejs";
 
-interface CassoWebhookBody {
-  error: number;
-  messages: string;
-  data: CassoTransaction[];
-}
-
-/**
- * Xác thực chữ ký HMAC-SHA256 từ Casso
- * Header: x-casso-signature: t={timestamp},v1={signature}
- * Signature = HMAC_SHA256(secret, `${timestamp}.${bodyString}`)
- */
-async function verifyCassoSignature(
+function isAuthorized(
   request: Request,
+  parsedBody: CassoWebhookBody,
   rawBody: string,
-  secret: string,
-): Promise<boolean> {
-  const sigHeader = request.headers.get("x-casso-signature");
-  if (!sigHeader) {
-    console.warn("[Casso Webhook] Thiếu header x-casso-signature");
-    return false;
+  secret: string | undefined,
+  isDev: boolean,
+): { ok: boolean; method?: string } {
+  if (isDev) {
+    console.log("[Casso Webhook] Dev mode — bỏ qua xác thực chữ ký.");
+    return { ok: true, method: "dev" };
   }
 
-  // Parse header dạng: t=1783614833553,v1=77177...
-  const parts = Object.fromEntries(
-    sigHeader.split(",").map((p) => p.split("=") as [string, string]),
+  if (!secret) {
+    console.warn("[Casso Webhook] CASSO_WEBHOOK_SECRET chưa cấu hình.");
+    return { ok: false };
+  }
+
+  const v2Header = request.headers.get("x-casso-signature");
+  if (v2Header && verifyCassoV2Signature(v2Header, parsedBody, secret)) {
+    return { ok: true, method: "v2-sorted" };
+  }
+  if (v2Header && verifyCassoV2SignatureRawBody(v2Header, rawBody, secret)) {
+    return { ok: true, method: "v2-raw" };
+  }
+
+  const v1Header = request.headers.get("secure-token");
+  if (verifyCassoV1SecureToken(v1Header, secret)) {
+    return { ok: true, method: "v1-secure-token" };
+  }
+
+  console.warn(
+    "[Casso Webhook] Unauthorized — chữ ký / secure-token không hợp lệ.",
   );
-  const timestamp = parts["t"];
-  const v1 = parts["v1"];
-
-  if (!timestamp || !v1) {
-    console.warn(
-      "[Casso Webhook] Header signature không đúng định dạng:",
-      sigHeader,
-    );
-    return false;
-  }
-
-  // Tạo chữ ký để so sánh — Casso dùng HMAC-SHA512
-  const payload = `${timestamp}.${rawBody}`;
-  const expectedSig = createHmac("sha512", secret)
-    .update(payload)
-    .digest("hex");
-
-  const isValid = expectedSig === v1;
-  if (!isValid) {
-    console.warn("[Casso Webhook] Chữ ký không khớp.");
-    console.warn("  Expected:", expectedSig.slice(0, 20) + "...");
-    console.warn("  Received:", v1.slice(0, 20) + "...");
-  }
-  return isValid;
+  return { ok: false };
 }
 
 export async function POST(request: Request) {
   try {
-    // Đọc raw body trước (cần để verify signature)
     const rawBody = await request.text();
-
+    const parsedBody = JSON.parse(rawBody) as CassoWebhookBody;
     const webhookSecret = process.env.CASSO_WEBHOOK_SECRET;
     const isDev = process.env.NODE_ENV === "development";
 
-    if (webhookSecret && !isDev) {
-      // Chỉ verify chữ ký trong production (Vercel)
-      const valid = await verifyCassoSignature(request, rawBody, webhookSecret);
-      if (!valid) {
-        console.warn("[Casso Webhook] Unauthorized — chữ ký không hợp lệ.");
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-      }
-    } else if (isDev) {
-      console.log("[Casso Webhook] ℹ️ Dev mode — bỏ qua xác thực chữ ký.");
-    } else {
-      console.warn("[Casso Webhook] ⚠️ CASSO_WEBHOOK_SECRET chưa cấu hình!");
-    }
-
-    const body: CassoWebhookBody = JSON.parse(rawBody);
-    console.log(
-      "[Casso Webhook] ✅ Xác thực thành công. Data:",
-      JSON.stringify(body?.data?.length),
-      "giao dịch",
+    const auth = isAuthorized(
+      request,
+      parsedBody,
+      rawBody,
+      webhookSecret,
+      isDev,
     );
+    if (!auth.ok) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    console.log(`[Casso Webhook] Auth OK (${auth.method ?? "unknown"}).`);
 
-    if (!body.data || body.data.length === 0) {
+    const transactions = normalizeCassoTransactions(parsedBody.data);
+    if (transactions.length === 0) {
       return NextResponse.json(
         { message: "No transaction data" },
         { status: 200 },
       );
     }
 
+    console.log(
+      `[Casso Webhook] Nhận ${transactions.length} giao dịch từ Casso.`,
+    );
+
     const db = getAdminDb();
+    let confirmed = 0;
 
-    for (const transaction of body.data) {
-      const desc = (transaction.description ?? "").toUpperCase();
-
-      // Tìm mã chứng nhận trong nội dung chuyển khoản
-      // Hỗ trợ cả 2 dạng: END-2026-NA1I (có gạch ngang) và END2026NA1I (ngân hàng tự bỏ gạch ngang)
-      const codeMatch = desc.match(/END-?(\d{4})-?([A-Z0-9]{4})/);
-      if (!codeMatch) {
+    for (const transaction of transactions) {
+      const description = getTransactionDescription(transaction);
+      const matchedCode = parseCertificateCode(description);
+      if (!matchedCode) {
         console.log(
-          `[Casso Webhook] Bỏ qua giao dịch (không có mã Eneden): "${transaction.description}"`,
+          `[Casso Webhook] Bỏ qua (không có mã Eneden): "${description}"`,
         );
         continue;
       }
 
-      const matchedCode = `END-${codeMatch[1]}-${codeMatch[2]}`;
-      console.log(
-        `[Casso Webhook] Tìm thấy mã: ${matchedCode}, Số tiền: ${transaction.amount}đ`,
-      );
+      const paidAmount = transaction.amount ?? 0;
+      const bankTransactionId = getBankTransactionId(transaction);
+      if (!bankTransactionId) {
+        console.warn(
+          `[Casso Webhook] Bỏ qua ${matchedCode} — thiếu mã giao dịch ngân hàng.`,
+        );
+        continue;
+      }
 
-      // Tìm document trong Firestore theo certificateCode
       const snapshot = await db
         .collection("sponsorships")
         .where("certificateCode", "==", matchedCode)
+        .limit(1)
         .get();
 
       if (snapshot.empty) {
         console.warn(
-          `[Casso Webhook] Không tìm thấy sponsorship với mã: ${matchedCode}`,
+          `[Casso Webhook] Không tìm thấy sponsorship: ${matchedCode}`,
         );
         continue;
       }
 
-      // Cập nhật trạng thái thành "paid" — dùng Admin SDK nên không bị chặn bởi Firestore rules
-      for (const docSnap of snapshot.docs) {
-        if (docSnap.data().status !== "paid") {
-          await docSnap.ref.update({
-            status: "paid",
-            paidAmount: transaction.amount,
-            bankTransactionId: transaction.tid,
-            paidAt: new Date(),
-          });
-          console.log(
-            `[Casso Webhook] ✅ Xác nhận thanh toán thành công: ${matchedCode}`,
-          );
-        }
+      const docSnap = snapshot.docs[0];
+      const existing = docSnap.data();
+
+      if (existing.status === "paid") {
+        console.log(`[Casso Webhook] ${matchedCode} đã paid — bỏ qua.`);
+        continue;
       }
+
+      const expectedAmount = Number(existing.amount ?? 0);
+      if (expectedAmount > 0 && paidAmount < expectedAmount) {
+        console.warn(
+          `[Casso Webhook] ${matchedCode} số tiền không đủ: nhận ${paidAmount}, cần ${expectedAmount}.`,
+        );
+        continue;
+      }
+
+      await docSnap.ref.update({
+        status: "paid",
+        paidAmount,
+        bankTransactionId,
+        paidAt: FieldValue.serverTimestamp(),
+      });
+
+      confirmed += 1;
+      console.log(
+        `[Casso Webhook] Xác nhận thanh toán: ${matchedCode} (${paidAmount}đ)`,
+      );
     }
 
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json({ success: true, confirmed }, { status: 200 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("[Casso Webhook Error]:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+/** Health check — dùng khi cấu hình webhook trên Casso dashboard. */
+export async function GET() {
+  return NextResponse.json({
+    ok: true,
+    endpoint: "https://eneden.id.vn/api/webhook/casso",
+  });
 }
