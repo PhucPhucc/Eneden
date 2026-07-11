@@ -25,6 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { getDb } from "@/lib/firebase";
+import { generateCertificateCode } from "@/lib/sponsorship-certificate";
 import type { Animal } from "@/types/animal";
 
 interface SponsorshipModalProps {
@@ -36,10 +37,6 @@ interface SponsorshipModalProps {
 }
 
 const AMOUNTS = [5000, 10000, 50000, 100000];
-
-function generateCertificateCode(): string {
-  return `END-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-}
 
 function getVietQrConfig() {
   return {
@@ -329,6 +326,7 @@ export function SponsorshipModal({
   const [docId, setDocId] = useState<string | null>(null);
   const [qrLoading, setQrLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [copiedTransferCode, setCopiedTransferCode] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [creatingPending, setCreatingPending] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -449,6 +447,13 @@ export function SponsorshipModal({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopyTransferCode = async () => {
+    if (!certificateCode) return;
+    await navigator.clipboard.writeText(certificateCode);
+    setCopiedTransferCode(true);
+    setTimeout(() => setCopiedTransferCode(false), 2000);
+  };
+
   const handleDownloadCert = async () => {
     if (!certRef.current) return;
     setDownloading(true);
@@ -514,7 +519,9 @@ export function SponsorshipModal({
     setPendingNotice(null);
     try {
       const paid = await checkPaymentStatus();
-      if (!paid) setPendingNotice(t("stillPending"));
+      if (!paid) {
+        setPendingNotice(t("stillPending", { code: certificateCode }));
+      }
     } catch (error) {
       console.error("Manual payment check failed:", error);
       setListenerError(t("listenerError"));
@@ -683,10 +690,31 @@ export function SponsorshipModal({
                     <p className="text-xl font-bold text-primary">
                       {formattedAmount}
                     </p>
-                    <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 font-mono text-xs font-semibold text-foreground">
                       {certificateCode}
                     </p>
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      {t("transferCodeHint")}
+                    </p>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyTransferCode}
+                    className="mb-3 flex w-full items-center justify-between rounded-xl border border-border px-4 py-2.5 text-sm transition-colors hover:bg-muted"
+                  >
+                    <div className="text-left">
+                      <p className="text-xs text-muted-foreground">
+                        {t("copyTransferCode")}
+                      </p>
+                      <p className="font-mono font-medium">{certificateCode}</p>
+                    </div>
+                    {copiedTransferCode ? (
+                      <CheckIcon className="size-4 text-primary" />
+                    ) : (
+                      <ClipboardIcon className="size-4 text-muted-foreground" />
+                    )}
+                  </button>
 
                   {/* Copy account number */}
                   {account && (

@@ -38,7 +38,10 @@ export const sponsorship = {
   creatingPending: "Đang tạo mã thanh toán...",
   checkPayment: "Kiểm tra lại thanh toán",
   stillPending:
-    "Chưa nhận được xác nhận từ ngân hàng. Casso thường cập nhật sau 1–3 phút.",
+    "Chưa nhận được xác nhận từ Casso. Kiểm tra nội dung CK có mã {code} và đợi 1–3 phút.",
+  copyTransferCode: "Sao chép mã chuyển khoản",
+  transferCodeHint:
+    "Nội dung CK phải chứa mã này để hệ thống tự xác nhận qua Casso.",
   anonymous: "Ẩn danh",
   linkText: "eneden.id.vn",
   shareTitle: "Tôi vừa ủng hộ bảo tồn tại Eneden!",

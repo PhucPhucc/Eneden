@@ -37,7 +37,10 @@ export const sponsorship = {
   creatingPending: "Creating payment request...",
   checkPayment: "Check payment again",
   stillPending:
-    "No bank confirmation yet. Casso usually updates within 1–3 minutes.",
+    "No confirmation from Casso yet. Ensure transfer content includes {code} and wait 1–3 minutes.",
+  copyTransferCode: "Copy transfer code",
+  transferCodeHint:
+    "Transfer content must include this code for Casso auto-confirmation.",
   anonymous: "Anonymous",
   linkText: "eneden.id.vn",
   shareTitle: "I just supported conservation on Eneden!",

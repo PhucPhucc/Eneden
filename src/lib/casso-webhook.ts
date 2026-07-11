@@ -126,14 +126,6 @@ export function normalizeCassoTransactions(
   return Array.isArray(data) ? data : [data];
 }
 
-/** Trích mã chứng nhận END-YYYY-XXXX từ nội dung CK (ngân hàng có thể bỏ gạch ngang/khoảng trắng). */
-export function parseCertificateCode(description: string): string | null {
-  const normalized = description.toUpperCase().replace(/\s+/g, " ");
-  const match = normalized.match(/END[\s-]*(\d{4})[\s-]*([A-Z0-9]{4})/);
-  if (!match) return null;
-  return `END-${match[1]}-${match[2]}`;
-}
-
 export function getTransactionDescription(
   transaction: CassoTransaction,
 ): string {

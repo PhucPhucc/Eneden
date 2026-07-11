@@ -120,6 +120,11 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    match /cassoWebhookLogs/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Giai đoạn 3 — Vườn đối tác
     match /parks/{slug} {
       allow read: if true;

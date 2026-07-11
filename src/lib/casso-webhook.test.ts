@@ -6,12 +6,15 @@ import { createHmac } from "crypto";
 import {
   getTransactionDescription,
   normalizeCassoTransactions,
-  parseCertificateCode,
   sortObjectKeysByKey,
   verifyCassoV1SecureToken,
   verifyCassoV2Signature,
   verifyCassoV2SignatureRawBody,
 } from "./casso-webhook";
+import {
+  certificateCodeLookupVariants,
+  parseCertificateCode,
+} from "./sponsorship-certificate";
 
 const sampleSecret = "test-secret-key";
 
@@ -108,8 +111,14 @@ test("getTransactionDescription reads alternate Casso fields", () => {
 test("parseCertificateCode handles bank-stripped hyphens", () => {
   assert.equal(
     parseCertificateCode("chuyen khoan ENEDEN END2026AB12"),
-    "END-2026-AB12",
+    "END2026AB12",
   );
-  assert.equal(parseCertificateCode("ENEDEN END-2026-AB12"), "END-2026-AB12");
+  assert.equal(parseCertificateCode("ENEDEN END-2026-AB12"), "END2026AB12");
   assert.equal(parseCertificateCode("khong co ma"), null);
+});
+
+test("certificateCodeLookupVariants includes hyphenated legacy codes", () => {
+  const variants = certificateCodeLookupVariants("END2026AB12");
+  assert.ok(variants.includes("END2026AB12"));
+  assert.ok(variants.includes("END-2026-AB12"));
 });
