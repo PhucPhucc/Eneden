@@ -32,7 +32,7 @@ export const sponsorship = {
   certificateAutoHint:
     "Chứng nhận sẽ tự động xuất hiện sau khi ngân hàng xác nhận",
   setupError:
-    "Không thể tạo yêu cầu ủng hộ. Kiểm tra kết nối Firebase rồi thử lại.",
+    "Không thể tạo yêu cầu ủng hộ. Kiểm tra cấu hình Firebase trên server (FIREBASE_SERVICE_ACCOUNT_JSON).",
   listenerError:
     "Không thể theo dõi trạng thái thanh toán. Vui lòng tải lại trang.",
   creatingPending: "Đang tạo mã thanh toán...",

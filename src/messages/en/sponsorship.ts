@@ -32,7 +32,7 @@ export const sponsorship = {
   certificateAutoHint:
     "Your certificate will appear automatically once the bank confirms payment",
   setupError:
-    "Could not create sponsorship request. Check Firebase connection and try again.",
+    "Could not create sponsorship request. Check server Firebase config (FIREBASE_SERVICE_ACCOUNT_JSON).",
   listenerError: "Could not track payment status. Please reload the page.",
   creatingPending: "Creating payment request...",
   checkPayment: "Check payment again",

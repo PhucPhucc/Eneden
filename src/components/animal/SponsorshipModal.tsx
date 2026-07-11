@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  onSnapshot,
-  serverTimestamp,
-} from "firebase/firestore";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import { toPng } from "html-to-image";
 import {
   CheckIcon,
@@ -25,7 +18,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { getDb } from "@/lib/firebase";
-import { generateCertificateCode } from "@/lib/sponsorship-certificate";
 import type { Animal } from "@/types/animal";
 
 interface SponsorshipModalProps {
@@ -406,35 +398,40 @@ export function SponsorshipModal({
   // ── Handlers ────────────────────────────────────────────────────────────────
 
   const handleGoToQr = async () => {
-    const code = generateCertificateCode();
-    setCertificateCode(code);
     setSetupError(null);
     setListenerError(null);
     setCreatingPending(true);
 
-    const db = getDb();
-    if (!db) {
-      setSetupError(t("setupError"));
-      setCreatingPending(false);
-      return;
-    }
-
     try {
-      const docRef = await addDoc(collection(db, "sponsorships"), {
-        userName: userName.trim() || "Anonymous",
-        animalSlug: animal.slug,
-        amount,
-        certificateCode: code,
-        message: message.trim() || null,
-        status: "pending",
-        createdAt: serverTimestamp(),
+      const response = await fetch("/api/sponsorship/pending", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userName: userName.trim(),
+          animalSlug: animal.slug,
+          amount,
+          message: message.trim() || null,
+        }),
       });
-      setDocId(docRef.id);
+
+      const payload = (await response.json()) as {
+        id?: string;
+        certificateCode?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.id || !payload.certificateCode) {
+        throw new Error(payload.error ?? t("setupError"));
+      }
+
+      setCertificateCode(payload.certificateCode);
+      setDocId(payload.id);
       setQrLoading(true);
       setStep("qr");
     } catch (e) {
       console.error("Error creating pending sponsorship document:", e);
-      setSetupError(t("setupError"));
+      const message = e instanceof Error ? e.message : t("setupError");
+      setSetupError(message);
     } finally {
       setCreatingPending(false);
     }
