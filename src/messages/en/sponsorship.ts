@@ -34,10 +34,16 @@ export const sponsorship = {
   setupError:
     "Could not create sponsorship request. Check server Firebase config (FIREBASE_SERVICE_ACCOUNT_JSON).",
   listenerError: "Could not track payment status. Please reload the page.",
+  firebaseNotConfigured:
+    "Could not connect to Firebase to track payment. Check NEXT_PUBLIC_FIREBASE_* in .env.local.",
   creatingPending: "Creating payment request...",
   checkPayment: "Check payment again",
+  waitingHint:
+    "Casso usually takes 1–3 minutes to confirm after your transfer.",
   stillPending:
     "No confirmation from Casso yet. Ensure transfer content includes {code} and wait 1–3 minutes.",
+  devConfirm: "Dev: Simulate successful payment",
+  devConfirmError: "Could not simulate payment (dev environment only).",
   copyTransferCode: "Copy transfer code",
   transferCodeHint:
     "Transfer content must include this code for Casso auto-confirmation.",

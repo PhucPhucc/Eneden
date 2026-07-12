@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
-import { getDb } from "@/lib/firebase";
+import { getDb, isFirebaseConfigured } from "@/lib/firebase";
 import type { Animal } from "@/types/animal";
 
 interface SponsorshipModalProps {
@@ -325,6 +325,9 @@ export function SponsorshipModal({
   const [listenerError, setListenerError] = useState<string | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [pendingNotice, setPendingNotice] = useState<string | null>(null);
+  const [devConfirming, setDevConfirming] = useState(false);
+
+  const isDev = process.env.NODE_ENV === "development";
 
   const animalName = locale === "vi" ? animal.nameVi : animal.nameEn;
   const { account, name: accountName } = getVietQrConfig();
@@ -362,7 +365,7 @@ export function SponsorshipModal({
 
   // Realtime listener + polling dự phòng (webhook chạy server-side, không hiện trong DevTools)
   useEffect(() => {
-    if (!docId || step !== "qr") return;
+    if (!open || !docId || step !== "qr") return;
     const db = getDb();
     if (!db) return;
 
@@ -387,7 +390,7 @@ export function SponsorshipModal({
       unsub();
       clearInterval(poll);
     };
-  }, [docId, step, markPaidIfReady, checkPaymentStatus, t]);
+  }, [open, docId, step, markPaidIfReady, checkPaymentStatus, t]);
 
   useEffect(() => {
     if (step === "cert") {
@@ -507,6 +510,7 @@ export function SponsorshipModal({
     setSetupError(null);
     setListenerError(null);
     setPendingNotice(null);
+    setDevConfirming(false);
     sponsorshipRecorded.current = false;
     onClose();
   };
@@ -524,6 +528,27 @@ export function SponsorshipModal({
       setListenerError(t("listenerError"));
     } finally {
       setCheckingPayment(false);
+    }
+  };
+
+  const handleDevConfirm = async () => {
+    if (!docId) return;
+    setDevConfirming(true);
+    setPendingNotice(null);
+    try {
+      const response = await fetch("/api/sponsorship/dev-confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ docId }),
+      });
+      if (!response.ok) {
+        setListenerError(t("devConfirmError"));
+      }
+    } catch (error) {
+      console.error("Dev confirm failed:", error);
+      setListenerError(t("devConfirmError"));
+    } finally {
+      setDevConfirming(false);
     }
   };
 
@@ -745,6 +770,14 @@ export function SponsorshipModal({
                     <p className="text-center text-xs text-muted-foreground">
                       {t("certificateAutoHint")}
                     </p>
+                    <p className="text-center text-[11px] text-muted-foreground/80">
+                      {t("waitingHint")}
+                    </p>
+                    {!isFirebaseConfigured() ? (
+                      <p className="text-center text-xs text-red-600">
+                        {t("firebaseNotConfigured")}
+                      </p>
+                    ) : null}
                     {listenerError ? (
                       <p className="text-center text-xs text-red-600">
                         {listenerError}
@@ -767,6 +800,19 @@ export function SponsorshipModal({
                     ) : null}
                     {t("checkPayment")}
                   </button>
+                  {isDev && (
+                    <button
+                      type="button"
+                      onClick={handleDevConfirm}
+                      disabled={devConfirming}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500/60 bg-amber-500/5 py-2.5 text-sm font-medium text-amber-700 transition-colors hover:bg-amber-500/10 disabled:opacity-60"
+                    >
+                      {devConfirming ? (
+                        <Loader2Icon className="size-4 animate-spin" />
+                      ) : null}
+                      {t("devConfirm")}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setStep("form")}

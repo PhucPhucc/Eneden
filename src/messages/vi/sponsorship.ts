@@ -35,10 +35,16 @@ export const sponsorship = {
     "Không thể tạo yêu cầu ủng hộ. Kiểm tra cấu hình Firebase trên server (FIREBASE_SERVICE_ACCOUNT_JSON).",
   listenerError:
     "Không thể theo dõi trạng thái thanh toán. Vui lòng tải lại trang.",
+  firebaseNotConfigured:
+    "Chưa kết nối được Firebase để theo dõi thanh toán. Kiểm tra NEXT_PUBLIC_FIREBASE_* trong .env.local.",
   creatingPending: "Đang tạo mã thanh toán...",
   checkPayment: "Kiểm tra lại thanh toán",
+  waitingHint:
+    "Casso thường mất 1–3 phút để xác nhận sau khi bạn chuyển khoản.",
   stillPending:
     "Chưa nhận được xác nhận từ Casso. Kiểm tra nội dung CK có mã {code} và đợi 1–3 phút.",
+  devConfirm: "Dev: Giả lập thanh toán thành công",
+  devConfirmError: "Không giả lập được thanh toán (chỉ chạy ở môi trường dev).",
   copyTransferCode: "Sao chép mã chuyển khoản",
   transferCodeHint:
     "Nội dung CK phải chứa mã này để hệ thống tự xác nhận qua Casso.",
