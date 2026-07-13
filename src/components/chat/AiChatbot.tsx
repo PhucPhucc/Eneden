@@ -5,7 +5,7 @@ import { DefaultChatTransport } from "ai";
 import { MessageCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { type ChatMarkdownInline, parseChatMarkdown } from "./chat-markdown";
 import {
@@ -16,18 +16,35 @@ import {
   sliceTextByVisibleLength,
 } from "./chat-ui-state";
 
-const TYPEWRITER_INTERVAL_MS = 18;
+const TYPEWRITER_INTERVAL_MS = 8;
+const TYPEWRITER_VISIBLE_STEP = 6;
 
 export function AiChatbot() {
   const t = useTranslations("chatbot");
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
 
   const latestAssistantMessageId = getLatestAssistantMessageId(messages);
   const showAssistantLoading = shouldShowAssistantLoading(status, messages);
+
+  const scrollToLatestMessage = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      const container = messagesContainerRef.current;
+      if (!container) return;
+
+      container.scrollTop = container.scrollHeight;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      scrollToLatestMessage();
+    }
+  }, [messages, open, scrollToLatestMessage, showAssistantLoading]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +78,10 @@ export function AiChatbot() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div
+              ref={messagesContainerRef}
+              className="flex-1 space-y-3 overflow-y-auto p-4"
+            >
               {messages.length === 0 && (
                 <p className="text-sm text-muted-foreground">{t("welcome")}</p>
               )}
@@ -82,6 +102,7 @@ export function AiChatbot() {
                   >
                     <TypewriterText
                       animate={shouldAnimate}
+                      onTextReveal={scrollToLatestMessage}
                       renderMarkdown={isAssistant}
                       text={text}
                       textKey={message.id}
@@ -142,6 +163,7 @@ function getLatestAssistantMessageId(
 
 type TypewriterTextProps = {
   animate: boolean;
+  onTextReveal: () => void;
   renderMarkdown: boolean;
   text: string;
   textKey: string;
@@ -149,6 +171,7 @@ type TypewriterTextProps = {
 
 function TypewriterText({
   animate,
+  onTextReveal,
   renderMarkdown,
   text,
   textKey,
@@ -160,6 +183,7 @@ function TypewriterText({
   return (
     <AnimatedTypewriterText
       key={textKey}
+      onTextReveal={onTextReveal}
       renderMarkdown={renderMarkdown}
       text={text}
     />
@@ -167,11 +191,13 @@ function TypewriterText({
 }
 
 type AnimatedTypewriterTextProps = {
+  onTextReveal: () => void;
   renderMarkdown: boolean;
   text: string;
 };
 
 function AnimatedTypewriterText({
+  onTextReveal,
   renderMarkdown,
   text,
 }: AnimatedTypewriterTextProps) {
@@ -183,12 +209,16 @@ function AnimatedTypewriterText({
 
     const timer = window.setTimeout(() => {
       setVisibleLength((currentLength) =>
-        getNextVisibleTextLength(currentLength, text),
+        getNextVisibleTextLength(currentLength, text, TYPEWRITER_VISIBLE_STEP),
       );
     }, TYPEWRITER_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
   }, [targetLength, text, visibleLength]);
+
+  useEffect(() => {
+    onTextReveal();
+  }, [onTextReveal, visibleLength]);
 
   const renderedText = sliceTextByVisibleLength(text, visibleLength);
   const isTyping = visibleLength < targetLength;
