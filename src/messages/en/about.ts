@@ -78,30 +78,37 @@ export const about = {
       {
         name: "Trần Thảo Ngân",
         role: "CEO",
+        url: "/member/2.png",
         bio: "K19 student, majoring in Multimedia Communication at FPT Can Tho University.",
       },
       {
         name: "Đỗ Đức Hải",
         role: "CTO",
+        url: "/member/5.png",
         bio: "K19 student, majoring in Software Engineering at FPT Can Tho University.",
       },
       {
         name: "Trương Duy Phúc",
         role: "CPO",
+        url: "/member/4.png",
         bio: "K19 student, majoring in Software Engineering at FPT Can Tho University.",
       },
       {
         name: "Võ Thụy Quỳnh Anh",
         role: "CCO",
+        url: "/member/31.png",
+        bio: "K19 student, majoring in Multimedia Communication at FPT Can Tho University.",
       },
       {
         name: "Nhan Thế Văn",
         role: "CMO",
+        url: "/member/6.png",
         bio: "K19 student, majoring in Multimedia Communication at FPT Can Tho University.",
       },
       {
         name: "Nguyễn Hoàng Long",
         role: "CFO",
+        url: "/member/1.png",
         bio: "K19 student, majoring in Software Engineering at FPT Can Tho University.",
       },
     ],

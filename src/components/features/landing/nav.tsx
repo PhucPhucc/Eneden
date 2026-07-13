@@ -29,6 +29,7 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+import { cn } from "@/lib/utils";
 
 interface NavLinkChild {
   href: string;
@@ -89,8 +90,8 @@ function LanguageDropdown({
       className={`relative ${fullWidth ? "w-full" : ""}`}
       onBlur={handleBlur}
     >
-      <button
-        type="button"
+      <Button
+        variant="outline"
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -113,7 +114,7 @@ function LanguageDropdown({
             open ? "rotate-180" : ""
           }`}
         />
-      </button>
+      </Button>
 
       <AnimatePresence>
         {open && (
@@ -137,7 +138,12 @@ function LanguageDropdown({
                   key={option.locale}
                   variant={isActive ? "default" : "outline"}
                   onClick={() => handleSelect(option.locale)}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left font-body text-sm transition-colors duration-200"
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-lg px-3 py-2.5 mt-1 text-left font-body text-sm transition-colors duration-200",
+                    isActive
+                      ? "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground"
+                      : "bg-card text-muted-foreground",
+                  )}
                 >
                   <span>{option.label}</span>
                   <span className="font-semibold text-xs tracking-widest text-current/60">
@@ -234,15 +240,15 @@ export function Nav() {
 
         {/* Center links */}
         <NavigationMenu viewport={false}>
-          <NavigationMenuList className="gap-0.5">
+          <NavigationMenuList className="gap-2">
             {navLinks.map((link) => (
               <NavigationMenuItem key={link.href || "home"}>
                 {link.children?.length ? (
                   <>
-                    <NavigationMenuTrigger className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent">
+                    <NavigationMenuTrigger className="inline-flex items-center gap-0 px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent">
                       <Link
                         href={getNavHref(link.href, currentLocale)}
-                        className="inline-flex items-center px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent"
+                        className="inline-flex items-center p-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent"
                       >
                         {link.label}
                       </Link>
