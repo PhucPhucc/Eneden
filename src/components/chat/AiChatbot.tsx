@@ -5,8 +5,9 @@ import { DefaultChatTransport } from "ai";
 import { MessageCircleIcon, SendIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import { type ChatMarkdownInline, parseChatMarkdown } from "./chat-markdown";
 import {
   extractMessageText,
   getNextVisibleTextLength,
@@ -15,18 +16,35 @@ import {
   sliceTextByVisibleLength,
 } from "./chat-ui-state";
 
-const TYPEWRITER_INTERVAL_MS = 18;
+const TYPEWRITER_INTERVAL_MS = 8;
+const TYPEWRITER_VISIBLE_STEP = 6;
 
 export function AiChatbot() {
   const t = useTranslations("chatbot");
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
 
   const latestAssistantMessageId = getLatestAssistantMessageId(messages);
   const showAssistantLoading = shouldShowAssistantLoading(status, messages);
+
+  const scrollToLatestMessage = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      const container = messagesContainerRef.current;
+      if (!container) return;
+
+      container.scrollTop = container.scrollHeight;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      scrollToLatestMessage();
+    }
+  }, [messages, open, scrollToLatestMessage, showAssistantLoading]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +78,10 @@ export function AiChatbot() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div
+              ref={messagesContainerRef}
+              className="flex-1 space-y-3 overflow-y-auto p-4"
+            >
               {messages.length === 0 && (
                 <p className="text-sm text-muted-foreground">{t("welcome")}</p>
               )}
@@ -73,14 +94,16 @@ export function AiChatbot() {
                 return (
                   <div
                     key={message.id}
-                    className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
+                    className={`rounded-xl px-3 py-2 text-sm ${
                       message.role === "user"
-                        ? "ml-8 bg-primary text-primary-foreground"
+                        ? "ml-8 whitespace-pre-wrap bg-primary text-primary-foreground"
                         : "mr-8 bg-muted text-foreground"
                     }`}
                   >
                     <TypewriterText
                       animate={shouldAnimate}
+                      onTextReveal={scrollToLatestMessage}
+                      renderMarkdown={isAssistant}
                       text={text}
                       textKey={message.id}
                     />
@@ -140,21 +163,44 @@ function getLatestAssistantMessageId(
 
 type TypewriterTextProps = {
   animate: boolean;
+  onTextReveal: () => void;
+  renderMarkdown: boolean;
   text: string;
   textKey: string;
 };
 
-function TypewriterText({ animate, text, textKey }: TypewriterTextProps) {
-  if (!animate) return <>{text}</>;
+function TypewriterText({
+  animate,
+  onTextReveal,
+  renderMarkdown,
+  text,
+  textKey,
+}: TypewriterTextProps) {
+  if (!animate) {
+    return renderMarkdown ? <ChatMarkdownText text={text} /> : <>{text}</>;
+  }
 
-  return <AnimatedTypewriterText key={textKey} text={text} />;
+  return (
+    <AnimatedTypewriterText
+      key={textKey}
+      onTextReveal={onTextReveal}
+      renderMarkdown={renderMarkdown}
+      text={text}
+    />
+  );
 }
 
 type AnimatedTypewriterTextProps = {
+  onTextReveal: () => void;
+  renderMarkdown: boolean;
   text: string;
 };
 
-function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
+function AnimatedTypewriterText({
+  onTextReveal,
+  renderMarkdown,
+  text,
+}: AnimatedTypewriterTextProps) {
   const [visibleLength, setVisibleLength] = useState(0);
   const targetLength = getVisibleTextLength(text);
 
@@ -163,19 +209,23 @@ function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
 
     const timer = window.setTimeout(() => {
       setVisibleLength((currentLength) =>
-        getNextVisibleTextLength(currentLength, text),
+        getNextVisibleTextLength(currentLength, text, TYPEWRITER_VISIBLE_STEP),
       );
     }, TYPEWRITER_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
   }, [targetLength, text, visibleLength]);
 
+  useEffect(() => {
+    onTextReveal();
+  }, [onTextReveal, visibleLength]);
+
   const renderedText = sliceTextByVisibleLength(text, visibleLength);
   const isTyping = visibleLength < targetLength;
 
   return (
     <>
-      {renderedText}
+      {renderMarkdown ? <ChatMarkdownText text={renderedText} /> : renderedText}
       {isTyping && (
         <span
           aria-hidden="true"
@@ -184,6 +234,67 @@ function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
       )}
     </>
   );
+}
+
+type ChatMarkdownTextProps = {
+  text: string;
+};
+
+function ChatMarkdownText({ text }: ChatMarkdownTextProps) {
+  const blocks = parseChatMarkdown(text);
+
+  return (
+    <div className="space-y-2 leading-relaxed">
+      {blocks.map((block, index) => {
+        if (block.type === "paragraph") {
+          return (
+            <p key={index} className="whitespace-pre-wrap">
+              {renderInlineMarkdown(block.children)}
+            </p>
+          );
+        }
+
+        if (block.type === "ordered-list") {
+          return (
+            <ol
+              key={index}
+              start={block.start}
+              className="list-decimal space-y-1 pl-5 marker:text-muted-foreground"
+            >
+              {block.items.map((item, itemIndex) => (
+                <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
+              ))}
+            </ol>
+          );
+        }
+
+        return (
+          <ul
+            key={index}
+            className="list-disc space-y-1 pl-5 marker:text-muted-foreground"
+          >
+            {block.items.map((item, itemIndex) => (
+              <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
+            ))}
+          </ul>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderInlineMarkdown(parts: readonly ChatMarkdownInline[]) {
+  return parts.map((part, index) => {
+    if (part.type === "strong") {
+      return (
+        <strong key={index} className="font-semibold text-foreground">
+          {part.text}
+        </strong>
+      );
+    }
+
+    return part.text;
+  });
 }
 
 type AssistantLoadingBubbleProps = {
