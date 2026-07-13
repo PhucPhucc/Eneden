@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { type ChatMarkdownInline, parseChatMarkdown } from "./chat-markdown";
 import {
   extractMessageText,
   getNextVisibleTextLength,
@@ -73,14 +74,15 @@ export function AiChatbot() {
                 return (
                   <div
                     key={message.id}
-                    className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
+                    className={`rounded-xl px-3 py-2 text-sm ${
                       message.role === "user"
-                        ? "ml-8 bg-primary text-primary-foreground"
+                        ? "ml-8 whitespace-pre-wrap bg-primary text-primary-foreground"
                         : "mr-8 bg-muted text-foreground"
                     }`}
                   >
                     <TypewriterText
                       animate={shouldAnimate}
+                      renderMarkdown={isAssistant}
                       text={text}
                       textKey={message.id}
                     />
@@ -140,21 +142,39 @@ function getLatestAssistantMessageId(
 
 type TypewriterTextProps = {
   animate: boolean;
+  renderMarkdown: boolean;
   text: string;
   textKey: string;
 };
 
-function TypewriterText({ animate, text, textKey }: TypewriterTextProps) {
-  if (!animate) return <>{text}</>;
+function TypewriterText({
+  animate,
+  renderMarkdown,
+  text,
+  textKey,
+}: TypewriterTextProps) {
+  if (!animate) {
+    return renderMarkdown ? <ChatMarkdownText text={text} /> : <>{text}</>;
+  }
 
-  return <AnimatedTypewriterText key={textKey} text={text} />;
+  return (
+    <AnimatedTypewriterText
+      key={textKey}
+      renderMarkdown={renderMarkdown}
+      text={text}
+    />
+  );
 }
 
 type AnimatedTypewriterTextProps = {
+  renderMarkdown: boolean;
   text: string;
 };
 
-function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
+function AnimatedTypewriterText({
+  renderMarkdown,
+  text,
+}: AnimatedTypewriterTextProps) {
   const [visibleLength, setVisibleLength] = useState(0);
   const targetLength = getVisibleTextLength(text);
 
@@ -175,7 +195,7 @@ function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
 
   return (
     <>
-      {renderedText}
+      {renderMarkdown ? <ChatMarkdownText text={renderedText} /> : renderedText}
       {isTyping && (
         <span
           aria-hidden="true"
@@ -184,6 +204,67 @@ function AnimatedTypewriterText({ text }: AnimatedTypewriterTextProps) {
       )}
     </>
   );
+}
+
+type ChatMarkdownTextProps = {
+  text: string;
+};
+
+function ChatMarkdownText({ text }: ChatMarkdownTextProps) {
+  const blocks = parseChatMarkdown(text);
+
+  return (
+    <div className="space-y-2 leading-relaxed">
+      {blocks.map((block, index) => {
+        if (block.type === "paragraph") {
+          return (
+            <p key={index} className="whitespace-pre-wrap">
+              {renderInlineMarkdown(block.children)}
+            </p>
+          );
+        }
+
+        if (block.type === "ordered-list") {
+          return (
+            <ol
+              key={index}
+              start={block.start}
+              className="list-decimal space-y-1 pl-5 marker:text-muted-foreground"
+            >
+              {block.items.map((item, itemIndex) => (
+                <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
+              ))}
+            </ol>
+          );
+        }
+
+        return (
+          <ul
+            key={index}
+            className="list-disc space-y-1 pl-5 marker:text-muted-foreground"
+          >
+            {block.items.map((item, itemIndex) => (
+              <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
+            ))}
+          </ul>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderInlineMarkdown(parts: readonly ChatMarkdownInline[]) {
+  return parts.map((part, index) => {
+    if (part.type === "strong") {
+      return (
+        <strong key={index} className="font-semibold text-foreground">
+          {part.text}
+        </strong>
+      );
+    }
+
+    return part.text;
+  });
 }
 
 type AssistantLoadingBubbleProps = {
