@@ -44,11 +44,13 @@ export function getVisibleTextLength(text: string): number {
 export function getNextVisibleTextLength(
   currentLength: number,
   targetText: string,
+  step = 1,
 ): number {
   const targetLength = getVisibleTextLength(targetText);
   const normalizedCurrentLength = Math.max(0, currentLength);
+  const normalizedStep = Math.max(1, step);
 
-  return Math.min(normalizedCurrentLength + 1, targetLength);
+  return Math.min(normalizedCurrentLength + normalizedStep, targetLength);
 }
 
 export function sliceTextByVisibleLength(

@@ -58,10 +58,12 @@ test("extracts only text parts in message order", () => {
   );
 });
 
-test("typewriter helpers reveal response text one visible character at a time", () => {
+test("typewriter helpers reveal response text in configurable visible chunks", () => {
   const response = "Sarus";
 
   assert.equal(getNextVisibleTextLength(0, response), 1);
+  assert.equal(getNextVisibleTextLength(0, response, 3), 3);
+  assert.equal(getNextVisibleTextLength(3, response, 3), 5);
   assert.equal(sliceTextByVisibleLength(response, 1), "S");
   assert.equal(sliceTextByVisibleLength(response, 3), "Sar");
   assert.equal(getNextVisibleTextLength(5, response), 5);
