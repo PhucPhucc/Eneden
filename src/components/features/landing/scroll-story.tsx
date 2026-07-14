@@ -26,6 +26,11 @@ interface Panel {
   halo: string;
 }
 
+type PanelContent = Pick<
+  Panel,
+  "id" | "label" | "title" | "body" | "animalName" | "scientificName"
+>;
+
 const panelVisuals: Record<
   string,
   Pick<Panel, "position" | "panelClasses" | "accent" | "halo">
@@ -64,16 +69,74 @@ const storyMarks = [
   "left-[75%] top-[42%]",
 ] as const;
 
-function getPanels(panelsArray: Array<Partial<Panel>>): Panel[] {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readPanelString(
+  entry: Record<string, unknown>,
+  index: number,
+  field: string,
+): string {
+  const value = entry[field];
+
+  if (typeof value !== "string") {
+    throw new Error(`story.panels[${index}].${field} must be a string`);
+  }
+
+  return value;
+}
+
+function parsePanels(value: unknown): PanelContent[] {
+  if (!Array.isArray(value)) {
+    throw new Error("story.panels must be an array");
+  }
+
+  return value.map((entry, index) => {
+    if (!isRecord(entry)) {
+      throw new Error(`story.panels[${index}] must be an object`);
+    }
+
+    const requiredFields = [
+      "id",
+      "label",
+      "title",
+      "body",
+      "animalName",
+      "scientificName",
+    ] as const;
+
+    for (const field of requiredFields) {
+      readPanelString(entry, index, field);
+    }
+
+    const id = readPanelString(entry, index, "id");
+
+    if (!Object.hasOwn(panelVisuals, id)) {
+      throw new Error(`story.panels[${index}].id "${id}" is not recognized`);
+    }
+
+    return {
+      id,
+      label: readPanelString(entry, index, "label"),
+      title: readPanelString(entry, index, "title"),
+      body: readPanelString(entry, index, "body"),
+      animalName: readPanelString(entry, index, "animalName"),
+      scientificName: readPanelString(entry, index, "scientificName"),
+    };
+  });
+}
+
+function getPanels(panelsArray: PanelContent[]): Panel[] {
   return panelsArray.map((panel) => ({
-    ...(panel as Panel),
-    ...panelVisuals[panel.id as string],
+    ...panel,
+    ...panelVisuals[panel.id],
   }));
 }
 
 export function ScrollStory() {
   const t = useTranslations("story");
-  const panels = getPanels(t.raw("panels") as Array<Partial<Panel>>);
+  const panels = getPanels(parsePanels(t.raw("panels")));
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,

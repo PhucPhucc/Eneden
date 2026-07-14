@@ -86,3 +86,17 @@ test("keeps four localized morph animal names and scientific names", () => {
     assert.equal((story.match(/scientificName:/g) ?? []).length, 4);
   }
 });
+
+test("guards raw story panels before rendering", () => {
+  assert.match(component, /function parsePanels\(value: unknown\)/);
+  assert.doesNotMatch(component, /t\.raw\("panels"\) as Array<Partial<Panel>>/);
+  assert.match(
+    component,
+    /const requiredFields = \[[\s\S]*"animalName"[\s\S]*"scientificName"[\s\S]*\] as const/,
+  );
+  assert.match(
+    component,
+    /const value = entry\[field\][\s\S]*typeof value !== "string"/,
+  );
+  assert.match(component, /Object\.hasOwn\(panelVisuals, id\)/);
+});
