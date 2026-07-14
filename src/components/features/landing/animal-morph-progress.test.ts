@@ -35,7 +35,7 @@ test("clamps progress outside the scroll range to endpoint holds", () => {
 });
 
 test("holds the active animal through the first 60 percent of a chapter", () => {
-  const transitionStart = MORPH_HOLD_RATIO / MORPH_CHAPTER_COUNT;
+  const progressEpsilon = 1e-7;
 
   assert.deepEqual(resolveMorphProgress(0.1), {
     chapterIndex: 0,
@@ -51,20 +51,27 @@ test("holds the active animal through the first 60 percent of a chapter", () => 
     morphProgress: 0,
     phase: "hold",
   });
-  assert.deepEqual(resolveMorphProgress(transitionStart), {
-    chapterIndex: 0,
-    sourceIndex: 0,
-    targetIndex: 0,
-    morphProgress: 0,
-    phase: "hold",
-  });
-  assert.deepEqual(resolveMorphProgress(transitionStart + 0.0000001), {
-    chapterIndex: 0,
-    sourceIndex: 0,
-    targetIndex: 1,
-    morphProgress: 0.000001,
-    phase: "transition",
-  });
+
+  for (const [threshold, chapterIndex] of [
+    [0.15, 0],
+    [0.4, 1],
+    [0.65, 2],
+  ] as const) {
+    assert.deepEqual(resolveMorphProgress(threshold), {
+      chapterIndex,
+      sourceIndex: chapterIndex,
+      targetIndex: chapterIndex,
+      morphProgress: 0,
+      phase: "hold",
+    });
+
+    const afterThreshold = resolveMorphProgress(threshold + progressEpsilon);
+    assert.equal(afterThreshold.chapterIndex, chapterIndex);
+    assert.equal(afterThreshold.sourceIndex, chapterIndex);
+    assert.equal(afterThreshold.targetIndex, chapterIndex + 1);
+    assert.equal(afterThreshold.phase, "transition");
+    assert.ok(afterThreshold.morphProgress > 0);
+  }
 });
 
 test("morphs between adjacent animals during the final 40 percent", () => {

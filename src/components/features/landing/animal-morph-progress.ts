@@ -16,10 +16,10 @@ export function resolveMorphProgress(progress: number): MorphProgressState {
     Math.floor(clampedProgress * MORPH_CHAPTER_COUNT),
     MORPH_CHAPTER_COUNT - 1,
   );
-  const localProgress = clampedProgress * MORPH_CHAPTER_COUNT - chapterIndex;
   const isFinalChapter = chapterIndex === MORPH_CHAPTER_COUNT - 1;
+  const holdBoundary = (chapterIndex + MORPH_HOLD_RATIO) / MORPH_CHAPTER_COUNT;
 
-  if (isFinalChapter || localProgress <= MORPH_HOLD_RATIO) {
+  if (isFinalChapter || clampedProgress <= holdBoundary) {
     return {
       chapterIndex,
       sourceIndex: chapterIndex,
@@ -29,6 +29,7 @@ export function resolveMorphProgress(progress: number): MorphProgressState {
     };
   }
 
+  const localProgress = clampedProgress * MORPH_CHAPTER_COUNT - chapterIndex;
   const transitionProgress =
     (localProgress - MORPH_HOLD_RATIO) / (1 - MORPH_HOLD_RATIO);
 
