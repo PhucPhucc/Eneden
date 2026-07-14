@@ -86,6 +86,24 @@ test("malformed frames report duplicate IDs, non-finite coordinates, count, and 
   assert.ok(errors.some((error) => /frame count/i.test(error)));
   assert.ok(errors.some((error) => /unexpected frame id/i.test(error)));
   assert.ok(errors.some((error) => /duplicate piece id/i.test(error)));
+  assert.ok(
+    errors.some((error) => /mismatch against first frame/i.test(error)),
+  );
   assert.ok(errors.some((error) => /non-finite coordinate/i.test(error)));
   assert.ok(errors.some((error) => /opacity.*outside 0\.\.1/i.test(error)));
+});
+
+test("rejects a consistent non-canonical piece ID across every frame", () => {
+  const malformedFrames = ANIMAL_MORPH_FRAMES.map((frame) => ({
+    ...frame,
+    pieces: frame.pieces.map((piece, index) =>
+      index === 7 ? { ...piece, id: "piece-99" } : piece,
+    ),
+  }));
+
+  const errors = validateMorphFrames(malformedFrames);
+
+  assert.ok(
+    errors.some((error) => /piece id mismatch at index 7/i.test(error)),
+  );
 });

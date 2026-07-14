@@ -364,7 +364,7 @@ function createFrame(id: MorphAnimalId): AnimalMorphFrame {
       pieceIndex += 1;
 
       return {
-        id: `piece-${currentIndex.toString().padStart(2, "0")}`,
+        id: getCanonicalPieceId(currentIndex),
         points,
         fill: palette[cluster.name][
           clusterIndex % palette[cluster.name].length
@@ -380,6 +380,10 @@ function createFrame(id: MorphAnimalId): AnimalMorphFrame {
 
 function roundCoordinate(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function getCanonicalPieceId(index: number): string {
+  return `piece-${index.toString().padStart(2, "0")}`;
 }
 
 export const ANIMAL_MORPH_FRAMES: readonly AnimalMorphFrame[] =
@@ -420,10 +424,21 @@ export function validateMorphFrames(
       }
       seenPieceIds.add(piece.id);
 
-      const expectedPieceId = referenceIds[pieceIndex];
-      if (expectedPieceId !== undefined && piece.id !== expectedPieceId) {
+      const canonicalPieceId = getCanonicalPieceId(pieceIndex);
+      if (piece.id !== canonicalPieceId) {
         errors.push(
-          `Frame ${frame.id} piece ID mismatch at index ${pieceIndex}: expected ${expectedPieceId}, received ${piece.id}.`,
+          `Frame ${frame.id} piece ID mismatch at index ${pieceIndex}: expected ${canonicalPieceId}, received ${piece.id}.`,
+        );
+      }
+
+      const firstFramePieceId = referenceIds[pieceIndex];
+      if (
+        frameIndex > 0 &&
+        firstFramePieceId !== undefined &&
+        piece.id !== firstFramePieceId
+      ) {
+        errors.push(
+          `Frame ${frame.id} piece ID mismatch against first frame at index ${pieceIndex}: expected ${firstFramePieceId}, received ${piece.id}.`,
         );
       }
 
