@@ -25,6 +25,11 @@ test("wires ScrollStory to the animal morph visual and active panel metadata", (
     component,
     /<AnimalMorphVisual[\s\S]*progress=\{scrollYProgress\}[\s\S]*activeIndex=\{activeIndex\}[\s\S]*animalName=\{panels\[activeIndex\]\.animalName\}[\s\S]*scientificName=\{panels\[activeIndex\]\.scientificName\}/,
   );
+  assert.match(component, /className="absolute inset-3 z-10 md:inset-10"/);
+  assert.match(
+    component,
+    /className=\{`absolute z-20 h-2\.5 w-2\.5 rounded-full \$\{mark\}`\}/,
+  );
 });
 
 test("keeps the mobile composition top-aligned and desktop composition centered", () => {
