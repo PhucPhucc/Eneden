@@ -51,9 +51,28 @@ export function buildPieceTimeline(pieceId: string): PieceTimeline {
     throw new Error("Unknown morph piece");
   }
 
-  const sourcePieces = ANIMAL_MORPH_FRAMES.map(
-    (frame) => frame.pieces[pieceIndex],
+  const locatedPieces = ANIMAL_MORPH_FRAMES.map((frame) =>
+    frame.pieces.find((piece) => piece.id === pieceId),
   );
+  if (locatedPieces.every((piece) => piece === undefined)) {
+    throw new Error("Unknown morph piece");
+  }
+
+  const missingFrameIndex = locatedPieces.findIndex(
+    (piece) => piece === undefined,
+  );
+  if (missingFrameIndex >= 0) {
+    throw new Error(
+      `Unknown morph piece "${pieceId}" in frame ${missingFrameIndex}`,
+    );
+  }
+
+  const sourcePieces = locatedPieces.map((piece) => {
+    if (piece === undefined) {
+      throw new Error(`Unknown morph piece "${pieceId}"`);
+    }
+    return piece;
+  });
   const points: string[] = [];
   const fills: string[] = [];
   const opacities: number[] = [];

@@ -100,6 +100,72 @@ test("uses the approved midpoint opacity formula for core and detail pieces", ()
   }
 });
 
+test("locates a piece by ID in every frame and reports a missing frame", () => {
+  const pieceId = "piece-00";
+  const frame = ANIMAL_MORPH_FRAMES[1];
+  const originalPieces = frame.pieces;
+
+  Object.defineProperty(frame, "pieces", {
+    configurable: true,
+    value: [...originalPieces].reverse(),
+  });
+  try {
+    const timeline = buildPieceTimeline(pieceId);
+    assert.equal(
+      timeline.points[3],
+      triangleToPoints(
+        ANIMAL_MORPH_FRAMES[1].pieces.find((piece) => piece.id === pieceId)!
+          .points,
+      ),
+    );
+  } finally {
+    Object.defineProperty(frame, "pieces", {
+      configurable: true,
+      value: originalPieces,
+    });
+  }
+
+  Object.defineProperty(frame, "pieces", {
+    configurable: true,
+    value: originalPieces.filter((piece) => piece.id !== pieceId),
+  });
+  try {
+    assert.throws(
+      () => buildPieceTimeline(pieceId),
+      /Unknown morph piece.*frame 1/,
+    );
+  } finally {
+    Object.defineProperty(frame, "pieces", {
+      configurable: true,
+      value: originalPieces,
+    });
+  }
+});
+
+test("builds complete finite timelines for every canonical piece", () => {
+  const canonicalPieceIds = ANIMAL_MORPH_FRAMES[0].pieces.map(
+    (piece) => piece.id,
+  );
+
+  assert.equal(canonicalPieceIds.length, 40);
+  for (const pieceId of canonicalPieceIds) {
+    const timeline = buildPieceTimeline(pieceId);
+    assert.equal(timeline.points.length, 11);
+    assert.equal(timeline.fills.length, 11);
+    assert.equal(timeline.opacities.length, 11);
+    assert.ok(timeline.opacities.every((opacity) => Number.isFinite(opacity)));
+  }
+});
+
+test("returns deterministic timelines across repeated calls for every piece", () => {
+  for (const piece of ANIMAL_MORPH_FRAMES[0].pieces) {
+    assert.deepEqual(
+      buildPieceTimeline(piece.id),
+      buildPieceTimeline(piece.id),
+    );
+  }
+});
+
 test("rejects an unknown morph piece", () => {
   assert.throws(() => buildPieceTimeline("piece-99"), {
     message: "Unknown morph piece",
