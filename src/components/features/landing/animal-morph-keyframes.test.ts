@@ -47,18 +47,57 @@ test("matches the first and last frame at timeline endpoints", () => {
   assert.equal(timeline.opacities.at(-1), lastPiece.opacity);
 });
 
-test("scatters midpoint geometry and lowers midpoint opacity", () => {
-  const timeline = buildPieceTimeline("piece-02");
+test("places exact holds and scattered midpoints at the input indexes", () => {
+  const timeline = buildPieceTimeline("piece-00");
+  const frames = ANIMAL_MORPH_FRAMES;
+  const holdIndexes = [
+    [0, 1, 0],
+    [3, 4, 1],
+    [6, 7, 2],
+    [9, 10, 3],
+  ] as const;
 
-  assert.notEqual(timeline.points[1], timeline.points[0]);
-  assert.notEqual(timeline.points[1], timeline.points[2]);
-  assert.notEqual(timeline.points[3], timeline.points[2]);
-  assert.notEqual(timeline.points[3], timeline.points[4]);
-  assert.notEqual(timeline.points[5], timeline.points[4]);
-  assert.notEqual(timeline.points[5], timeline.points[6]);
-  assert.ok(timeline.opacities[1] < timeline.opacities[0]);
-  assert.ok(timeline.opacities[3] < timeline.opacities[2]);
-  assert.ok(timeline.opacities[5] < timeline.opacities[4]);
+  for (const [firstIndex, secondIndex, frameIndex] of holdIndexes) {
+    const piece = frames[frameIndex].pieces[0];
+    const expectedPoints = triangleToPoints(piece.points);
+
+    assert.equal(timeline.points[firstIndex], expectedPoints);
+    assert.equal(timeline.points[secondIndex], expectedPoints);
+    assert.equal(timeline.fills[firstIndex], piece.fill);
+    assert.equal(timeline.fills[secondIndex], piece.fill);
+  }
+
+  assert.equal(timeline.points[2], "252.50,287.00 349.81,285.26 337.25,313.94");
+  assert.equal(timeline.fills[2], frames[1].pieces[0].fill);
+  assert.equal(timeline.points[5], "243.50,312.89 342.72,319.80 327.15,350.53");
+  assert.equal(timeline.fills[5], frames[2].pieces[0].fill);
+  assert.equal(timeline.points[8], "220.50,321.89 335.23,328.76 317.61,363.50");
+  assert.equal(timeline.fills[8], frames[3].pieces[0].fill);
+});
+
+test("uses the approved midpoint opacity formula for core and detail pieces", () => {
+  for (const pieceId of ["piece-00", "piece-02"]) {
+    const timeline = buildPieceTimeline(pieceId);
+    const pieces = ANIMAL_MORPH_FRAMES.map((frame) =>
+      frame.pieces.find((piece) => piece.id === pieceId),
+    );
+    const sourcePieces = pieces.map((piece) => {
+      assert.ok(piece);
+      return piece;
+    });
+    assert.equal(
+      timeline.opacities[2],
+      sourcePieces[0].opacity * (sourcePieces[0].detail ? 0.48 : 0.78),
+    );
+    assert.equal(
+      timeline.opacities[5],
+      sourcePieces[1].opacity * (sourcePieces[1].detail ? 0.48 : 0.78),
+    );
+    assert.equal(
+      timeline.opacities[8],
+      sourcePieces[2].opacity * (sourcePieces[2].detail ? 0.48 : 0.78),
+    );
+  }
 });
 
 test("rejects an unknown morph piece", () => {

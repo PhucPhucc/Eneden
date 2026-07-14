@@ -10,8 +10,32 @@ export interface PieceTimeline {
   opacities: number[];
 }
 
-const FRAME_HOLD_INDEXES = [0, 2, 4, 6] as const;
-const MIDPOINT_INDEXES = [1, 3, 5] as const;
+const HOLD_FRAME_INDEXES: readonly (number | undefined)[] = [
+  0,
+  0,
+  undefined,
+  1,
+  1,
+  undefined,
+  2,
+  2,
+  undefined,
+  3,
+  3,
+];
+const MIDPOINT_TRANSITION_INDEXES: readonly (number | undefined)[] = [
+  undefined,
+  undefined,
+  0,
+  undefined,
+  undefined,
+  1,
+  undefined,
+  undefined,
+  2,
+  undefined,
+  undefined,
+];
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export function triangleToPoints(triangle: MorphTriangle): string {
@@ -35,11 +59,9 @@ export function buildPieceTimeline(pieceId: string): PieceTimeline {
   const opacities: number[] = [];
 
   for (let index = 0; index < MORPH_INPUT_RANGE.length; index += 1) {
-    const holdFrameIndex = FRAME_HOLD_INDEXES.indexOf(
-      index as (typeof FRAME_HOLD_INDEXES)[number],
-    );
+    const holdFrameIndex = HOLD_FRAME_INDEXES[index];
 
-    if (holdFrameIndex >= 0) {
+    if (holdFrameIndex !== undefined) {
       const piece = sourcePieces[holdFrameIndex];
       points.push(triangleToPoints(piece.points));
       fills.push(piece.fill);
@@ -47,10 +69,8 @@ export function buildPieceTimeline(pieceId: string): PieceTimeline {
       continue;
     }
 
-    const transitionIndex = MIDPOINT_INDEXES.indexOf(
-      index as (typeof MIDPOINT_INDEXES)[number],
-    );
-    if (transitionIndex >= 0) {
+    const transitionIndex = MIDPOINT_TRANSITION_INDEXES[index];
+    if (transitionIndex !== undefined) {
       const source = sourcePieces[transitionIndex];
       const target = sourcePieces[transitionIndex + 1];
       points.push(
