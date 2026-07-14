@@ -27,6 +27,14 @@ test("defines four ordered frames with forty stable piece IDs", () => {
   }
 });
 
+test("keeps all four generated pose geometries distinct", () => {
+  const geometrySignatures = ANIMAL_MORPH_FRAMES.map((frame) =>
+    JSON.stringify(frame.pieces.map((piece) => piece.points)),
+  );
+
+  assert.equal(new Set(geometrySignatures).size, MORPH_ANIMAL_IDS.length);
+});
+
 test("marks exactly twelve detail pieces and twenty-eight core pieces", () => {
   const expectedDetailIndexes = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35];
 
@@ -91,6 +99,84 @@ test("malformed frames report duplicate IDs, non-finite coordinates, count, and 
   );
   assert.ok(errors.some((error) => /non-finite coordinate/i.test(error)));
   assert.ok(errors.some((error) => /opacity.*outside 0\.\.1/i.test(error)));
+});
+
+test("reports malformed runtime geometry, detail flags, and fills without throwing", () => {
+  const nullTriangle = null as unknown as MorphTriangle;
+  const triangleWithNullPoint = [
+    null,
+    [1, 2],
+    [3, 4],
+  ] as unknown as MorphTriangle;
+  const triangleWithShortPoints = [[1], [2], [3]] as unknown as MorphTriangle;
+  const shortTriangle = [
+    [1, 2],
+    [3, 4],
+  ] as unknown as MorphTriangle;
+  const malformedFrames = ANIMAL_MORPH_FRAMES.map((frame, frameIndex) => ({
+    ...frame,
+    pieces: frame.pieces.map((piece, pieceIndex) => {
+      if (frameIndex !== 0) {
+        return piece;
+      }
+
+      switch (pieceIndex) {
+        case 0:
+          return { ...piece, points: nullTriangle };
+        case 1:
+          return { ...piece, points: triangleWithNullPoint };
+        case 2:
+          return { ...piece, points: triangleWithShortPoints };
+        case 3:
+          return { ...piece, points: shortTriangle };
+        case 4:
+          return { ...piece, detail: !piece.detail };
+        case 6:
+          return { ...piece, fill: "   " };
+        default:
+          return piece;
+      }
+    }),
+  }));
+
+  const errors = validateMorphFrames(malformedFrames);
+
+  assert.ok(
+    errors.some((error) =>
+      /piece piece-00 triangle must be an array of exactly three points/i.test(
+        error,
+      ),
+    ),
+  );
+  assert.ok(
+    errors.some((error) =>
+      /piece piece-01 point 0 must be an array of exactly two finite numbers/i.test(
+        error,
+      ),
+    ),
+  );
+  assert.ok(
+    errors.some((error) =>
+      /piece piece-02 point 0 must be an array of exactly two finite numbers/i.test(
+        error,
+      ),
+    ),
+  );
+  assert.ok(
+    errors.some((error) =>
+      /piece piece-03 triangle must be an array of exactly three points/i.test(
+        error,
+      ),
+    ),
+  );
+  assert.ok(
+    errors.some((error) => /piece piece-04 detail flag mismatch/i.test(error)),
+  );
+  assert.ok(
+    errors.some((error) =>
+      /piece piece-06 fill must be a non-empty string/i.test(error),
+    ),
+  );
 });
 
 test("rejects a consistent non-canonical piece ID across every frame", () => {

@@ -442,21 +442,47 @@ export function validateMorphFrames(
         );
       }
 
-      if (piece.points.length !== 3) {
+      const runtimePoints: unknown = piece.points;
+      if (!Array.isArray(runtimePoints) || runtimePoints.length !== 3) {
         errors.push(
-          `Frame ${frame.id} piece ${piece.id} triangle must contain exactly three points.`,
+          `Frame ${frame.id} piece ${piece.id} triangle must be an array of exactly three points.`,
         );
       }
 
-      piece.points.forEach((point, pointIndex) => {
-        point.forEach((coordinate, coordinateIndex) => {
-          if (!Number.isFinite(coordinate)) {
+      if (Array.isArray(runtimePoints)) {
+        runtimePoints.forEach((point: unknown, pointIndex) => {
+          if (!Array.isArray(point) || point.length !== 2) {
             errors.push(
-              `Frame ${frame.id} piece ${piece.id} has non-finite coordinate at point ${pointIndex}, axis ${coordinateIndex}.`,
+              `Frame ${frame.id} piece ${piece.id} point ${pointIndex} must be an array of exactly two finite numbers.`,
             );
+            return;
           }
+
+          point.forEach((coordinate: unknown, coordinateIndex) => {
+            if (
+              typeof coordinate !== "number" ||
+              !Number.isFinite(coordinate)
+            ) {
+              errors.push(
+                `Frame ${frame.id} piece ${piece.id} has non-finite coordinate at point ${pointIndex}, axis ${coordinateIndex}.`,
+              );
+            }
+          });
         });
-      });
+      }
+
+      const expectedDetail = DETAIL_INDEXES.includes(pieceIndex);
+      if (piece.detail !== expectedDetail) {
+        errors.push(
+          `Frame ${frame.id} piece ${piece.id} detail flag mismatch at index ${pieceIndex}: expected ${expectedDetail}, received ${piece.detail}.`,
+        );
+      }
+
+      if (typeof piece.fill !== "string" || piece.fill.trim().length === 0) {
+        errors.push(
+          `Frame ${frame.id} piece ${piece.id} fill must be a non-empty string.`,
+        );
+      }
 
       if (
         !Number.isFinite(piece.opacity) ||
