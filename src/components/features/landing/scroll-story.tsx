@@ -92,6 +92,10 @@ function parsePanels(value: unknown): PanelContent[] {
     throw new Error("story.panels must be an array");
   }
 
+  if (value.length === 0) {
+    throw new Error("story.panels must contain at least one panel");
+  }
+
   return value.map((entry, index) => {
     if (!isRecord(entry)) {
       throw new Error(`story.panels[${index}] must be an object`);

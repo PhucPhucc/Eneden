@@ -99,4 +99,6 @@ test("guards raw story panels before rendering", () => {
     /const value = entry\[field\][\s\S]*typeof value !== "string"/,
   );
   assert.match(component, /Object\.hasOwn\(panelVisuals, id\)/);
+  assert.match(component, /value\.length === 0/);
+  assert.match(component, /story\.panels must contain at least one panel/);
 });
