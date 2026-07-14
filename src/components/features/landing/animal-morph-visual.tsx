@@ -102,9 +102,9 @@ export function AnimalMorphVisual({
       <AnimatePresence initial={false} mode="wait">
         <motion.figcaption
           key={`${safeActiveIndex}-${animalName}-${scientificName}`}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -6 }}
           transition={{ duration: 0.2 }}
           className="mt-2 text-center"
         >
