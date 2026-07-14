@@ -10,7 +10,8 @@ export interface MorphProgressState {
 }
 
 export function resolveMorphProgress(progress: number): MorphProgressState {
-  const clampedProgress = Math.min(1, Math.max(0, progress));
+  const normalizedProgress = Number.isNaN(progress) ? 0 : progress;
+  const clampedProgress = Math.min(1, Math.max(0, normalizedProgress));
   const chapterIndex = Math.min(
     Math.floor(clampedProgress * MORPH_CHAPTER_COUNT),
     MORPH_CHAPTER_COUNT - 1,
@@ -18,7 +19,7 @@ export function resolveMorphProgress(progress: number): MorphProgressState {
   const localProgress = clampedProgress * MORPH_CHAPTER_COUNT - chapterIndex;
   const isFinalChapter = chapterIndex === MORPH_CHAPTER_COUNT - 1;
 
-  if (isFinalChapter || localProgress < MORPH_HOLD_RATIO) {
+  if (isFinalChapter || localProgress <= MORPH_HOLD_RATIO) {
     return {
       chapterIndex,
       sourceIndex: chapterIndex,
