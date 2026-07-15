@@ -372,7 +372,10 @@ export function PassportContent() {
           </div>
         </section>
 
-        <section className="border-t border-border px-6 py-14 md:px-8 md:py-16">
+        <section
+          id="achievements"
+          className="scroll-mt-28 border-t border-border px-6 py-14 md:px-8 md:py-16"
+        >
           <div className="mx-auto max-w-6xl">
             <Reveal>
               <div className="max-w-3xl">
