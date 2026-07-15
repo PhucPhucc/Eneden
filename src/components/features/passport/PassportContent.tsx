@@ -4,6 +4,7 @@ import {
   AwardIcon,
   BadgeCheckIcon,
   LogOutIcon,
+  Share2Icon,
   SparklesIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -14,6 +15,7 @@ import { Footer } from "@/components/features/landing/footer";
 import { Nav } from "@/components/features/landing/nav";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PERSONALITY_STAMP, STAMP_TEMPLATES } from "@/data/gamification";
+import type { Locale } from "@/i18n/config";
 import {
   getPassportAchievementGroups,
   getPassportStats,
@@ -26,6 +28,10 @@ import type {
   StampCategory,
   UserGamificationProgress,
 } from "@/types/gamification";
+import type { UnlockNotification } from "@/types/gamification";
+
+import { ShareAchievementModal } from "./ShareAchievementModal";
+import { SharePassportModal } from "./SharePassportModal";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -151,9 +157,11 @@ function EmptyCard({ text }: { text: string }) {
 function AchievementRow({
   item,
   isVietnamese,
+  onShare,
 }: {
   item: AchievementProgress;
   isVietnamese: boolean;
+  onShare?: (item: AchievementProgress) => void;
 }) {
   const t = useTranslations("passport");
   const title = isVietnamese
@@ -187,9 +195,21 @@ function AchievementRow({
               {t(`rarity.${item.definition.rarity}`)}
             </span>
             {item.unlocked ? (
-              <span className="rounded-full border border-accent/20 bg-accent/10 px-2 py-0.5 font-body text-[11px] font-medium text-accent">
-                {t("achievements.unlocked")}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full border border-accent/20 bg-accent/10 px-2 py-0.5 font-body text-[11px] font-medium text-accent">
+                  {t("achievements.unlocked")}
+                </span>
+                {onShare && (
+                  <button
+                    type="button"
+                    onClick={() => onShare(item)}
+                    className="inline-flex items-center justify-center rounded-full bg-accent/10 border border-accent/20 p-1 text-accent hover:bg-accent/20 transition-colors cursor-pointer"
+                    title={t("share")}
+                  >
+                    <Share2Icon size={11} strokeWidth={1.8} />
+                  </button>
+                )}
+              </div>
             ) : null}
           </div>
           <p className="mt-2 font-body text-sm font-light leading-relaxed text-muted-foreground">
@@ -220,6 +240,22 @@ export function PassportContent() {
   const { user, isLoading, isConfigured, signInWithGoogle, signOut } =
     useAuth();
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
+    null,
+  );
+
+  const handleShareAchievement = (item: AchievementProgress) => {
+    setShareUnlock({
+      type: "achievement",
+      id: item.definition.id,
+      rarity: item.definition.rarity,
+      titleVi: item.definition.titleVi,
+      titleEn: item.definition.titleEn,
+      descriptionVi: item.definition.descriptionVi,
+      descriptionEn: item.definition.descriptionEn,
+    });
+  };
   const stamps = useUserStore((state) => state.stamps);
   const achievements = useUserStore((state) => state.achievements);
   const discountCodes = useUserStore((state) => state.discountCodes);
@@ -233,6 +269,12 @@ export function PassportContent() {
     trackedActions,
   };
   const stats = getPassportStats(progress);
+  let rankTitle = t("rank.apprentice");
+  if (stamps.length >= 5) {
+    rankTitle = t("rank.champion");
+  } else if (stamps.length >= 2) {
+    rankTitle = t("rank.ranger");
+  }
   const achievementGroups = getPassportAchievementGroups(progress);
   const visibleError = authError ?? syncError;
   const syncStatusKey = isLoading ? "syncing" : syncStatus;
@@ -294,6 +336,14 @@ export function PassportContent() {
                 <p className="mt-5 max-w-2xl font-body text-base font-light leading-relaxed text-muted-foreground md:text-lg">
                   {t("subtitle")}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setIsShareOpen(true)}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-body text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/85 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background cursor-pointer"
+                >
+                  <Share2Icon size={16} strokeWidth={1.8} />
+                  {t("sharePassport")}
+                </button>
               </div>
             </Reveal>
 
@@ -470,6 +520,7 @@ export function PassportContent() {
                           key={item.definition.id}
                           item={item}
                           isVietnamese={isVietnamese}
+                          onShare={handleShareAchievement}
                         />
                       ))}
                     </div>
@@ -482,6 +533,27 @@ export function PassportContent() {
       </main>
 
       <Footer />
+
+      <SharePassportModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        stamps={stamps}
+        locale={locale as Locale}
+        userName={
+          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
+        }
+        rankTitle={rankTitle}
+      />
+
+      <ShareAchievementModal
+        isOpen={shareUnlock !== null}
+        onClose={() => setShareUnlock(null)}
+        unlock={shareUnlock}
+        locale={locale as Locale}
+        userName={
+          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
+        }
+      />
     </div>
   );
 }

@@ -58,4 +58,23 @@ export const passport = {
     rare: "Hiếm",
     epic: "Sử thi",
   },
+  discountCode: "Mã giảm giá cửa hàng 15% của bạn:",
+  discountEarned:
+    "Chúc mừng! Bạn đã nhận được mã giảm giá 15% tại Cửa hàng Eneden khi đạt từ 5 tem.",
+  rank: {
+    apprentice: "Nhà Khám Phá Tập Sự",
+    ranger: "Hộ Vệ Sinh Thái",
+    champion: "Đại Sứ Đại Ngàn",
+  },
+  share: "Chia sẻ",
+  sharePassport: "Chia sẻ Sổ tay",
+  shareModal: {
+    title: "Chia sẻ thành tựu của bạn",
+    download: "Tải xuống hình ảnh",
+    webShare: "Chia sẻ lên điện thoại",
+    copyLink: "Sao chép liên kết",
+    copied: "Đã sao chép liên kết thành công!",
+    caption:
+      "Tôi vừa nhận được {count} tem trong Sổ tay Khám phá của ENEDEN! Hãy cùng tôi bảo tồn thiên nhiên ĐBSCL nhé. 💚",
+  },
 } as const;

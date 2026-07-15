@@ -57,4 +57,23 @@ export const passport = {
     rare: "Rare",
     epic: "Epic",
   },
+  discountCode: "Your 15% shop discount code:",
+  discountEarned:
+    "Congratulations! You have received a 15% discount code for the Eneden Shop for earning 5+ stamps.",
+  rank: {
+    apprentice: "Apprentice Explorer",
+    ranger: "Eco Ranger",
+    champion: "Forest Ambassador",
+  },
+  share: "Share",
+  sharePassport: "Share Passport",
+  shareModal: {
+    title: "Share Your Achievements",
+    download: "Download Image",
+    webShare: "Share on phone",
+    copyLink: "Copy link",
+    copied: "Link copied successfully!",
+    caption:
+      "I just earned {count} stamps in ENEDEN's Explorer Passport! Join me in conserving the Mekong Delta nature. 💚",
+  },
 } as const;

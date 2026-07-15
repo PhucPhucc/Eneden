@@ -17,11 +17,16 @@ export function GameRouter({ animal, locale }: GameRouterProps) {
       return <QuizGame animal={animal} locale={locale} />;
     case "matching":
       return <MatchingGame animal={animal} locale={locale} />;
-    default:
+    default: {
+      const prefix = 'Game type "';
+      const suffix = '" coming soon.';
       return (
         <p className="text-sm text-muted-foreground">
-          Game type &quot;{animal.miniGame.type}&quot; coming soon.
+          {prefix}
+          {animal.miniGame.type}
+          {suffix}
         </p>
       );
+    }
   }
 }

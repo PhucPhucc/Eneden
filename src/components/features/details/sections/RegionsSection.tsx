@@ -4,8 +4,8 @@ import { MapPinIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 
-import type { AnimalRegion } from "@/types/animal";
 import type { Locale } from "@/i18n/config";
+import type { AnimalRegion } from "@/types/animal";
 
 import { fadeInUp } from "./sectionMotion";
 
@@ -20,7 +20,10 @@ export function RegionsSection({ regions, locale }: RegionsSectionProps) {
   if (!regions.length) return null;
 
   return (
-    <motion.section {...fadeInUp} className="border-t border-border bg-muted/40 py-16">
+    <motion.section
+      {...fadeInUp}
+      className="border-t border-border bg-muted/40 py-16"
+    >
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-8 flex items-center gap-3">
           <span className="rounded-xl bg-primary/10 p-2.5">

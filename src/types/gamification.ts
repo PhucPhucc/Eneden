@@ -1,22 +1,11 @@
 export type StampCategory =
-  | "learning"
-  | "exploration"
-  | "conservation"
-  | "community";
+  "learning" | "exploration" | "conservation" | "community";
 
 export type StampSourceType =
-  | "quiz"
-  | "matching"
-  | "explore"
-  | "share"
-  | "sponsor"
-  | "personality_quiz";
+  "quiz" | "matching" | "explore" | "share" | "sponsor" | "personality_quiz";
 
 export type AchievementCategory =
-  | "learning"
-  | "exploration"
-  | "conservation"
-  | "community";
+  "learning" | "exploration" | "conservation" | "community";
 
 export type AchievementRarity = "common" | "rare" | "epic";
 

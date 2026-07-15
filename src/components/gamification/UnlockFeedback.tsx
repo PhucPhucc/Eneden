@@ -1,17 +1,27 @@
 "use client";
 
-import { ArrowRightIcon, AwardIcon, BadgeCheckIcon, XIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  AwardIcon,
+  BadgeCheckIcon,
+  Share2Icon,
+  XIcon,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { useAuth } from "@/components/providers/auth-provider";
+import type { Locale } from "@/i18n/config";
 import {
   getUnlockFeedbackCopy,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import { useUserStore } from "@/store/userStore";
 import type { UnlockNotification } from "@/types/gamification";
+
+import { ShareAchievementModal } from "../features/passport/ShareAchievementModal";
 
 const AUTO_DISMISS_MS = 8000;
 const MAX_VISIBLE_UNLOCKS = 5;
@@ -31,6 +41,7 @@ interface UnlockToastProps {
   label: string;
   locale: string;
   onDismiss: (id: string) => void;
+  onShare: (unlock: UnlockNotification) => void;
   unlock: UnlockNotification;
   viewAchievementsLabel: string;
 }
@@ -42,6 +53,7 @@ function UnlockToast({
   label,
   locale,
   onDismiss,
+  onShare,
   unlock,
   viewAchievementsLabel,
 }: UnlockToastProps) {
@@ -62,7 +74,7 @@ function UnlockToast({
     : "border-border bg-background/95 shadow-black/20";
 
   const content = (
-    <div className="flex gap-3 pr-8">
+    <div className="flex gap-3 pr-14">
       <div
         className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${iconTone}`}
       >
@@ -75,7 +87,7 @@ function UnlockToast({
         <p className="mt-1 font-body text-sm font-semibold leading-snug text-foreground">
           {copy.title}
         </p>
-        <div className="mt-2 max-h-96 overflow-hidden opacity-100 transition-all duration-300 ease-out sm:mt-0 sm:max-h-0 sm:opacity-0 sm:group-focus-within/card:mt-2 sm:group-focus-within/card:max-h-96 sm:group-focus-within/card:opacity-100 sm:group-hover/card:mt-2 sm:group-hover/card:max-h-96 sm:group-hover/card:opacity-100">
+        <div className="mt-2 max-h-96 overflow-hidden opacity-100 transition-all duration-300 ease-out sm:mt-0 sm:max-h-0 sm:group-focus-within/card:mt-2 sm:group-focus-within/card:max-h-96 sm:group-focus-within/card:opacity-100 sm:group-hover/card:mt-2 sm:group-hover/card:max-h-96 sm:group-hover/card:opacity-100">
           <p className="font-body text-sm font-light leading-relaxed text-muted-foreground">
             {copy.description}
           </p>
@@ -115,6 +127,21 @@ function UnlockToast({
         <div className="rounded-2xl p-4">{content}</div>
       )}
 
+      {/* Share Button */}
+      <button
+        aria-label="Share achievement"
+        className="absolute right-9 top-3 z-10 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        onClick={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          onShare(unlock);
+        }}
+        type="button"
+      >
+        <Share2Icon className="size-4 text-emerald-400" aria-hidden="true" />
+      </button>
+
+      {/* Close Button */}
       <button
         aria-label={closeLabel}
         className="absolute right-3 top-3 z-10 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -130,15 +157,19 @@ function UnlockToast({
 export function UnlockFeedback() {
   const locale = useLocale();
   const t = useTranslations("gamification.feedback");
+  const { user } = useAuth();
+  const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
+    null,
+  );
   const queue = useUserStore((state) => state.unlockQueue);
   const dismissUnlock = useUserStore((state) => state.dismissUnlock);
-  const current = queue[0];
   const visibleUnlocks = queue.slice(0, MAX_VISIBLE_UNLOCKS);
   const hiddenCount = Math.max(queue.length - visibleUnlocks.length, 0);
   const [isPaused, setIsPaused] = useState(false);
   const achievementHref = `/${locale}/passport#achievements`;
 
   useEffect(() => {
+    const current = queue[0];
     if (!current || isPaused) {
       return;
     }
@@ -149,51 +180,64 @@ export function UnlockFeedback() {
     );
 
     return () => window.clearTimeout(timer);
-  }, [current, dismissUnlock, isPaused]);
+  }, [queue, dismissUnlock, isPaused]);
 
   if (visibleUnlocks.length === 0) return null;
 
   return (
-    <aside
-      aria-live="polite"
-      className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsPaused(false);
-        }
-      }}
-      onFocus={() => setIsPaused(true)}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      role="status"
-    >
-      {hiddenCount > 0 ? (
-        <p className="mb-2 ml-auto w-fit rounded-full border border-border bg-background/90 px-3 py-1 font-body text-xs font-medium text-muted-foreground shadow-lg backdrop-blur">
-          {t("moreQueued", { count: hiddenCount })}
-        </p>
-      ) : null}
+    <>
+      <aside
+        aria-live="polite"
+        className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setIsPaused(false);
+          }
+        }}
+        onFocus={() => setIsPaused(true)}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        role="status"
+      >
+        {hiddenCount > 0 ? (
+          <p className="mb-2 ml-auto w-fit rounded-full border border-border bg-background/90 px-3 py-1 font-body text-xs font-medium text-muted-foreground shadow-lg backdrop-blur">
+            {t("moreQueued", { count: hiddenCount })}
+          </p>
+        ) : null}
 
-      <ol className="flex flex-col-reverse gap-3">
-        <AnimatePresence initial={false}>
-          {visibleUnlocks.map((unlock, index) => (
-            <UnlockToast
-              achievementHref={achievementHref}
-              closeLabel={t("close")}
-              index={index}
-              key={unlock.id}
-              label={
-                unlock.type === "stamp"
-                  ? t("stampUnlocked")
-                  : t("achievementUnlocked")
-              }
-              locale={locale}
-              onDismiss={dismissUnlock}
-              unlock={unlock}
-              viewAchievementsLabel={t("viewAchievements")}
-            />
-          ))}
-        </AnimatePresence>
-      </ol>
-    </aside>
+        <ol className="flex flex-col-reverse gap-3">
+          <AnimatePresence initial={false}>
+            {visibleUnlocks.map((unlock, index) => (
+              <UnlockToast
+                achievementHref={achievementHref}
+                closeLabel={t("close")}
+                index={index}
+                key={unlock.id}
+                label={
+                  unlock.type === "stamp"
+                    ? t("stampUnlocked")
+                    : t("achievementUnlocked")
+                }
+                locale={locale}
+                onDismiss={dismissUnlock}
+                onShare={setShareUnlock}
+                unlock={unlock}
+                viewAchievementsLabel={t("viewAchievements")}
+              />
+            ))}
+          </AnimatePresence>
+        </ol>
+      </aside>
+
+      <ShareAchievementModal
+        isOpen={shareUnlock !== null}
+        onClose={() => setShareUnlock(null)}
+        unlock={shareUnlock}
+        locale={locale as Locale}
+        userName={
+          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
+        }
+      />
+    </>
   );
 }

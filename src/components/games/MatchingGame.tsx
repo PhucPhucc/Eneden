@@ -1,9 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
@@ -73,12 +73,20 @@ interface CardProps {
   onClick: () => void;
 }
 
-function MatchCard({ label, isMatched, isSelected, isWrong, isActive, onClick }: CardProps) {
+function MatchCard({
+  label,
+  isMatched,
+  isSelected,
+  isWrong,
+  isActive,
+  onClick,
+}: CardProps) {
   let cls =
     "border-border bg-card text-muted-foreground opacity-50 cursor-default";
 
   if (isMatched) {
-    cls = "border-green-400 bg-green-50 text-green-800 opacity-60 cursor-default";
+    cls =
+      "border-green-400 bg-green-50 text-green-800 opacity-60 cursor-default";
   } else if (isWrong) {
     cls = "border-red-400 bg-red-50 text-red-800 cursor-pointer";
   } else if (isSelected) {
@@ -113,6 +121,7 @@ interface MatchingGameProps {
 
 export function MatchingGame({ animal, locale }: MatchingGameProps) {
   const t = useTranslations("matching");
+  const successEmoji = "🎉";
   const shouldReduce = useReducedMotion();
   const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
   const hasStamp = useUserStore((s) => s.hasStamp);
@@ -200,7 +209,7 @@ export function MatchingGame({ animal, locale }: MatchingGameProps) {
       >
         <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
           <div className="mb-3 text-5xl" aria-hidden="true">
-            {"🎉"}
+            {successEmoji}
           </div>
           <p className="font-display text-2xl font-bold text-foreground">
             {t("allMatched")}
