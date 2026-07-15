@@ -11,9 +11,9 @@ const rareAchievement: UnlockNotification = {
   type: "achievement",
   id: "field_scholar",
   rarity: "rare",
-  titleVi: "Hoc gia thuc dia",
+  titleVi: "Học giả thực địa",
   titleEn: "Field scholar",
-  descriptionVi: "Hoan thanh 3 mini game.",
+  descriptionVi: "Hoàn thành 3 mini game.",
   descriptionEn: "Complete 3 mini games.",
 };
 
@@ -35,8 +35,8 @@ test("major unlock overlay is reserved for rare and epic achievements", () => {
 
 test("unlock feedback copy follows the active locale", () => {
   assert.deepEqual(getUnlockFeedbackCopy(rareAchievement, "vi"), {
-    title: "Hoc gia thuc dia",
-    description: "Hoan thanh 3 mini game.",
+    title: "Học giả thực địa",
+    description: "Hoàn thành 3 mini game.",
   });
   assert.deepEqual(getUnlockFeedbackCopy(rareAchievement, "en"), {
     title: "Field scholar",

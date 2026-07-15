@@ -201,9 +201,9 @@ const buildAchievementNotification = (
     return {
       type: "achievement",
       id: achievementId,
-      titleVi: "Thanh tich moi da mo khoa",
+      titleVi: "Thành tích mới đã mở khóa",
       titleEn: "Achievement unlocked",
-      descriptionVi: `Ban vua mo khoa thanh tich ${achievementId}.`,
+      descriptionVi: `Bạn vừa mở khóa thành tích ${achievementId}.`,
       descriptionEn: `You just unlocked the ${achievementId} achievement.`,
     };
   }
