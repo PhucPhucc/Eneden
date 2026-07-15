@@ -13,6 +13,8 @@ import { AnimalMorphVisual } from "./animal-morph-visual";
 import { ParallaxLayer } from "./parallax-layer";
 import { ParticleSystem } from "./particle-system";
 
+type PanelSide = "left" | "right";
+
 interface Panel {
   id: string;
   label: string;
@@ -20,6 +22,7 @@ interface Panel {
   body: string;
   animalName: string;
   scientificName: string;
+  side: PanelSide;
   position: string;
   panelClasses: string;
   accent: string;
@@ -33,32 +36,50 @@ type PanelContent = Pick<
 
 const panelVisuals: Record<
   string,
-  Pick<Panel, "position" | "panelClasses" | "accent" | "halo">
+  Pick<Panel, "side" | "position" | "panelClasses" | "accent" | "halo">
 > = {
   wetland: {
-    position: "bottom-[10%] left-0 right-0 md:top-[15%] md:left-[12%]",
-    panelClasses: "mx-auto md:mx-0 max-w-lg",
+    side: "left",
+    position: "bottom-[10%] left-0 right-0 md:top-[15%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--primary) 78%, transparent)",
     halo: "radial-gradient(circle at 28% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
   },
   rare: {
-    position: "bottom-[10%] left-0 right-0 md:top-[22%] md:right-[10%]",
-    panelClasses: "mx-auto md:mx-0 max-w-md",
+    side: "right",
+    position: "bottom-[10%] left-0 right-0 md:top-[22%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--accent) 90%, transparent)",
     halo: "radial-gradient(circle at 68% 28%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 44%)",
   },
   protected: {
-    position: "bottom-[10%] left-0 right-0 md:bottom-[18%] md:left-[10%]",
-    panelClasses: "mx-auto md:mx-0 max-w-md",
+    side: "left",
+    position: "bottom-[10%] left-0 right-0 md:bottom-[18%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--destructive) 82%, transparent)",
     halo: "radial-gradient(circle at 34% 70%, color-mix(in oklch, var(--destructive) 20%, transparent), transparent 46%)",
   },
   awareness: {
-    position: "bottom-[10%] left-0 right-0 md:top-[18%] md:right-[10%]",
-    panelClasses: "mx-auto md:mx-0 max-w-lg",
+    side: "right",
+    position: "bottom-[10%] left-0 right-0 md:top-[18%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--chart-3) 88%, transparent)",
     halo: "radial-gradient(circle at 72% 38%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 48%)",
   },
+};
+
+const panelSideClasses: Record<PanelSide, string> = {
+  left: "md:left-[8%] md:right-auto md:text-left",
+  right: "md:left-auto md:right-[8%] md:text-right",
+};
+
+const dividerSideClasses: Record<PanelSide, string> = {
+  left: "origin-left",
+  right: "origin-right",
 };
 
 const storyMarks = [
@@ -183,7 +204,7 @@ export function ScrollStory() {
       id="story"
       ref={sectionRef}
       className="relative bg-background"
-      style={{ height: `${panels.length * 100}vh` }}
+      style={{ height: `${panels.length * 250}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden will-change-transform">
         <div className="absolute inset-0 bg-background">
@@ -343,7 +364,7 @@ export function ScrollStory() {
           return (
             <motion.div
               key={panel.id}
-              className={`absolute z-10 ${panel.position} ${panel.panelClasses}`}
+              className={`absolute z-10 ${panel.position} ${panelSideClasses[panel.side]} ${panel.panelClasses}`}
               animate={{
                 opacity: isActive ? 1 : 0,
                 scale: isActive ? 1 : isPast ? 0.95 : 0.95,
@@ -391,7 +412,7 @@ export function ScrollStory() {
                 </motion.p>
 
                 <motion.div
-                  className="h-px mt-6"
+                  className={`mt-6 h-px ${dividerSideClasses[panel.side]}`}
                   style={{ background: panel.accent }}
                   animate={{
                     scaleX: isActive ? 1 : 0,
@@ -401,7 +422,7 @@ export function ScrollStory() {
                     duration: 0.8,
                     delay: isActive ? 0.35 : 0,
                   }}
-                  initial={{ scaleX: 0, transformOrigin: "left" }}
+                  initial={{ scaleX: 0 }}
                 />
               </div>
             </motion.div>
