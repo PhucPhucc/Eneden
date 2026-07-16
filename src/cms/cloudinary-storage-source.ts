@@ -70,8 +70,9 @@ async function uploadToCloudinary(
     formData.append("file", file);
     formData.append("upload_preset", UPLOAD_PRESET);
     formData.append("folder", folder);
-    formData.append("use_filename", "true");
-    formData.append("unique_filename", "true");
+    // Unsigned upload chỉ cho phép một số param cố định — không dùng
+    // use_filename / unique_filename (gây 400). Giữ tên gốc qua filename_override.
+    formData.append("filename_override", file.name);
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadUrl);
