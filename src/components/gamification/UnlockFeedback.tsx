@@ -7,7 +7,7 @@ import {
   Share2Icon,
   XIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -16,6 +16,8 @@ import { useAuth } from "@/components/providers/auth-provider";
 import type { Locale } from "@/i18n/config";
 import {
   getUnlockFeedbackCopy,
+  getUnlockFeedbackStack,
+  shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import { useUserStore } from "@/store/userStore";
@@ -24,20 +26,15 @@ import type { UnlockNotification } from "@/types/gamification";
 import { ShareAchievementModal } from "../features/passport/ShareAchievementModal";
 
 const AUTO_DISMISS_MS = 8000;
-const MAX_VISIBLE_UNLOCKS = 5;
 
-const layerOffsetClasses = [
-  "sm:mr-0",
-  "sm:mr-2",
-  "sm:mr-4",
-  "sm:mr-6",
-  "sm:mr-8",
+const backgroundLayerClasses = [
+  "z-20 -translate-y-2 scale-[0.97]",
+  "z-10 -translate-y-4 scale-[0.94]",
 ] as const;
 
 interface UnlockToastProps {
   achievementHref: string;
   closeLabel: string;
-  index: number;
   label: string;
   locale: string;
   onDismiss: (id: string) => void;
@@ -49,7 +46,6 @@ interface UnlockToastProps {
 function UnlockToast({
   achievementHref,
   closeLabel,
-  index,
   label,
   locale,
   onDismiss,
@@ -61,9 +57,6 @@ function UnlockToast({
   const isAchievement = unlock.type === "achievement";
   const isFeatured = shouldUseMajorUnlockOverlay(unlock);
   const Icon = isAchievement ? AwardIcon : BadgeCheckIcon;
-  const layerClass =
-    layerOffsetClasses[index] ??
-    layerOffsetClasses[layerOffsetClasses.length - 1];
   const iconTone = isAchievement
     ? isFeatured
       ? "bg-accent/15 text-accent ring-accent/20"
@@ -110,8 +103,7 @@ function UnlockToast({
     <motion.li
       layout
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      className={`group/card relative overflow-hidden rounded-2xl border shadow-2xl ring-1 ring-white/5 backdrop-blur-xl transition-all duration-300 hover:translate-x-0 hover:border-primary/30 focus-within:translate-x-0 focus-within:border-primary/40 ${cardTone} ${layerClass}`}
-      exit={{ opacity: 0, y: 14, scale: 0.96 }}
+      className={`group/card relative z-30 overflow-hidden rounded-2xl border shadow-2xl ring-1 ring-white/5 backdrop-blur-xl transition-all duration-300 hover:translate-x-0 hover:border-primary/30 focus-within:translate-x-0 focus-within:border-primary/40 ${cardTone}`}
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
     >
@@ -154,35 +146,41 @@ function UnlockToast({
   );
 }
 
-export function UnlockFeedback() {
+interface UnlockFeedbackPanelProps {
+  activeUnlock: UnlockNotification;
+  backgroundUnlocks: UnlockNotification[];
+}
+
+function UnlockFeedbackPanel({
+  activeUnlock,
+  backgroundUnlocks,
+}: UnlockFeedbackPanelProps) {
   const locale = useLocale();
   const t = useTranslations("gamification.feedback");
   const { user } = useAuth();
   const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
     null,
   );
-  const queue = useUserStore((state) => state.unlockQueue);
   const dismissUnlock = useUserStore((state) => state.dismissUnlock);
-  const visibleUnlocks = queue.slice(0, MAX_VISIBLE_UNLOCKS);
-  const hiddenCount = Math.max(queue.length - visibleUnlocks.length, 0);
-  const [isPaused, setIsPaused] = useState(false);
+  const activeUnlockId = activeUnlock.id;
+  const [isHovered, setIsHovered] = useState(false);
+  const [focusedUnlockId, setFocusedUnlockId] = useState<string | null>(null);
+  const isPaused = shouldPauseUnlockFeedback({
+    activeUnlockId,
+    focusedUnlockId,
+    isHovered,
+  });
   const achievementHref = `/${locale}/passport#achievements`;
 
   useEffect(() => {
-    const current = queue[0];
-    if (!current || isPaused) {
-      return;
-    }
-
+    if (!activeUnlockId || isPaused) return;
     const timer = window.setTimeout(
-      () => dismissUnlock(current.id),
+      () => dismissUnlock(activeUnlockId),
       AUTO_DISMISS_MS,
     );
 
     return () => window.clearTimeout(timer);
-  }, [queue, dismissUnlock, isPaused]);
-
-  if (visibleUnlocks.length === 0) return null;
+  }, [activeUnlockId, dismissUnlock, isPaused]);
 
   return (
     <>
@@ -191,42 +189,52 @@ export function UnlockFeedback() {
         className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
-            setIsPaused(false);
+            setFocusedUnlockId(null);
           }
         }}
-        onFocus={() => setIsPaused(true)}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setFocusedUnlockId(activeUnlockId)}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         role="status"
       >
-        {hiddenCount > 0 ? (
-          <p className="mb-2 ml-auto w-fit rounded-full border border-border bg-background/90 px-3 py-1 font-body text-xs font-medium text-muted-foreground shadow-lg backdrop-blur">
-            {t("moreQueued", { count: hiddenCount })}
-          </p>
-        ) : null}
+        <div className="relative pt-4">
+          <ol
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 top-4"
+          >
+            {backgroundUnlocks.map((unlock, index) => {
+              const layerClass = backgroundLayerClasses[index];
+              const layerTone = shouldUseMajorUnlockOverlay(unlock)
+                ? "border-accent/25 shadow-accent/10"
+                : "border-border shadow-black/20";
 
-        <ol className="flex flex-col-reverse gap-3">
-          <AnimatePresence initial={false}>
-            {visibleUnlocks.map((unlock, index) => (
-              <UnlockToast
-                achievementHref={achievementHref}
-                closeLabel={t("close")}
-                index={index}
-                key={unlock.id}
-                label={
-                  unlock.type === "stamp"
-                    ? t("stampUnlocked")
-                    : t("achievementUnlocked")
-                }
-                locale={locale}
-                onDismiss={dismissUnlock}
-                onShare={setShareUnlock}
-                unlock={unlock}
-                viewAchievementsLabel={t("viewAchievements")}
-              />
-            ))}
-          </AnimatePresence>
-        </ol>
+              return (
+                <li
+                  className={`absolute inset-0 rounded-2xl border bg-background/95 shadow-xl ring-1 ring-white/5 backdrop-blur-xl ${layerTone} ${layerClass}`}
+                  key={unlock.id}
+                />
+              );
+            })}
+          </ol>
+
+          <ol className="relative z-30">
+            <UnlockToast
+              achievementHref={achievementHref}
+              closeLabel={t("close")}
+              key={activeUnlock.id}
+              label={
+                activeUnlock.type === "stamp"
+                  ? t("stampUnlocked")
+                  : t("achievementUnlocked")
+              }
+              locale={locale}
+              onDismiss={dismissUnlock}
+              onShare={setShareUnlock}
+              unlock={activeUnlock}
+              viewAchievementsLabel={t("viewAchievements")}
+            />
+          </ol>
+        </div>
       </aside>
 
       <ShareAchievementModal
@@ -239,5 +247,21 @@ export function UnlockFeedback() {
         }
       />
     </>
+  );
+}
+
+export function UnlockFeedback() {
+  const queue = useUserStore((state) => state.unlockQueue);
+  const unlockStack = getUnlockFeedbackStack(queue);
+  const activeUnlock = unlockStack[0];
+  const backgroundUnlocks = unlockStack.slice(1);
+
+  if (!activeUnlock) return null;
+
+  return (
+    <UnlockFeedbackPanel
+      activeUnlock={activeUnlock}
+      backgroundUnlocks={backgroundUnlocks}
+    />
   );
 }
