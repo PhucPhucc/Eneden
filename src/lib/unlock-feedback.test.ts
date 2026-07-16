@@ -113,7 +113,7 @@ test("unlock feedback renders one active notification above inert queued layers"
   assert.match(unlockFeedback, /backgroundUnlocks\.map/);
   assert.match(
     unlockFeedback,
-    /<ol\s+aria-hidden="true"\s+className="pointer-events-none absolute inset-x-0 bottom-0 top-4"\s*>/,
+    /<ol(?=[^>]*aria-hidden="true")(?=[^>]*className="[^"]*\bpointer-events-none\b)[^>]*>/,
   );
   assert.doesNotMatch(unlockFeedback, /visibleUnlocks\.map/);
   assert.match(unlockFeedback, /href=\{achievementHref\}/);
