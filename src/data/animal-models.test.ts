@@ -3,7 +3,10 @@ import { readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import { getBundledAnimalModel3dUrl } from "./animal-models";
+import {
+  getBundledAnimalModel3dUrl,
+  resolveAnimalModel3dUrl,
+} from "./animal-models";
 import { getSeedAnimals } from "./seed-data";
 
 const repoRoot = join(dirname(import.meta.filename), "..", "..");
@@ -43,18 +46,29 @@ for (const filename of ["cooc.glb", "saudaudo.glb"] as const) {
   });
 }
 
-test("Firestore animal normalization preserves remote URLs and falls back to bundled URLs", () => {
-  const firestoreSource = readFileSync(
-    join(repoRoot, "src", "lib", "firestore.ts"),
-    "utf8",
+test("configured model URLs take precedence over bundled URLs", () => {
+  assert.equal(
+    resolveAnimalModel3dUrl("co-oc", "https://cdn.example.com/co-oc.glb"),
+    "https://cdn.example.com/co-oc.glb",
   );
+});
 
-  assert.match(
-    firestoreSource,
-    /import \{ getBundledAnimalModel3dUrl \} from "@\/data\/animal-models";/,
+test("missing model URLs fall back to bundled URLs", () => {
+  assert.equal(resolveAnimalModel3dUrl("co-oc"), "/model3d/cooc.glb");
+  assert.equal(
+    resolveAnimalModel3dUrl("seu-dau-do", undefined),
+    "/model3d/saudaudo.glb",
   );
-  assert.match(
-    firestoreSource,
-    /model3dUrl:\s*\(data\.model3dUrl as string \| undefined\) \|\|\s*getBundledAnimalModel3dUrl\(data\.slug as string\)/,
+});
+
+test("blank model URLs fall back to bundled URLs", () => {
+  assert.equal(resolveAnimalModel3dUrl("co-oc", ""), "/model3d/cooc.glb");
+  assert.equal(
+    resolveAnimalModel3dUrl("seu-dau-do", "   "),
+    "/model3d/saudaudo.glb",
   );
+});
+
+test("unknown animals without configured model URLs remain unresolved", () => {
+  assert.equal(resolveAnimalModel3dUrl("unrelated-animal"), undefined);
 });

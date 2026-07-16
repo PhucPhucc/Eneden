@@ -2,7 +2,7 @@ import type { Animal, AnimalFact } from "@/types/animal";
 import type { Region } from "@/types/region";
 import type { Product } from "@/types/shop";
 
-import { getBundledAnimalModel3dUrl } from "./animal-models";
+import { resolveAnimalModel3dUrl } from "./animal-models";
 import rawAnimals from "./Seed/Animal.json";
 import rawRegions from "./Seed/Region.json";
 import rawRegionAnimals from "./Seed/RegionAnimal.json";
@@ -157,7 +157,7 @@ function toAnimalDoc(
     scientificName: raw.scientificName.trim(),
     redListStatus: raw.redListStatus,
     heroImage: normalizeHeroImage(raw.heroImage),
-    model3dUrl: raw.model3dUrl || getBundledAnimalModel3dUrl(raw.slug),
+    model3dUrl: resolveAnimalModel3dUrl(raw.slug, raw.model3dUrl),
     soundscapeUrl: raw.soundscapeUrl,
     galleryImages: raw.galleryImages.map(normalizeHeroImage),
     descriptionVi: raw.descriptionVi,
