@@ -4,12 +4,22 @@ import test from "node:test";
 
 import {
   getUnlockFeedbackCopy,
+  getUnlockFeedbackStack,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import type { UnlockNotification } from "@/types/gamification";
 
 const readSource = (relativePath: string): string =>
   readFileSync(new URL(relativePath, import.meta.url), "utf8");
+
+const buildUnlock = (id: string): UnlockNotification => ({
+  type: "achievement",
+  id,
+  titleVi: id,
+  titleEn: id,
+  descriptionVi: id,
+  descriptionEn: id,
+});
 
 const rareAchievement: UnlockNotification = {
   type: "achievement",
@@ -46,6 +56,34 @@ test("unlock feedback copy follows the active locale", () => {
     title: "Field scholar",
     description: "Complete 3 mini games.",
   });
+});
+
+test("unlock feedback stack selects notifications from newest to oldest", () => {
+  const queue = [
+    buildUnlock("oldest"),
+    buildUnlock("middle"),
+    buildUnlock("newest"),
+  ];
+
+  assert.deepEqual(
+    getUnlockFeedbackStack(queue).map((unlock) => unlock.id),
+    ["newest", "middle", "oldest"],
+  );
+});
+
+test("unlock feedback stack keeps only the configured visible layers", () => {
+  const queue = [
+    buildUnlock("first"),
+    buildUnlock("second"),
+    buildUnlock("third"),
+    buildUnlock("fourth"),
+  ];
+
+  assert.deepEqual(
+    getUnlockFeedbackStack(queue, 2).map((unlock) => unlock.id),
+    ["fourth", "third"],
+  );
+  assert.deepEqual(getUnlockFeedbackStack(queue, 0), []);
 });
 
 test("unlock feedback stacks multiple notifications and links achievements to Passport", () => {
