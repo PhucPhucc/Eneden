@@ -86,7 +86,7 @@ test("unlock feedback stack keeps only the configured visible layers", () => {
   assert.deepEqual(getUnlockFeedbackStack(queue, 0), []);
 });
 
-test("unlock feedback stacks multiple notifications and links achievements to Passport", () => {
+test("unlock feedback renders one active notification above inert queued layers", () => {
   const unlockFeedback = readSource(
     "../components/gamification/UnlockFeedback.tsx",
   );
@@ -94,12 +94,32 @@ test("unlock feedback stacks multiple notifications and links achievements to Pa
     "../components/features/passport/PassportContent.tsx",
   );
 
-  assert.match(unlockFeedback, /MAX_VISIBLE_UNLOCKS/);
-  assert.match(unlockFeedback, /queue\.slice\(0,\s*MAX_VISIBLE_UNLOCKS\)/);
-  assert.match(unlockFeedback, /visibleUnlocks\.map/);
+  assert.match(unlockFeedback, /getUnlockFeedbackStack\(queue\)/);
+  assert.match(unlockFeedback, /const activeUnlock = unlockStack\[0\]/);
+  assert.match(
+    unlockFeedback,
+    /const backgroundUnlocks = unlockStack\.slice\(1\)/,
+  );
+  assert.match(unlockFeedback, /backgroundUnlocks\.map/);
+  assert.match(unlockFeedback, /aria-hidden="true"/);
+  assert.match(unlockFeedback, /pointer-events-none/);
+  assert.doesNotMatch(unlockFeedback, /visibleUnlocks\.map/);
   assert.match(unlockFeedback, /href=\{achievementHref\}/);
   assert.match(unlockFeedback, /\/passport#achievements/);
   assert.match(unlockFeedback, /group-hover\/card:max-h/);
   assert.match(unlockFeedback, /group-focus-within\/card:max-h/);
   assert.match(passportContent, /id="achievements"/);
+});
+
+test("unlock feedback restarts auto-dismiss when the active notification changes", () => {
+  const unlockFeedback = readSource(
+    "../components/gamification/UnlockFeedback.tsx",
+  );
+
+  assert.match(unlockFeedback, /const activeUnlockId = activeUnlock\?\.id/);
+  assert.match(unlockFeedback, /dismissUnlock\(activeUnlockId\)/);
+  assert.match(
+    unlockFeedback,
+    /\[activeUnlockId,\s*dismissUnlock,\s*isPaused\]/,
+  );
 });
