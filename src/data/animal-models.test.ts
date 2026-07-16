@@ -42,3 +42,19 @@ for (const filename of ["cooc.glb", "saudaudo.glb"] as const) {
     assert.ok(modelSize > 1_000_000);
   });
 }
+
+test("Firestore animal normalization preserves remote URLs and falls back to bundled URLs", () => {
+  const firestoreSource = readFileSync(
+    join(repoRoot, "src", "lib", "firestore.ts"),
+    "utf8",
+  );
+
+  assert.match(
+    firestoreSource,
+    /import \{ getBundledAnimalModel3dUrl \} from "@\/data\/animal-models";/,
+  );
+  assert.match(
+    firestoreSource,
+    /model3dUrl:\s*\(data\.model3dUrl as string \| undefined\) \|\|\s*getBundledAnimalModel3dUrl\(data\.slug as string\)/,
+  );
+});

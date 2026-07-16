@@ -7,6 +7,7 @@ import {
   where,
 } from "firebase/firestore";
 
+import { getBundledAnimalModel3dUrl } from "@/data/animal-models";
 import {
   getSeedAnimals,
   getSeedRegions,
@@ -71,7 +72,9 @@ function mapAnimalDoc(
     scientificName: data.scientificName as string,
     redListStatus: data.redListStatus as Animal["redListStatus"],
     heroImage: data.heroImage as string,
-    model3dUrl: data.model3dUrl as string | undefined,
+    model3dUrl:
+      (data.model3dUrl as string | undefined) ||
+      getBundledAnimalModel3dUrl(data.slug as string),
     soundscapeUrl: data.soundscapeUrl as string | undefined,
     galleryImages: (data.galleryImages as string[]) ?? [],
     descriptionVi: data.descriptionVi as string,
