@@ -14,6 +14,18 @@ export const getUnlockFeedbackStack = (
   return queue.slice(-maxLayers).reverse();
 };
 
+export const shouldPauseUnlockFeedback = ({
+  activeUnlockId,
+  focusedUnlockId,
+  isHovered,
+}: {
+  activeUnlockId: string | undefined;
+  focusedUnlockId: string | null;
+  isHovered: boolean;
+}): boolean =>
+  isHovered ||
+  (activeUnlockId !== undefined && focusedUnlockId === activeUnlockId);
+
 export const shouldUseMajorUnlockOverlay = (
   unlock: UnlockNotification,
 ): boolean =>

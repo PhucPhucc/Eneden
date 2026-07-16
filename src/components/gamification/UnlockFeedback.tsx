@@ -17,6 +17,7 @@ import type { Locale } from "@/i18n/config";
 import {
   getUnlockFeedbackCopy,
   getUnlockFeedbackStack,
+  shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import { useUserStore } from "@/store/userStore";
@@ -158,7 +159,13 @@ export function UnlockFeedback() {
   const activeUnlock = unlockStack[0];
   const backgroundUnlocks = unlockStack.slice(1);
   const activeUnlockId = activeUnlock?.id;
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [focusedUnlockId, setFocusedUnlockId] = useState<string | null>(null);
+  const isPaused = shouldPauseUnlockFeedback({
+    activeUnlockId,
+    focusedUnlockId,
+    isHovered,
+  });
   const achievementHref = `/${locale}/passport#achievements`;
 
   useEffect(() => {
@@ -180,12 +187,12 @@ export function UnlockFeedback() {
         className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
-            setIsPaused(false);
+            setFocusedUnlockId(null);
           }
         }}
-        onFocus={() => setIsPaused(true)}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setFocusedUnlockId(activeUnlockId ?? null)}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         role="status"
       >
         <div className="relative pt-4">

@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   getUnlockFeedbackCopy,
   getUnlockFeedbackStack,
+  shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import type { UnlockNotification } from "@/types/gamification";
@@ -96,6 +97,83 @@ test("unlock feedback stack keeps only the configured visible layers", () => {
   assert.deepEqual(getUnlockFeedbackStack(queue, -1), []);
 });
 
+test("unlock feedback pauses while the pointer is hovering without focus", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: null,
+      isHovered: true,
+    }),
+    true,
+  );
+});
+
+test("unlock feedback pauses when focus belongs to the active unlock", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: "newest",
+      isHovered: false,
+    }),
+    true,
+  );
+});
+
+test("unlock feedback remains paused after the pointer leaves while active focus remains", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: "newest",
+      isHovered: false,
+    }),
+    true,
+  );
+});
+
+test("unlock feedback remains paused after focus leaves while hover remains", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: null,
+      isHovered: true,
+    }),
+    true,
+  );
+});
+
+test("unlock feedback runs when neither hover nor active focus is present", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: null,
+      isHovered: false,
+    }),
+    false,
+  );
+});
+
+test("stale focus from an older unlock does not pause the active unlock", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: "older",
+      isHovered: false,
+    }),
+    false,
+  );
+});
+
+test("hover still pauses the active unlock when focus belongs to an older unlock", () => {
+  assert.equal(
+    shouldPauseUnlockFeedback({
+      activeUnlockId: "newest",
+      focusedUnlockId: "older",
+      isHovered: true,
+    }),
+    true,
+  );
+});
+
 test("unlock feedback renders one active notification above inert queued layers", () => {
   const unlockFeedback = readSource(
     "../components/gamification/UnlockFeedback.tsx",
@@ -135,4 +213,37 @@ test("unlock feedback restarts auto-dismiss when the active notification changes
     /\[activeUnlockId,\s*dismissUnlock,\s*isPaused\]/,
   );
   assert.match(unlockFeedback, /return \(\) => window\.clearTimeout\(timer\)/);
+});
+
+test("unlock feedback tracks hover and active focus independently", () => {
+  const unlockFeedback = readSource(
+    "../components/gamification/UnlockFeedback.tsx",
+  );
+
+  assert.match(
+    unlockFeedback,
+    /const \[isHovered, setIsHovered\] = useState\(false\)/,
+  );
+  assert.match(
+    unlockFeedback,
+    /const \[focusedUnlockId, setFocusedUnlockId\] = useState<string \| null>\(\s*null,?\s*\)/,
+  );
+  assert.match(
+    unlockFeedback,
+    /const isPaused = shouldPauseUnlockFeedback\(\{\s*activeUnlockId,\s*focusedUnlockId,\s*isHovered,\s*\}\)/,
+  );
+  assert.match(unlockFeedback, /onMouseEnter=\{\(\) => setIsHovered\(true\)\}/);
+  assert.match(
+    unlockFeedback,
+    /onMouseLeave=\{\(\) => setIsHovered\(false\)\}/,
+  );
+  assert.match(
+    unlockFeedback,
+    /onFocus=\{\(\) => setFocusedUnlockId\(activeUnlockId \?\? null\)\}/,
+  );
+  assert.match(
+    unlockFeedback,
+    /if \(!event\.currentTarget\.contains\(event\.relatedTarget\)\) \{\s*setFocusedUnlockId\(null\);\s*\}/,
+  );
+  assert.doesNotMatch(unlockFeedback, /setIsPaused/);
 });
