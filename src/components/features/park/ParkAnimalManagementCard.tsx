@@ -74,7 +74,7 @@ export function ParkAnimalManagementCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border/50 bg-card/90 p-5 shadow-sm backdrop-blur-md md:p-6",
+        "rounded-2xl border border-border/50 bg-card/90 p-4 shadow-sm backdrop-blur-md sm:p-5 md:p-6",
         className,
       )}
     >
@@ -82,7 +82,7 @@ export function ParkAnimalManagementCard({
         <div>
           <Link
             href={titleHref}
-            className="font-display text-lg font-bold text-foreground transition-colors hover:text-primary md:text-xl"
+            className="font-display text-base font-bold text-foreground transition-colors hover:text-primary sm:text-lg md:text-xl"
           >
             {title}
           </Link>
@@ -104,7 +104,7 @@ export function ParkAnimalManagementCard({
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-muted/60 px-3 py-2">
           <p className="text-xs text-muted-foreground">{t("population")}</p>
-          <p className="text-lg font-semibold text-foreground">
+          <p className="text-base font-semibold text-foreground sm:text-lg">
             {record.populationCount}
           </p>
         </div>
@@ -112,13 +112,13 @@ export function ParkAnimalManagementCard({
           <>
             <div className="rounded-xl bg-muted/60 px-3 py-2">
               <p className="text-xs text-muted-foreground">{t("adult")}</p>
-              <p className="text-lg font-semibold text-foreground">
+              <p className="text-base font-semibold text-foreground sm:text-lg">
                 {growth!.adult}
               </p>
             </div>
             <div className="rounded-xl bg-muted/60 px-3 py-2">
               <p className="text-xs text-muted-foreground">{t("juvenile")}</p>
-              <p className="text-lg font-semibold text-foreground">
+              <p className="text-base font-semibold text-foreground sm:text-lg">
                 {growth!.juvenile}
                 {growth!.newborn > 0 ? ` +${growth!.newborn}` : ""}
               </p>

@@ -59,8 +59,9 @@ function ZoneHotspot({
     >
       <span
         className={cn(
-          "relative flex size-6 items-center justify-center rounded-full border-2 border-background shadow-md transition-transform",
+          "relative flex items-center justify-center rounded-full border-2 border-background shadow-md transition-transform",
           isActive ? "scale-125 bg-accent" : "bg-primary hover:scale-110",
+          "size-4 sm:size-5 md:size-6",
         )}
       >
         <span
@@ -124,17 +125,17 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
 
   return (
     <article className="min-h-screen bg-background">
-      <div className="fixed top-4 left-4 z-50">
+      <div className="fixed top-3 left-3 z-50 sm:top-4 sm:left-4">
         <Link
           href={`/${locale}/map`}
-          className="flex items-center gap-2 rounded-xl border border-border bg-background/80 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-muted"
+          className="flex items-center gap-1.5 rounded-xl border border-border bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-muted sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
         >
-          <ArrowLeftIcon className="size-4" />
+          <ArrowLeftIcon className="size-3.5 sm:size-4" />
           {t("backToMap")}
         </Link>
       </div>
 
-      <div className="relative h-[45vh] w-full overflow-hidden md:h-[55vh]">
+      <div className="relative h-[32vh] w-full overflow-hidden sm:h-[40vh] md:h-[55vh]">
         <Image
           src={park.heroImage}
           alt={name}
@@ -144,30 +145,30 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-        <div className="absolute bottom-0 left-0 w-full px-6 pb-6 md:px-10">
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-accent/90 px-3 py-1 text-xs font-medium text-accent-foreground">
+        <div className="absolute bottom-0 left-0 w-full px-4 pb-4 sm:px-6 sm:pb-6 md:px-10">
+          <span className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/90 px-2.5 py-0.5 text-[10px] font-medium text-accent-foreground sm:mb-2 sm:px-3 sm:py-1 sm:text-xs">
             {t(`type.${park.type}`)}
           </span>
-          <h1 className="font-display text-3xl font-bold text-foreground md:text-5xl">
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-5xl">
             {name}
           </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
             <MapPinIcon className="size-4" />
             {park.partnerOrgName}
           </p>
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-10 md:px-10">
-        <p className="max-w-3xl text-pretty leading-relaxed text-muted-foreground">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 md:gap-10 md:px-10 md:py-10">
+        <p className="max-w-3xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>
 
         <section>
-          <h2 className="font-display mb-2 text-xl font-bold text-foreground md:text-2xl">
+          <h2 className="font-display mb-1.5 text-lg font-bold text-foreground sm:mb-2 sm:text-xl md:text-2xl">
             {t("zonesTitle")}
           </h2>
-          <p className="mb-4 text-sm text-muted-foreground">
+          <p className="mb-3 text-xs text-muted-foreground sm:mb-4 sm:text-sm">
             {t("selectZoneHint")}
           </p>
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border/50 bg-muted">
@@ -189,9 +190,9 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           </div>
 
           {selectedZone ? (
-            <div className="mt-6 flex flex-col gap-4">
+            <div className="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-4">
               <div>
-                <h3 className="font-display text-lg font-semibold text-foreground">
+                <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
                   {locale === "vi" ? selectedZone.nameVi : selectedZone.nameEn}
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -244,9 +245,9 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           ) : null}
         </section>
 
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-border/50 bg-card/60 p-5">
-            <h3 className="font-display mb-3 flex items-center gap-2 text-lg font-semibold text-foreground">
+        <section className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">
+            <h3 className="font-display mb-2 flex items-center gap-2 text-base font-semibold text-foreground sm:mb-3 sm:text-lg">
               <ClockIcon className="size-4" />
               {t("visitorInfoTitle")}
             </h3>
@@ -272,8 +273,8 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           </div>
 
           {park.ecoTours.length > 0 ? (
-            <div className="rounded-2xl border border-border/50 bg-card/60 p-5">
-              <h3 className="font-display mb-3 flex items-center gap-2 text-lg font-semibold text-foreground">
+            <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">
+              <h3 className="font-display mb-2 flex items-center gap-2 text-base font-semibold text-foreground sm:mb-3 sm:text-lg">
                 <UsersIcon className="size-4" />
                 {t("ecoToursTitle")}
               </h3>

@@ -97,7 +97,7 @@ export function ParkSheet({ locale }: ParkSheetProps) {
                   priority
                 />
               </div>
-              <SheetTitle className="mt-4 text-2xl font-bold">
+              <SheetTitle className="mt-4 text-xl font-bold sm:text-2xl">
                 {parkName}
               </SheetTitle>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">

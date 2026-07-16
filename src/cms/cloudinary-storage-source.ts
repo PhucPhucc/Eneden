@@ -18,14 +18,19 @@ import type {
   UploadFileResult,
 } from "@firecms/core";
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "";
-const UPLOAD_PRESET =
-  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? "eneden_unsigned";
+const CLOUD_NAME = (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "").trim();
+const UPLOAD_PRESET = (
+  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? "eneden_unsigned"
+).trim();
 
 if (!CLOUD_NAME) {
   console.warn(
     "[CloudinaryStorage] NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME chưa được set. Upload sẽ thất bại.",
   );
+}
+
+function cloudinaryConfigHint(): string {
+  return `cloud_name="${CLOUD_NAME || "(trống)"}", preset="${UPLOAD_PRESET}"`;
 }
 
 /** Cloudinary trả về bucket ảo = cloud_name để thoả mãn interface FireCMS */
@@ -61,6 +66,12 @@ async function uploadToCloudinary(
   folder: string,
   onProgress?: (progress: number) => void,
 ): Promise<string> {
+  if (!CLOUD_NAME) {
+    throw new Error(
+      `Cloudinary chưa cấu hình: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME trống. (${cloudinaryConfigHint()}) — trên Vercel cần redeploy sau khi thêm env.`,
+    );
+  }
+
   const resourceType = resolveResourceType(file);
   const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
 
@@ -90,9 +101,15 @@ async function uploadToCloudinary(
         const data = JSON.parse(xhr.responseText) as { secure_url: string };
         resolve(data.secure_url);
       } else {
+        const body = xhr.responseText;
+        const disabledCloud =
+          xhr.status === 401 && body.includes("cloud_name is disabled");
+        const hint = disabledCloud
+          ? ` Kiểm tra: (1) Cloud name trên Vercel phải khớp Dashboard → Product environment credentials (repo local dùng qs1ntmt1, KHÔNG phải "eneden" — đó chỉ là folder). (2) Account Cloudinary đã verify email. (3) Sau khi sửa NEXT_PUBLIC_* trên Vercel phải Redeploy.`
+          : "";
         reject(
           new Error(
-            `Cloudinary upload thất bại (${xhr.status}): ${xhr.responseText}`,
+            `Cloudinary upload thất bại (${xhr.status}) [${cloudinaryConfigHint()}]: ${body}${hint}`,
           ),
         );
       }

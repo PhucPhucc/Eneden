@@ -29,68 +29,85 @@ export function ActionSection({
   const t = useTranslations("details");
   const isHero = variant === "hero";
 
+  const heroButtonClass =
+    "inline-flex items-center justify-center gap-2 rounded-xl p-2.5 transition-colors md:px-5 md:py-2.5 md:text-sm md:font-medium";
+  const heroPrimaryClass = `${heroButtonClass} bg-primary text-primary-foreground hover:bg-primary/90`;
+  const heroSecondaryClass = `${heroButtonClass} border border-white/20 bg-white/10 text-white hover:bg-white/15`;
+
   return (
     <section
       className={
         isHero
-          ? "w-full rounded-2xl border border-white/20 bg-black/25 p-4 backdrop-blur-md md:max-w-sm"
+          ? "inline-flex w-fit max-w-fit flex-col self-start rounded-2xl border border-white/20 bg-black/25 p-2 backdrop-blur-md md:w-full md:max-w-sm md:p-4"
           : "border-t border-border py-8"
       }
     >
       <div
         className={
           isHero
-            ? "flex flex-col gap-2"
+            ? "inline-flex w-fit flex-row flex-wrap gap-1.5 md:flex md:w-full md:flex-col md:gap-2"
             : "mx-auto flex max-w-5xl flex-wrap gap-3 px-6"
         }
       >
         <Link
           href={`/${locale}/animal/${animal.slug}/game`}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors ${
+          aria-label={t("playGame")}
+          className={
             isHero
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "bg-primary text-primary-foreground hover:bg-primary/90"
-          }`}
+              ? heroPrimaryClass
+              : "inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          }
         >
-          <Gamepad2Icon className="size-4" />
-          {t("playGame")}
+          <Gamepad2Icon className="size-5 md:size-4" />
+          <span className={isHero ? "hidden md:inline" : undefined}>
+            {t("playGame")}
+          </span>
         </Link>
         <button
           type="button"
           onClick={onSponsor}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors ${
+          aria-label={t("sponsor")}
+          className={
             isHero
-              ? "border border-white/20 bg-white/10 text-white hover:bg-white/15"
-              : "border border-border bg-card hover:bg-muted"
-          }`}
+              ? heroSecondaryClass
+              : "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+          }
         >
-          <HeartIcon className="size-4 text-red-500" />
-          {t("sponsor")}
+          <HeartIcon className="size-5 text-red-500 md:size-4" />
+          <span className={isHero ? "hidden md:inline" : undefined}>
+            {t("sponsor")}
+          </span>
         </button>
         <button
           type="button"
           onClick={onShare}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors ${
+          aria-label={t("share")}
+          className={
             isHero
-              ? "border border-white/20 bg-white/10 text-white hover:bg-white/15"
-              : "border border-border bg-card hover:bg-muted"
-          }`}
+              ? heroSecondaryClass
+              : "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+          }
         >
-          <Share2Icon className="size-4" />
-          {t("share")}
+          <Share2Icon className="size-5 md:size-4" />
+          <span className={isHero ? "hidden md:inline" : undefined}>
+            {t("share")}
+          </span>
         </button>
         {animal.soundscapeUrl && (
           <button
             type="button"
             onClick={onToggleSoundscape}
-            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors ${
+            aria-label={soundPlaying ? t("soundscapeOff") : t("soundscapeOn")}
+            className={
               isHero
-                ? "border border-white/20 bg-white/10 text-white hover:bg-white/15"
-                : "border border-border bg-card hover:bg-muted"
-            }`}
+                ? heroSecondaryClass
+                : "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+            }
           >
-            <Volume2Icon className="size-4" />
-            {soundPlaying ? t("soundscapeOff") : t("soundscapeOn")}
+            <Volume2Icon className="size-5 md:size-4" />
+            <span className={isHero ? "hidden md:inline" : undefined}>
+              {soundPlaying ? t("soundscapeOff") : t("soundscapeOn")}
+            </span>
           </button>
         )}
       </div>

@@ -383,33 +383,14 @@ export function Nav() {
           >
             <div className="px-4 py-6 space-y-1">
               {navLinks.map((link) => (
-                <div key={link.href || "home"}>
-                  <Link
-                    href={getNavHref(link.href, currentLocale)}
-                    onClick={() => setMobileOpen(false)}
-                    className="block py-2 text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
-                  >
-                    {link.label}
-                  </Link>
-                  {link.children?.length ? (
-                    <div className="ml-3 mt-0.5 mb-2 flex flex-col gap-0.5 border-l border-border pl-3">
-                      {link.children.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={
-                            getNavHref(link.href, currentLocale) + child.href
-                          }
-                          onClick={(e) =>
-                            handleChildClick(e, child.href, link.href)
-                          }
-                          className="block py-1.5 text-sm font-body text-muted-foreground/70 hover:text-accent transition-colors duration-200"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
+                <Link
+                  key={link.href || "home"}
+                  href={getNavHref(link.href, currentLocale)}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
+                >
+                  {link.label}
+                </Link>
               ))}
               <div className="mt-4 pt-5 border-t border-border space-y-4">
                 <a

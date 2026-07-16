@@ -85,6 +85,13 @@ function getFullViewBounds(
   ];
 }
 
+/** Scales map overlays (province labels, park pins) on narrow viewports. */
+export function getMapUiScale(viewportWidth: number): number {
+  if (viewportWidth < 400) return 0.55;
+  if (viewportWidth < 640) return 0.7;
+  return 1;
+}
+
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
   width: number,
@@ -154,7 +161,7 @@ export function computeMapZoomConfig(
       coordinates: fullViewCenter,
       zoom: minZoom,
     },
-    labelMinZoom: 1.4,
+    labelMinZoom: width < 640 ? 1.65 : 1.4,
   };
 }
 

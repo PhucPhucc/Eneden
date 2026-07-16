@@ -13,7 +13,11 @@ import {
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
 import { countryGeo, provinceGeo } from "@/data/map-geo";
-import { clampPosition, computeMapZoomConfig } from "@/data/map-zoom";
+import {
+  clampPosition,
+  computeMapZoomConfig,
+  getMapUiScale,
+} from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
@@ -85,6 +89,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     useMapIntroAnimation(zoomConfig, hasMeasured);
 
   const labelScale = getStrokeWidth(1, position.zoom);
+  const uiScale = getMapUiScale(width);
 
   const showProvinceLabels = position.zoom >= mapZoomConfig.labelMinZoom;
   const showIslandLabels = position.zoom <= mapZoomConfig.minZoom + 0.15;
@@ -200,7 +205,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                             <text
                               textAnchor="middle"
                               y={3}
-                              fontSize={7.5 / labelScale}
+                              fontSize={(7.5 * uiScale) / labelScale}
                               className="pointer-events-none text-primary-foreground font-body font-medium select-none"
                             >
                               {label}
@@ -229,7 +234,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     <text
                       textAnchor="middle"
                       y={-10}
-                      fontSize={8 / labelScale}
+                      fontSize={(8 * uiScale) / labelScale}
                       className="pointer-events-none fill-chart-3/20 font-body font-medium select-none"
                     >
                       {label}
@@ -246,6 +251,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               park={park}
               locale={locale}
               labelScale={labelScale}
+              uiScale={uiScale}
               onSelect={setSelectedParkSlug}
             />
           ))}

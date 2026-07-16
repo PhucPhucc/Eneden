@@ -9,25 +9,36 @@ import type { Park } from "@/types/park";
 /** Visual size in SVG user units (scaled by `labelScale` for constant screen size). */
 const PIN_ICON_SIZE = 40;
 const PIN_HIT_PADDING = 10;
+const PIN_LABEL_FONT_SIZE = 11;
 
 interface ParkPinProps {
   park: Park;
   locale: Locale;
   labelScale: number;
+  uiScale?: number;
   onSelect: (slug: string) => void;
 }
 
-export function ParkPin({ park, locale, labelScale, onSelect }: ParkPinProps) {
+export function ParkPin({
+  park,
+  locale,
+  labelScale,
+  uiScale = 1,
+  onSelect,
+}: ParkPinProps) {
   const label = locale === "vi" ? park.nameVi : park.nameEn;
-  const foreignWidth = PIN_ICON_SIZE + PIN_HIT_PADDING * 2;
-  const foreignHeight = PIN_ICON_SIZE + PIN_HIT_PADDING * 2 + 36;
+  const iconSize = Math.round(PIN_ICON_SIZE * uiScale);
+  const hitPadding = Math.round(PIN_HIT_PADDING * uiScale);
+  const labelFontSize = Math.max(8, Math.round(PIN_LABEL_FONT_SIZE * uiScale));
+  const foreignWidth = iconSize + hitPadding * 2;
+  const foreignHeight = iconSize + hitPadding * 2 + labelFontSize * 3;
 
   return (
     <Marker coordinates={[park.lng, park.lat]}>
       <g transform={`scale(${labelScale})`}>
         <foreignObject
           x={-foreignWidth / 2}
-          y={-PIN_ICON_SIZE - PIN_HIT_PADDING}
+          y={-iconSize - hitPadding}
           width={foreignWidth}
           height={foreignHeight}
           className="overflow-visible"
@@ -53,13 +64,16 @@ export function ParkPin({ park, locale, labelScale, onSelect }: ParkPinProps) {
               /> */}
               <MapPin
                 aria-hidden
-                size={PIN_ICON_SIZE}
+                size={iconSize}
                 strokeWidth={1.75}
                 className="relative z-10  drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-transform duration-200 group-hover:scale-110 fill-red-600 "
               />
             </button>
             {/* Always show label so parks are not confused with province clicks */}
-            <span className="mt-1 whitespace-nowrap leading-none font-semibold text-foreground">
+            <span
+              style={{ fontSize: `${labelFontSize}px` }}
+              className="mt-0.5 max-w-[5.5rem] truncate text-center leading-tight font-medium text-foreground sm:max-w-[7rem] md:max-w-none md:whitespace-nowrap"
+            >
               {label}
             </span>
           </div>

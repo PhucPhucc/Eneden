@@ -69,7 +69,7 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
           </div>
 
           {actionSlot ? (
-            <div className="w-full lg:w-auto">{actionSlot}</div>
+            <div className="w-fit self-start shrink-0">{actionSlot}</div>
           ) : null}
         </motion.div>
       </div>

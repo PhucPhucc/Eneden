@@ -148,7 +148,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
                   priority
                 />
               </div>
-              <SheetTitle className="mt-4 text-2xl font-bold">
+              <SheetTitle className="mt-4 text-xl font-bold sm:text-2xl">
                 {regionName}
               </SheetTitle>
               <Separator className="mt-1 mb-3" />
