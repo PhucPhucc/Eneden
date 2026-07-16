@@ -138,7 +138,11 @@ function Model3DStage({
         }`}
       >
         {hasModel && show3d ? (
-          <ModelViewer3D src={animal.model3dUrl!} alt={name} />
+          <ModelViewer3D
+            src={animal.model3dUrl!}
+            alt={name}
+            className="h-full md:h-full"
+          />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <BoxIcon className="size-10 text-muted-foreground/40" />

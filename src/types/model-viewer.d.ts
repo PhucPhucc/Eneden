@@ -9,6 +9,10 @@ declare global {
           alt?: string;
           "camera-controls"?: boolean;
           "auto-rotate"?: boolean;
+          "auto-rotate-delay"?: string;
+          "rotation-per-second"?: string;
+          "interaction-prompt"?: string;
+          "touch-action"?: "pan-y" | "pan-x" | "none";
           "shadow-intensity"?: string;
           exposure?: string;
           loading?: string;

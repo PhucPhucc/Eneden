@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { ModelViewer3D } from "@/components/animal/ModelViewer3D";
 import { ActionSection } from "@/components/features/details/sections/ActionSection";
 import { DescriptionSection } from "@/components/features/details/sections/DescriptionSection";
 import { FactsSection } from "@/components/features/details/sections/FactsSection";
@@ -28,6 +30,7 @@ export function AnimalStaticDetail({
   onSponsor,
   // parkRecords = [],
 }: AnimalStaticDetailProps) {
+  const t = useTranslations("details");
   const [soundPlaying, setSoundPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const trackAnimalShared = useUserStore((state) => state.trackAnimalShared);
@@ -85,6 +88,31 @@ export function AnimalStaticDetail({
         }
       />
       <DescriptionSection description={description} />
+
+      {animal.model3dUrl && (
+        <section
+          aria-labelledby="animal-model-3d-heading"
+          className="border-t border-border py-16 md:py-20"
+        >
+          <div className="mx-auto max-w-5xl px-6">
+            <div className="mb-8">
+              <h2
+                id="animal-model-3d-heading"
+                className="font-display text-2xl font-bold text-foreground md:text-3xl"
+              >
+                {t("model3d")}
+              </h2>
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                {t("model3dHint")}
+              </p>
+            </div>
+            <ModelViewer3D
+              src={animal.model3dUrl}
+              alt={t("model3dAlt", { name })}
+            />
+          </div>
+        </section>
+      )}
 
       {/* <StorySection story={story} /> */}
       <FactsSection facts={animal.facts} locale={locale} />

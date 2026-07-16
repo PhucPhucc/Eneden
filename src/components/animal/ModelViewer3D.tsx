@@ -1,37 +1,53 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { createElement } from "react";
+import { createElement, useState } from "react";
+
+import { cn } from "@/lib/utils";
+
+interface ViewerProps {
+  src: string;
+  alt: string;
+  autoRotate: boolean;
+  onLoad: () => void;
+  onError: () => void;
+}
 
 const ModelViewer = dynamic(
   () =>
     import("@google/model-viewer").then(() => {
-      const Viewer = ({ src, alt }: { src: string; alt: string }) =>
+      const Viewer = ({ src, alt, autoRotate, onLoad, onError }: ViewerProps) =>
         createElement("model-viewer", {
           src,
           alt,
+          className: "block h-full w-full",
           "camera-controls": true,
-          "auto-rotate": true,
+          "auto-rotate": autoRotate,
+          "auto-rotate-delay": "1000",
+          "rotation-per-second": "18deg",
+          "interaction-prompt": "auto",
+          "touch-action": "pan-y",
           "shadow-intensity": "1",
           exposure: "1",
-          style: { width: "100%", height: "100%", minHeight: "360px" },
           loading: "lazy",
           ar: true,
           "ar-modes": "webxr scene-viewer quick-look",
+          onLoad,
+          onError,
         });
+
       return { default: Viewer };
     }),
   {
     ssr: false,
     loading: function Loading() {
-      const t = useTranslations("common");
       return (
-        <div className="flex h-[360px] w-full items-center justify-center rounded-2xl bg-muted animate-pulse">
-          <span className="text-sm text-muted-foreground">
-            {t("loading3d")}
-          </span>
-        </div>
+        <div
+          aria-hidden="true"
+          className="h-full w-full animate-pulse bg-muted"
+        />
       );
     },
   },
@@ -40,14 +56,30 @@ const ModelViewer = dynamic(
 interface ModelViewer3DProps {
   src: string;
   alt: string;
+  className?: string;
 }
 
-export function ModelViewer3D({ src, alt }: ModelViewer3DProps) {
+type ModelStatus = "loading" | "ready" | "error";
+
+export function ModelViewer3D(props: ModelViewer3DProps) {
+  return <ModelViewer3DForSource key={props.src} {...props} />;
+}
+
+function ModelViewer3DForSource({ src, alt, className }: ModelViewer3DProps) {
   const t = useTranslations("details");
+  const common = useTranslations("common");
+  const shouldReduceMotion = useReducedMotion();
+  const [status, setStatus] = useState<ModelStatus>("loading");
+  const frameClassName = cn("h-[360px] w-full md:h-[520px]", className);
 
   if (!src) {
     return (
-      <div className="flex h-[360px] w-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50">
+      <div
+        className={cn(
+          frameClassName,
+          "flex items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50 px-6 text-center",
+        )}
+      >
         <p className="text-sm text-muted-foreground">
           {t("model3dUnavailable")}
         </p>
@@ -55,9 +87,44 @@ export function ModelViewer3D({ src, alt }: ModelViewer3DProps) {
     );
   }
 
+  if (status === "error") {
+    return (
+      <div
+        className={cn(
+          frameClassName,
+          "flex items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 px-6 text-center",
+        )}
+        role="alert"
+      >
+        <p className="max-w-md text-sm text-destructive">{t("model3dError")}</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <ModelViewer src={src} alt={alt} />
+    <div
+      className={cn(
+        frameClassName,
+        "relative overflow-hidden rounded-2xl border border-border bg-[var(--surface-animal-stage)]",
+      )}
+    >
+      <ModelViewer
+        src={src}
+        alt={alt}
+        autoRotate={!shouldReduceMotion}
+        onLoad={() => setStatus("ready")}
+        onError={() => setStatus("error")}
+      />
+      {status === "loading" && (
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-muted/70 px-6 text-center"
+        >
+          <span className="text-sm text-muted-foreground">
+            {common("loading3d")}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
