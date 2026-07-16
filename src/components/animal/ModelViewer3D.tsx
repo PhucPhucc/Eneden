@@ -2,36 +2,47 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { createElement } from "react";
+import { createElement, useState } from "react";
+
+interface ViewerProps {
+  src: string;
+  alt: string;
+  onLoad: () => void;
+  onError: () => void;
+}
 
 const ModelViewer = dynamic(
   () =>
     import("@google/model-viewer").then(() => {
-      const Viewer = ({ src, alt }: { src: string; alt: string }) =>
+      const Viewer = ({ src, alt, onLoad, onError }: ViewerProps) =>
         createElement("model-viewer", {
           src,
           alt,
+          className: "block h-[360px] w-full md:h-[520px]",
           "camera-controls": true,
           "auto-rotate": true,
+          "auto-rotate-delay": "1000",
+          "rotation-per-second": "18deg",
+          "interaction-prompt": "auto",
           "shadow-intensity": "1",
           exposure: "1",
-          style: { width: "100%", height: "100%", minHeight: "360px" },
           loading: "lazy",
           ar: true,
           "ar-modes": "webxr scene-viewer quick-look",
+          onLoad,
+          onError,
         });
+
       return { default: Viewer };
     }),
   {
     ssr: false,
     loading: function Loading() {
-      const t = useTranslations("common");
       return (
-        <div className="flex h-[360px] w-full items-center justify-center rounded-2xl bg-muted animate-pulse">
-          <span className="text-sm text-muted-foreground">
-            {t("loading3d")}
-          </span>
-        </div>
+        <div
+          aria-hidden="true"
+          className="h-[360px] w-full animate-pulse bg-muted md:h-[520px]"
+        />
       );
     },
   },
@@ -42,12 +53,16 @@ interface ModelViewer3DProps {
   alt: string;
 }
 
+type ModelStatus = "loading" | "ready" | "error";
+
 export function ModelViewer3D({ src, alt }: ModelViewer3DProps) {
   const t = useTranslations("details");
+  const common = useTranslations("common");
+  const [status, setStatus] = useState<ModelStatus>("loading");
 
   if (!src) {
     return (
-      <div className="flex h-[360px] w-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50">
+      <div className="flex h-[360px] w-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50 px-6 text-center md:h-[520px]">
         <p className="text-sm text-muted-foreground">
           {t("model3dUnavailable")}
         </p>
@@ -55,9 +70,35 @@ export function ModelViewer3D({ src, alt }: ModelViewer3DProps) {
     );
   }
 
+  if (status === "error") {
+    return (
+      <div
+        className="flex h-[360px] w-full items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 px-6 text-center md:h-[520px]"
+        role="alert"
+      >
+        <p className="max-w-md text-sm text-destructive">{t("model3dError")}</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <ModelViewer src={src} alt={alt} />
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-[var(--surface-animal-stage)]">
+      <ModelViewer
+        src={src}
+        alt={alt}
+        onLoad={() => setStatus("ready")}
+        onError={() => setStatus("error")}
+      />
+      {status === "loading" && (
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-muted/70 px-6 text-center"
+        >
+          <span className="text-sm text-muted-foreground">
+            {common("loading3d")}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
