@@ -10,10 +10,10 @@ Website song ngữ (Việt/Anh) giáo dục về động vật bản địa Đ�
 
 ## Yêu cầu
 
-| Công cụ | Phiên bản |
-|---------|-----------|
-| Node.js | 22+ |
-| npm | 10+ |
+| Công cụ      | Phiên bản                   |
+| ------------ | --------------------------- |
+| Node.js      | 22+                         |
+| npm          | 10+                         |
 | Firebase CLI | (tuỳ chọn, để deploy rules) |
 
 ---
@@ -44,16 +44,16 @@ npm run seed:firestore
 
 ## Scripts
 
-| Lệnh | Mô tả |
-|------|--------|
-| `npm run dev` | Dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Chạy bản build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
-| `npm run format` | Prettier format |
-| `npm run format:check` | Kiểm tra format Prettier |
-| `npm run seed:firestore` | Push seed data lên Firestore |
+| Lệnh                            | Mô tả                            |
+| ------------------------------- | -------------------------------- |
+| `npm run dev`                   | Dev server (Turbopack)           |
+| `npm run build`                 | Production build                 |
+| `npm run start`                 | Chạy bản build                   |
+| `npm run lint`                  | ESLint                           |
+| `npm run typecheck`             | TypeScript check                 |
+| `npm run format`                | Prettier format                  |
+| `npm run format:check`          | Kiểm tra format Prettier         |
+| `npm run seed:firestore`        | Push seed data lên Firestore     |
 | `npm run firebase:deploy:rules` | Deploy Firestore + Storage rules |
 
 ---
@@ -104,15 +104,15 @@ Eneden/
 
 ## Routes chính
 
-| URL | Mô tả |
-|-----|--------|
-| `/vi` | Trang chủ |
-| `/vi/map` | Bản đồ ĐBSCL tương tác |
-| `/vi/animal/:slug` | Chi tiết loài + 3D + Sponsorship |
-| `/vi/animal/:slug/game` | Mini game quiz |
-| `/vi/quiz-personality` | Viral quiz tính cách |
-| `/vi/about-us` | Giới thiệu dự án |
-| `/cms/admin` | FireCMS (content team) |
+| URL                     | Mô tả                            |
+| ----------------------- | -------------------------------- |
+| `/vi`                   | Trang chủ                        |
+| `/vi/map`               | Bản đồ ĐBSCL tương tác           |
+| `/vi/animal/:slug`      | Chi tiết loài + 3D + Sponsorship |
+| `/vi/animal/:slug/game` | Mini game quiz                   |
+| `/vi/quiz-personality`  | Viral quiz tính cách             |
+| `/vi/about-us`          | Giới thiệu dự án                 |
+| `/cms/admin`            | FireCMS (content team)           |
 
 Locale: `vi` (mặc định), `en`. `/details/:slug` redirect sang `/animal/:slug`.
 
@@ -129,6 +129,6 @@ Locale: `vi` (mặc định), `en`. `/details/:slug` redirect sang `/animal/:slu
 
 ## Deploy
 
-- **Frontend:** Vercel (root = Next.js app)
-- **Database / Auth / Storage:** Firebase
-- **CMS:** FireCMS embedded trong Next.js hoặc Firebase Hosting
+- **Frontend:** Vercel (root = Next.js app).
+- **Database / Auth / Storage:** Firebase.
+- **CMS:** FireCMS embedded trong Next.js hoặc Firebase Hosting.
