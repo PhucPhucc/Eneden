@@ -90,18 +90,23 @@ export function AnimalStaticDetail({
       <DescriptionSection description={description} />
 
       {animal.model3dUrl && (
-        <section className="border-t border-border py-16 md:py-20">
+        <section
+          aria-labelledby="animal-model-3d-heading"
+          className="border-t border-border py-16 md:py-20"
+        >
           <div className="mx-auto max-w-5xl px-6">
             <div className="mb-8">
-              <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
+              <h2
+                id="animal-model-3d-heading"
+                className="font-display text-2xl font-bold text-foreground md:text-3xl"
+              >
                 {t("model3d")}
               </h2>
-              <p className="mt-3 max-w-2xl text-md leading-relaxed text-muted-foreground">
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
                 {t("model3dHint")}
               </p>
             </div>
             <ModelViewer3D
-              key={animal.model3dUrl}
               src={animal.model3dUrl}
               alt={t("model3dAlt", { name })}
             />
