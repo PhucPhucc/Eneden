@@ -16,7 +16,10 @@ export function StorySection({ story }: StorySectionProps) {
   if (!story.trim()) return null;
 
   return (
-    <motion.section {...fadeInUp} className="border-t border-border bg-muted/40 py-16">
+    <motion.section
+      {...fadeInUp}
+      className="border-t border-border bg-muted/40 py-16"
+    >
       <div className="mx-auto max-w-3xl px-6">
         <div className="mb-8 flex items-center gap-3">
           <span className="rounded-xl bg-primary/10 p-2.5">

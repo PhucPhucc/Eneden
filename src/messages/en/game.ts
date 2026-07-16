@@ -23,4 +23,5 @@ export const game = {
   backToDetail: "Back to species",
   optionLabels: ["A", "B", "C", "D"],
   stampAdded: '🎖️ "{name}" stamp added to your Passport',
+  typeComingSoon: 'Game type "{type}" coming soon.',
 } as const;

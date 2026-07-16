@@ -1,18 +1,13 @@
 "use client";
 
 import {
-  BarChart3,
-  BookOpen,
   Compass,
   ExternalLink,
-  Gamepad2,
   GraduationCap,
   Lightbulb,
   Mail,
-  Map,
   MapPin,
   Phone,
-  ScrollText,
   Shield,
   Users,
 } from "lucide-react";
@@ -24,14 +19,6 @@ import { useTranslations } from "next-intl";
 import { Footer } from "@/components/features/landing/footer";
 import { Nav } from "@/components/features/landing/nav";
 
-const featureIcons = {
-  "species-library": BookOpen,
-  "habitat-map": Map,
-  scrollytelling: ScrollText,
-  "data-viz": BarChart3,
-  quiz: Gamepad2,
-} as const;
-
 const valueIcons = {
   education: GraduationCap,
   exploration: Compass,
@@ -40,7 +27,7 @@ const valueIcons = {
   connection: Users,
 } as const;
 
-const sectionClass = "px-6 md:px-8 py-16 md:py-24 border-t border-border";
+const sectionClass = "px-6 md:px-8 py-12 md:py-16 border-t border-border";
 const containerNarrow = "max-w-5xl mx-auto";
 const containerWide = "max-w-6xl mx-auto";
 const cardClass = "rounded-2xl border border-border bg-card";
@@ -84,6 +71,27 @@ function FadeIn({
   );
 }
 
+function MascotHero({ alt }: { alt: string }) {
+  return (
+    <div className="relative flex items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,color-mix(in_oklch,var(--accent)_22%,transparent)_0%,transparent_70%)]"
+      />
+      <div className="relative w-56 overflow-hidden  sm:w-64 md:w-72">
+        <Image
+          src="/mascot-removebg-preview.png"
+          alt={alt}
+          width={640}
+          height={780}
+          priority
+          className="h-auto w-full"
+        />
+      </div>
+    </div>
+  );
+}
+
 function SectionHeading({
   title,
   subtitle,
@@ -113,8 +121,7 @@ function ParagraphBlock({ paragraphs }: { paragraphs: string[] }) {
 
 export function AboutPageContent() {
   const t = useTranslations("about");
-  const whatIsParagraphs = t.raw("whatIs.paragraphs") as string[];
-  const whyParagraphs = t.raw("why.paragraphs") as string[];
+  const storyParagraphs = t.raw("story.paragraphs") as string[];
   const valueItems = t.raw("mvv.values.items") as {
     key: keyof typeof valueIcons;
     title: string;
@@ -126,13 +133,6 @@ export function AboutPageContent() {
     bio: string;
     url: string;
   }[];
-  const featureItems = t.raw("features.items") as {
-    id: keyof typeof featureIcons;
-    title: string;
-    subtitle: string;
-    body: string;
-  }[];
-  const partnershipItems = t.raw("contact.partnership.items") as string[];
 
   return (
     <div className="dark">
@@ -143,37 +143,34 @@ export function AboutPageContent() {
       <Nav />
 
       <main className="relative z-10 bg-background pt-28 md:pt-32">
-        {/* Hero */}
-        <section className="px-6 md:px-8 pb-20 md:pb-28">
-          <div className={`${containerNarrow} text-center`}>
-            <FadeIn>
+        {/* Hero + Mascot */}
+        <section className="px-6 md:px-8 pb-16 md:pb-24">
+          <div
+            className={`${containerNarrow} grid items-center gap-10 md:grid-cols-2`}
+          >
+            <FadeIn className="order-1 md:order-2">
+              <MascotHero alt={t("mascot.alt")} />
+            </FadeIn>
+            <FadeIn className="order-2 md:order-1 text-center md:text-left">
               <span className={eyebrowClass}>{t("hero.eyebrow")}</span>
-              <h1 className="font-display text-4xl md:text-6xl text-foreground tracking-tight leading-tight mb-6">
+              <h1 className="font-display text-4xl md:text-5xl text-foreground tracking-tight leading-tight mb-6">
                 {t("hero.title")}
               </h1>
-              <p className="font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+              <p className="font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed">
                 {t("hero.subtitle")}
               </p>
             </FadeIn>
           </div>
         </section>
 
-        {/* What is ENEDEN */}
-        <section id="what-is" className={sectionClass}>
+        {/* Story */}
+        <section id="story" className={`${sectionClass} bg-muted`}>
           <div className={containerNarrow}>
             <FadeIn>
-              <SectionHeading title={t("whatIs.title")} />
-              <ParagraphBlock paragraphs={whatIsParagraphs} />
-            </FadeIn>
-          </div>
-        </section>
-
-        {/* Why ENEDEN */}
-        <section id="why" className={`${sectionClass} bg-muted`}>
-          <div className={containerNarrow}>
-            <FadeIn>
-              <SectionHeading title={t("why.title")} />
-              <ParagraphBlock paragraphs={whyParagraphs} />
+              <h2 className={`${sectionTitleClass} mb-8 md:mb-10`}>
+                {t("story.title")}
+              </h2>
+              <ParagraphBlock paragraphs={storyParagraphs} />
             </FadeIn>
           </div>
         </section>
@@ -182,10 +179,12 @@ export function AboutPageContent() {
         <section id="mvv" className={sectionClass}>
           <div className={containerWide}>
             <FadeIn>
-              <SectionHeading title={t("mvv.title")} />
+              <h2 className={`${sectionTitleClass} mb-8 md:mb-10`}>
+                {t("mvv.title")}
+              </h2>
             </FadeIn>
 
-            <div className="grid gap-6 md:grid-cols-2 mb-10 md:mb-14">
+            <div className="grid gap-6 md:grid-cols-2 mb-8 md:mb-10">
               <FadeIn delay={0.05}>
                 <article className={`h-full ${cardClass} p-6 md:p-8`}>
                   <h3 className={cardTitleClass}>{t("mvv.mission.title")}</h3>
@@ -200,32 +199,26 @@ export function AboutPageContent() {
               </FadeIn>
             </div>
 
-            <FadeIn delay={0.15}>
-              <h3 className="font-display text-2xl md:text-3xl text-foreground mb-8">
-                {t("mvv.values.title")}
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {valueItems.map((item) => {
-                  const Icon = valueIcons[item.key];
-                  return (
-                    <article
-                      key={item.key}
-                      className="rounded-xl border border-border bg-card/80 p-5 md:p-6"
-                    >
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {valueItems.map((item, index) => {
+                const Icon = valueIcons[item.key];
+                return (
+                  <FadeIn key={item.key} delay={index * 0.05}>
+                    <article className="h-full rounded-xl border border-border bg-card/80 p-5">
                       <div className="flex size-10 items-center justify-center rounded-full bg-accent/10 text-accent mb-4">
                         <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
                       </div>
-                      <h4 className="font-body text-sm font-medium text-foreground mb-2">
+                      <h3 className="font-body text-sm font-medium text-foreground mb-2">
                         {item.title}
-                      </h4>
+                      </h3>
                       <p className="font-body text-sm font-light text-muted-foreground leading-relaxed">
                         {item.body}
                       </p>
                     </article>
-                  );
-                })}
-              </div>
-            </FadeIn>
+                  </FadeIn>
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -284,62 +277,18 @@ export function AboutPageContent() {
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className={sectionClass}>
-          <div className={containerWide}>
-            <FadeIn>
-              <SectionHeading
-                title={t("features.title")}
-                subtitle={t("features.intro")}
-              />
-            </FadeIn>
-
-            <div className="grid gap-5 md:grid-cols-2">
-              {featureItems.map((item, index) => {
-                const Icon = featureIcons[item.id];
-                return (
-                  <FadeIn key={item.id} delay={index * 0.05}>
-                    <article className={`h-full ${cardClass} p-6 md:p-8`}>
-                      <div className="flex items-start gap-4">
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                          <Icon
-                            size={20}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <div>
-                          <h3 className="font-body text-base font-medium text-foreground">
-                            {item.title}
-                          </h3>
-                          <p className="mt-1 font-body text-sm font-medium text-accent/75">
-                            {item.subtitle}
-                          </p>
-                          <p className="mt-3 font-body text-sm font-light text-muted-foreground leading-relaxed">
-                            {item.body}
-                          </p>
-                        </div>
-                      </div>
-                    </article>
-                  </FadeIn>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
         {/* Contact */}
-        <section id="contact" className={`${sectionClass} bg-muted`}>
+        <section id="contact" className={sectionClass}>
           <div className={containerNarrow}>
             <FadeIn>
-              <SectionHeading title={t("contact.title")} />
-              <ParagraphBlock
-                paragraphs={[t("contact.thanks"), t("contact.invite")]}
-              />
+              <h2 className={`${sectionTitleClass}`}>{t("contact.title")}</h2>
+              <p className={`${sectionSubtitleClass} mb-10`}>
+                {t("contact.intro")}
+              </p>
             </FadeIn>
 
             <FadeIn delay={0.1}>
-              <div className="mt-10 grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <a
                   href={t("contact.websiteUrl")}
                   target="_blank"
@@ -442,40 +391,12 @@ export function AboutPageContent() {
             </FadeIn>
 
             <FadeIn delay={0.15}>
-              <article className="mt-12 rounded-2xl border border-accent/15 bg-accent/5 p-6 md:p-8">
+              <article className="mt-10 rounded-2xl border border-accent/15 bg-accent/5 p-6 md:p-8 text-center">
                 <h3 className="font-display text-2xl md:text-3xl text-foreground mb-3">
                   {t("contact.partnership.title")}
                 </h3>
-                <p className="font-body text-sm font-light text-muted-foreground leading-relaxed mb-4">
-                  {t("contact.partnership.intro")}
-                </p>
-                <ul className="space-y-2 mb-5">
-                  {partnershipItems.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2 font-body text-sm font-light text-muted-foreground leading-relaxed"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <p className="font-body text-sm font-light text-muted-foreground leading-relaxed">
-                  {t("contact.partnership.closing")}
-                </p>
-              </article>
-            </FadeIn>
-
-            <FadeIn delay={0.2}>
-              <article className="mt-8 text-center">
-                <h3 className="font-display text-xl md:text-2xl text-foreground mb-3">
-                  {t("contact.follow.title")}
-                </h3>
-                <p className="font-body text-sm font-light text-muted-foreground leading-relaxed max-w-xl mx-auto mb-6">
-                  {t("contact.follow.body")}
+                <p className="font-body text-sm font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-6">
+                  {t("contact.partnership.body")}
                 </p>
                 <Link
                   href={t("contact.facebookUrl")}
@@ -483,7 +404,7 @@ export function AboutPageContent() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-body text-xs font-medium tracking-wide uppercase text-accent-foreground transition-colors hover:bg-accent/80"
                 >
-                  {t("contact.follow.cta")}
+                  {t("contact.cta")}
                   <ExternalLink size={14} aria-hidden="true" />
                 </Link>
               </article>

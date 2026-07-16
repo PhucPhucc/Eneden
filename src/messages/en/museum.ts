@@ -7,7 +7,13 @@ export const museum = {
   modelTitle: "3D Model",
   facts: {
     factLabel: "Fact {index}",
+    show: "Fun facts",
+    sheetTitle: "Interesting facts",
+    dialogTitle: "Interesting facts",
+    counter: "{current} / {total}",
+    mascotAlt: "Eneden mascot thinking",
   },
+  viewDetails: "View species details",
   redListStatus: {
     EX: "Extinct",
     EW: "Extinct in the Wild",

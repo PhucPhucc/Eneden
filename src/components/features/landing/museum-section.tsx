@@ -1,14 +1,36 @@
 "use client";
 
+import { ArrowRight, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import {
+  Carousel,
+  type CarouselApi,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import type { Locale } from "@/i18n/config";
 import { useRandomAnimals } from "@/lib/queries";
 import type { Animal } from "@/types/animal";
 import type { RedListStatus } from "@/types/region";
+
+const MASCOT_THINKING_URL =
+  "https://res.cloudinary.com/qs1ntmt1/image/upload/v1783958313/mascot_thinking.png";
 
 function TiltCard({
   children,
@@ -92,25 +114,54 @@ export function MuseumSection() {
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   const { data: animals, isLoading, isError } = useRandomAnimals(6);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [factsOpenForId, setFactsOpenForId] = useState<string | null>(null);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
+  const [currentFact, setCurrentFact] = useState(1);
 
-  const speciesList =
-    animals?.map((animal) =>
+  const speciesList: MuseumSpecies[] =
+    animals?.map((animal: Animal) =>
       mapAnimalToSpecies(animal, locale, (status) =>
         t(`redListStatus.${status}`),
       ),
     ) ?? [];
 
   const activeId =
-    selectedId && speciesList.some((species) => species.id === selectedId)
+    selectedId &&
+    speciesList.some((species: MuseumSpecies) => species.id === selectedId)
       ? selectedId
       : (speciesList[0]?.id ?? null);
 
   const hasSpecies = speciesList.length > 0 && !!activeId;
   const shouldAnimate = isInView || hasSpecies;
   const selected = hasSpecies
-    ? (speciesList.find((species) => species.id === activeId) ?? speciesList[0])
+    ? (speciesList.find((species: MuseumSpecies) => species.id === activeId) ??
+      speciesList[0])
     : null;
   const factItems = selected?.facts ?? [];
+  const factsOpen = !!activeId && factsOpenForId === activeId;
+
+  function handleFactsOpenChange(open: boolean) {
+    if (open && activeId) {
+      setFactsOpenForId(activeId);
+      return;
+    }
+
+    setFactsOpenForId(null);
+  }
+
+  useEffect(() => {
+    if (!carouselApi) return;
+
+    const onSelect = () => setCurrentFact(carouselApi.selectedScrollSnap() + 1);
+    onSelect();
+    carouselApi.on("select", onSelect);
+    carouselApi.on("reInit", onSelect);
+
+    return () => {
+      carouselApi.off("select", onSelect);
+      carouselApi.off("reInit", onSelect);
+    };
+  }, [carouselApi]);
 
   return (
     <section
@@ -120,7 +171,7 @@ export function MuseumSection() {
     >
       <div className="absolute top-0 left-1/4 size-96 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-border to-transparent" />
 
       <div className="relative z-10 px-6 max-w-7xl mx-auto">
         <motion.div
@@ -186,7 +237,7 @@ export function MuseumSection() {
                           : "border-border hover:border-accent/30"
                       }`}
                     >
-                      <div className="aspect-[4/3] w-full overflow-hidden relative">
+                      <div className="aspect-4/3 w-full overflow-hidden relative">
                         <motion.div
                           className="w-full h-full bg-cover bg-center"
                           style={{
@@ -198,7 +249,7 @@ export function MuseumSection() {
                             ease: [0.22, 1, 0.36, 1],
                           }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-card via-card/40 to-transparent" />
                       </div>
 
                       <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
@@ -239,7 +290,7 @@ export function MuseumSection() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full xl:w-[55%] flex flex-col gap-5"
               >
-                <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-[16/10] xl:aspect-[16/9]">
+                <div className="relative rounded-xl overflow-hidden border border-border bg-card aspect-16/10 xl:aspect-video">
                   <motion.div
                     key={selected.image}
                     className="absolute inset-0 bg-cover bg-center"
@@ -248,9 +299,92 @@ export function MuseumSection() {
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-card via-card/20 to-transparent" />
                   </motion.div>
+
+                  {factItems.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="absolute bottom-3 left-3 z-10 shadow-sm"
+                      onClick={() => activeId && setFactsOpenForId(activeId)}
+                    >
+                      <Sparkles />
+                      {t("facts.show")}
+                    </Button>
+                  )}
                 </div>
+
+                <Dialog open={factsOpen} onOpenChange={handleFactsOpenChange}>
+                  <DialogContent className="max-w-3xl overflow-hidden p-0 sm:max-w-3xl">
+                    <div className="flex flex-col md:flex-row">
+                      <div className="flex w-full flex-col p-5 md:w-3/5 md:p-6">
+                        <DialogHeader className="mb-4 text-left">
+                          <DialogTitle className="font-display text-xl">
+                            {selected.name}
+                          </DialogTitle>
+                          <DialogDescription>
+                            {t("facts.dialogTitle")}
+                          </DialogDescription>
+                        </DialogHeader>
+
+                        <Carousel
+                          setApi={setCarouselApi}
+                          opts={{ loop: factItems.length > 1 }}
+                          className="w-full"
+                        >
+                          <CarouselContent>
+                            {factItems.map(
+                              (
+                                item: MuseumSpecies["facts"][number],
+                                index: number,
+                              ) => (
+                                <CarouselItem
+                                  key={`${selected.id}-fact-${index}`}
+                                >
+                                  <div className="flex min-h-36 flex-col rounded-xl border border-border bg-muted p-4">
+                                    <p className="font-body text-xs font-medium tracking-widest uppercase text-accent mb-2">
+                                      {item.label}
+                                    </p>
+                                    <p className="font-body text-sm text-foreground/80 leading-relaxed">
+                                      {item.value}
+                                    </p>
+                                  </div>
+                                </CarouselItem>
+                              ),
+                            )}
+                          </CarouselContent>
+
+                          {factItems.length > 1 && (
+                            <div className="mt-4 flex items-center justify-between">
+                              <span className="font-body text-xs text-muted-foreground tabular-nums">
+                                {t("facts.counter", {
+                                  current: currentFact,
+                                  total: factItems.length,
+                                })}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <CarouselPrevious className="static translate-y-0" />
+                                <CarouselNext className="static translate-y-0" />
+                              </div>
+                            </div>
+                          )}
+                        </Carousel>
+                      </div>
+
+                      <div className="relative flex w-full items-center justify-center overflow-hidden bg-linear-to-br from-accent/10 to-primary/5 p-6 md:w-2/5">
+                        <Image
+                          src={MASCOT_THINKING_URL}
+                          alt={t("facts.mascotAlt")}
+                          width={320}
+                          height={320}
+                          className="h-full w-auto object-contain md:max-h-72"
+                        />
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
 
                 <div className="space-y-4 px-1">
                   <div>
@@ -268,30 +402,18 @@ export function MuseumSection() {
                     </p>
                   </div>
 
-                  <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed">
+                  <p className="font-body text-sm md:text-base font-light text-muted-foreground leading-relaxed line-clamp-3">
                     {selected.description}
                   </p>
 
-                  {factItems.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                      {factItems.map((item, index) => (
-                        <motion.div
-                          key={`${selected.id}-fact-${index}`}
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.08, duration: 0.4 }}
-                          className="p-3 rounded-lg bg-card border border-border"
-                        >
-                          <p className="font-body text-xs font-medium tracking-widest uppercase text-muted-foreground mb-1">
-                            {item.label}
-                          </p>
-                          <p className="font-body text-xs md:text-sm text-foreground/70 leading-snug">
-                            {item.value}
-                          </p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  )}
+                  <div className="pt-1">
+                    <Button asChild size="sm">
+                      <Link href={`/${locale}/animal/${selected.id}`}>
+                        {t("viewDetails")}
+                        <ArrowRight />
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             </AnimatePresence>

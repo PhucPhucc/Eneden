@@ -7,7 +7,6 @@ import { DescriptionSection } from "@/components/features/details/sections/Descr
 import { FactsSection } from "@/components/features/details/sections/FactsSection";
 import { GallerySection } from "@/components/features/details/sections/GallerySection";
 import { HeroSection } from "@/components/features/details/sections/HeroSection";
-import { ManagementSection } from "@/components/features/details/sections/ManagementSection";
 import { RegionsSection } from "@/components/features/details/sections/RegionsSection";
 import { ThreatsSection } from "@/components/features/details/sections/ThreatsSection";
 import { useDeepAnimalExploration } from "@/hook/use-deep-animal-exploration";
@@ -27,7 +26,7 @@ export function AnimalStaticDetail({
   animal,
   locale,
   onSponsor,
-  parkRecords = [],
+  // parkRecords = [],
 }: AnimalStaticDetailProps) {
   const [soundPlaying, setSoundPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -36,7 +35,7 @@ export function AnimalStaticDetail({
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
   const description =
     locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
-  const story = locale === "vi" ? animal.storyVi : animal.storyEn;
+  // const story = locale === "vi" ? animal.storyVi : animal.storyEn;
 
   useDeepAnimalExploration(animal.slug);
 
@@ -92,7 +91,7 @@ export function AnimalStaticDetail({
       <ThreatsSection threats={animal.threats} />
       <GallerySection galleryImages={animal.galleryImages} name={name} />
       <RegionsSection regions={animal.regions} locale={locale} />
-      <ManagementSection parkRecords={parkRecords} locale={locale} />
+      {/* <ManagementSection parkRecords={parkRecords} locale={locale} /> */}
     </article>
   );
 }

@@ -4,12 +4,12 @@ import test from "node:test";
 import { ACHIEVEMENTS, KNOWN_PASSPORT_ANIMAL_SLUGS } from "@/data/gamification";
 import { SEED_ANIMALS } from "@/data/seed-data";
 import {
-  EMPTY_TRACKED_ACTIONS,
   buildAnimalStampId,
   buildGameId,
   createEmptyTrackedActions,
   deriveAchievementProgress,
   deriveUnlockedAchievementIds,
+  EMPTY_TRACKED_ACTIONS,
   getPersonalityStampId,
   mergeUserProgress,
   normalizeUserProgress,
@@ -235,9 +235,7 @@ test("normalizeUserProgress keeps unknown prefixed tracked game ids unchanged", 
     "quiz_special_event_2026",
   ]);
   assert.deepEqual(normalized.trackedActions.exploredAnimalSlugs, []);
-  assert.deepEqual(normalized.achievements, [
-    "first_lesson",
-  ]);
+  assert.deepEqual(normalized.achievements, ["first_lesson"]);
 });
 
 test("normalizeUserProgress preserves unknown animal tracked actions without achievement progress", () => {
@@ -432,12 +430,8 @@ test("mergeUserProgress deduplicates legacy underscore stamp progress with canon
   );
 
   assert.deepEqual(merged.stamps, ["quiz_seu-dau-do"]);
-  assert.deepEqual(merged.trackedActions.completedGameIds, [
-    "quiz_seu-dau-do",
-  ]);
-  assert.deepEqual(merged.trackedActions.exploredAnimalSlugs, [
-    "seu-dau-do",
-  ]);
+  assert.deepEqual(merged.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
+  assert.deepEqual(merged.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
   assert.deepEqual(merged.achievements, [
     "first_deep_observation",
     "first_lesson",
@@ -572,10 +566,7 @@ test("deriveAchievementProgress unlocks the passport milestones from actions", (
 
 test("stamp and game ids stay stable for animal progress tracking", () => {
   assert.equal(buildAnimalStampId("quiz", "seu-dau-do"), "quiz_seu-dau-do");
-  assert.equal(
-    buildAnimalStampId("matching", "ca-cat"),
-    "matching_ca-cat",
-  );
+  assert.equal(buildAnimalStampId("matching", "ca-cat"), "matching_ca-cat");
   assert.equal(buildGameId("sort", "lu-ot"), "sort_lu-ot");
   assert.equal(getPersonalityStampId(), "personality_quiz");
 });

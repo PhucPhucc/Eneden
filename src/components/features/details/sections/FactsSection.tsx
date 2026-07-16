@@ -29,7 +29,7 @@ export function FactsSection({ facts, locale }: FactsSectionProps) {
     <motion.section {...fadeInUp} className="border-t border-border py-16">
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-8 flex items-center gap-3">
-          <span className="rounded-xl bg-accent/20 p-2.5">
+          <span className="rounded-xl bg-accent p-2.5">
             <LightbulbIcon className="size-5 text-accent-foreground" />
           </span>
           <h2 className="font-display text-2xl font-bold text-foreground">
@@ -51,16 +51,14 @@ export function FactsSection({ facts, locale }: FactsSectionProps) {
                 className="rounded-xl border border-border bg-card px-4"
               >
                 <AccordionTrigger className="gap-4 py-4 no-underline hover:no-underline">
-                  <span className="text-left">
-                    <span className="mb-1 block text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <span className="text-left font-bold text-md">
+                    <span className="mb-1 block tracking-wide text-muted-foreground uppercase">
                       {t("factLabel", { index: index + 1 })}
                     </span>
-                    <span className="text-sm font-semibold text-foreground">
-                      {title}
-                    </span>
+                    <span className="text-lg text-foreground">{title}</span>
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
+                <AccordionContent className="pb-4 text-md leading-relaxed text-muted-foreground">
                   {content}
                 </AccordionContent>
               </AccordionItem>

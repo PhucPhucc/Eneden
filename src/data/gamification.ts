@@ -1,9 +1,9 @@
+import { SEED_ANIMALS } from "@/data/seed-data";
 import type {
   AchievementDefinition,
   StampDefinition,
   StampTemplate,
 } from "@/types/gamification";
-import { SEED_ANIMALS } from "@/data/seed-data";
 
 const LEGACY_PASSPORT_ANIMAL_SLUGS = [
   "ca-cat",

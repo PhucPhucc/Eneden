@@ -59,57 +59,57 @@
    ──────────────────────────────────────────────────────────────────────────*/
 :root {
   /* Surfaces */
-  --background:        oklch(0.99 0.008 145);   /* trắng ngà xanh nhẹ */
-  --foreground:        oklch(0.18 0.04  145);   /* xanh rừng đậm — thay black thuần */
+  --background: oklch(0.99 0.008 145); /* trắng ngà xanh nhẹ */
+  --foreground: oklch(0.18 0.04 145); /* xanh rừng đậm — thay black thuần */
 
-  --card:              oklch(0.97 0.012 145);   /* card nền xanh pastel */
-  --card-foreground:   oklch(0.18 0.04  145);
+  --card: oklch(0.97 0.012 145); /* card nền xanh pastel */
+  --card-foreground: oklch(0.18 0.04 145);
 
-  --popover:           oklch(0.98 0.01  145);
-  --popover-foreground:oklch(0.18 0.04  145);
+  --popover: oklch(0.98 0.01 145);
+  --popover-foreground: oklch(0.18 0.04 145);
 
   /* Primary — xanh rừng trung tính */
-  --primary:           oklch(0.50 0.11  145);   /* #4E7E4B */
-  --primary-foreground:oklch(0.98 0.008 145);
+  --primary: oklch(0.5 0.11 145); /* #4E7E4B */
+  --primary-foreground: oklch(0.98 0.008 145);
 
   /* Secondary — amber vàng ấm nhạt */
-  --secondary:         oklch(0.93 0.06   80);   /* #F5DA9E nhạt */
-  --secondary-foreground: oklch(0.35 0.09 80);  /* amber đậm để đọc được */
+  --secondary: oklch(0.93 0.06 80); /* #F5DA9E nhạt */
+  --secondary-foreground: oklch(0.35 0.09 80); /* amber đậm để đọc được */
 
   /* Muted — surface xanh lá rất nhạt */
-  --muted:             oklch(0.94 0.018 145);   /* #EAF7E8 */
-  --muted-foreground:  oklch(0.50 0.07  145);
+  --muted: oklch(0.94 0.018 145); /* #EAF7E8 */
+  --muted-foreground: oklch(0.5 0.07 145);
 
   /* Accent — amber ấm nổi bật */
-  --accent:            oklch(0.78 0.14   80);   /* #E8B84A */
-  --accent-foreground: oklch(0.30 0.09   80);   /* nâu amber để đọc trên vàng */
+  --accent: oklch(0.78 0.14 80); /* #E8B84A */
+  --accent-foreground: oklch(0.3 0.09 80); /* nâu amber để đọc trên vàng */
 
   /* Semantic */
-  --destructive:       oklch(0.55 0.21   25);   /* đỏ cảnh báo — dùng cho badge CR */
+  --destructive: oklch(0.55 0.21 25); /* đỏ cảnh báo — dùng cho badge CR */
 
   /* Borders & inputs */
-  --border:            oklch(0.88 0.03  145);   /* viền xanh lá nhẹ */
-  --input:             oklch(0.90 0.025 145);
-  --ring:              oklch(0.65 0.10  145);   /* focus ring xanh */
+  --border: oklch(0.88 0.03 145); /* viền xanh lá nhẹ */
+  --input: oklch(0.9 0.025 145);
+  --ring: oklch(0.65 0.1 145); /* focus ring xanh */
 
   /* Charts — dùng cho data viz trên bản đồ hoặc thống kê */
-  --chart-1:           oklch(0.50 0.11  145);   /* primary green */
-  --chart-2:           oklch(0.78 0.14   80);   /* accent amber */
-  --chart-3:           oklch(0.65 0.13  175);   /* teal — nước ĐBSCL */
-  --chart-4:           oklch(0.55 0.21   25);   /* đỏ nguy cấp */
-  --chart-5:           oklch(0.60 0.12  110);   /* vàng lá cây */
+  --chart-1: oklch(0.5 0.11 145); /* primary green */
+  --chart-2: oklch(0.78 0.14 80); /* accent amber */
+  --chart-3: oklch(0.65 0.13 175); /* teal — nước ĐBSCL */
+  --chart-4: oklch(0.55 0.21 25); /* đỏ nguy cấp */
+  --chart-5: oklch(0.6 0.12 110); /* vàng lá cây */
 
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar:                  oklch(0.96 0.015 145);
-  --sidebar-foreground:       oklch(0.18 0.04  145);
-  --sidebar-primary:          oklch(0.50 0.11  145);
-  --sidebar-primary-foreground:oklch(0.98 0.008 145);
-  --sidebar-accent:           oklch(0.91 0.035 145);
-  --sidebar-accent-foreground:oklch(0.30 0.08  145);
-  --sidebar-border:           oklch(0.88 0.03  145);
-  --sidebar-ring:             oklch(0.65 0.10  145);
+  --sidebar: oklch(0.96 0.015 145);
+  --sidebar-foreground: oklch(0.18 0.04 145);
+  --sidebar-primary: oklch(0.5 0.11 145);
+  --sidebar-primary-foreground: oklch(0.98 0.008 145);
+  --sidebar-accent: oklch(0.91 0.035 145);
+  --sidebar-accent-foreground: oklch(0.3 0.08 145);
+  --sidebar-border: oklch(0.88 0.03 145);
+  --sidebar-ring: oklch(0.65 0.1 145);
 }
 
 /* ─── Dark mode ─────────────────────────────────────────────────────────────
@@ -117,55 +117,57 @@
    ──────────────────────────────────────────────────────────────────────────*/
 .dark {
   /* Surfaces */
-  --background:        oklch(0.15 0.025 145);   /* #131A12 — đêm rừng */
-  --foreground:        oklch(0.93 0.022 145);   /* #D6E8D0 — lá xanh nhạt */
+  --background: oklch(0.14 0.025 145);
+  /* #131A12 — đêm rừng */
+  /* --background:        oklch(0.2982 0.05 145); */
+  --foreground: oklch(0.93 0.022 145); /* #D6E8D0 — lá xanh nhạt */
 
-  --card:              oklch(0.19 0.03  145);   /* #1C2A1B */
-  --card-foreground:   oklch(0.93 0.022 145);
+  --card: oklch(0.23 0.03 145); /* tách rõ khỏi nền (+~0.09 L) */
+  --card-foreground: oklch(0.95 0.02 145);
 
-  --popover:           oklch(0.20 0.03  145);
-  --popover-foreground:oklch(0.93 0.022 145);
+  --popover: oklch(0.25 0.03 145);
+  --popover-foreground: oklch(0.95 0.02 145);
 
   /* Primary — xanh lá sáng hơn trên nền tối */
-  --primary:           oklch(0.70 0.10  145);   /* #7BAF78 */
-  --primary-foreground:oklch(0.13 0.03  145);
+  --primary: oklch(0.7 0.1 145); /* #7BAF78 */
+  --primary-foreground: oklch(0.13 0.03 145);
 
   /* Secondary — amber đậm hơn trên nền tối */
-  --secondary:         oklch(0.25 0.04   80);   /* nâu amber tối */
-  --secondary-foreground: oklch(0.90 0.08 80);
+  --secondary: oklch(0.3 0.045 80); /* nằm trên muted */
+  --secondary-foreground: oklch(0.9 0.08 80);
 
   /* Muted */
-  --muted:             oklch(0.22 0.028 145);   /* #243323 */
-  --muted-foreground:  oklch(0.68 0.07  145);
+  --muted: oklch(0.28 0.03 145); /* section band rõ */
+  --muted-foreground: oklch(0.8 0.05 145);
 
   /* Accent — amber giữ nguyên màu, nổi bật trên nền tối */
-  --accent:            oklch(0.78 0.14   80);   /* #E8B84A — giữ nguyên */
-  --accent-foreground: oklch(0.20 0.04   80);
+  --accent: oklch(0.78 0.14 80); /* #E8B84A — giữ nguyên */
+  --accent-foreground: oklch(0.2 0.04 80);
 
   /* Semantic */
-  --destructive:       oklch(0.65 0.20   25);   /* đỏ nhạt hơn trên dark */
+  --destructive: oklch(0.65 0.2 25); /* đỏ nhạt hơn trên dark */
 
   /* Borders & inputs */
-  --border:            oklch(1 0 0 / 10%);
-  --input:             oklch(1 0 0 / 14%);
-  --ring:              oklch(0.70 0.10  145);
+  --border: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.7 0.1 145);
 
   /* Charts */
-  --chart-1:           oklch(0.70 0.10  145);
-  --chart-2:           oklch(0.78 0.14   80);
-  --chart-3:           oklch(0.68 0.13  175);
-  --chart-4:           oklch(0.65 0.20   25);
-  --chart-5:           oklch(0.72 0.13  110);
+  --chart-1: oklch(0.7 0.1 145);
+  --chart-2: oklch(0.78 0.14 80);
+  --chart-3: oklch(0.68 0.13 175);
+  --chart-4: oklch(0.65 0.2 25);
+  --chart-5: oklch(0.72 0.13 110);
 
   /* Sidebar */
-  --sidebar:                  oklch(0.19 0.03  145);
-  --sidebar-foreground:       oklch(0.93 0.022 145);
-  --sidebar-primary:          oklch(0.70 0.10  145);
-  --sidebar-primary-foreground:oklch(0.13 0.03  145);
-  --sidebar-accent:           oklch(0.22 0.028 145);
-  --sidebar-accent-foreground:oklch(0.80 0.06  145);
-  --sidebar-border:           oklch(1 0 0 / 10%);
-  --sidebar-ring:             oklch(0.70 0.10  145);
+  --sidebar: oklch(0.23 0.03 145);
+  --sidebar-foreground: oklch(0.93 0.022 145);
+  --sidebar-primary: oklch(0.7 0.1 145);
+  --sidebar-primary-foreground: oklch(0.13 0.03 145);
+  --sidebar-accent: oklch(0.28 0.03 145);
+  --sidebar-accent-foreground: oklch(0.85 0.05 145);
+  --sidebar-border: oklch(1 0 0 / 18%);
+  --sidebar-ring: oklch(0.7 0.1 145);
 }
 
 /* ─── Red List badge semantic tokens ────────────────────────────────────────
@@ -173,37 +175,37 @@
    Ví dụ: bg-[var(--badge-cr-bg)] text-[var(--badge-cr-text)]
    ──────────────────────────────────────────────────────────────────────────*/
 :root {
-  --badge-cr-bg:   oklch(0.94 0.05  25);   /* đỏ nhạt */
-  --badge-cr-text: oklch(0.36 0.18  25);   /* đỏ đậm */
+  --badge-cr-bg: oklch(0.94 0.05 25); /* đỏ nhạt */
+  --badge-cr-text: oklch(0.36 0.18 25); /* đỏ đậm */
 
-  --badge-en-bg:   oklch(0.94 0.06  55);   /* cam nhạt */
-  --badge-en-text: oklch(0.40 0.14  55);   /* cam đậm */
+  --badge-en-bg: oklch(0.94 0.06 55); /* cam nhạt */
+  --badge-en-text: oklch(0.4 0.14 55); /* cam đậm */
 
-  --badge-vu-bg:   oklch(0.95 0.06  80);   /* vàng nhạt */
-  --badge-vu-text: oklch(0.42 0.10  80);   /* vàng đậm */
+  --badge-vu-bg: oklch(0.95 0.06 80); /* vàng nhạt */
+  --badge-vu-text: oklch(0.42 0.1 80); /* vàng đậm */
 
-  --badge-nt-bg:   oklch(0.94 0.018 145);  /* xanh lá nhạt */
-  --badge-nt-text: oklch(0.37 0.10  145);  /* xanh lá đậm */
+  --badge-nt-bg: oklch(0.94 0.018 145); /* xanh lá nhạt */
+  --badge-nt-text: oklch(0.37 0.1 145); /* xanh lá đậm */
 
-  --badge-lc-bg:   oklch(0.92 0.008 145);  /* xám xanh */
-  --badge-lc-text: oklch(0.45 0.04  145);
+  --badge-lc-bg: oklch(0.92 0.008 145); /* xám xanh */
+  --badge-lc-text: oklch(0.45 0.04 145);
 }
 
 .dark {
-  --badge-cr-bg:   oklch(0.25 0.08  25);
-  --badge-cr-text: oklch(0.82 0.12  25);
+  --badge-cr-bg: oklch(0.25 0.08 25);
+  --badge-cr-text: oklch(0.82 0.12 25);
 
-  --badge-en-bg:   oklch(0.26 0.07  55);
-  --badge-en-text: oklch(0.85 0.12  55);
+  --badge-en-bg: oklch(0.26 0.07 55);
+  --badge-en-text: oklch(0.85 0.12 55);
 
-  --badge-vu-bg:   oklch(0.26 0.06  80);
-  --badge-vu-text: oklch(0.88 0.12  80);
+  --badge-vu-bg: oklch(0.26 0.06 80);
+  --badge-vu-text: oklch(0.88 0.12 80);
 
-  --badge-nt-bg:   oklch(0.22 0.04  145);
-  --badge-nt-text: oklch(0.78 0.09  145);
+  --badge-nt-bg: oklch(0.22 0.04 145);
+  --badge-nt-text: oklch(0.78 0.09 145);
 
-  --badge-lc-bg:   oklch(0.22 0.02  145);
-  --badge-lc-text: oklch(0.68 0.04  145);
+  --badge-lc-bg: oklch(0.22 0.02 145);
+  --badge-lc-text: oklch(0.68 0.04 145);
 }
 
 /* ─── Base layer ─────────────────────────────────────────────────────────── */
@@ -218,7 +220,12 @@
   html {
     @apply font-sans;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display), serif;
   }
 }
@@ -240,7 +247,7 @@
     ),
     radial-gradient(
       circle at 80% 60%,
-      oklch(0.85 0.10 80 / 0.04) 0%,
+      oklch(0.85 0.1 80 / 0.04) 0%,
       transparent 50%
     );
   animation: drift 60s linear infinite;
@@ -263,8 +270,12 @@
 }
 
 @keyframes drift {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(33.33%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(33.33%);
+  }
 }
 
 /* ─── Custom scrollbar ───────────────────────────────────────────────────── */
@@ -279,17 +290,17 @@
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.60 0.09 145);
+  background: oklch(0.6 0.09 145);
 }
 
 .dark ::-webkit-scrollbar-track {
   background: oklch(0.18 0.025 145);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: oklch(0.30 0.05 145);
+  background: oklch(0.3 0.05 145);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.40 0.07 145);
+  background: oklch(0.4 0.07 145);
 }
 
 /* ─── Gradient tokens ────────────────────────────────────────────────────────
@@ -307,7 +318,7 @@
   --gradient-hero: linear-gradient(
     160deg,
     oklch(0.94 0.04 145) 0%,
-    oklch(0.88 0.08  80) 100%
+    oklch(0.88 0.08 80) 100%
   );
 
   /* Overlay tối giữa landing — act cảnh báo, số liệu mạnh */
@@ -315,7 +326,7 @@
     180deg,
     oklch(0.18 0.04 145) 0%,
     oklch(0.12 0.02 145) 60%,
-    oklch(0.10 0.03  80) 100%
+    oklch(0.1 0.03 80) 100%
   );
 
   /* Animal detail scrollytelling — vùng stage 3D tĩnh chờ model */
@@ -324,7 +335,7 @@
   /* Animal hero overlay — tán rừng đậm phủ lên ảnh từ dưới lên */
   --gradient-canopy: linear-gradient(
     180deg,
-    oklch(0.30 0.09 145) 0%,
+    oklch(0.3 0.09 145) 0%,
     oklch(0.18 0.05 145) 100%
   );
 
@@ -334,20 +345,20 @@
   --gradient-card-hover: linear-gradient(
     135deg,
     oklch(0.96 0.02 145) 0%,
-    oklch(0.93 0.06  80) 100%
+    oklch(0.93 0.06 80) 100%
   );
 
   /* RegionPanel & tooltip trên map — glass morphism nhẹ */
   --gradient-glass: linear-gradient(
     135deg,
     oklch(0.98 0.012 145 / 0.72) 0%,
-    oklch(0.95 0.030  80 / 0.52) 100%
+    oklch(0.95 0.03 80 / 0.52) 100%
   );
 
   /* Overlay phủ dưới ảnh hero loài — text đọc được trên ảnh */
   --gradient-fade-up: linear-gradient(
     180deg,
-    transparent                       0%,
+    transparent 0%,
     oklch(0.15 0.025 145 / 0.85) 100%
   );
 
@@ -357,29 +368,29 @@
   --gradient-wetland: linear-gradient(
     135deg,
     oklch(0.72 0.12 175) 0%,
-    oklch(0.55 0.10 145) 100%
+    oklch(0.55 0.1 145) 100%
   );
 
   /* CTA section, mini game intro banner (amber → cam ấm) */
   --gradient-sunset: linear-gradient(
     135deg,
-    oklch(0.88 0.12  80) 0%,
-    oklch(0.70 0.18  35) 100%
+    oklch(0.88 0.12 80) 0%,
+    oklch(0.7 0.18 35) 100%
   );
 
   /* Legend heatmap mật độ loài nguy cấp trên bản đồ (xanh → vàng → đỏ) */
   --gradient-map-heat: linear-gradient(
     90deg,
-    oklch(0.90 0.05 145)  0%,
+    oklch(0.9 0.05 145) 0%,
     oklch(0.75 0.12 100) 40%,
-    oklch(0.58 0.20  35) 100%
+    oklch(0.58 0.2 35) 100%
   );
 
   /* Badge CR gradient — Cực kỳ nguy cấp */
   --gradient-badge-cr: linear-gradient(
     90deg,
-    oklch(0.88 0.12  25) 0%,
-    oklch(0.80 0.16  35) 100%
+    oklch(0.88 0.12 25) 0%,
+    oklch(0.8 0.16 35) 100%
   );
 }
 
@@ -388,30 +399,30 @@
   /* Hero: tối hơn, vẫn giữ tone xanh → amber */
   --gradient-hero: linear-gradient(
     160deg,
-    oklch(0.22 0.04 145) 0%,
-    oklch(0.26 0.07  80) 100%
+    oklch(0.25 0.04 145) 0%,
+    oklch(0.29 0.07 80) 100%
   );
 
-  --surface-animal-stage: oklch(0.20 0.028 145);
+  --surface-animal-stage: oklch(0.24 0.03 145);
 
   /* Glass: nền tối trong suốt hơn */
   --gradient-glass: linear-gradient(
     135deg,
-    oklch(0.22 0.03 145 / 0.75) 0%,
-    oklch(0.20 0.04  80 / 0.55) 100%
+    oklch(0.26 0.03 145 / 0.75) 0%,
+    oklch(0.24 0.04 80 / 0.55) 100%
   );
 
   /* Card hover: tối hơn một chút */
   --gradient-card-hover: linear-gradient(
     135deg,
-    oklch(0.22 0.03 145) 0%,
-    oklch(0.25 0.05  80) 100%
+    oklch(0.27 0.03 145) 0%,
+    oklch(0.3 0.05 80) 100%
   );
 
   /* Wetland sáng lên trên nền tối */
   --gradient-wetland: linear-gradient(
     135deg,
-    oklch(0.60 0.14 175) 0%,
-    oklch(0.50 0.11 145) 100%
+    oklch(0.6 0.14 175) 0%,
+    oklch(0.5 0.11 145) 100%
   );
 }

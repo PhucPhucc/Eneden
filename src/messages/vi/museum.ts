@@ -7,7 +7,13 @@ export const museum = {
   modelTitle: "Mô hình 3D",
   facts: {
     factLabel: "Sự thật {index}",
+    show: "Sự thật thú vị",
+    sheetTitle: "Những điều thú vị",
+    dialogTitle: "Những điều thú vị",
+    counter: "{current} / {total}",
+    mascotAlt: "Linh vật Eneden đang suy nghĩ",
   },
+  viewDetails: "Xem chi tiết loài",
   redListStatus: {
     EX: "Tuyệt chủng",
     EW: "Tuyệt chủng ngoài tự nhiên",

@@ -23,4 +23,5 @@ export const game = {
   backToDetail: "Về trang loài",
   optionLabels: ["A", "B", "C", "D"],
   stampAdded: '🎖️ Tem "{name}" đã được thêm vào Passport',
+  typeComingSoon: 'Loại game "{type}" sắp ra mắt.',
 } as const;

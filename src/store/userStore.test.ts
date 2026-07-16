@@ -28,7 +28,9 @@ test("completeAnimalGame puzzle tracks progress without inventing a quiz stamp",
 
   const state = useUserStore.getState();
 
-  assert.deepEqual(state.trackedActions.completedGameIds, ["puzzle_seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.completedGameIds, [
+    "puzzle_seu-dau-do",
+  ]);
   assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
   assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
 });
@@ -53,7 +55,9 @@ test("completeAnimalGame quiz adds the stamp and bilingual notification copy", (
   });
 
   const state = useUserStore.getState();
-  const stampUnlock = state.unlockQueue.find((unlock) => unlock.id === "quiz_seu-dau-do");
+  const stampUnlock = state.unlockQueue.find(
+    (unlock) => unlock.id === "quiz_seu-dau-do",
+  );
 
   assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
   assert.equal(state.stamps.includes("quiz_seu-dau-do"), true);
@@ -229,7 +233,10 @@ test("replaceProgress merges incoming progress with local unsynced passport prog
   assert.deepEqual(state.stamps, ["quiz_seu-dau-do", "share_ca-cat"]);
   assert.deepEqual(state.discountCodes, ["LOCAL10", "REMOTE10"]);
   assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["ca-cat", "seu-dau-do"]);
+  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, [
+    "ca-cat",
+    "seu-dau-do",
+  ]);
   assert.deepEqual(state.trackedActions.sharedAnimalSlugs, ["ca-cat"]);
 });
 

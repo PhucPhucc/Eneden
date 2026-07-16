@@ -180,7 +180,8 @@ export const animalsCollection = buildCollection({
                   factRevealVi: {
                     dataType: "string",
                     name: "Fact reveal sau khi trả lời (VI)",
-                    description: "Kiến thức thú vị hiển thị sau khi chọn đáp án",
+                    description:
+                      "Kiến thức thú vị hiển thị sau khi chọn đáp án",
                     markdown: true,
                   },
                   factRevealEn: {
@@ -227,7 +228,8 @@ export const animalsCollection = buildCollection({
                   leftVi: {
                     dataType: "string",
                     name: "Thẻ trái — đặc điểm (Tiếng Việt)",
-                    description: "Từ khóa ngắn gọn, ví dụ: 'Lông hồng trên cánh'",
+                    description:
+                      "Từ khóa ngắn gọn, ví dụ: 'Lông hồng trên cánh'",
                     validation: { required: true },
                   },
                   leftEn: {

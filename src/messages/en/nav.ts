@@ -28,12 +28,8 @@ export const nav = {
       label: "About Eneden",
       children: [
         {
-          href: "#what-is",
-          label: "What is ENEDEN?",
-        },
-        {
-          href: "#why",
-          label: "Why ENEDEN?",
+          href: "#story",
+          label: "The ENEDEN Story",
         },
         {
           href: "#mvv",
@@ -42,10 +38,6 @@ export const nav = {
         {
           href: "#team",
           label: "Our Team",
-        },
-        {
-          href: "#features",
-          label: "Features",
         },
         {
           href: "#contact",

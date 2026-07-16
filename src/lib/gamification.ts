@@ -48,9 +48,8 @@ export const canonicalizeStampId = (stampId: string): string => {
   }
 
   const aliased =
-    LEGACY_STAMP_ALIASES[
-    normalized as keyof typeof LEGACY_STAMP_ALIASES
-    ] ?? normalized;
+    LEGACY_STAMP_ALIASES[normalized as keyof typeof LEGACY_STAMP_ALIASES] ??
+    normalized;
 
   for (const prefix of LEGACY_ANIMAL_STAMP_PREFIXES) {
     if (!aliased.startsWith(prefix)) {
@@ -307,10 +306,7 @@ const mergeTrackedActions = (
   left: TrackedActions,
   right: TrackedActions,
 ): TrackedActions => ({
-  completedGameIds: unionArrays(
-    left.completedGameIds,
-    right.completedGameIds,
-  ),
+  completedGameIds: unionArrays(left.completedGameIds, right.completedGameIds),
   exploredAnimalSlugs: unionArrays(
     left.exploredAnimalSlugs,
     right.exploredAnimalSlugs,
@@ -319,10 +315,7 @@ const mergeTrackedActions = (
     left.exploredRegionSlugs,
     right.exploredRegionSlugs,
   ),
-  visitedParkSlugs: unionArrays(
-    left.visitedParkSlugs,
-    right.visitedParkSlugs,
-  ),
+  visitedParkSlugs: unionArrays(left.visitedParkSlugs, right.visitedParkSlugs),
   sharedAnimalSlugs: unionArrays(
     left.sharedAnimalSlugs,
     right.sharedAnimalSlugs,

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { Locale } from "@/i18n/config";
 import type { Animal } from "@/types/animal";
 
@@ -12,6 +14,8 @@ interface GameRouterProps {
 }
 
 export function GameRouter({ animal, locale }: GameRouterProps) {
+  const t = useTranslations("game");
+
   switch (animal.miniGame.type) {
     case "quiz":
       return <QuizGame animal={animal} locale={locale} />;
@@ -20,7 +24,7 @@ export function GameRouter({ animal, locale }: GameRouterProps) {
     default:
       return (
         <p className="text-sm text-muted-foreground">
-          Game type &quot;{animal.miniGame.type}&quot; coming soon.
+          {t("typeComingSoon", { type: animal.miniGame.type })}
         </p>
       );
   }

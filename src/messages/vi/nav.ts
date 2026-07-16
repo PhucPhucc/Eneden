@@ -28,12 +28,8 @@ export const nav = {
       label: "Về Eneden",
       children: [
         {
-          href: "#what-is",
-          label: "ENEDEN là gì?",
-        },
-        {
-          href: "#why",
-          label: "Vì sao ENEDEN ra đời?",
+          href: "#story",
+          label: "Câu chuyện ENEDEN",
         },
         {
           href: "#mvv",
@@ -42,10 +38,6 @@ export const nav = {
         {
           href: "#team",
           label: "Đội ngũ phát triển",
-        },
-        {
-          href: "#features",
-          label: "Các tính năng",
         },
         {
           href: "#contact",
