@@ -64,10 +64,15 @@ test("unlock feedback stack selects notifications from newest to oldest", () => 
     buildUnlock("middle"),
     buildUnlock("newest"),
   ];
+  const unlockStack = getUnlockFeedbackStack(queue);
 
   assert.deepEqual(
-    getUnlockFeedbackStack(queue).map((unlock) => unlock.id),
+    unlockStack.map((unlock) => unlock.id),
     ["newest", "middle", "oldest"],
+  );
+  assert.deepEqual(
+    queue.map((unlock) => unlock.id),
+    ["oldest", "middle", "newest"],
   );
 });
 
@@ -80,10 +85,15 @@ test("unlock feedback stack keeps only the configured visible layers", () => {
   ];
 
   assert.deepEqual(
+    getUnlockFeedbackStack(queue).map((unlock) => unlock.id),
+    ["fourth", "third", "second"],
+  );
+  assert.deepEqual(
     getUnlockFeedbackStack(queue, 2).map((unlock) => unlock.id),
     ["fourth", "third"],
   );
   assert.deepEqual(getUnlockFeedbackStack(queue, 0), []);
+  assert.deepEqual(getUnlockFeedbackStack(queue, -1), []);
 });
 
 test("unlock feedback renders one active notification above inert queued layers", () => {
@@ -101,8 +111,10 @@ test("unlock feedback renders one active notification above inert queued layers"
     /const backgroundUnlocks = unlockStack\.slice\(1\)/,
   );
   assert.match(unlockFeedback, /backgroundUnlocks\.map/);
-  assert.match(unlockFeedback, /aria-hidden="true"/);
-  assert.match(unlockFeedback, /pointer-events-none/);
+  assert.match(
+    unlockFeedback,
+    /<ol\s+aria-hidden="true"\s+className="pointer-events-none absolute inset-x-0 bottom-0 top-4"\s*>/,
+  );
   assert.doesNotMatch(unlockFeedback, /visibleUnlocks\.map/);
   assert.match(unlockFeedback, /href=\{achievementHref\}/);
   assert.match(unlockFeedback, /\/passport#achievements/);
@@ -122,4 +134,5 @@ test("unlock feedback restarts auto-dismiss when the active notification changes
     unlockFeedback,
     /\[activeUnlockId,\s*dismissUnlock,\s*isPaused\]/,
   );
+  assert.match(unlockFeedback, /return \(\) => window\.clearTimeout\(timer\)/);
 });
