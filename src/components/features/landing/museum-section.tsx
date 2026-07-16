@@ -149,6 +149,7 @@ export function MuseumSection() {
     setFactsOpenForId(null);
   }
 
+  // comment
   useEffect(() => {
     if (!carouselApi) return;
 
