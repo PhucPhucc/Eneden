@@ -146,19 +146,23 @@ function UnlockToast({
   );
 }
 
-export function UnlockFeedback() {
+interface UnlockFeedbackPanelProps {
+  activeUnlock: UnlockNotification;
+  backgroundUnlocks: UnlockNotification[];
+}
+
+function UnlockFeedbackPanel({
+  activeUnlock,
+  backgroundUnlocks,
+}: UnlockFeedbackPanelProps) {
   const locale = useLocale();
   const t = useTranslations("gamification.feedback");
   const { user } = useAuth();
   const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
     null,
   );
-  const queue = useUserStore((state) => state.unlockQueue);
   const dismissUnlock = useUserStore((state) => state.dismissUnlock);
-  const unlockStack = getUnlockFeedbackStack(queue);
-  const activeUnlock = unlockStack[0];
-  const backgroundUnlocks = unlockStack.slice(1);
-  const activeUnlockId = activeUnlock?.id;
+  const activeUnlockId = activeUnlock.id;
   const [isHovered, setIsHovered] = useState(false);
   const [focusedUnlockId, setFocusedUnlockId] = useState<string | null>(null);
   const isPaused = shouldPauseUnlockFeedback({
@@ -178,8 +182,6 @@ export function UnlockFeedback() {
     return () => window.clearTimeout(timer);
   }, [activeUnlockId, dismissUnlock, isPaused]);
 
-  if (!activeUnlock) return null;
-
   return (
     <>
       <aside
@@ -190,7 +192,7 @@ export function UnlockFeedback() {
             setFocusedUnlockId(null);
           }
         }}
-        onFocus={() => setFocusedUnlockId(activeUnlockId ?? null)}
+        onFocus={() => setFocusedUnlockId(activeUnlockId)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         role="status"
@@ -245,5 +247,21 @@ export function UnlockFeedback() {
         }
       />
     </>
+  );
+}
+
+export function UnlockFeedback() {
+  const queue = useUserStore((state) => state.unlockQueue);
+  const unlockStack = getUnlockFeedbackStack(queue);
+  const activeUnlock = unlockStack[0];
+  const backgroundUnlocks = unlockStack.slice(1);
+
+  if (!activeUnlock) return null;
+
+  return (
+    <UnlockFeedbackPanel
+      activeUnlock={activeUnlock}
+      backgroundUnlocks={backgroundUnlocks}
+    />
   );
 }

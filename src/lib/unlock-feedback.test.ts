@@ -206,7 +206,7 @@ test("unlock feedback restarts auto-dismiss when the active notification changes
     "../components/gamification/UnlockFeedback.tsx",
   );
 
-  assert.match(unlockFeedback, /const activeUnlockId = activeUnlock\?\.id/);
+  assert.match(unlockFeedback, /const activeUnlockId = activeUnlock\.id/);
   assert.match(unlockFeedback, /dismissUnlock\(activeUnlockId\)/);
   assert.match(
     unlockFeedback,
@@ -239,11 +239,47 @@ test("unlock feedback tracks hover and active focus independently", () => {
   );
   assert.match(
     unlockFeedback,
-    /onFocus=\{\(\) => setFocusedUnlockId\(activeUnlockId \?\? null\)\}/,
+    /onFocus=\{\(\) => setFocusedUnlockId\(activeUnlockId\)\}/,
   );
   assert.match(
     unlockFeedback,
     /if \(!event\.currentTarget\.contains\(event\.relatedTarget\)\) \{\s*setFocusedUnlockId\(null\);\s*\}/,
   );
   assert.doesNotMatch(unlockFeedback, /setIsPaused/);
+});
+
+test("unlock feedback resets ephemeral state after the queue becomes empty", () => {
+  const unlockFeedback = readSource(
+    "../components/gamification/UnlockFeedback.tsx",
+  );
+  const panelStart = unlockFeedback.indexOf("function UnlockFeedbackPanel");
+  const rootStart = unlockFeedback.indexOf("export function UnlockFeedback");
+
+  assert.notEqual(panelStart, -1);
+  assert.notEqual(rootStart, -1);
+  assert.ok(panelStart < rootStart);
+
+  const panelSource = unlockFeedback.slice(panelStart, rootStart);
+  const rootSource = unlockFeedback.slice(rootStart);
+  const emptyGuardIndex = rootSource.indexOf("if (!activeUnlock) return null;");
+  const panelMountIndex = rootSource.indexOf("<UnlockFeedbackPanel");
+
+  assert.match(panelSource, /const \[shareUnlock, setShareUnlock\] = useState/);
+  assert.match(panelSource, /const \[isHovered, setIsHovered\] = useState/);
+  assert.match(
+    panelSource,
+    /const \[focusedUnlockId, setFocusedUnlockId\] = useState/,
+  );
+  assert.match(panelSource, /useEffect\(\(\) => \{/);
+
+  assert.match(rootSource, /const queue = useUserStore/);
+  assert.match(rootSource, /getUnlockFeedbackStack\(queue\)/);
+  assert.ok(emptyGuardIndex >= 0);
+  assert.ok(emptyGuardIndex < panelMountIndex);
+  assert.match(
+    rootSource,
+    /<UnlockFeedbackPanel(?=[^>]*activeUnlock=\{activeUnlock\})(?=[^>]*backgroundUnlocks=\{backgroundUnlocks\})[^>]*\/>/,
+  );
+  assert.doesNotMatch(rootSource, /\b(?:useState|useEffect)\(/);
+  assert.doesNotMatch(rootSource, /<UnlockFeedbackPanel[^>]*\bkey=/);
 });
