@@ -45,24 +45,68 @@ test("keeps the mobile composition top-aligned and desktop composition centered"
   );
 });
 
-test("uses mobile panel bottoms with the approved desktop positions", () => {
+test("uses mobile panel bottoms with locked desktop side anchors", () => {
   assert.match(
     component,
-    /position: "bottom-\[10%\] left-0 right-0 md:top-\[15%\] md:left-\[12%\]"/,
+    /position: "bottom-\[10%\] left-0 right-0 md:top-\[15%\]"/,
   );
   assert.match(
     component,
-    /position: "bottom-\[10%\] left-0 right-0 md:top-\[22%\] md:right-\[10%\]"/,
+    /position: "bottom-\[10%\] left-0 right-0 md:top-\[22%\]"/,
   );
   assert.match(
     component,
-    /position: "bottom-\[10%\] left-0 right-0 md:bottom-\[18%\] md:left-\[10%\]"/,
+    /position: "bottom-\[10%\] left-0 right-0 md:bottom-\[18%\]"/,
   );
   assert.match(
     component,
-    /position: "bottom-\[10%\] left-0 right-0 md:top-\[18%\] md:right-\[10%\]"/,
+    /position: "bottom-\[10%\] left-0 right-0 md:top-\[18%\]"/,
   );
-  assert.match(component, /panelClasses: "mx-auto md:mx-0/);
+  assert.match(component, /left: "md:left-\[8%\] md:right-auto md:text-left"/);
+  assert.match(
+    component,
+    /right: "md:left-auto md:right-\[8%\] md:text-right"/,
+  );
+  assert.match(component, /w-\[calc\(100%-3rem\)\]/);
+});
+
+test("pins the Vietnamese story panels to the requested left-right rhythm", () => {
+  const expectedRhythm = [
+    {
+      id: "wetland",
+      title: "Một vùng đất của sự sống ẩn mình",
+      side: "left",
+    },
+    {
+      id: "rare",
+      title: "Vì sao chúng ta ít khi nhìn thấy?",
+      side: "right",
+    },
+    {
+      id: "protected",
+      title: "Những loài được pháp luật che chở",
+      side: "left",
+    },
+    {
+      id: "awareness",
+      title: "Gặp ngoài tự nhiên — hãy biết cách ứng xử",
+      side: "right",
+    },
+  ] as const;
+
+  for (const panel of expectedRhythm) {
+    assert.ok(
+      viStory.includes(`title: "${panel.title}"`),
+      `Missing Vietnamese story title: ${panel.title}`,
+    );
+    assert.match(
+      component,
+      new RegExp(`${panel.id}: \\{[\\s\\S]*?side: "${panel.side}"`),
+    );
+  }
+
+  assert.match(component, /md:text-right/);
+  assert.match(component, /origin-right/);
 });
 
 test("hides the desktop-only rail, counter, and arrow on mobile", () => {
