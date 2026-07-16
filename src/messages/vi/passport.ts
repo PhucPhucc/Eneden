@@ -1,10 +1,10 @@
 export const passport = {
   meta: {
-    title: "Explorer Passport",
+    title: "Hộ chiếu Nhà thám hiểm",
     description: "Theo dõi tem và thành tựu bảo tồn Eneden.",
   },
   eyebrow: "Eneden Passport",
-  title: "Explorer Passport",
+  title: "Hộ chiếu Nhà thám hiểm",
   subtitle:
     "Theo dõi tem, thành tựu và trạng thái đồng bộ từ mọi tương tác trên Eneden.",
   stats: {
@@ -13,11 +13,11 @@ export const passport = {
     actions: "Hoạt động",
   },
   sync: {
-    signedIn: "Passport đang đồng bộ",
-    signedOut: "Lưu Passport của bạn",
+    signedIn: "Hộ chiếu đang đồng bộ",
+    signedOut: "Lưu Hộ chiếu của bạn",
     prompt: "Đăng nhập Google để giữ tiến trình trên nhiều thiết bị.",
     unavailable: "Môi trường này chưa cấu hình Firebase sync.",
-    unavailableDescription: "Passport vẫn hoạt động local trên thiết bị này.",
+    unavailableDescription: "Hộ chiếu vẫn hoạt động local trên thiết bị này.",
     signIn: "Đăng nhập Google",
     signOut: "Đăng xuất",
     savedAs:
@@ -26,8 +26,8 @@ export const passport = {
     authError: "Đăng nhập thất bại",
     status: {
       idle: "Tiến trình local",
-      syncing: "Đang đồng bộ Passport...",
-      synced: "Passport đã đồng bộ",
+      syncing: "Đang đồng bộ Hộ chiếu...",
+      synced: "Hộ chiếu đã đồng bộ",
       error: "Cần kiểm tra đồng bộ",
       localOnly: "Chế độ local",
     },
@@ -57,5 +57,24 @@ export const passport = {
     common: "Thường",
     rare: "Hiếm",
     epic: "Sử thi",
+  },
+  discountCode: "Mã giảm giá cửa hàng 15% của bạn:",
+  discountEarned:
+    "Chúc mừng! Bạn đã nhận được mã giảm giá 15% tại Cửa hàng Eneden khi đạt từ 5 tem.",
+  rank: {
+    apprentice: "Nhà Khám Phá Tập Sự",
+    ranger: "Hộ Vệ Sinh Thái",
+    champion: "Đại Sứ Đại Ngàn",
+  },
+  share: "Chia sẻ",
+  sharePassport: "Chia sẻ Sổ tay",
+  shareModal: {
+    title: "Chia sẻ thành tựu của bạn",
+    download: "Tải xuống hình ảnh",
+    webShare: "Chia sẻ lên điện thoại",
+    copyLink: "Sao chép liên kết",
+    copied: "Đã sao chép liên kết thành công!",
+    caption:
+      "Tôi vừa nhận được {count} tem trong Sổ tay Khám phá của ENEDEN! Hãy cùng tôi bảo tồn thiên nhiên ĐBSCL nhé. 💚",
   },
 } as const;

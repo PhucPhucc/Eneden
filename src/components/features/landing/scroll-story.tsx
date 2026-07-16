@@ -9,48 +9,77 @@ import {
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { AnimalMorphVisual } from "./animal-morph-visual";
 import { ParallaxLayer } from "./parallax-layer";
 import { ParticleSystem } from "./particle-system";
+
+type PanelSide = "left" | "right";
 
 interface Panel {
   id: string;
   label: string;
   title: string;
   body: string;
+  animalName: string;
+  scientificName: string;
+  side: PanelSide;
   position: string;
   panelClasses: string;
   accent: string;
   halo: string;
 }
 
+type PanelContent = Pick<
+  Panel,
+  "id" | "label" | "title" | "body" | "animalName" | "scientificName"
+>;
+
 const panelVisuals: Record<
   string,
-  Pick<Panel, "position" | "panelClasses" | "accent" | "halo">
+  Pick<Panel, "side" | "position" | "panelClasses" | "accent" | "halo">
 > = {
   wetland: {
-    position: "top-[15%] left-[8%] md:left-[12%]",
-    panelClasses: "max-w-lg",
+    side: "left",
+    position: "bottom-[10%] left-0 right-0 md:top-[15%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--primary) 78%, transparent)",
     halo: "radial-gradient(circle at 28% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
   },
   rare: {
-    position: "top-[22%] right-[8%] md:right-[10%]",
-    panelClasses: "max-w-md",
+    side: "right",
+    position: "bottom-[10%] left-0 right-0 md:top-[22%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--accent) 90%, transparent)",
     halo: "radial-gradient(circle at 68% 28%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 44%)",
   },
   protected: {
-    position: "bottom-[18%] left-[8%] md:left-[10%]",
-    panelClasses: "max-w-md",
+    side: "left",
+    position: "bottom-[10%] left-0 right-0 md:bottom-[18%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--destructive) 82%, transparent)",
     halo: "radial-gradient(circle at 34% 70%, color-mix(in oklch, var(--destructive) 20%, transparent), transparent 46%)",
   },
   awareness: {
-    position: "top-[18%] right-[8%] md:right-[10%]",
-    panelClasses: "max-w-lg",
+    side: "right",
+    position: "bottom-[10%] left-0 right-0 md:top-[18%]",
+    panelClasses:
+      "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--chart-3) 88%, transparent)",
     halo: "radial-gradient(circle at 72% 38%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 48%)",
   },
+};
+
+const panelSideClasses: Record<PanelSide, string> = {
+  left: "md:left-[8%] md:right-auto md:text-left",
+  right: "md:left-auto md:right-[8%] md:text-right",
+};
+
+const dividerSideClasses: Record<PanelSide, string> = {
+  left: "origin-left",
+  right: "origin-right",
 };
 
 const storyMarks = [
@@ -61,16 +90,78 @@ const storyMarks = [
   "left-[75%] top-[42%]",
 ] as const;
 
-function getPanels(panelsArray: Array<Partial<Panel>>): Panel[] {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readPanelString(
+  entry: Record<string, unknown>,
+  index: number,
+  field: string,
+): string {
+  const value = entry[field];
+
+  if (typeof value !== "string") {
+    throw new Error(`story.panels[${index}].${field} must be a string`);
+  }
+
+  return value;
+}
+
+function parsePanels(value: unknown): PanelContent[] {
+  if (!Array.isArray(value)) {
+    throw new Error("story.panels must be an array");
+  }
+
+  if (value.length === 0) {
+    throw new Error("story.panels must contain at least one panel");
+  }
+
+  return value.map((entry, index) => {
+    if (!isRecord(entry)) {
+      throw new Error(`story.panels[${index}] must be an object`);
+    }
+
+    const requiredFields = [
+      "id",
+      "label",
+      "title",
+      "body",
+      "animalName",
+      "scientificName",
+    ] as const;
+
+    for (const field of requiredFields) {
+      readPanelString(entry, index, field);
+    }
+
+    const id = readPanelString(entry, index, "id");
+
+    if (!Object.hasOwn(panelVisuals, id)) {
+      throw new Error(`story.panels[${index}].id "${id}" is not recognized`);
+    }
+
+    return {
+      id,
+      label: readPanelString(entry, index, "label"),
+      title: readPanelString(entry, index, "title"),
+      body: readPanelString(entry, index, "body"),
+      animalName: readPanelString(entry, index, "animalName"),
+      scientificName: readPanelString(entry, index, "scientificName"),
+    };
+  });
+}
+
+function getPanels(panelsArray: PanelContent[]): Panel[] {
   return panelsArray.map((panel) => ({
-    ...(panel as Panel),
-    ...panelVisuals[panel.id as string],
+    ...panel,
+    ...panelVisuals[panel.id],
   }));
 }
 
 export function ScrollStory() {
   const t = useTranslations("story");
-  const panels = getPanels(t.raw("panels") as Array<Partial<Panel>>);
+  const panels = getPanels(parsePanels(t.raw("panels")));
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -113,7 +204,7 @@ export function ScrollStory() {
       id="story"
       ref={sectionRef}
       className="relative bg-background"
-      style={{ height: `${panels.length * 100}vh` }}
+      style={{ height: `${panels.length * 250}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden will-change-transform">
         <div className="absolute inset-0 bg-background">
@@ -179,9 +270,9 @@ export function ScrollStory() {
 
         {activeIndex >= 2 && <ParticleSystem />}
 
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[5]">
+        <div className="absolute inset-0 flex items-start pt-[10vh] justify-center pointer-events-none z-[5] md:items-center md:pt-0">
           <motion.div
-            className="relative h-[min(72vw,540px)] w-[min(72vw,540px)] rounded-full border border-border"
+            className="relative h-[min(62vw,320px)] w-[min(62vw,320px)] rounded-full border border-border md:h-[min(72vw,540px)] md:w-[min(72vw,540px)]"
             style={{ y: storyDriftY }}
             animate={{
               opacity: activeIndex === panels.length - 1 ? 0.78 : 0.52,
@@ -204,10 +295,18 @@ export function ScrollStory() {
               className="absolute inset-20 rounded-full border border-primary/35 shadow-[0_0_80px_rgba(126,184,131,0.18)]"
               style={{ opacity: renewalOpacity, scale: renewalScale }}
             />
+            <div className="absolute inset-3 z-10 md:inset-10">
+              <AnimalMorphVisual
+                progress={scrollYProgress}
+                activeIndex={activeIndex}
+                animalName={panels[activeIndex].animalName}
+                scientificName={panels[activeIndex].scientificName}
+              />
+            </div>
             {storyMarks.map((mark, idx) => (
               <motion.div
                 key={mark}
-                className={`absolute h-2.5 w-2.5 rounded-full ${mark}`}
+                className={`absolute z-20 h-2.5 w-2.5 rounded-full ${mark}`}
                 style={{
                   background:
                     idx <= activeIndex
@@ -227,7 +326,7 @@ export function ScrollStory() {
           </motion.div>
         </div>
 
-        <div className="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-10">
+        <div className="absolute right-6 top-1/2 -translate-y-1/2 hidden flex-col gap-3 z-10 md:flex">
           {panels.map((_, idx) => (
             <motion.div
               key={idx}
@@ -245,7 +344,7 @@ export function ScrollStory() {
           ))}
         </div>
 
-        <div className="absolute right-6 bottom-8 z-10">
+        <div className="absolute right-6 bottom-8 hidden z-10 md:block">
           <motion.p
             className="font-body text-xs tracking-widest text-muted-foreground font-medium"
             key={activeIndex}
@@ -265,7 +364,7 @@ export function ScrollStory() {
           return (
             <motion.div
               key={panel.id}
-              className={`absolute z-10 ${panel.position} ${panel.panelClasses}`}
+              className={`absolute z-10 ${panel.position} ${panelSideClasses[panel.side]} ${panel.panelClasses}`}
               animate={{
                 opacity: isActive ? 1 : 0,
                 scale: isActive ? 1 : isPast ? 0.95 : 0.95,
@@ -313,7 +412,7 @@ export function ScrollStory() {
                 </motion.p>
 
                 <motion.div
-                  className="h-px mt-6"
+                  className={`mt-6 h-px ${dividerSideClasses[panel.side]}`}
                   style={{ background: panel.accent }}
                   animate={{
                     scaleX: isActive ? 1 : 0,
@@ -323,7 +422,7 @@ export function ScrollStory() {
                     duration: 0.8,
                     delay: isActive ? 0.35 : 0,
                   }}
-                  initial={{ scaleX: 0, transformOrigin: "left" }}
+                  initial={{ scaleX: 0 }}
                 />
               </div>
             </motion.div>
@@ -331,7 +430,7 @@ export function ScrollStory() {
         })}
 
         <motion.div
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10"
+          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 z-10 md:block"
           animate={{ opacity: activeIndex < panels.length - 1 ? 0.4 : 0 }}
         >
           <svg

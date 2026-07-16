@@ -35,6 +35,25 @@ test("known Passport animal slugs cover the active seed catalog", () => {
   }
 });
 
+test("achievement Vietnamese copy uses proper diacritics", () => {
+  assert.deepEqual(getAchievementDefinition("first_lesson"), {
+    id: "first_lesson",
+    metric: "completed_games",
+    target: 1,
+    rarity: "common",
+    category: "learning",
+    titleVi: "Bài Học Đầu Tiên",
+    titleEn: "First Lesson",
+    descriptionVi: "Hoàn thành trò chơi động vật đầu tiên.",
+    descriptionEn: "Complete your first animal game.",
+  });
+
+  assert.equal(
+    getAchievementDefinition("stamp_collector").titleVi,
+    "Nhà Sưu Tầm Tem",
+  );
+});
+
 test("normalizeUserProgress safely upgrades old persisted passport state", () => {
   const normalized = normalizeUserProgress({
     stamps: [

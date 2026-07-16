@@ -1,8 +1,10 @@
 export const gamification = {
   feedback: {
-    stampUnlocked: "Da mo tem",
-    achievementUnlocked: "Da mo thanh tuu",
-    continue: "Tiep tuc",
-    close: "Dong",
+    stampUnlocked: "Đã mở tem",
+    achievementUnlocked: "Đã mở thành tựu",
+    continue: "Tiếp tục",
+    close: "Đóng",
+    viewAchievements: "Xem thành tựu",
+    moreQueued: "Còn {count} thông báo",
   },
 } as const;

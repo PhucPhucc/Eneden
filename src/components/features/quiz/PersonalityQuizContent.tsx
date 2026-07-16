@@ -1,14 +1,16 @@
 "use client";
 
-import { toPng } from "html-to-image";
-import { DownloadIcon, SparklesIcon } from "lucide-react";
+import { Share2Icon, SparklesIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { useAuth } from "@/components/providers/auth-provider";
 import type { Locale } from "@/i18n/config";
 import { useAllAnimals } from "@/lib/queries";
 import { useUserStore } from "@/store/userStore";
+
+import { ShareAchievementModal } from "../passport/ShareAchievementModal";
 
 interface PersonalityQuizPageProps {
   locale: Locale;
@@ -65,6 +67,8 @@ const TRAIT_TO_SLUG: Record<Trait, string> = {
 
 export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
   const t = useTranslations("personalityQuiz");
+  const { user } = useAuth();
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const completePersonalityQuiz = useUserStore(
     (s) => s.completePersonalityQuiz,
@@ -105,16 +109,17 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
       : resultAnimal.nameEn
     : "";
 
-  const handleDownload = async () => {
-    if (!cardRef.current) return;
-    const dataUrl = await toPng(cardRef.current, { pixelRatio: 2 });
-    const link = document.createElement("a");
-    link.download = "eneden-personality-quiz.png";
-    link.href = dataUrl;
-    link.click();
-  };
-
   if (resultSlug && resultAnimal) {
+    const shareBtnText = locale === "vi" ? "Chia sẻ kết quả" : "Share Result";
+    const mockUnlock = {
+      type: "stamp" as const,
+      id: "tarot_done",
+      titleVi: "Hồn Hoang ĐBSCL",
+      titleEn: "Mekong Wild Spirit",
+      descriptionVi: "Hoàn thành trắc nghiệm tính cách động vật hoang dã.",
+      descriptionEn: "Completed wild animal personality quiz.",
+    };
+
     return (
       <div className="mx-auto max-w-sm px-4 py-16">
         <div
@@ -144,12 +149,23 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
         </div>
         <button
           type="button"
-          onClick={handleDownload}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground"
+          onClick={() => setIsShareOpen(true)}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground cursor-pointer"
         >
-          <DownloadIcon className="size-4" />
-          {t("download")}
+          <Share2Icon className="size-4" />
+          {shareBtnText}
         </button>
+
+        <ShareAchievementModal
+          isOpen={isShareOpen}
+          onClose={() => setIsShareOpen(false)}
+          unlock={mockUnlock}
+          locale={locale}
+          userName={
+            user?.displayName ||
+            (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
+          }
+        />
       </div>
     );
   }

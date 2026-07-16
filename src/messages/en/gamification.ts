@@ -4,5 +4,7 @@ export const gamification = {
     achievementUnlocked: "Achievement unlocked",
     continue: "Continue",
     close: "Close",
+    viewAchievements: "View achievements",
+    moreQueued: "{count} more notifications",
   },
 } as const;

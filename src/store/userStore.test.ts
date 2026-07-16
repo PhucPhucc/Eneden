@@ -87,6 +87,17 @@ test("addStamp quiz compatibility infers tracked actions and unlocks achievement
     "first_deep_observation",
     "first_lesson",
   ]);
+
+  const firstLessonUnlock = state.unlockQueue.find(
+    (unlock) => unlock.id === "first_lesson",
+  );
+
+  assert.ok(firstLessonUnlock);
+  assert.equal(firstLessonUnlock.titleVi, "Bài Học Đầu Tiên");
+  assert.equal(
+    firstLessonUnlock.descriptionVi,
+    "Hoàn thành trò chơi động vật đầu tiên.",
+  );
 });
 
 test("addStamp tarot_done compatibility stores the canonical personality quiz stamp", () => {
@@ -107,9 +118,9 @@ test("addStamp tarot_done compatibility stores the canonical personality quiz st
   assert.equal(store.hasStamp("personality_quiz"), true);
   assert.deepEqual(queuedIds, ["personality_quiz", "spirit_animal"]);
   assert.ok(personalityUnlock);
-  assert.equal(personalityUnlock.titleVi, "Linh Vat Ban Menh");
+  assert.equal(personalityUnlock.titleVi, "Linh Vật Bản Mệnh");
   assert.equal(personalityUnlock.titleEn, "Spirit Animal");
-  assert.match(personalityUnlock.descriptionVi, /quiz tinh cach/i);
+  assert.match(personalityUnlock.descriptionVi, /quiz tính cách/i);
   assert.match(personalityUnlock.descriptionEn, /personality quiz/i);
 });
 
@@ -248,7 +259,7 @@ test("replaceProgress preserves runtime sync state and unlock queue", () => {
       {
         type: "stamp",
         id: "share_ca-cat",
-        titleVi: "Tem Lan Toa",
+        titleVi: "Tem Lan Tỏa",
         titleEn: "Signal Boost Stamp",
         descriptionVi: "Existing queue item",
         descriptionEn: "Existing queue item",
@@ -274,7 +285,7 @@ test("replaceProgress preserves runtime sync state and unlock queue", () => {
     {
       type: "stamp",
       id: "share_ca-cat",
-      titleVi: "Tem Lan Toa",
+      titleVi: "Tem Lan Tỏa",
       titleEn: "Signal Boost Stamp",
       descriptionVi: "Existing queue item",
       descriptionEn: "Existing queue item",
