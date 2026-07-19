@@ -72,6 +72,9 @@ test("configures accessible lazy interaction and reduced motion", () => {
   assert.match(viewerSource, /className: "block h-full w-full"/);
   assert.match(viewerSource, /onLoad/);
   assert.match(viewerSource, /onError/);
+  assert.match(viewerSource, /addEventListener\("load"/);
+  assert.match(viewerSource, /addEventListener\("error"/);
+  assert.match(viewerSource, /el\.loaded/);
   assert.match(viewerSource, /status === "loading"/);
   assert.match(viewerSource, /status === "error"/);
   assert.doesNotMatch(viewerSource, /style: \{/);

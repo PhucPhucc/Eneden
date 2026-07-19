@@ -39,6 +39,8 @@ export const details = {
   model3dAlt: "Mô hình 3D của {name}",
   model3dError: "Không thể tải mô hình 3D. Vui lòng thử lại sau.",
   model3dUnavailable: "Chưa có mô hình 3D cho loài này.",
+  viewInAR: "Xem qua Camera",
+  arNotSupported: "Thiết bị không hỗ trợ AR",
   playGame: "Chơi game kiến thức",
   sponsor: "Ủng hộ từ 5k",
   share: "Chia sẻ",

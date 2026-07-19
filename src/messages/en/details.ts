@@ -39,6 +39,8 @@ export const details = {
   model3dAlt: "3D model of {name}",
   model3dError: "The 3D model could not be loaded. Please try again later.",
   model3dUnavailable: "No 3D model available for this species.",
+  viewInAR: "View in AR",
+  arNotSupported: "AR is not supported on this device",
   playGame: "Play knowledge quiz",
   sponsor: "Sponsor from 5k",
   share: "Share",

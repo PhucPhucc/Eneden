@@ -1,6 +1,12 @@
 "use client";
 
-import { Gamepad2Icon, HeartIcon, Share2Icon, Volume2Icon } from "lucide-react";
+import {
+  CameraIcon,
+  Gamepad2Icon,
+  HeartIcon,
+  Share2Icon,
+  Volume2Icon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -14,6 +20,7 @@ interface ActionSectionProps {
   onSponsor: () => void;
   onShare: () => Promise<void>;
   onToggleSoundscape: () => void;
+  hasModel3d?: boolean;
   variant?: "default" | "hero";
 }
 
@@ -24,6 +31,7 @@ export function ActionSection({
   onSponsor,
   onShare,
   onToggleSoundscape,
+  hasModel3d,
   variant = "default",
 }: ActionSectionProps) {
   const t = useTranslations("details");
@@ -63,6 +71,39 @@ export function ActionSection({
             {t("playGame")}
           </span>
         </Link>
+        {hasModel3d && (
+          <button
+            type="button"
+            onClick={() => {
+              const viewer = document.querySelector(
+                "model-viewer",
+              ) as HTMLElement & {
+                activateAR?: () => void;
+              };
+              if (viewer && typeof viewer.activateAR === "function") {
+                viewer.activateAR();
+              } else {
+                const section = document.getElementById(
+                  "animal-model-3d-heading",
+                );
+                if (section) {
+                  section.scrollIntoView({ behavior: "smooth" });
+                }
+              }
+            }}
+            aria-label={t("viewInAR")}
+            className={
+              isHero
+                ? heroSecondaryClass
+                : "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+            }
+          >
+            <CameraIcon className="size-5 md:size-4" />
+            <span className={isHero ? "hidden md:inline" : undefined}>
+              {t("viewInAR")}
+            </span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onSponsor}

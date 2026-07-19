@@ -3,7 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { createElement, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,30 +13,76 @@ interface ViewerProps {
   autoRotate: boolean;
   onLoad: () => void;
   onError: () => void;
+  arButtonText: string;
+}
+
+interface ModelViewerElement extends HTMLElement {
+  loaded: boolean;
 }
 
 const ModelViewer = dynamic(
   () =>
     import("@google/model-viewer").then(() => {
-      const Viewer = ({ src, alt, autoRotate, onLoad, onError }: ViewerProps) =>
-        createElement("model-viewer", {
-          src,
-          alt,
-          className: "block h-full w-full",
-          "camera-controls": true,
-          "auto-rotate": autoRotate,
-          "auto-rotate-delay": "1000",
-          "rotation-per-second": "18deg",
-          "interaction-prompt": "auto",
-          "touch-action": "pan-y",
-          "shadow-intensity": "1",
-          exposure: "1",
-          loading: "lazy",
-          ar: true,
-          "ar-modes": "webxr scene-viewer quick-look",
-          onLoad,
-          onError,
-        });
+      const Viewer = ({
+        src,
+        alt,
+        autoRotate,
+        onLoad,
+        onError,
+        arButtonText,
+      }: ViewerProps) => {
+        const ref = useRef<ModelViewerElement | null>(null);
+
+        useEffect(() => {
+          const el = ref.current;
+          if (!el) return;
+
+          const handleLoad = () => onLoad();
+          const handleError = () => onError();
+
+          el.addEventListener("load", handleLoad);
+          el.addEventListener("error", handleError);
+
+          if (el.loaded) {
+            onLoad();
+          }
+
+          return () => {
+            el.removeEventListener("load", handleLoad);
+            el.removeEventListener("error", handleError);
+          };
+        }, [onLoad, onError, src]);
+
+        return React.createElement(
+          "model-viewer",
+          {
+            ref,
+            src,
+            alt,
+            className: "block h-full w-full",
+            "camera-controls": true,
+            "auto-rotate": autoRotate,
+            "auto-rotate-delay": "1000",
+            "rotation-per-second": "18deg",
+            "interaction-prompt": "auto",
+            "touch-action": "pan-y",
+            "shadow-intensity": "1",
+            exposure: "1",
+            loading: "lazy",
+            ar: true,
+            "ar-modes": "webxr scene-viewer quick-look",
+          },
+          React.createElement(
+            "button",
+            {
+              slot: "ar-button",
+              className:
+                "absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg hover:bg-primary/90 md:bottom-8",
+            },
+            arButtonText,
+          ),
+        );
+      };
 
       return { default: Viewer };
     }),
@@ -114,6 +160,7 @@ function ModelViewer3DForSource({ src, alt, className }: ModelViewer3DProps) {
         autoRotate={!shouldReduceMotion}
         onLoad={() => setStatus("ready")}
         onError={() => setStatus("error")}
+        arButtonText={t("viewInAR")}
       />
       {status === "loading" && (
         <div

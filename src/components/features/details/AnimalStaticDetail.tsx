@@ -83,6 +83,7 @@ export function AnimalStaticDetail({
             onSponsor={onSponsor}
             onShare={handleShare}
             onToggleSoundscape={toggleSoundscape}
+            hasModel3d={!!animal.model3dUrl}
             variant="hero"
           />
         }
