@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Languages } from "lucide-react";
+import { ChevronDown, Languages, Volume2, VolumeX } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -169,6 +169,45 @@ export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathnameLocale = pathname.split("/")[1] ?? "";
   const currentLocale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio("/Balance.mp3");
+      audioRef.current.loop = true;
+      audioRef.current.volume = 0.3;
+    }
+
+    const playPromise = audioRef.current.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  const toggleAudio = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        audioRef.current
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(console.error);
+      }
+    }
+  };
+
   const languageOptions = locales.map((locale) => ({
     locale,
     label: tLang(locale as "vi" | "en"),
@@ -293,6 +332,19 @@ export function Nav() {
 
         {/* Right CTA buttons */}
         <div className="flex items-center gap-3 shrink-0">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={toggleAudio}
+            className="h-10 w-10 shrink-0 rounded-full border border-accent/20 bg-card/80 text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25"
+            aria-label="Toggle background music"
+          >
+            {isPlaying ? (
+              <Volume2 size={16} strokeWidth={1.8} />
+            ) : (
+              <VolumeX size={16} strokeWidth={1.8} />
+            )}
+          </Button>
           {/* <Link
             href="#action"
             className="text-[12px] font-[500] text-white/35 hover:text-[#e9c176] transition-colors duration-300 font-body"
@@ -393,6 +445,23 @@ export function Nav() {
                 </Link>
               ))}
               <div className="mt-4 pt-5 border-t border-border space-y-4">
+                <Button
+                  variant="outline"
+                  onClick={toggleAudio}
+                  className="flex w-full items-center justify-center gap-2 h-10 rounded-full border border-accent/20 bg-card/80 font-body text-sm font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25"
+                >
+                  {isPlaying ? (
+                    <>
+                      <Volume2 size={16} strokeWidth={1.8} />{" "}
+                      {currentLocale === "vi" ? "Tắt nhạc" : "Mute Music"}
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX size={16} strokeWidth={1.8} />{" "}
+                      {currentLocale === "vi" ? "Bật nhạc" : "Play Music"}
+                    </>
+                  )}
+                </Button>
                 <a
                   href="#action"
                   onClick={() => setMobileOpen(false)}
