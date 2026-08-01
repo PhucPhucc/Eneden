@@ -27,16 +27,21 @@ interface Panel {
   panelClasses: string;
   accent: string;
   halo: string;
+  stageClass: string;
+  signal?: string;
 }
 
 type PanelContent = Pick<
   Panel,
-  "id" | "label" | "title" | "body" | "animalName" | "scientificName"
+  "id" | "label" | "title" | "body" | "animalName" | "scientificName" | "signal"
 >;
 
 const panelVisuals: Record<
   string,
-  Pick<Panel, "side" | "position" | "panelClasses" | "accent" | "halo">
+  Pick<
+    Panel,
+    "side" | "position" | "panelClasses" | "accent" | "halo" | "stageClass"
+  >
 > = {
   wetland: {
     side: "left",
@@ -45,6 +50,8 @@ const panelVisuals: Record<
       "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--primary) 78%, transparent)",
     halo: "radial-gradient(circle at 28% 30%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 42%)",
+    stageClass:
+      "bg-[radial-gradient(circle_at_50%_32%,rgba(105,170,123,.2),transparent_48%)]",
   },
   rare: {
     side: "right",
@@ -53,6 +60,8 @@ const panelVisuals: Record<
       "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--accent) 90%, transparent)",
     halo: "radial-gradient(circle at 68% 28%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 44%)",
+    stageClass:
+      "bg-[radial-gradient(circle_at_62%_30%,rgba(226,188,106,.18),transparent_48%)]",
   },
   protected: {
     side: "left",
@@ -61,6 +70,8 @@ const panelVisuals: Record<
       "mx-auto w-[calc(100%-3rem)] max-w-md md:mx-0 md:w-[min(32vw,28rem)]",
     accent: "color-mix(in oklch, var(--destructive) 82%, transparent)",
     halo: "radial-gradient(circle at 34% 70%, color-mix(in oklch, var(--destructive) 20%, transparent), transparent 46%)",
+    stageClass:
+      "bg-[radial-gradient(circle_at_38%_64%,rgba(210,100,77,.2),transparent_48%)]",
   },
   awareness: {
     side: "right",
@@ -69,6 +80,8 @@ const panelVisuals: Record<
       "mx-auto w-[calc(100%-3rem)] max-w-lg md:mx-0 md:w-[min(34vw,32rem)]",
     accent: "color-mix(in oklch, var(--chart-3) 88%, transparent)",
     halo: "radial-gradient(circle at 72% 38%, color-mix(in oklch, var(--chart-3) 20%, transparent), transparent 48%)",
+    stageClass:
+      "bg-[radial-gradient(circle_at_68%_42%,rgba(123,180,160,.2),transparent_48%)]",
   },
 };
 
@@ -148,6 +161,7 @@ function parsePanels(value: unknown): PanelContent[] {
       body: readPanelString(entry, index, "body"),
       animalName: readPanelString(entry, index, "animalName"),
       scientificName: readPanelString(entry, index, "scientificName"),
+      signal: typeof entry.signal === "string" ? entry.signal : undefined,
     };
   });
 }
@@ -231,6 +245,15 @@ export function ScrollStory() {
             scrollY={layerScrollY}
             className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/70 via-background/15 to-transparent"
           />
+
+          {panels.map((panel, idx) => (
+            <motion.div
+              key={`${panel.id}-stage`}
+              className={`absolute inset-0 ${panel.stageClass}`}
+              animate={{ opacity: activeIndex === idx ? 1 : 0 }}
+              transition={{ duration: 1.1, ease: "easeInOut" }}
+            />
+          ))}
 
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background/90" />
           <div
@@ -357,6 +380,19 @@ export function ScrollStory() {
           </motion.p>
         </div>
 
+        <motion.div
+          className="absolute bottom-8 left-6 z-10 hidden max-w-[12rem] md:block"
+          animate={{ opacity: panels[activeIndex]?.signal ? 1 : 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
+            {panels[activeIndex]?.label}
+          </p>
+          <p className="mt-1 font-display text-lg leading-tight text-foreground/80">
+            {panels[activeIndex]?.signal}
+          </p>
+        </motion.div>
+
         {panels.map((panel, idx) => {
           const isActive = activeIndex === idx;
           const isPast = activeIndex > idx;
@@ -410,6 +446,16 @@ export function ScrollStory() {
                 >
                   {panel.body}
                 </motion.p>
+
+                {panel.signal && (
+                  <motion.p
+                    className="mt-5 font-body text-xs font-medium uppercase tracking-[0.18em] text-accent/80"
+                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 8 }}
+                    transition={{ duration: 0.5, delay: isActive ? 0.3 : 0 }}
+                  >
+                    {panel.signal}
+                  </motion.p>
+                )}
 
                 <motion.div
                   className={`mt-6 h-px ${dividerSideClasses[panel.side]}`}

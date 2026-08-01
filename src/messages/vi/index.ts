@@ -3,10 +3,12 @@ import { chatbot } from "./chatbot";
 import { common } from "./common";
 import { cta } from "./cta";
 import { details } from "./details";
+import { ecosystem } from "./ecosystem";
 import { footer } from "./footer";
 import { game } from "./game";
 import { gamification } from "./gamification";
 import { hero } from "./hero";
+import { landingStory } from "./landing-story";
 import { language } from "./language";
 import { map } from "./map";
 import { matching } from "./matching";
@@ -27,6 +29,7 @@ const messages = {
   common,
   nav,
   hero,
+  landingStory,
   quote,
   story,
   museum,
@@ -44,6 +47,7 @@ const messages = {
   map,
   park,
   about,
+  ecosystem,
 } as const;
 
 export default messages;

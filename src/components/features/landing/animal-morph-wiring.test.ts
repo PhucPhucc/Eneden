@@ -7,6 +7,10 @@ const component = readFileSync(
   join(dirname(import.meta.filename), "scroll-story.tsx"),
   "utf8",
 );
+const orchestrator = readFileSync(
+  join(dirname(import.meta.filename), "landing-story-orchestrator.tsx"),
+  "utf8",
+);
 const viStory = readFileSync(
   join(dirname(import.meta.filename), "../../../messages/vi/story.ts"),
   "utf8",
@@ -30,6 +34,8 @@ test("wires ScrollStory to the animal morph visual and active panel metadata", (
     component,
     /className=\{`absolute z-20 h-2\.5 w-2\.5 rounded-full \$\{mark\}`\}/,
   );
+  assert.match(component, /stageClass/);
+  assert.match(component, /panel\.signal/);
 });
 
 test("keeps the mobile composition top-aligned and desktop composition centered", () => {
@@ -129,6 +135,33 @@ test("keeps four localized morph animal names and scientific names", () => {
     assert.equal((story.match(/animalName:/g) ?? []).length, 4);
     assert.equal((story.match(/scientificName:/g) ?? []).length, 4);
   }
+});
+
+test("keeps localized awareness signals for each story chapter", () => {
+  for (const story of [viStory, enStory]) {
+    assert.equal((story.match(/signal:/g) ?? []).length, 4);
+  }
+});
+
+test("uses distinct sticky scenes for the landing narrative", () => {
+  for (const scene of [
+    "MapScene",
+    "SpeciesScene",
+    "HabitatLossScene",
+    "ActionScene",
+    "RoadmapScene",
+  ]) {
+    assert.match(orchestrator, new RegExp(`function ${scene}`));
+  }
+
+  assert.match(orchestrator, /<MapScene \/>/);
+  assert.match(orchestrator, /<SpeciesScene \/>/);
+  assert.match(orchestrator, /<HabitatLossScene \/>/);
+  assert.match(orchestrator, /<ActionScene \/>/);
+  assert.match(orchestrator, /<RoadmapScene \/>/);
+  assert.match(orchestrator, /function ReducedMotionStory/);
+  assert.match(orchestrator, /className="relative overflow-clip"/);
+  assert.doesNotMatch(orchestrator, /className="relative overflow-hidden"/);
 });
 
 test("guards raw story panels before rendering", () => {

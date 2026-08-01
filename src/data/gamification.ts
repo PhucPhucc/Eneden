@@ -5,6 +5,8 @@ import type {
   StampTemplate,
 } from "@/types/gamification";
 
+import { TRAM_CHIM_PLAYGROUND_STAMP_ID } from "./ecosystem-playground";
+
 const LEGACY_PASSPORT_ANIMAL_SLUGS = [
   "ca-cat",
   "lu-ot",
@@ -73,6 +75,17 @@ export const PERSONALITY_STAMP: StampDefinition = {
   titleEn: "Spirit Animal",
   descriptionVi: "Nhận được khi hoàn thành quiz tính cách.",
   descriptionEn: "Awarded for completing the personality quiz.",
+  featured: true,
+};
+
+export const ECOSYSTEM_PLAYGROUND_STAMP: StampDefinition = {
+  id: TRAM_CHIM_PLAYGROUND_STAMP_ID,
+  category: "exploration",
+  sourceType: "explore",
+  titleVi: "Người Giữ Nhịp Nước",
+  titleEn: "Wetland Rhythm Keeper",
+  descriptionVi: "Nhận được khi hoàn thành chapter hệ sinh thái Tràm Chim.",
+  descriptionEn: "Awarded for completing the Tram Chim ecosystem chapter.",
   featured: true,
 };
 

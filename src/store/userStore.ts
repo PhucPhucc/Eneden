@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import {
   ACHIEVEMENTS,
+  ECOSYSTEM_PLAYGROUND_STAMP,
   PERSONALITY_STAMP,
   STAMP_TEMPLATES,
 } from "@/data/gamification";
@@ -44,6 +45,7 @@ interface UserStoreState {
   hasStamp: (stampId: string) => boolean;
   completeAnimalGame: (input: CompleteAnimalGameInput) => void;
   completePersonalityQuiz: () => void;
+  completeEcosystemPlayground: () => void;
   trackAnimalExplored: (animalSlug: string) => void;
   trackRegionExplored: (regionSlug: string) => void;
   trackPartnerParkVisited: (parkSlug: string) => void;
@@ -153,6 +155,17 @@ const buildStampNotification = (stampId: string): UnlockNotification | null => {
       titleEn: PERSONALITY_STAMP.titleEn,
       descriptionVi: PERSONALITY_STAMP.descriptionVi,
       descriptionEn: PERSONALITY_STAMP.descriptionEn,
+    };
+  }
+
+  if (stampId === ECOSYSTEM_PLAYGROUND_STAMP.id) {
+    return {
+      type: "stamp",
+      id: stampId,
+      titleVi: ECOSYSTEM_PLAYGROUND_STAMP.titleVi,
+      titleEn: ECOSYSTEM_PLAYGROUND_STAMP.titleEn,
+      descriptionVi: ECOSYSTEM_PLAYGROUND_STAMP.descriptionVi,
+      descriptionEn: ECOSYSTEM_PLAYGROUND_STAMP.descriptionEn,
     };
   }
 
@@ -341,6 +354,21 @@ export const useUserStore = create<UserStoreState>()(
             trackedActions: {
               ...progress.trackedActions,
               completedPersonalityQuiz: true,
+            },
+          })),
+        })),
+      completeEcosystemPlayground: () =>
+        set((state) => ({
+          ...state,
+          ...applyProgressUpdate(state, (progress) => ({
+            ...progress,
+            stamps: [...progress.stamps, ECOSYSTEM_PLAYGROUND_STAMP.id],
+            trackedActions: {
+              ...progress.trackedActions,
+              visitedParkSlugs: [
+                ...progress.trackedActions.visitedParkSlugs,
+                "tram-chim",
+              ],
             },
           })),
         })),

@@ -14,7 +14,11 @@ import { useState } from "react";
 import { Footer } from "@/components/features/landing/footer";
 import { Nav } from "@/components/features/landing/nav";
 import { useAuth } from "@/components/providers/auth-provider";
-import { PERSONALITY_STAMP, STAMP_TEMPLATES } from "@/data/gamification";
+import {
+  ECOSYSTEM_PLAYGROUND_STAMP,
+  PERSONALITY_STAMP,
+  STAMP_TEMPLATES,
+} from "@/data/gamification";
 import type { Locale } from "@/i18n/config";
 import {
   getPassportAchievementGroups,
@@ -102,6 +106,18 @@ const resolveStampDisplay = (
         ? PERSONALITY_STAMP.descriptionVi
         : PERSONALITY_STAMP.descriptionEn,
       category: PERSONALITY_STAMP.category,
+    };
+  }
+
+  if (stampId === ECOSYSTEM_PLAYGROUND_STAMP.id) {
+    return {
+      title: isVietnamese
+        ? ECOSYSTEM_PLAYGROUND_STAMP.titleVi
+        : ECOSYSTEM_PLAYGROUND_STAMP.titleEn,
+      description: isVietnamese
+        ? ECOSYSTEM_PLAYGROUND_STAMP.descriptionVi
+        : ECOSYSTEM_PLAYGROUND_STAMP.descriptionEn,
+      category: ECOSYSTEM_PLAYGROUND_STAMP.category,
     };
   }
 

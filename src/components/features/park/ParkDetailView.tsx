@@ -3,6 +3,7 @@
 import {
   ArrowLeftIcon,
   ClockIcon,
+  CompassIcon,
   ExternalLinkIcon,
   MapPinIcon,
   UsersIcon,
@@ -163,6 +164,30 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
         <p className="max-w-3xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>
+
+        {park.slug === "tram-chim" ? (
+          <Link
+            href={`/${locale}/park/${park.slug}/explore`}
+            className="group relative overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-emerald-950 via-teal-900 to-cyan-950 p-5 text-white shadow-xl shadow-teal-950/20 transition-transform hover:-translate-y-1 sm:p-7"
+          >
+            <div className="absolute -right-8 -top-12 size-40 rounded-full bg-emerald-200/10 blur-2xl transition-transform duration-700 group-hover:scale-150" />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-xl">
+                <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-emerald-200/80">
+                  <CompassIcon className="size-4" />
+                  {t("playground.title")}
+                </p>
+                <p className="text-sm leading-relaxed text-white/65 sm:text-base">
+                  {t("playground.description")}
+                </p>
+              </div>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-950 transition-colors group-hover:bg-emerald-100">
+                {t("playground.cta")}
+                <ArrowLeftIcon className="size-3.5 rotate-180 transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+          </Link>
+        ) : null}
 
         <section>
           <h2 className="font-display mb-1.5 text-lg font-bold text-foreground sm:mb-2 sm:text-xl md:text-2xl">

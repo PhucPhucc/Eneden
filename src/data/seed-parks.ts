@@ -10,7 +10,7 @@ import type { ParkAnimalRecord, SightingLog } from "@/types/parkAnimalRecord";
 const PARK_ILLUSTRATED_MAP =
   "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1600&q=80";
 const PARK_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1518877593221-1f28583780b4?w=1600&q=80";
+  "https://res.cloudinary.com/qs1ntmt1/image/upload/v1785571572/images_xxat4i.jpg";
 const SIGHTING_PHOTO_PLACEHOLDER =
   "https://images.unsplash.com/photo-1444464666168-49d633b86797?w=800&q=80";
 

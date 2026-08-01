@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,7 @@ import { hasLocale } from "@/i18n/config";
 
 export function CTASection() {
   const t = useTranslations("cta");
+  const prefersReducedMotion = useReducedMotion();
   const pathname = usePathname();
   const pathnameLocale = pathname.split("/")[1] ?? "";
   const locale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
@@ -16,14 +17,23 @@ export function CTASection() {
   return (
     <section
       id="action"
-      className="py-28 md:py-32 bg-background text-center px-8 flex flex-col items-center justify-center min-h-[50vh] relative overflow-hidden"
+      className="relative flex min-h-[58vh] flex-col items-center justify-center overflow-hidden bg-background px-8 py-28 text-center md:py-32"
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,color-mix(in_oklch,var(--primary)_14%,transparent)_0%,transparent_58%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-[12%] bottom-[-60%] aspect-square rounded-full border border-accent/15 md:inset-x-[32%]"
+      />
       <motion.div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-72 rounded-full pointer-events-none bg-[radial-gradient(circle,color-mix(in_oklch,var(--accent)_10%,transparent)_0%,transparent_70%)]"
-        animate={{
-          scale: [1, 1.15, 1],
-          opacity: [0.5, 0.8, 0.5],
-        }}
+        animate={
+          prefersReducedMotion
+            ? { scale: 1, opacity: 0.5 }
+            : { scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }
+        }
         transition={{
           duration: 4,
           repeat: Infinity,

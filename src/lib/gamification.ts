@@ -1,5 +1,6 @@
 import {
   ACHIEVEMENTS,
+  ECOSYSTEM_PLAYGROUND_STAMP,
   KNOWN_PASSPORT_ANIMAL_SLUGS,
   PERSONALITY_STAMP,
 } from "@/data/gamification";
@@ -83,6 +84,7 @@ export const isPassportStampId = (stampId: string): boolean => {
 
   return (
     canonicalStampId === PERSONALITY_STAMP.id ||
+    canonicalStampId === ECOSYSTEM_PLAYGROUND_STAMP.id ||
     isKnownPassportAnimalStampId(canonicalStampId)
   );
 };

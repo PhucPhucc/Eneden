@@ -69,6 +69,7 @@ const ModelViewer = dynamic(
             "shadow-intensity": "1",
             exposure: "1",
             loading: "lazy",
+            autoplay: true,
             ar: true,
             "ar-modes": "webxr scene-viewer quick-look",
           },

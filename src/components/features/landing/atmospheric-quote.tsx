@@ -11,10 +11,18 @@ export function AtmosphericQuote() {
   const words = quote.split(" ");
 
   return (
-    <section className="py-28 md:py-32 px-8 bg-background relative z-10 overflow-hidden">
+    <section className="relative z-10 overflow-hidden bg-background px-8 py-32 md:py-44">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,color-mix(in_oklch,var(--accent)_4%,transparent)_0%,transparent_60%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 size-[min(90vw,48rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 size-[min(62vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10"
       />
 
       <div className="max-w-3xl mx-auto text-center relative">
