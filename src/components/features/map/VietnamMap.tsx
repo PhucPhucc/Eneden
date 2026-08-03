@@ -1,13 +1,14 @@
 "use client";
 
 import { geoCentroid } from "d3-geo";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ComposableMap,
   Geographies,
   Geography,
   Marker,
   ZoomableGroup,
+  type ZoomMoveEvent,
 } from "react-simple-maps";
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
@@ -17,6 +18,7 @@ import {
   clampPosition,
   computeMapZoomConfig,
   getMapUiScale,
+  getProvinceLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
@@ -90,6 +92,28 @@ export function VietnamMap({ locale }: VietnamMapProps) {
 
   const labelScale = getStrokeWidth(1, position.zoom);
   const uiScale = getMapUiScale(width);
+  const provinceLabelScreenSize = getProvinceLabelScreenSize(
+    position.zoom,
+    uiScale,
+  );
+
+  const filterZoomEvent = useCallback(() => !isIntroPlaying, [isIntroPlaying]);
+  const handleMoveEnd = useCallback(
+    (nextPosition: ZoomMoveEvent) => {
+      if (isIntroPlaying) return;
+
+      setMapPosition(
+        clampPosition(
+          {
+            coordinates: nextPosition.coordinates,
+            zoom: nextPosition.zoom,
+          },
+          mapZoomConfig,
+        ),
+      );
+    },
+    [isIntroPlaying, mapZoomConfig, setMapPosition],
+  );
 
   const showProvinceLabels = position.zoom >= mapZoomConfig.labelMinZoom;
   const showIslandLabels = position.zoom <= mapZoomConfig.minZoom + 0.15;
@@ -119,20 +143,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           zoom={position.zoom}
           minZoom={mapZoomConfig.minZoom}
           maxZoom={mapZoomConfig.maxZoom}
-          filterZoomEvent={() => !isIntroPlaying}
-          onMoveEnd={(nextPosition) => {
-            if (isIntroPlaying) return;
-
-            setMapPosition(
-              clampPosition(
-                {
-                  coordinates: nextPosition.coordinates,
-                  zoom: nextPosition.zoom,
-                },
-                mapZoomConfig,
-              ),
-            );
-          }}
+          filterZoomEvent={filterZoomEvent}
+          onMoveEnd={handleMoveEnd}
         >
           <Geographies geography={neighborGeo}>
             {({ geographies }) =>
@@ -240,7 +252,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                             <text
                               textAnchor="middle"
                               y={3}
-                              fontSize={(7.5 * uiScale) / labelScale}
+                              fontSize={provinceLabelScreenSize}
                               className="pointer-events-none text-primary-foreground font-body font-medium select-none"
                             >
                               {label}
@@ -269,7 +281,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     <text
                       textAnchor="middle"
                       y={-10}
-                      fontSize={(8 * uiScale) / labelScale}
+                      fontSize={(9.5 * uiScale) / labelScale}
                       className="pointer-events-none fill-chart-3/20 font-body font-medium select-none"
                     >
                       {label}

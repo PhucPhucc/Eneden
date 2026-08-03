@@ -7,6 +7,13 @@ const mapSource = readFileSync(
   join(dirname(import.meta.filename), "VietnamMap.tsx"),
   "utf8",
 );
+const introHookSource = readFileSync(
+  join(
+    dirname(import.meta.filename),
+    "../../../hook/use-map-intro-animation.ts",
+  ),
+  "utf8",
+);
 
 function getGeographiesBlock(geography: string): string {
   const start = mapSource.indexOf(`<Geographies geography={${geography}}>`);
@@ -89,4 +96,47 @@ test("preserves the Delta province interaction path", () => {
   assert.doesNotMatch(provincesBlock, /tabIndex=\{-1\}/);
   assert.doesNotMatch(provincesBlock, /aria-hidden=/);
   assert.doesNotMatch(provincesBlock, /focusable="false"/);
+});
+
+test("scales compact province labels with the current zoom", () => {
+  assert.match(
+    mapSource,
+    /import \{[\s\S]*?getProvinceLabelScreenSize[\s\S]*?\} from "@\/data\/map-zoom";/,
+  );
+  assert.match(
+    mapSource,
+    /const provinceLabelScreenSize = getProvinceLabelScreenSize\([\s\S]*?position\.zoom,[\s\S]*?uiScale,[\s\S]*?\);/,
+  );
+  assert.match(mapSource, /fontSize=\{provinceLabelScreenSize\}/);
+  assert.doesNotMatch(
+    mapSource,
+    /fontSize=\{provinceLabelScreenSize \/ labelScale\}/,
+  );
+  assert.doesNotMatch(
+    mapSource,
+    /fontSize=\{\(7\.5 \* uiScale\) \/ labelScale\}/,
+  );
+});
+
+test("keeps react-simple-maps callbacks stable during the intro animation", () => {
+  assert.match(
+    mapSource,
+    /import \{[\s\S]*?useCallback[\s\S]*?\} from "react";/,
+  );
+  assert.match(
+    mapSource,
+    /const filterZoomEvent = useCallback\(\(\) => !isIntroPlaying, \[isIntroPlaying\]\);/,
+  );
+  assert.match(
+    mapSource,
+    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?mapZoomConfig[\s\S]*?setMapPosition[\s\S]*?\][\s\S]*?\);/,
+  );
+  assert.match(mapSource, /filterZoomEvent=\{filterZoomEvent\}/);
+  assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
+  assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
+  assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
+  assert.match(
+    introHookSource,
+    /const setMapPosition = useCallback\([\s\S]*?setUserPosition\(nextPosition\);[\s\S]*?\}, \[\]\);/,
+  );
 });

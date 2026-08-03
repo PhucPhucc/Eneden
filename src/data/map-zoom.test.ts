@@ -5,7 +5,12 @@ import test from "node:test";
 import { geoBounds } from "d3-geo";
 
 import { neighborGeo, provinceGeo } from "./map-geo";
-import { clampPosition, clampZoom, computeMapZoomConfig } from "./map-zoom";
+import {
+  clampPosition,
+  clampZoom,
+  computeMapZoomConfig,
+  getProvinceLabelScreenSize,
+} from "./map-zoom";
 import { isMekongDeltaProvince } from "./mekong-delta";
 import { ISLAND_CENTROIDS } from "./vietnam-islands";
 
@@ -142,8 +147,8 @@ test("fits the full view to regional geography while opening on the Mekong Delta
   );
   assert.equal(config.minZoom, 1);
   assert.ok(config.initialPosition.zoom > config.minZoom);
-  assert.ok(config.maxZoom >= 7);
-  assert.ok(config.maxZoom <= 14);
+  assert.ok(config.maxZoom >= 14);
+  assert.ok(config.maxZoom <= 28);
   assert.equal(config.labelMinZoom, 1.4);
 
   assertApproximatelyEqual(
@@ -201,4 +206,18 @@ test("returns a finite positive projection scale for undersized viewports", () =
 
   assert.ok(Number.isFinite(config.projection.scale));
   assert.ok(config.projection.scale > 0);
+});
+
+test("keeps province labels compact while scaling them gently with zoom", () => {
+  const overviewSize = getProvinceLabelScreenSize(1.5, 1);
+  const midZoomSize = getProvinceLabelScreenSize(4, 1);
+  const detailSize = getProvinceLabelScreenSize(14, 1);
+  const mobileDetailSize = getProvinceLabelScreenSize(14, 0.55);
+
+  assert.ok(overviewSize < midZoomSize);
+  assert.ok(midZoomSize < detailSize);
+  assert.ok(overviewSize < 6);
+  assert.ok(detailSize <= 9.0);
+  assert.ok(mobileDetailSize < detailSize);
+  assert.ok(mobileDetailSize >= 5.5);
 });
