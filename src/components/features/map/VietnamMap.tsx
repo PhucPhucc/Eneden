@@ -13,10 +13,15 @@ import {
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
+import {
+  getCountryLabelCoordinates,
+  getCountryName,
+} from "@/data/country-names";
 import { countryGeo, neighborGeo, provinceGeo } from "@/data/map-geo";
 import {
   clampPosition,
   computeMapZoomConfig,
+  getCountryLabelScreenSize,
   getMapUiScale,
   getProvinceLabelScreenSize,
 } from "@/data/map-zoom";
@@ -147,38 +152,72 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           onMoveEnd={handleMoveEnd}
         >
           <Geographies geography={neighborGeo}>
-            {({ geographies }) =>
-              geographies.map((geo) => (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill="var(--muted)"
-                  stroke="var(--border)"
-                  strokeWidth={getStrokeWidth(0.6, position.zoom)}
-                  pointerEvents="none"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  focusable="false"
-                  style={{
-                    default: {
-                      fill: "var(--muted)",
-                      outline: "none",
-                      opacity: 0.55,
-                    },
-                    hover: {
-                      fill: "var(--muted)",
-                      outline: "none",
-                      opacity: 0.55,
-                    },
-                    pressed: {
-                      fill: "var(--muted)",
-                      outline: "none",
-                      opacity: 0.55,
-                    },
-                  }}
-                />
-              ))
-            }
+            {({ geographies }) => (
+              <>
+                {geographies.map((geo) => (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    fill="var(--muted)"
+                    stroke="var(--border)"
+                    strokeWidth={getStrokeWidth(0.6, position.zoom)}
+                    pointerEvents="none"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    focusable="false"
+                    style={{
+                      default: {
+                        fill: "var(--muted)",
+                        outline: "none",
+                        opacity: 0.9,
+                      },
+                      hover: {
+                        fill: "var(--muted)",
+                        outline: "none",
+                        opacity: 0.9,
+                      },
+                      pressed: {
+                        fill: "var(--muted)",
+                        outline: "none",
+                        opacity: 0.9,
+                      },
+                    }}
+                  />
+                ))}
+
+                {geographies.map((geo) => {
+                  const centroid = geoCentroid(geo) as [number, number];
+                  const countryRawName = (geo.properties?.name as string) ?? "";
+                  const label = getCountryName(countryRawName, locale);
+                  const coordinates = getCountryLabelCoordinates(
+                    countryRawName,
+                    centroid,
+                  );
+                  const countryLabelScreenSize = getCountryLabelScreenSize(
+                    position.zoom,
+                    uiScale,
+                  );
+
+                  return (
+                    <Marker
+                      key={`${geo.rsmKey}-country-label`}
+                      coordinates={coordinates}
+                    >
+                      <g transform={`scale(${labelScale})`}>
+                        <text
+                          textAnchor="middle"
+                          y={4}
+                          fontSize={countryLabelScreenSize}
+                          className="pointer-events-none fill-foreground/70 font-body font-bold tracking-wider uppercase select-none opacity-85"
+                        >
+                          {label}
+                        </text>
+                      </g>
+                    </Marker>
+                  );
+                })}
+              </>
+            )}
           </Geographies>
 
           <Geographies geography={countryOutline}>

@@ -128,6 +128,18 @@ export function getProvinceLabelScreenSize(
   return Math.min(14.0, zoomAdjustedSize) * readableResponsiveScale;
 }
 
+/** Returns the final on-screen country label size before inverse map scaling. */
+export function getCountryLabelScreenSize(
+  zoom: number,
+  uiScale: number,
+): number {
+  const safeZoom = Math.max(1, zoom);
+  const zoomAdjustedSize = 8.5 + Math.log2(safeZoom) * 1.1;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
+
+  return Math.min(16.0, zoomAdjustedSize) * readableResponsiveScale;
+}
+
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
   neighbors: CountryCollection,

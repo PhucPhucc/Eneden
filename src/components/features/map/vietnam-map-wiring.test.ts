@@ -66,15 +66,15 @@ test("renders neighbors as a neutral non-interactive background layer", () => {
   assert.doesNotMatch(neighborsBlock, /onClick=/);
   assert.match(
     neighborsBlock,
-    /default: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.55[\s\S]*?\}/,
+    /default: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
   assert.match(
     neighborsBlock,
-    /hover: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.55[\s\S]*?\}/,
+    /hover: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
   assert.match(
     neighborsBlock,
-    /pressed: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.55[\s\S]*?\}/,
+    /pressed: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
 });
 
