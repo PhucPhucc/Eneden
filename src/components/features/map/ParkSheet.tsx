@@ -70,6 +70,7 @@ export function ParkSheet({ locale }: ParkSheetProps) {
     <Sheet open={!!selectedParkSlug} onOpenChange={handleOpenChange}>
       <SheetContent
         side="right"
+        overlayClassName="bg-transparent pointer-events-none"
         className="w-full overflow-y-auto sm:max-w-md p-4"
       >
         {isLoading ? (
