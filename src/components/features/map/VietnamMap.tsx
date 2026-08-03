@@ -144,6 +144,9 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   stroke="var(--border)"
                   strokeWidth={getStrokeWidth(0.6, position.zoom)}
                   pointerEvents="none"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  focusable="false"
                   style={{
                     default: {
                       fill: "var(--muted)",

@@ -53,6 +53,9 @@ test("renders neighbors as a neutral non-interactive background layer", () => {
     /strokeWidth=\{getStrokeWidth\([^,]+, position\.zoom\)\}/,
   );
   assert.match(neighborsBlock, /pointerEvents="none"/);
+  assert.match(neighborsBlock, /tabIndex=\{-1\}/);
+  assert.match(neighborsBlock, /aria-hidden="true"/);
+  assert.match(neighborsBlock, /focusable="false"/);
   assert.doesNotMatch(neighborsBlock, /onClick=/);
   assert.match(
     neighborsBlock,
@@ -83,4 +86,7 @@ test("preserves the Delta province interaction path", () => {
     provincesBlock,
     /onClick=\{[\s\S]*?isDelta[\s\S]*?handleProvinceClick\(geo\.properties\.name\)/,
   );
+  assert.doesNotMatch(provincesBlock, /tabIndex=\{-1\}/);
+  assert.doesNotMatch(provincesBlock, /aria-hidden=/);
+  assert.doesNotMatch(provincesBlock, /focusable="false"/);
 });
