@@ -12,7 +12,7 @@ import {
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
-import { countryGeo, provinceGeo } from "@/data/map-geo";
+import { countryGeo, neighborGeo, provinceGeo } from "@/data/map-geo";
 import {
   clampPosition,
   computeMapZoomConfig,
@@ -81,7 +81,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
   const { data: parks } = useParks();
 
   const zoomConfig = useMemo(
-    () => computeMapZoomConfig(provinces, width, height),
+    () => computeMapZoomConfig(provinces, neighborGeo, width, height),
     [provinces, width, height],
   );
 
@@ -134,6 +134,38 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             );
           }}
         >
+          <Geographies geography={neighborGeo}>
+            {({ geographies }) =>
+              geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  fill="var(--muted)"
+                  stroke="var(--border)"
+                  strokeWidth={getStrokeWidth(0.6, position.zoom)}
+                  pointerEvents="none"
+                  style={{
+                    default: {
+                      fill: "var(--muted)",
+                      outline: "none",
+                      opacity: 0.55,
+                    },
+                    hover: {
+                      fill: "var(--muted)",
+                      outline: "none",
+                      opacity: 0.55,
+                    },
+                    pressed: {
+                      fill: "var(--muted)",
+                      outline: "none",
+                      opacity: 0.55,
+                    },
+                  }}
+                />
+              ))
+            }
+          </Geographies>
+
           <Geographies geography={countryOutline}>
             {({ geographies }) =>
               geographies.map((geo) => (
