@@ -29,7 +29,7 @@ import {
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
-import { getIslandName, vietnamIslands } from "@/data/vietnam-islands";
+import { archipelagoes, getIslandName } from "@/data/vietnam-islands";
 import {
   getStrokeWidth,
   useMapIntroAnimation,
@@ -402,29 +402,64 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             </Marker>
           ) : null}
 
-          {vietnamIslands.map((island) => {
-            const label = getIslandName(island, locale);
+          {archipelagoes.map((arch) => {
+            const archTitle = getIslandName(arch, locale);
 
             return (
-              <Marker key={island.id} coordinates={island.coordinates}>
-                <g transform={`scale(${labelScale})`}>
-                  <circle
-                    r={5}
-                    className="fill-chart-3 stroke-chart-3/50"
-                    strokeWidth={1.5}
-                  />
-                  {showIslandLabels ? (
-                    <text
-                      textAnchor="middle"
-                      y={-10}
-                      fontSize={(9.5 * uiScale) / labelScale}
-                      className="pointer-events-none fill-chart-3/20 font-body font-medium select-none"
-                    >
-                      {label}
-                    </text>
-                  ) : null}
-                </g>
-              </Marker>
+              <g key={arch.id}>
+                {/* Main Archipelago Title Label */}
+                {showIslandLabels ? (
+                  <Marker coordinates={arch.coordinates}>
+                    <g transform={`scale(${labelScale})`}>
+                      <text
+                        textAnchor="middle"
+                        y={arch.id === "hoang-sa" ? -16 : -18}
+                        fontSize={(10.5 * uiScale) / labelScale}
+                        className="pointer-events-none fill-amber-300 font-body font-bold tracking-wide uppercase select-none drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.85)]"
+                      >
+                        {archTitle}
+                      </text>
+                    </g>
+                  </Marker>
+                ) : null}
+
+                {/* Sub-Islands */}
+                {arch.subIslands.map((sub) => {
+                  const subName = getIslandName(sub, locale);
+
+                  return (
+                    <Marker key={sub.id} coordinates={sub.coordinates}>
+                      <g transform={`scale(${labelScale})`}>
+                        <circle
+                          r={sub.isMain ? 4.5 : 3}
+                          className={
+                            sub.isMain
+                              ? "fill-red-600 stroke-amber-400"
+                              : "fill-amber-400 stroke-amber-200/80"
+                          }
+                          strokeWidth={sub.isMain ? 1.5 : 1}
+                        />
+                        {sub.isMain && (
+                          <circle
+                            r={1.8}
+                            className="fill-amber-300 pointer-events-none"
+                          />
+                        )}
+                        {showIslandLabels ? (
+                          <text
+                            textAnchor="middle"
+                            y={-7}
+                            fontSize={(8 * uiScale) / labelScale}
+                            className="pointer-events-none fill-amber-100/90 font-body font-semibold select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+                          >
+                            {subName}
+                          </text>
+                        ) : null}
+                      </g>
+                    </Marker>
+                  );
+                })}
+              </g>
             );
           })}
 
