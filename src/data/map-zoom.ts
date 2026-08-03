@@ -27,8 +27,25 @@ export interface MapZoomConfig {
   labelMinZoom: number;
 }
 
-/** Extend mainland bounds eastward so Hoàng Sa / Trường Sa fit at min zoom. */
+/** Extend regional bounds eastward so Hoàng Sa / Trường Sa fit at min zoom. */
 const EAST_LNG_EXTENT = 117.3;
+const DEGREES_TO_RADIANS = Math.PI / 180;
+const MIN_PROJECTION_VALUE = Number.EPSILON;
+
+function toPositiveFinite(value: number): number {
+  return Number.isFinite(value)
+    ? Math.max(value, MIN_PROJECTION_VALUE)
+    : MIN_PROJECTION_VALUE;
+}
+
+function toMercatorY(latitude: number): number {
+  const latitudeRadians = latitude * DEGREES_TO_RADIANS;
+  return Math.log(Math.tan(Math.PI / 4 + latitudeRadians / 2));
+}
+
+function fromMercatorY(y: number): number {
+  return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / DEGREES_TO_RADIANS;
+}
 
 function fitBoundsProjection(
   bounds: [[number, number], [number, number]],
@@ -37,19 +54,22 @@ function fitBoundsProjection(
   padding = 48,
 ): ProjectionConfig {
   const [[minLng, minLat], [maxLng, maxLat]] = bounds;
+  const minX = minLng * DEGREES_TO_RADIANS;
+  const maxX = maxLng * DEGREES_TO_RADIANS;
+  const minY = toMercatorY(minLat);
+  const maxY = toMercatorY(maxLat);
   const center: [number, number] = [
-    (minLng + maxLng) / 2,
-    (minLat + maxLat) / 2,
+    (minX + maxX) / 2 / DEGREES_TO_RADIANS,
+    fromMercatorY((minY + maxY) / 2),
   ];
 
-  const lngSpan = maxLng - minLng;
-  const latSpan = maxLat - minLat;
-  const latRad = (center[1] * Math.PI) / 180;
-  const cosLat = Math.cos(latRad);
-
-  const scaleX = ((width - padding * 2) * cosLat) / lngSpan;
-  const scaleY = (height - padding * 2) / latSpan;
-  const scale = Math.min(scaleX, scaleY) * 100;
+  const usableWidth = toPositiveFinite(width - padding * 2);
+  const usableHeight = toPositiveFinite(height - padding * 2);
+  const xSpan = toPositiveFinite(maxX - minX);
+  const ySpan = toPositiveFinite(maxY - minY);
+  const scale = toPositiveFinite(
+    Math.min(usableWidth / xSpan, usableHeight / ySpan),
+  );
 
   return { center, scale };
 }
@@ -72,19 +92,19 @@ function roundZoom(zoom: number): number {
 }
 
 function getFullViewBounds(
-  mainlandBounds: [[number, number], [number, number]],
+  regionalBounds: [[number, number], [number, number]],
 ): [[number, number], [number, number]] {
   const islandLngs = ISLAND_CENTROIDS.map(([lng]) => lng);
   const islandLats = ISLAND_CENTROIDS.map(([, lat]) => lat);
 
   return [
     [
-      Math.min(mainlandBounds[0][0], ...islandLngs) - 0.2,
-      Math.min(mainlandBounds[0][1], ...islandLats) - 0.2,
+      Math.min(regionalBounds[0][0], ...islandLngs) - 0.2,
+      Math.min(regionalBounds[0][1], ...islandLats) - 0.2,
     ],
     [
-      Math.max(mainlandBounds[1][0], EAST_LNG_EXTENT, ...islandLngs) + 0.2,
-      Math.max(mainlandBounds[1][1], ...islandLats) + 0.2,
+      Math.max(regionalBounds[1][0], EAST_LNG_EXTENT, ...islandLngs) + 0.2,
+      Math.max(regionalBounds[1][1], ...islandLats) + 0.2,
     ],
   ];
 }
@@ -149,13 +169,10 @@ export function computeMapZoomConfig(
     (deltaBounds[0][1] + deltaBounds[1][1]) / 2,
   ];
 
-  const fullViewCenter: [number, number] = [
-    (fullViewBounds[0][0] + fullViewBounds[1][0]) / 2,
-    (fullViewBounds[0][1] + fullViewBounds[1][1]) / 2,
-  ];
+  const projection = fitBoundsProjection(fullViewBounds, width, height);
 
   return {
-    projection: fitBoundsProjection(fullViewBounds, width, height),
+    projection,
     minZoom,
     maxZoom,
     initialPosition: {
@@ -163,7 +180,7 @@ export function computeMapZoomConfig(
       zoom: deltaZoom,
     },
     fullViewPosition: {
-      coordinates: fullViewCenter,
+      coordinates: projection.center,
       zoom: minZoom,
     },
     labelMinZoom: width < 640 ? 1.65 : 1.4,
