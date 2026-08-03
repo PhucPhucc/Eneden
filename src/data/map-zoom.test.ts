@@ -216,8 +216,8 @@ test("keeps province labels compact while scaling them gently with zoom", () => 
 
   assert.ok(overviewSize < midZoomSize);
   assert.ok(midZoomSize < detailSize);
-  assert.ok(overviewSize < 6);
-  assert.ok(detailSize <= 9.0);
+  assert.ok(overviewSize >= 7.5);
+  assert.ok(detailSize <= 14.0);
   assert.ok(mobileDetailSize < detailSize);
-  assert.ok(mobileDetailSize >= 5.5);
+  assert.ok(mobileDetailSize >= 7.5);
 });

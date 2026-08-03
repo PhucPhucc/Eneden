@@ -122,10 +122,10 @@ export function getProvinceLabelScreenSize(
   uiScale: number,
 ): number {
   const safeZoom = Math.max(1, zoom);
-  const zoomAdjustedSize = 5.2 + Math.log2(safeZoom) * 0.65;
-  const readableResponsiveScale = Math.max(0.8, uiScale);
+  const zoomAdjustedSize = 7.5 + Math.log2(safeZoom) * 1.0;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
 
-  return Math.min(9.0, zoomAdjustedSize) * readableResponsiveScale;
+  return Math.min(14.0, zoomAdjustedSize) * readableResponsiveScale;
 }
 
 export function computeMapZoomConfig(

@@ -253,7 +253,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                               textAnchor="middle"
                               y={3}
                               fontSize={provinceLabelScreenSize}
-                              className="pointer-events-none text-primary-foreground font-body font-medium select-none"
+                              className="pointer-events-none text-primary-foreground font-body font-semibold select-none"
                             >
                               {label}
                             </text>
