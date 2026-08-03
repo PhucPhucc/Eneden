@@ -2,7 +2,11 @@ import { geoBounds } from "d3-geo";
 
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { ISLAND_CENTROIDS } from "@/data/vietnam-islands";
-import type { ProvinceCollection, ProvinceFeature } from "@/types/geo";
+import type {
+  CountryCollection,
+  ProvinceCollection,
+  ProvinceFeature,
+} from "@/types/geo";
 
 export interface MapPosition {
   coordinates: [number, number];
@@ -94,15 +98,16 @@ export function getMapUiScale(viewportWidth: number): number {
 
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
+  neighbors: CountryCollection,
   width: number,
   height: number,
 ): MapZoomConfig {
-  const mainlandBounds = geoBounds({
+  const regionalBounds = geoBounds({
     type: "FeatureCollection",
-    features: provinces.features,
+    features: [...provinces.features, ...neighbors.features],
   }) as [[number, number], [number, number]];
 
-  const fullViewBounds = getFullViewBounds(mainlandBounds);
+  const fullViewBounds = getFullViewBounds(regionalBounds);
 
   const deltaFeatures = provinces.features.filter((feature) =>
     isMekongDeltaProvince(feature.properties.name),
@@ -113,7 +118,7 @@ export function computeMapZoomConfig(
     features: deltaFeatures,
   }) as [[number, number], [number, number]];
 
-  const mainlandLngSpan = mainlandBounds[1][0] - mainlandBounds[0][0];
+  const regionalLngSpan = regionalBounds[1][0] - regionalBounds[0][0];
   const deltaLngSpan = deltaBounds[1][0] - deltaBounds[0][0];
   const deltaLatSpan = deltaBounds[1][1] - deltaBounds[0][1];
   const medianProvinceSpan = getMedianProvinceSpan(provinces.features);
@@ -122,7 +127,7 @@ export function computeMapZoomConfig(
   const maxZoom = roundZoom(
     Math.min(
       14,
-      Math.max(7, (mainlandLngSpan / (medianProvinceSpan * 1.6)) * 1.1),
+      Math.max(7, (regionalLngSpan / (medianProvinceSpan * 1.6)) * 1.1),
     ),
   );
 
@@ -132,8 +137,8 @@ export function computeMapZoomConfig(
       Math.max(
         minZoom + 0.5,
         Math.min(
-          mainlandLngSpan / deltaLngSpan,
-          mainlandLngSpan / deltaLatSpan,
+          regionalLngSpan / deltaLngSpan,
+          regionalLngSpan / deltaLatSpan,
         ) * 0.82,
       ),
     ),
