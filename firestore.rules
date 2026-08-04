@@ -125,6 +125,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Form Liên hệ được ghi qua Admin SDK ở /api/contact (bypass rules).
+    // Chỉ admin CMS được đọc, cập nhật trạng thái hoặc xóa submission.
+    match /contactSubmissions/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]) &&
+        request.resource.data.status in ["new", "in_progress", "resolved"];
+      allow create: if false;
+    }
+
     // Giai đoạn 3 — Vườn đối tác
     match /parks/{slug} {
       allow read: if true;
