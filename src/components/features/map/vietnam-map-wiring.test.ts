@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import test from "node:test";
+
+const mapSource = readFileSync(
+  join(dirname(import.meta.filename), "VietnamMap.tsx"),
+  "utf8",
+);
+const introHookSource = readFileSync(
+  join(
+    dirname(import.meta.filename),
+    "../../../hook/use-map-intro-animation.ts",
+  ),
+  "utf8",
+);
+
+function getGeographiesBlock(geography: string): string {
+  const start = mapSource.indexOf(`<Geographies geography={${geography}}>`);
+  assert.notEqual(start, -1, `Missing ${geography} Geographies block`);
+
+  const end = mapSource.indexOf("</Geographies>", start);
+  assert.notEqual(end, -1, `Unclosed ${geography} Geographies block`);
+
+  return mapSource.slice(start, end + "</Geographies>".length);
+}
+
+test("wires regional neighbors into map fitting and beneath Vietnam", () => {
+  assert.match(
+    mapSource,
+    /import \{ countryGeo, neighborGeo, provinceGeo \} from "@\/data\/map-geo";/,
+  );
+  assert.match(
+    mapSource,
+    /computeMapZoomConfig\(provinces, neighborGeo, width, height\)/,
+  );
+
+  const neighborsIndex = mapSource.indexOf(
+    "<Geographies geography={neighborGeo}>",
+  );
+  const countryIndex = mapSource.indexOf(
+    "<Geographies geography={countryOutline}>",
+  );
+  const provincesIndex = mapSource.indexOf(
+    "<Geographies geography={provinces}>",
+  );
+
+  assert.ok(neighborsIndex < countryIndex);
+  assert.ok(countryIndex < provincesIndex);
+});
+
+test("renders neighbors as a neutral non-interactive background layer", () => {
+  const neighborsBlock = getGeographiesBlock("neighborGeo");
+
+  assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
+  assert.match(neighborsBlock, /fill="var\(--muted\)"/);
+  assert.match(neighborsBlock, /stroke="var\(--border\)"/);
+  assert.match(
+    neighborsBlock,
+    /strokeWidth=\{getStrokeWidth\([^,]+, position\.zoom\)\}/,
+  );
+  assert.match(neighborsBlock, /pointerEvents="none"/);
+  assert.match(neighborsBlock, /tabIndex=\{-1\}/);
+  assert.match(neighborsBlock, /aria-hidden="true"/);
+  assert.match(neighborsBlock, /focusable="false"/);
+  assert.doesNotMatch(neighborsBlock, /onClick=/);
+  assert.match(
+    neighborsBlock,
+    /default: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+  );
+  assert.match(
+    neighborsBlock,
+    /hover: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+  );
+  assert.match(
+    neighborsBlock,
+    /pressed: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+  );
+});
+
+test("preserves the Delta province interaction path", () => {
+  const provincesBlock = getGeographiesBlock("provinces");
+
+  assert.match(
+    mapSource,
+    /const handleProvinceClick = \(provinceName: string\) => \{/,
+  );
+  assert.match(
+    provincesBlock,
+    /const isDelta = isMekongDeltaProvince\(geo\.properties\.name\);/,
+  );
+  assert.match(
+    provincesBlock,
+    /onClick=\{[\s\S]*?isDelta[\s\S]*?handleProvinceClick\(geo\.properties\.name\)/,
+  );
+  assert.doesNotMatch(provincesBlock, /tabIndex=\{-1\}/);
+  assert.doesNotMatch(provincesBlock, /aria-hidden=/);
+  assert.doesNotMatch(provincesBlock, /focusable="false"/);
+});
+
+test("scales compact province labels with the current zoom", () => {
+  assert.match(
+    mapSource,
+    /import \{[\s\S]*?getProvinceLabelScreenSize[\s\S]*?\} from "@\/data\/map-zoom";/,
+  );
+  assert.match(
+    mapSource,
+    /const provinceLabelScreenSize = getProvinceLabelScreenSize\([\s\S]*?position\.zoom,[\s\S]*?uiScale,[\s\S]*?\);/,
+  );
+  assert.match(mapSource, /fontSize=\{provinceLabelScreenSize\}/);
+  assert.doesNotMatch(
+    mapSource,
+    /fontSize=\{provinceLabelScreenSize \/ labelScale\}/,
+  );
+  assert.doesNotMatch(
+    mapSource,
+    /fontSize=\{\(7\.5 \* uiScale\) \/ labelScale\}/,
+  );
+});
+
+test("keeps react-simple-maps callbacks stable during the intro animation", () => {
+  assert.match(
+    mapSource,
+    /import \{[\s\S]*?useCallback[\s\S]*?\} from "react";/,
+  );
+  assert.match(
+    mapSource,
+    /const filterZoomEvent = useCallback\(\(\) => !isIntroPlaying, \[isIntroPlaying\]\);/,
+  );
+  assert.match(
+    mapSource,
+    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?mapZoomConfig[\s\S]*?setMapPosition[\s\S]*?\][\s\S]*?\);/,
+  );
+  assert.match(mapSource, /filterZoomEvent=\{filterZoomEvent\}/);
+  assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
+  assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
+  assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
+  assert.match(
+    introHookSource,
+    /const setMapPosition = useCallback\([\s\S]*?setUserPosition\(nextPosition\);[\s\S]*?\}, \[\]\);/,
+  );
+});

@@ -118,6 +118,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
     <Sheet open={!!selectedRegionSlug} onOpenChange={handleOpenChange}>
       <SheetContent
         side="right"
+        overlayClassName="bg-transparent pointer-events-none"
         className="w-full overflow-y-auto sm:max-w-md p-4"
       >
         {isLoading ? (

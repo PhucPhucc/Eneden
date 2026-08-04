@@ -2,7 +2,11 @@ import { geoBounds } from "d3-geo";
 
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { ISLAND_CENTROIDS } from "@/data/vietnam-islands";
-import type { ProvinceCollection, ProvinceFeature } from "@/types/geo";
+import type {
+  CountryCollection,
+  ProvinceCollection,
+  ProvinceFeature,
+} from "@/types/geo";
 
 export interface MapPosition {
   coordinates: [number, number];
@@ -23,8 +27,25 @@ export interface MapZoomConfig {
   labelMinZoom: number;
 }
 
-/** Extend mainland bounds eastward so Hoàng Sa / Trường Sa fit at min zoom. */
+/** Extend regional bounds eastward so Hoàng Sa / Trường Sa fit at min zoom. */
 const EAST_LNG_EXTENT = 117.3;
+const DEGREES_TO_RADIANS = Math.PI / 180;
+const MIN_PROJECTION_VALUE = Number.EPSILON;
+
+function toPositiveFinite(value: number): number {
+  return Number.isFinite(value)
+    ? Math.max(value, MIN_PROJECTION_VALUE)
+    : MIN_PROJECTION_VALUE;
+}
+
+function toMercatorY(latitude: number): number {
+  const latitudeRadians = latitude * DEGREES_TO_RADIANS;
+  return Math.log(Math.tan(Math.PI / 4 + latitudeRadians / 2));
+}
+
+function fromMercatorY(y: number): number {
+  return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / DEGREES_TO_RADIANS;
+}
 
 function fitBoundsProjection(
   bounds: [[number, number], [number, number]],
@@ -33,19 +54,22 @@ function fitBoundsProjection(
   padding = 48,
 ): ProjectionConfig {
   const [[minLng, minLat], [maxLng, maxLat]] = bounds;
+  const minX = minLng * DEGREES_TO_RADIANS;
+  const maxX = maxLng * DEGREES_TO_RADIANS;
+  const minY = toMercatorY(minLat);
+  const maxY = toMercatorY(maxLat);
   const center: [number, number] = [
-    (minLng + maxLng) / 2,
-    (minLat + maxLat) / 2,
+    (minX + maxX) / 2 / DEGREES_TO_RADIANS,
+    fromMercatorY((minY + maxY) / 2),
   ];
 
-  const lngSpan = maxLng - minLng;
-  const latSpan = maxLat - minLat;
-  const latRad = (center[1] * Math.PI) / 180;
-  const cosLat = Math.cos(latRad);
-
-  const scaleX = ((width - padding * 2) * cosLat) / lngSpan;
-  const scaleY = (height - padding * 2) / latSpan;
-  const scale = Math.min(scaleX, scaleY) * 100;
+  const usableWidth = toPositiveFinite(width - padding * 2);
+  const usableHeight = toPositiveFinite(height - padding * 2);
+  const xSpan = toPositiveFinite(maxX - minX);
+  const ySpan = toPositiveFinite(maxY - minY);
+  const scale = toPositiveFinite(
+    Math.min(usableWidth / xSpan, usableHeight / ySpan),
+  );
 
   return { center, scale };
 }
@@ -68,19 +92,19 @@ function roundZoom(zoom: number): number {
 }
 
 function getFullViewBounds(
-  mainlandBounds: [[number, number], [number, number]],
+  regionalBounds: [[number, number], [number, number]],
 ): [[number, number], [number, number]] {
   const islandLngs = ISLAND_CENTROIDS.map(([lng]) => lng);
   const islandLats = ISLAND_CENTROIDS.map(([, lat]) => lat);
 
   return [
     [
-      Math.min(mainlandBounds[0][0], ...islandLngs) - 0.2,
-      Math.min(mainlandBounds[0][1], ...islandLats) - 0.2,
+      Math.min(regionalBounds[0][0], ...islandLngs) - 0.2,
+      Math.min(regionalBounds[0][1], ...islandLats) - 0.2,
     ],
     [
-      Math.max(mainlandBounds[1][0], EAST_LNG_EXTENT, ...islandLngs) + 0.2,
-      Math.max(mainlandBounds[1][1], ...islandLats) + 0.2,
+      Math.max(regionalBounds[1][0], EAST_LNG_EXTENT, ...islandLngs) + 0.2,
+      Math.max(regionalBounds[1][1], ...islandLats) + 0.2,
     ],
   ];
 }
@@ -92,17 +116,42 @@ export function getMapUiScale(viewportWidth: number): number {
   return 1;
 }
 
+/** Returns the final on-screen province label size before inverse map scaling. */
+export function getProvinceLabelScreenSize(
+  zoom: number,
+  uiScale: number,
+): number {
+  const safeZoom = Math.max(1, zoom);
+  const zoomAdjustedSize = 7.5 + Math.log2(safeZoom) * 1.0;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
+
+  return Math.min(14.0, zoomAdjustedSize) * readableResponsiveScale;
+}
+
+/** Returns the final on-screen country label size before inverse map scaling. */
+export function getCountryLabelScreenSize(
+  zoom: number,
+  uiScale: number,
+): number {
+  const safeZoom = Math.max(1, zoom);
+  const zoomAdjustedSize = 8.5 + Math.log2(safeZoom) * 1.1;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
+
+  return Math.min(16.0, zoomAdjustedSize) * readableResponsiveScale;
+}
+
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
+  neighbors: CountryCollection,
   width: number,
   height: number,
 ): MapZoomConfig {
-  const mainlandBounds = geoBounds({
+  const regionalBounds = geoBounds({
     type: "FeatureCollection",
-    features: provinces.features,
+    features: [...provinces.features, ...neighbors.features],
   }) as [[number, number], [number, number]];
 
-  const fullViewBounds = getFullViewBounds(mainlandBounds);
+  const fullViewBounds = getFullViewBounds(regionalBounds);
 
   const deltaFeatures = provinces.features.filter((feature) =>
     isMekongDeltaProvince(feature.properties.name),
@@ -113,7 +162,7 @@ export function computeMapZoomConfig(
     features: deltaFeatures,
   }) as [[number, number], [number, number]];
 
-  const mainlandLngSpan = mainlandBounds[1][0] - mainlandBounds[0][0];
+  const regionalLngSpan = regionalBounds[1][0] - regionalBounds[0][0];
   const deltaLngSpan = deltaBounds[1][0] - deltaBounds[0][0];
   const deltaLatSpan = deltaBounds[1][1] - deltaBounds[0][1];
   const medianProvinceSpan = getMedianProvinceSpan(provinces.features);
@@ -121,8 +170,8 @@ export function computeMapZoomConfig(
   const minZoom = 1;
   const maxZoom = roundZoom(
     Math.min(
-      14,
-      Math.max(7, (mainlandLngSpan / (medianProvinceSpan * 1.6)) * 1.1),
+      28,
+      Math.max(14, (regionalLngSpan / (medianProvinceSpan * 1.6)) * 2.2),
     ),
   );
 
@@ -132,8 +181,8 @@ export function computeMapZoomConfig(
       Math.max(
         minZoom + 0.5,
         Math.min(
-          mainlandLngSpan / deltaLngSpan,
-          mainlandLngSpan / deltaLatSpan,
+          regionalLngSpan / deltaLngSpan,
+          regionalLngSpan / deltaLatSpan,
         ) * 0.82,
       ),
     ),
@@ -144,13 +193,10 @@ export function computeMapZoomConfig(
     (deltaBounds[0][1] + deltaBounds[1][1]) / 2,
   ];
 
-  const fullViewCenter: [number, number] = [
-    (fullViewBounds[0][0] + fullViewBounds[1][0]) / 2,
-    (fullViewBounds[0][1] + fullViewBounds[1][1]) / 2,
-  ];
+  const projection = fitBoundsProjection(fullViewBounds, width, height);
 
   return {
-    projection: fitBoundsProjection(fullViewBounds, width, height),
+    projection,
     minZoom,
     maxZoom,
     initialPosition: {
@@ -158,7 +204,7 @@ export function computeMapZoomConfig(
       zoom: deltaZoom,
     },
     fullViewPosition: {
-      coordinates: fullViewCenter,
+      coordinates: projection.center,
       zoom: minZoom,
     },
     labelMinZoom: width < 640 ? 1.65 : 1.4,
