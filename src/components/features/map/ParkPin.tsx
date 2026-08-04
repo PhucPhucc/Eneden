@@ -9,7 +9,7 @@ import type { Park } from "@/types/park";
 /** Visual size in SVG user units (scaled by `labelScale` for constant screen size). */
 const PIN_ICON_SIZE = 40;
 const PIN_HIT_PADDING = 10;
-const PIN_LABEL_FONT_SIZE = 11;
+const PIN_LABEL_FONT_SIZE = 12.5;
 
 interface ParkPinProps {
   park: Park;

@@ -2,6 +2,7 @@
 
 import { animate } from "motion/react";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -129,13 +130,13 @@ export function useMapIntroAnimation(
     return clampPosition(config.fullViewPosition, config);
   }, [animatedPosition, introComplete, mapZoomConfig, skipIntro, userPosition]);
 
-  const setMapPosition = (nextPosition: MapPosition | null) => {
+  const setMapPosition = useCallback((nextPosition: MapPosition | null) => {
     animationRef.current?.stop();
     setAnimatedPosition(null);
     setIntroComplete(true);
     setFrozenIntroConfig(null);
     setUserPosition(nextPosition);
-  };
+  }, []);
 
   return {
     position,
