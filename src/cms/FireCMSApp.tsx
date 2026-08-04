@@ -30,6 +30,7 @@ import {
 } from "@/cms/admin-authenticator";
 import { useCloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
+import { contactSubmissionsCollection } from "@/cms/collections/contact-submissions-collection";
 import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
 import { parksCollection } from "@/cms/collections/parks-collection";
 import { productsCollection } from "@/cms/collections/products-collection";
@@ -47,6 +48,7 @@ export function FireCMSApp() {
       productsCollection,
       parksCollection,
       parkAnimalRecordsCollection,
+      contactSubmissionsCollection,
     ],
     [],
   );

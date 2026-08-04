@@ -11,51 +11,61 @@ export const about = {
     eyebrow: "Về ENEDEN",
     title: "Khám phá để thấu hiểu, thấu hiểu để bảo tồn.",
     subtitle:
-      "Nền tảng giáo dục số giúp thế hệ trẻ khám phá động vật bản địa và lan tỏa ý thức bảo tồn thiên nhiên Đồng bằng sông Cửu Long qua trải nghiệm trực quan, sinh động.",
+      "Cùng người trẻ khám phá thiên nhiên Đồng bằng sông Cửu Long qua những trải nghiệm trực quan và sinh động.",
   },
   story: {
     title: "Câu chuyện ENEDEN",
     paragraphs: [
-      "ENEDEN là nền tảng giáo dục số về bảo tồn động thực vật bản địa Việt Nam. Thay vì những tài liệu dài và học thuật, chúng tôi kết hợp Giáo dục, Giải trí và Công nghệ tương tác để việc khám phá thiên nhiên trở nên gần gũi, sinh động và dễ tiếp cận hơn.",
-      "Việt Nam giàu đa dạng sinh học, nhưng nhiều loài bản địa đang suy giảm vì mất sinh cảnh và biến đổi khí hậu — trong khi người trẻ vẫn thiếu nguồn tiếp cận hấp dẫn. Phiên bản đầu tiên của ENEDEN tập trung vào Đồng bằng sông Cửu Long, với mong muốn truyền cảm hứng để mỗi người thêm yêu và chung tay bảo vệ thiên nhiên.",
+      "ENEDEN biến kiến thức bảo tồn thành bản đồ, câu chuyện và trải nghiệm tương tác. Chúng tôi bắt đầu từ Đồng bằng sông Cửu Long để mỗi người hiểu hơn, yêu hơn và cùng bảo vệ thiên nhiên bản địa.",
     ],
   },
   mvv: {
-    title: "Sứ mệnh, Tầm nhìn & Giá trị cốt lõi",
+    eyebrow: "Điều chúng tôi theo đuổi",
+    title: "Từ Đồng bằng sông Cửu Long",
     mission: {
       title: "Sứ mệnh",
-      body: "Nâng cao nhận thức của cộng đồng, đặc biệt là người trẻ, về giá trị đa dạng sinh học Việt Nam — biến kiến thức bảo tồn khô khan thành trải nghiệm học tập gần gũi và truyền cảm hứng hành động vì môi trường.",
+      body: "Biến kiến thức bảo tồn thành trải nghiệm trực quan, giúp người trẻ hiểu và hành động vì thiên nhiên Việt Nam.",
     },
     vision: {
       title: "Tầm nhìn",
-      body: "Trở thành nền tảng giáo dục số hàng đầu về động thực vật bản địa Việt Nam, mở rộng từ Đồng bằng sông Cửu Long đến các hệ sinh thái trên khắp cả nước.",
+      body: "Một nền tảng giáo dục số gần gũi về các loài bản địa, bắt đầu từ miền Tây và lan tỏa khắp Việt Nam.",
+    },
+    fieldwork: {
+      alts: [
+        "Đội ngũ ENEDEN cùng đại diện Vườn Quốc gia Tràm Chim trao đổi bên máy tính",
+        "Đại diện Vườn Quốc gia Tràm Chim xem nội dung về chim trên website ENEDEN",
+        "Đội ngũ ENEDEN giới thiệu website trong buổi làm việc tại Tràm Chim",
+        "Đại diện Vườn Quốc gia Tràm Chim trong buổi trao đổi cùng ENEDEN",
+      ],
+      caption:
+        "Lắng nghe từ thực địa — buổi trao đổi của ENEDEN tại Vườn Quốc gia Tràm Chim.",
     },
     values: {
       items: [
         {
           key: "education",
           title: "Giáo dục",
-          body: "Kiến thức chính xác, đáng tin cậy và dễ tiếp cận.",
+          body: "Chính xác và dễ tiếp cận.",
         },
         {
           key: "exploration",
           title: "Khám phá",
-          body: "Tìm hiểu thiên nhiên qua trải nghiệm trực quan, tương tác.",
+          body: "Học qua trải nghiệm.",
         },
         {
           key: "conservation",
           title: "Bảo tồn",
-          body: "Lan tỏa ý thức bảo vệ loài bản địa và hành động vì môi trường.",
+          body: "Hiểu để cùng hành động.",
         },
         {
           key: "innovation",
           title: "Sáng tạo",
-          body: "Ứng dụng công nghệ và cách kể chuyện mới cho việc học.",
+          body: "Công nghệ kể chuyện mới.",
         },
         {
           key: "connection",
           title: "Kết nối",
-          body: "Xây dựng cộng đồng cùng yêu và bảo tồn thiên nhiên.",
+          body: "Cùng yêu thiên nhiên.",
         },
       ],
     },
@@ -63,50 +73,50 @@ export const about = {
   team: {
     title: "Đội ngũ phát triển",
     intro:
-      "ENEDEN được xây dựng bởi nhóm sinh viên với chung niềm đam mê công nghệ, sáng tạo và bảo tồn thiên nhiên. Mỗi thành viên đảm nhận một vai trò chuyên môn khác nhau, cùng phối hợp để phát triển nền tảng và lan tỏa giá trị của dự án.",
+      "Một nhóm sinh viên cùng kết nối công nghệ, sáng tạo và tình yêu thiên nhiên.",
     members: [
       {
         name: "Trần Thảo Ngân",
         role: "CEO",
         url: "/member/2.png",
-        bio: "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ",
+        bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Đỗ Đức Hải",
         role: "CTO",
         url: "/member/5.png",
-        bio: "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm đại học FPT Cần Thơ",
+        bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
       {
         name: "Trương Duy Phúc",
         role: "CPO",
         url: "/member/4.png",
-        bio: "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm tiện đại học FPT Cần Thơ",
+        bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
       {
         name: "Võ Thụy Quỳnh Anh",
         role: "CCO",
         url: "/member/3.png",
-        bio: "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ",
+        bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Nhan Thế Văn",
         role: "CMO",
         url: "/member/6.png",
-        bio: "Sinh viên K19, chuyên ngành Truyền thông đa phương tiện đại học FPT Cần Thơ",
+        bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Nguyễn Hoàng Long",
         role: "CFO",
         url: "/member/1.png",
-        bio: "Sinh viên K19, chuyên ngành Kỹ thuật phần mềm đại học FPT Cần Thơ",
+        bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
     ],
   },
   contact: {
     title: "Liên hệ & Kết nối",
     intro:
-      "Cảm ơn bạn đã đồng hành cùng ENEDEN. Nếu bạn có câu hỏi, góp ý hoặc mong muốn hợp tác, đừng ngần ngại liên hệ với chúng tôi.",
+      "Có câu hỏi, góp ý hoặc ý tưởng hợp tác? Hãy trò chuyện cùng ENEDEN.",
     websiteLabel: "Website",
     websiteUrl: "https://eneden.id.vn",
     websiteDisplay: "eneden.id.vn",
@@ -124,8 +134,41 @@ export const about = {
       "Số 600, Đường Nguyễn Văn Cừ nối dài, Phường An Bình, Thành phố Cần Thơ",
     partnership: {
       title: "Hợp tác cùng ENEDEN",
-      body: "Chúng tôi luôn sẵn sàng kết nối với trường học, câu lạc bộ môi trường, tổ chức phi chính phủ, doanh nghiệp CSR/ESG và mọi cá nhân yêu thiên nhiên để cùng tạo nên giá trị tích cực cho môi trường.",
+      body: "Chúng tôi chào đón trường học, tổ chức, doanh nghiệp và những người yêu thiên nhiên cùng tạo tác động tích cực.",
     },
     cta: "Theo dõi Fanpage",
+    form: {
+      eyebrow: "Gửi lời nhắn",
+      title: "Chia sẻ chi tiết với chúng tôi",
+      intro: "Điền thông tin bên dưới, ENEDEN sẽ liên hệ lại sớm nhất có thể.",
+      nameLabel: "Họ và tên",
+      namePlaceholder: "Nguyễn Văn A",
+      emailLabel: "Email",
+      emailPlaceholder: "ban@email.com",
+      phoneLabel: "Số điện thoại",
+      phonePlaceholder: "09xx xxx xxx",
+      organizationLabel: "Tổ chức",
+      organizationPlaceholder: "Tên trường, tổ chức hoặc doanh nghiệp",
+      optional: "Không bắt buộc",
+      requiredMark: "*",
+      websiteLabel: "Website",
+      topicLabel: "Bạn muốn trao đổi về",
+      topicPlaceholder: "Chọn một chủ đề",
+      topics: {
+        feedback: "Góp ý cho ENEDEN",
+        partnership: "Hợp tác bảo tồn",
+        education: "Giáo dục và trường học",
+        media: "Truyền thông",
+        other: "Nội dung khác",
+      },
+      messageLabel: "Nội dung chi tiết",
+      messagePlaceholder:
+        "Hãy cho chúng tôi biết thêm về câu hỏi hoặc ý tưởng của bạn...",
+      submit: "Gửi thông tin",
+      submitting: "Đang gửi",
+      success: "ENEDEN đã nhận được lời nhắn.",
+      rateLimited: "Bạn đã gửi nhiều lần. Vui lòng thử lại sau.",
+      error: "Chưa thể gửi. Vui lòng thử lại.",
+    },
   },
 } as const;
