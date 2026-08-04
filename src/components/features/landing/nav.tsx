@@ -159,10 +159,14 @@ function LanguageDropdown({
   );
 }
 
-export function Nav() {
+interface NavProps {
+  showProgress?: boolean;
+}
+
+export function Nav({ showProgress = false }: NavProps) {
   const tNav = useTranslations("nav");
   const tLang = useTranslations("language");
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -214,12 +218,19 @@ export function Nav() {
   }));
   const navLinks = tNav.raw("links") as NavLink[];
 
+  function isLinkActive(link: NavLink) {
+    const href = getNavHref(link.href, currentLocale);
+    return link.href === ""
+      ? pathname === href
+      : pathname === href || pathname.startsWith(href + "/");
+  }
+
   function scrollToSection(hash: string, parentHref: string) {
     const targetPath = getNavHref(parentHref, currentLocale);
     if (pathname !== targetPath) return false;
     const el = document.querySelector(hash);
     if (!el) return false;
-    const navOffset = 80;
+    const navOffset = 96;
     const top = el.getBoundingClientRect().top + window.scrollY - navOffset;
     window.scrollTo({ top, behavior: "smooth" });
     return true;
@@ -250,7 +261,7 @@ export function Nav() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
       className={`fixed left-1/2 -translate-x-1/2 z-50
-        w-[calc(100%-2rem)] max-w-6xl
+        w-[calc(100%-2rem)] max-w-7xl
         rounded-2xl border border-border
         transition-all duration-500
         ${
@@ -259,21 +270,46 @@ export function Nav() {
             : "top-4 bg-card/60 backdrop-blur-xl"
         }`}
     >
+      {showProgress && (
+        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none z-20">
+          <div className="absolute inset-x-0 bottom-0 h-[3.5px]">
+            {/* Track background line */}
+            <div className="absolute inset-0 bg-muted-foreground/10 dark:bg-emerald-500/10" />
+
+            {/* Animated progress fill */}
+            <motion.div
+              aria-hidden="true"
+              style={{ scaleX: scrollYProgress }}
+              className="relative h-full w-full origin-left bg-gradient-to-r from-emerald-500 via-teal-400 via-amber-400 to-accent shadow-[0_0_10px_rgba(232,184,74,0.8),0_0_18px_rgba(16,185,129,0.5)]"
+            >
+              {/* Shimmer light overlay */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
+
+              {/* Glowing lead tip bead */}
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 size-2 rounded-full bg-amber-300 shadow-[0_0_6px_#E8B84A,0_0_12px_#10B981] ring-1 ring-amber-200/60" />
+            </motion.div>
+          </div>
+        </div>
+      )}
+
       {/* Desktop Nav */}
       <nav
         aria-label="Main"
         data-orientation="horizontal"
-        className="hidden lg:flex items-center justify-between px-5 h-14"
+        className="hidden lg:flex items-center justify-between px-6 h-20"
       >
         {/* Logo */}
-        <Link href={`/${currentLocale}`} className="flex items-center shrink-0">
+        <Link
+          href={`/${currentLocale}`}
+          className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
+        >
           <Image
             src="/eneden_logo_for_darkBG.avif"
             alt={tNav("logoAlt")}
-            width={140}
-            height={44}
+            width={215}
+            height={64}
             priority
-            className="block"
+            className="block h-14 w-auto object-contain"
           />
         </Link>
 
@@ -284,19 +320,37 @@ export function Nav() {
               <NavigationMenuItem key={link.href || "home"}>
                 {link.children?.length ? (
                   <>
-                    <NavigationMenuTrigger className="inline-flex items-center gap-0 px-3 py-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent">
+                    <NavigationMenuTrigger
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium font-body tracking-tight transition-all duration-300 hover:bg-muted/80 hover:text-accent",
+                        isLinkActive(link)
+                          ? "bg-muted text-accent font-medium"
+                          : "text-muted-foreground",
+                      )}
+                    >
                       <Link
                         href={getNavHref(link.href, currentLocale)}
-                        className="inline-flex items-center p-1.5 text-sm font-normal font-body tracking-tight text-muted-foreground transition-colors duration-300 hover:text-accent"
+                        className="inline-flex items-center text-sm font-inherit tracking-tight"
                       >
                         {link.label}
                       </Link>
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="min-w-60 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1.5 shadow-xl shadow-black/40 ring-0 backdrop-blur-2xl">
+                    <NavigationMenuContent className="z-30 min-w-60 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1.5 shadow-xl shadow-black/40 ring-0 backdrop-blur-2xl">
                       <ul className="flex flex-col gap-0.5">
                         {link.children.map((child) => (
                           <li key={child.href}>
-                            <NavigationMenuLink asChild>
+                            <NavigationMenuLink
+                              asChild
+                              className={cn(
+                                "block rounded-lg px-3 py-2 text-sm font-body transition-colors duration-200 hover:bg-muted/60 hover:text-accent",
+                                pathname.startsWith(
+                                  getNavHref(link.href, currentLocale) +
+                                    child.href,
+                                )
+                                  ? "bg-muted text-accent font-medium"
+                                  : "text-muted-foreground",
+                              )}
+                            >
                               <Link
                                 href={
                                   getNavHref(link.href, currentLocale) +
@@ -305,7 +359,6 @@ export function Nav() {
                                 onClick={(e) =>
                                   handleChildClick(e, child.href, link.href)
                                 }
-                                className="block rounded-lg px-3 py-2 text-sm font-body text-muted-foreground transition-colors duration-200 hover:bg-muted/60 hover:text-accent"
                               >
                                 {child.label}
                               </Link>
@@ -316,11 +369,16 @@ export function Nav() {
                     </NavigationMenuContent>
                   </>
                 ) : (
-                  <NavigationMenuLink asChild>
-                    <Link
-                      href={getNavHref(link.href, currentLocale)}
-                      className="px-3.5 py-1.5 text-sm font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body tracking-tight"
-                    >
+                  <NavigationMenuLink
+                    asChild
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium font-body tracking-tight transition-all duration-300 hover:bg-muted/80 hover:text-accent",
+                      isLinkActive(link)
+                        ? "bg-muted text-accent font-medium"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    <Link href={getNavHref(link.href, currentLocale)}>
                       {link.label}
                     </Link>
                   </NavigationMenuLink>
@@ -345,18 +403,6 @@ export function Nav() {
               <VolumeX size={16} strokeWidth={1.8} />
             )}
           </Button>
-          {/* <Link
-            href="#action"
-            className="text-[12px] font-[500] text-white/35 hover:text-[#e9c176] transition-colors duration-300 font-body"
-          >
-            {tNav("learn")}
-          </Link> */}
-          {/* <Link
-            href="#action"
-            className="text-[12px] font-[500] tracking-[0.01em] text-background bg-[#e9c176] hover:bg-[#e9c176] px-4 py-1.5 rounded-full transition-all duration-300 font-body"
-          >
-            {tNav("protect")}
-          </Link> */}
           <LanguageDropdown
             label={tLang("label")}
             value={currentLocale}
@@ -370,16 +416,19 @@ export function Nav() {
       <nav
         aria-label="Main"
         data-orientation="vertical"
-        className="lg:hidden flex items-center justify-between px-4 h-13"
+        className="lg:hidden flex items-center justify-between px-5 h-16"
       >
-        <Link href={`/${currentLocale}`} className="flex items-center shrink-0">
+        <Link
+          href={`/${currentLocale}`}
+          className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
+        >
           <Image
             src="/eneden_logo_for_darkBG.avif"
             alt={tNav("logoAlt")}
-            width={120}
-            height={44}
+            width={175}
+            height={52}
             priority
-            className="block"
+            className="block h-11 w-auto object-contain"
           />
         </Link>
 
@@ -439,7 +488,12 @@ export function Nav() {
                   key={link.href || "home"}
                   href={getNavHref(link.href, currentLocale)}
                   onClick={() => setMobileOpen(false)}
-                  className="block py-2 text-base font-normal text-muted-foreground hover:text-accent transition-colors duration-300 font-body"
+                  className={cn(
+                    "block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-300 font-body hover:bg-muted/80 hover:text-accent",
+                    isLinkActive(link)
+                      ? "bg-muted text-accent font-medium"
+                      : "text-muted-foreground",
+                  )}
                 >
                   {link.label}
                 </Link>

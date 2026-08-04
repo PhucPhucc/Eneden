@@ -140,7 +140,7 @@ export function AboutPageContent() {
         <div className="fog-layer" />
       </div>
 
-      <Nav />
+      <Nav showProgress />
 
       <main className="relative z-10 bg-background pt-28 md:pt-32">
         {/* Hero + Mascot */}

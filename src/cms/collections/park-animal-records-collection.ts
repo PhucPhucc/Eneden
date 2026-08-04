@@ -161,5 +161,17 @@ export const parkAnimalRecordsCollection = buildCollection({
       name: "Cập nhật lần cuối",
       autoValue: "on_update",
     },
+    markerLat: {
+      dataType: "number",
+      name: "Marker Latitude (GPS)",
+      description:
+        "Toạ độ GPS nhập tay cho marker trên bản đồ tương tác — vị trí quan sát phổ biến của loài tại vườn",
+    },
+    markerLng: {
+      dataType: "number",
+      name: "Marker Longitude (GPS)",
+      description:
+        "Toạ độ GPS nhập tay cho marker trên bản đồ tương tác — vị trí quan sát phổ biến của loài tại vườn",
+    },
   },
 });

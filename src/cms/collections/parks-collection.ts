@@ -121,10 +121,20 @@ export const parksCollection = buildCollection({
           nameEn: { dataType: "string", name: "Name (EN)" },
           hotspot: {
             dataType: "map",
-            name: "Hotspot (% trên ảnh minh hoạ)",
+            name: "Hotspot (% trên ảnh minh hoạ — legacy)",
             properties: {
               xPct: { dataType: "number", name: "X (%)" },
               yPct: { dataType: "number", name: "Y (%)" },
+            },
+          },
+          center: {
+            dataType: "map",
+            name: "Toạ độ GPS trung tâm zone",
+            description:
+              "Toạ độ GPS trung tâm khu vực — dùng cho bản đồ tương tác Leaflet",
+            properties: {
+              lat: { dataType: "number", name: "Latitude" },
+              lng: { dataType: "number", name: "Longitude" },
             },
           },
           habitatDescriptionVi: {

@@ -14,6 +14,8 @@ export interface ParkZone {
   nameVi: string;
   nameEn: string;
   hotspot: ParkZoneHotspot;
+  /** Toạ độ GPS trung tâm zone — dùng cho bản đồ tương tác Leaflet */
+  center?: { lat: number; lng: number };
   habitatDescriptionVi: string;
   habitatDescriptionEn: string;
   animalSlugs: string[];

@@ -24,11 +24,24 @@ export default async function Home({ params }: HomeProps) {
 
   return (
     <div className="dark">
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            html::-webkit-scrollbar {
+              display: none !important;
+            }
+            html {
+              scrollbar-width: none !important;
+              -ms-overflow-style: none !important;
+            }
+          `,
+        }}
+      />
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="fog-layer" />
       </div>
 
-      <Nav />
+      <Nav showProgress />
 
       <main className="relative z-10 bg-background">
         <Hero />

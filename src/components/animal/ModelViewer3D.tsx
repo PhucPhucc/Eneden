@@ -104,6 +104,7 @@ interface ModelViewer3DProps {
   src: string;
   alt: string;
   className?: string;
+  presentation?: "default" | "immersive";
 }
 
 type ModelStatus = "loading" | "ready" | "error";
@@ -112,12 +113,22 @@ export function ModelViewer3D(props: ModelViewer3DProps) {
   return <ModelViewer3DForSource key={props.src} {...props} />;
 }
 
-function ModelViewer3DForSource({ src, alt, className }: ModelViewer3DProps) {
+function ModelViewer3DForSource({
+  src,
+  alt,
+  className,
+  presentation = "default",
+}: ModelViewer3DProps) {
   const t = useTranslations("details");
   const common = useTranslations("common");
   const shouldReduceMotion = useReducedMotion();
   const [status, setStatus] = useState<ModelStatus>("loading");
-  const frameClassName = cn("h-[360px] w-full md:h-[520px]", className);
+  const frameClassName = cn(
+    presentation === "immersive"
+      ? "h-full w-full"
+      : "h-[360px] w-full md:h-[520px]",
+    className,
+  );
 
   if (!src) {
     return (

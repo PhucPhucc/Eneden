@@ -21,6 +21,18 @@ export const park = {
     "~{count} khách/tháng (số liệu tham khảo do đối tác cung cấp)",
   ecoToursTitle: "Tour sinh thái liên kết",
   bookTour: "Đặt tour",
+  interactiveMap: {
+    title: "Bản đồ khu vực & Điểm quan sát động vật",
+    subtitle:
+      "Chạm vào các điểm trên bản đồ để khám phá những sinh vật kỳ thú đang sinh sống tại VQG Tràm Chim.",
+    legendTitle: "Bản đồ sinh thái Tràm Chim",
+    parkBoundary: "Ranh giới Vườn Quốc Gia Tràm Chim (7.300ha)",
+    observationPoint: "Điểm quan sát động vật hoang dã",
+    zoneLabel: "Khu vực phân bố",
+    estimatedPopulation: "Quần thể ước tính",
+    individuals: "cá thể",
+    viewAnimalDetail: "Khám phá thêm về loài này",
+  },
   playground: {
     title: "Khám phá hệ sinh thái Tràm Chim",
     description:

@@ -46,6 +46,10 @@ export interface ParkAnimalRecord {
   habitatNotesEn?: string;
   lastUpdatedBy: string;
   lastUpdatedAt: string;
+  /** Toạ độ GPS nhập tay cho marker trên bản đồ tương tác — vị trí quan sát phổ biến */
+  markerLat?: number;
+  /** Toạ độ GPS nhập tay cho marker trên bản đồ tương tác — vị trí quan sát phổ biến */
+  markerLng?: number;
 }
 
 /**

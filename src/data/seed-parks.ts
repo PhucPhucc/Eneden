@@ -36,6 +36,7 @@ export const SEED_PARKS: Park[] = [
         nameVi: "Khu A1 — Đồng cỏ ngập nước",
         nameEn: "Zone A1 — Flooded Grassland",
         hotspot: { xPct: 32, yPct: 62 },
+        center: { lat: 10.7091, lng: 105.5384 },
         habitatDescriptionVi:
           "Đồng cỏ năn kim (Eleocharis) ngập nước theo mùa — bãi ăn chính của Sếu đầu đỏ vào mùa khô, cần mực nước 10–30cm để năn kim phát triển củ làm thức ăn.",
         habitatDescriptionEn:
@@ -47,6 +48,7 @@ export const SEED_PARKS: Park[] = [
         nameVi: "Khu rừng Tràm ngập nước",
         nameEn: "Melaleuca Wetland Forest",
         hotspot: { xPct: 68, yPct: 38 },
+        center: { lat: 10.7234, lng: 105.5712 },
         habitatDescriptionVi:
           "Rừng tràm ngập nước quanh năm — nơi làm tổ và trú ngụ của các loài cò, giang sen và bồ nông.",
         habitatDescriptionEn:
@@ -112,6 +114,8 @@ export const SEED_PARK_ANIMAL_RECORDS: ParkAnimalRecord[] = [
       "Seasonally flooded grassland; requires 10–30cm water depth for Eleocharis tuber growth, the crane's main food source.",
     lastUpdatedBy: "Phòng Khoa học & Bảo tồn — VQG Tràm Chim",
     lastUpdatedAt: "2026-06-20T08:00:00+07:00",
+    markerLat: 10.7082,
+    markerLng: 105.5371,
   },
   {
     id: "tram-chim_giang-sen",
@@ -138,6 +142,8 @@ export const SEED_PARK_ANIMAL_RECORDS: ParkAnimalRecord[] = [
       "Colonial nesting on flooded melaleuca trees; requires stable water levels around nesting sites during breeding season.",
     lastUpdatedBy: "Phòng Khoa học & Bảo tồn — VQG Tràm Chim",
     lastUpdatedAt: "2026-06-20T08:00:00+07:00",
+    markerLat: 10.7251,
+    markerLng: 105.5695,
   },
   {
     id: "tram-chim_co-oc",
@@ -161,6 +167,8 @@ export const SEED_PARK_ANIMAL_RECORDS: ParkAnimalRecord[] = [
       "Feeds in shallow water around melaleuca forest; nests in large colonies.",
     lastUpdatedBy: "Phòng Khoa học & Bảo tồn — VQG Tràm Chim",
     lastUpdatedAt: "2026-05-10T08:00:00+07:00",
+    markerLat: 10.7218,
+    markerLng: 105.5738,
   },
   {
     id: "tram-chim_bo-nong-chan-xam",
@@ -188,6 +196,8 @@ export const SEED_PARK_ANIMAL_RECORDS: ParkAnimalRecord[] = [
       "Roosts and feeds around deep-water channels within the melaleuca forest.",
     lastUpdatedBy: "Trạm cứu hộ động vật hoang dã Đồng Tháp",
     lastUpdatedAt: "2026-06-25T08:00:00+07:00",
+    markerLat: 10.7195,
+    markerLng: 105.576,
   },
 ];
 

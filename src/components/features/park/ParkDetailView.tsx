@@ -11,19 +11,15 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { ParkAnimalManagementCard } from "@/components/features/park/ParkAnimalManagementCard";
-import { RedListBadge } from "@/components/ui/RedListBadge";
+import { ParkInteractiveMapLazy } from "@/components/features/park/ParkInteractiveMapLazy";
 import type { Locale } from "@/i18n/config";
 import {
   useAllAnimals,
   useParkAnimalRecords,
   useParkBySlug,
 } from "@/lib/queries";
-import { cn } from "@/lib/utils";
-import type { ParkZone } from "@/types/park";
-import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
 interface ParkDetailViewProps {
   slug: string;
@@ -42,62 +38,16 @@ function LoadingSkeleton() {
   );
 }
 
-function ZoneHotspot({
-  zone,
-  isActive,
-  onSelect,
-}: {
-  zone: ParkZone;
-  isActive: boolean;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(zone.id)}
-      style={{ left: `${zone.hotspot.xPct}%`, top: `${zone.hotspot.yPct}%` }}
-      className="absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-    >
-      <span
-        className={cn(
-          "relative flex items-center justify-center rounded-full border-2 border-background shadow-md transition-transform",
-          isActive ? "scale-125 bg-accent" : "bg-primary hover:scale-110",
-          "size-4 sm:size-5 md:size-6",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute inline-flex size-full rounded-full opacity-60",
-            isActive ? "animate-ping bg-accent" : "bg-primary",
-          )}
-        />
-      </span>
-    </button>
-  );
-}
-
 export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
   const t = useTranslations("park");
   const { data: park, isLoading, isError } = useParkBySlug(slug);
   const { data: records } = useParkAnimalRecords(park);
   const { data: animals } = useAllAnimals();
-  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
 
-  const selectedZone = useMemo(
-    () => park?.zones.find((z) => z.id === selectedZoneId) ?? null,
-    [park, selectedZoneId],
-  );
-
-  const zoneAnimals = useMemo(() => {
-    if (!selectedZone || !animals) return [];
-    return animals.filter((a) => selectedZone.animalSlugs.includes(a.slug));
-  }, [selectedZone, animals]);
-
-  const recordByAnimalSlug = useMemo(() => {
-    const map = new Map<string, ParkAnimalRecordWithPark>();
-    records?.forEach((r) => map.set(r.animalSlug, r));
-    return map;
-  }, [records]);
+  const parkAnimals = useMemo(() => {
+    if (!park || !animals) return [];
+    return animals.filter((a) => park.animalSlugs.includes(a.slug));
+  }, [park, animals]);
 
   if (isLoading) return <LoadingSkeleton />;
 
@@ -189,86 +139,14 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           </Link>
         ) : null}
 
-        <section>
-          <h2 className="font-display mb-1.5 text-lg font-bold text-foreground sm:mb-2 sm:text-xl md:text-2xl">
-            {t("zonesTitle")}
-          </h2>
-          <p className="mb-3 text-xs text-muted-foreground sm:mb-4 sm:text-sm">
-            {t("selectZoneHint")}
-          </p>
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border/50 bg-muted">
-            <Image
-              src={park.illustratedMapImage}
-              alt={t("zonesTitle")}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 960px"
-            />
-            {park.zones.map((zone) => (
-              <ZoneHotspot
-                key={zone.id}
-                zone={zone}
-                isActive={selectedZoneId === zone.id}
-                onSelect={setSelectedZoneId}
-              />
-            ))}
-          </div>
-
-          {selectedZone ? (
-            <div className="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-4">
-              <div>
-                <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
-                  {locale === "vi" ? selectedZone.nameVi : selectedZone.nameEn}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {locale === "vi"
-                    ? selectedZone.habitatDescriptionVi
-                    : selectedZone.habitatDescriptionEn}
-                </p>
-              </div>
-
-              {zoneAnimals.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {zoneAnimals.map((animal) => {
-                    const record = recordByAnimalSlug.get(animal.slug);
-                    const animalName =
-                      locale === "vi" ? animal.nameVi : animal.nameEn;
-
-                    if (!record) {
-                      return (
-                        <Link
-                          key={animal.slug}
-                          href={`/${locale}/animal/${animal.slug}`}
-                          className="flex items-center gap-3 rounded-2xl border border-border/50 bg-card/90 p-4 transition-colors hover:border-primary/40"
-                        >
-                          <span className="font-medium text-foreground">
-                            {animalName}
-                          </span>
-                          <RedListBadge status={animal.redListStatus} />
-                        </Link>
-                      );
-                    }
-
-                    return (
-                      <ParkAnimalManagementCard
-                        key={animal.slug}
-                        record={record}
-                        locale={locale}
-                        title={animalName}
-                        titleHref={`/${locale}/animal/${animal.slug}`}
-                        subtitle={
-                          locale === "vi"
-                            ? selectedZone.nameVi
-                            : selectedZone.nameEn
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+        {parkAnimals.length > 0 && records ? (
+          <ParkInteractiveMapLazy
+            park={park}
+            animals={parkAnimals}
+            records={records}
+            locale={locale}
+          />
+        ) : null}
 
         <section className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">

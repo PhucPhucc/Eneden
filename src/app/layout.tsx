@@ -19,14 +19,14 @@ const geistMono = Geist_Mono({
 });
 
 const ebGaramond = EB_Garamond({
-  subsets: ["latin"],
-  weight: ["400"],
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-eb-garamond",
 });
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "500"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-be-vietnam",
 });
 

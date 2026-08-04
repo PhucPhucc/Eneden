@@ -279,6 +279,8 @@ function mapParkAnimalRecordDoc(
     habitatNotesEn: data.habitatNotesEn as string | undefined,
     lastUpdatedBy: data.lastUpdatedBy as string,
     lastUpdatedAt: data.lastUpdatedAt as string,
+    markerLat: data.markerLat as number | undefined,
+    markerLng: data.markerLng as number | undefined,
   };
 }
 

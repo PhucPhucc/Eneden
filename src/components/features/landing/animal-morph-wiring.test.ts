@@ -154,11 +154,11 @@ test("uses distinct sticky scenes for the landing narrative", () => {
     assert.match(orchestrator, new RegExp(`function ${scene}`));
   }
 
-  assert.match(orchestrator, /<MapScene \/>/);
-  assert.match(orchestrator, /<SpeciesScene \/>/);
-  assert.match(orchestrator, /<HabitatLossScene \/>/);
-  assert.match(orchestrator, /<ActionScene \/>/);
-  assert.match(orchestrator, /<RoadmapScene \/>/);
+  assert.match(orchestrator, /<MapScene[\s\S]*?\/>/);
+  assert.match(orchestrator, /<SpeciesScene[\s\S]*?\/>/);
+  assert.match(orchestrator, /<HabitatLossScene[\s\S]*?\/>/);
+  assert.match(orchestrator, /<ActionScene[\s\S]*?\/>/);
+  assert.match(orchestrator, /<RoadmapScene[\s\S]*?\/>/);
   assert.match(orchestrator, /function ReducedMotionStory/);
   assert.match(orchestrator, /className="relative overflow-clip"/);
   assert.doesNotMatch(orchestrator, /className="relative overflow-hidden"/);

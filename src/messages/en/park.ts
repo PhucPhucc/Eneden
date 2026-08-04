@@ -21,6 +21,18 @@ export const park = {
     "~{count} visitors/month (reference figure provided by the partner)",
   ecoToursTitle: "Affiliated Eco-Tours",
   bookTour: "Book tour",
+  interactiveMap: {
+    title: "Area Map & Wildlife Observation Points",
+    subtitle:
+      "Tap on the markers to discover amazing species living in Tram Chim National Park.",
+    legendTitle: "Tram Chim Eco Map",
+    parkBoundary: "Tram Chim National Park Boundary (7,300ha)",
+    observationPoint: "Wildlife observation point",
+    zoneLabel: "Habitat zone",
+    estimatedPopulation: "Estimated population",
+    individuals: "birds",
+    viewAnimalDetail: "Explore species details",
+  },
   playground: {
     title: "Explore the Tram Chim ecosystem",
     description: "Choose a water rhythm and observe how the wetland responds.",
