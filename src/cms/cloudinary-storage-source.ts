@@ -161,10 +161,7 @@ export function useCloudinaryStorageSource(): StorageSource {
      * Resolve path/URL thành DownloadConfig.
      * Vì chúng ta lưu thẳng URL của Cloudinary làm `path`, trả về nguyên xi.
      */
-    getDownloadURL: async (
-      pathOrUrl: string,
-      _bucket?: string,
-    ): Promise<DownloadConfig> => {
+    getDownloadURL: async (pathOrUrl: string): Promise<DownloadConfig> => {
       return {
         url: pathOrUrl,
       };
@@ -174,7 +171,7 @@ export function useCloudinaryStorageSource(): StorageSource {
      * Lấy File object từ path — không hỗ trợ (Cloudinary không cấp raw file về).
      * Trả về null để FireCMS fallback về hiển thị preview URL.
      */
-    getFile: async (_path: string, _bucket?: string): Promise<File | null> => {
+    getFile: async (): Promise<File | null> => {
       return null;
     },
 
@@ -183,7 +180,7 @@ export function useCloudinaryStorageSource(): StorageSource {
      * Đây là CMS nội bộ nên bỏ qua (no-op).
      * File vật lý còn trên Cloudinary nhưng URL trong Firestore đã bị xoá bởi CMS.
      */
-    deleteFile: async (_path: string, _bucket?: string): Promise<void> => {
+    deleteFile: async (): Promise<void> => {
       console.info(
         "[CloudinaryStorage] deleteFile: File giữ nguyên trên Cloudinary. Chỉ URL trong Firestore bị xoá.",
       );
@@ -193,10 +190,7 @@ export function useCloudinaryStorageSource(): StorageSource {
      * Liệt kê file trong path — không hỗ trợ ở CMS client (cần Cloudinary Admin API).
      * Trả về danh sách rỗng.
      */
-    list: async (
-      _path: string,
-      _options?: { bucket?: string; maxResults?: number; pageToken?: string },
-    ): Promise<StorageListResult> => {
+    list: async (): Promise<StorageListResult> => {
       return { prefixes: [], items: [] };
     },
   };

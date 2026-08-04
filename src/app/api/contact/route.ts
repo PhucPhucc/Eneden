@@ -197,13 +197,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const document = await getAdminDb().collection("contactSubmissions").add({
-      ...validation.value,
-      status: "new",
-      source: "about-us",
-      schemaVersion: 1,
-      createdAt: FieldValue.serverTimestamp(),
-    });
+    const document = await getAdminDb()
+      .collection("contactSubmissions")
+      .add({
+        ...validation.value,
+        status: "new",
+        source: "about-us",
+        schemaVersion: 1,
+        createdAt: FieldValue.serverTimestamp(),
+      });
 
     return jsonResponse({ success: true, id: document.id }, 201);
   } catch (error: unknown) {

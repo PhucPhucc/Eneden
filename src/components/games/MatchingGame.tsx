@@ -123,7 +123,6 @@ interface MatchingGameProps {
 
 export function MatchingGame({ animal, locale }: MatchingGameProps) {
   const t = useTranslations("matching");
-  const successEmoji = "🎉";
   const shouldReduce = useReducedMotion();
   const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
   const hasStamp = useUserStore((s) => s.hasStamp);

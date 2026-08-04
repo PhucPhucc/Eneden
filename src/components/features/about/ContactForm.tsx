@@ -1,20 +1,10 @@
 "use client";
 
-import {
-  CheckCircle2,
-  LoaderCircle,
-  Send,
-  TriangleAlert,
-} from "lucide-react";
+import { CheckCircle2, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
-type FormStatus =
-  | "idle"
-  | "submitting"
-  | "success"
-  | "rateLimited"
-  | "error";
+type FormStatus = "idle" | "submitting" | "success" | "rateLimited" | "error";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-input bg-background/70 px-4 py-3 font-body text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/70 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60";
@@ -230,7 +220,10 @@ export function ContactForm() {
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-body text-xs font-semibold uppercase tracking-[0.12em] text-accent-foreground transition-colors hover:bg-accent/80 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
-              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              <LoaderCircle
+                className="size-4 animate-spin"
+                aria-hidden="true"
+              />
             ) : (
               <Send className="size-4" aria-hidden="true" />
             )}

@@ -81,14 +81,8 @@ test("Contact submissions are server-created and admin-only in Firestore", () =>
   const contactBlock = rules.slice(afterMarker, end);
   assert.match(contactBlock, /allow read, delete: if isAdmin\(\);/);
   assert.match(contactBlock, /allow update: if isAdmin\(\) &&/);
-  assert.match(
-    contactBlock,
-    /affectedKeys\(\)\.hasOnly\(\["status"\]\)/,
-  );
-  assert.match(
-    contactBlock,
-    /status in \["new", "in_progress", "resolved"\]/,
-  );
+  assert.match(contactBlock, /affectedKeys\(\)\.hasOnly\(\["status"\]\)/);
+  assert.match(contactBlock, /status in \["new", "in_progress", "resolved"\]/);
   assert.match(contactBlock, /allow create: if false;/);
   assert.doesNotMatch(contactBlock, /allow (read|write|create): if true;/);
 });

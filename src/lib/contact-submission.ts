@@ -22,12 +22,7 @@ export const CONTACT_TOPICS = [
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
 export type ContactFormField =
-  | "name"
-  | "email"
-  | "phone"
-  | "organization"
-  | "topic"
-  | "message";
+  "name" | "email" | "phone" | "organization" | "topic" | "message";
 
 export type ContactFieldErrorCode =
   | "required"
