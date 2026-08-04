@@ -19,6 +19,8 @@ import { useTranslations } from "next-intl";
 import { Footer } from "@/components/features/landing/footer";
 import { Nav } from "@/components/features/landing/nav";
 
+import { ContactForm } from "./ContactForm";
+
 const valueIcons = {
   education: GraduationCap,
   exploration: Compass,
@@ -26,6 +28,13 @@ const valueIcons = {
   innovation: Lightbulb,
   connection: Users,
 } as const;
+
+const fieldworkImages = [
+  "/about/tram-chim-fieldwork-01.jpg",
+  "/about/tram-chim-fieldwork-02.jpg",
+  "/about/tram-chim-fieldwork-03.jpg",
+  "/about/tram-chim-fieldwork-04.jpg",
+] as const;
 
 const sectionClass = "px-6 md:px-8 py-12 md:py-16 border-t border-border";
 const containerNarrow = "max-w-5xl mx-auto";
@@ -39,7 +48,6 @@ const sectionSubtitleClass =
   "mt-4 font-body text-base md:text-lg font-light text-muted-foreground leading-relaxed max-w-3xl";
 const bodyParagraphClass =
   "font-body text-base font-light text-muted-foreground leading-relaxed";
-const cardTitleClass = "font-display text-2xl md:text-3xl text-accent mb-4";
 const cardBodyClass =
   "font-body text-base font-light text-muted-foreground leading-relaxed";
 
@@ -133,6 +141,7 @@ export function AboutPageContent() {
     bio: string;
     url: string;
   }[];
+  const fieldworkImageAlts = t.raw("mvv.fieldwork.alts") as string[];
 
   return (
     <div className="dark">
@@ -178,42 +187,75 @@ export function AboutPageContent() {
         {/* Mission, Vision, Values */}
         <section id="mvv" className={sectionClass}>
           <div className={containerWide}>
-            <FadeIn>
-              <h2 className={`${sectionTitleClass} mb-8 md:mb-10`}>
-                {t("mvv.title")}
-              </h2>
-            </FadeIn>
+            <div className="grid items-center gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-12">
+              <FadeIn className="text-left">
+                <span className={eyebrowClass}>{t("mvv.eyebrow")}</span>
+                <p className="mb-3 font-body text-xs font-medium uppercase tracking-[0.18em] text-accent/80">
+                  {t("mvv.title")}
+                </p>
+                <h2 className={`${sectionTitleClass} mb-5`}>
+                  {t("mvv.mission.title")}
+                </h2>
+                <p className="font-body text-lg font-light leading-relaxed text-foreground/90 md:text-xl">
+                  {t("mvv.mission.body")}
+                </p>
 
-            <div className="grid gap-6 md:grid-cols-2 mb-8 md:mb-10">
-              <FadeIn delay={0.05}>
-                <article className={`h-full ${cardClass} p-6 md:p-8`}>
-                  <h3 className={cardTitleClass}>{t("mvv.mission.title")}</h3>
-                  <p className={cardBodyClass}>{t("mvv.mission.body")}</p>
-                </article>
-              </FadeIn>
-              <FadeIn delay={0.1}>
-                <article className={`h-full ${cardClass} p-6 md:p-8`}>
-                  <h3 className={cardTitleClass}>{t("mvv.vision.title")}</h3>
+                <div className="mt-8 border-l-2 border-accent/50 pl-5">
+                  <h3 className="mb-2 font-body text-xs font-medium uppercase tracking-[0.18em] text-accent">
+                    {t("mvv.vision.title")}
+                  </h3>
                   <p className={cardBodyClass}>{t("mvv.vision.body")}</p>
-                </article>
+                </div>
+              </FadeIn>
+
+              <FadeIn delay={0.08}>
+                <figure className="w-full">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    {fieldworkImages.map((src, index) => (
+                      <div
+                        key={src}
+                        className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-card shadow-lg shadow-black/10 sm:rounded-2xl"
+                      >
+                        <Image
+                          src={src}
+                          alt={fieldworkImageAlts[index] ?? ""}
+                          fill
+                          sizes="(min-width: 1280px) 320px, (min-width: 1024px) 28vw, 46vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption className="mt-4 border-l-2 border-accent/50 pl-4">
+                    <p className="font-body text-sm font-light leading-relaxed text-muted-foreground md:text-base">
+                      {t("mvv.fieldwork.caption")}
+                    </p>
+                  </figcaption>
+                </figure>
               </FadeIn>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 md:mt-12 lg:grid-cols-5">
               {valueItems.map((item, index) => {
                 const Icon = valueIcons[item.key];
                 return (
                   <FadeIn key={item.key} delay={index * 0.05}>
-                    <article className="h-full rounded-xl border border-border bg-card/80 p-5">
-                      <div className="flex size-10 items-center justify-center rounded-full bg-accent/10 text-accent mb-4">
+                    <article className="flex h-full items-start gap-3 rounded-xl border border-border bg-card/80 p-4 lg:block">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent lg:mb-3">
                         <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
                       </div>
-                      <h3 className="font-body text-sm font-medium text-foreground mb-2">
-                        {item.title}
-                      </h3>
-                      <p className="font-body text-sm font-light text-muted-foreground leading-relaxed">
-                        {item.body}
-                      </p>
+                      <div>
+                        <h3 className="mb-1 font-body text-sm font-medium text-foreground">
+                          {item.title}
+                        </h3>
+                        <p className="font-body text-xs font-light leading-relaxed text-muted-foreground">
+                          {item.body}
+                        </p>
+                      </div>
                     </article>
                   </FadeIn>
                 );
@@ -279,136 +321,140 @@ export function AboutPageContent() {
 
         {/* Contact */}
         <section id="contact" className={sectionClass}>
-          <div className={containerNarrow}>
+          <div className={containerWide}>
             <FadeIn>
               <h2 className={`${sectionTitleClass}`}>{t("contact.title")}</h2>
-              <p className={`${sectionSubtitleClass} mb-10`}>
+              <p className={`${sectionSubtitleClass} mb-10 md:mb-12`}>
                 {t("contact.intro")}
               </p>
             </FadeIn>
 
-            <FadeIn delay={0.1}>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <a
-                  href={t("contact.websiteUrl")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
-                >
-                  <ExternalLink
-                    size={18}
-                    className="shrink-0 text-accent/70"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-                      {t("contact.websiteLabel")}
-                    </p>
-                    <p className="font-body text-sm text-foreground group-hover:text-accent transition-colors">
-                      {t("contact.websiteDisplay")}
-                    </p>
-                  </div>
-                </a>
+            <div className="grid items-start gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10">
+              <FadeIn delay={0.05}>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                  <a
+                    href={t("contact.websiteUrl")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
+                  >
+                    <ExternalLink
+                      size={18}
+                      className="shrink-0 text-accent/70"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("contact.websiteLabel")}
+                      </p>
+                      <p className="font-body text-sm text-foreground transition-colors group-hover:text-accent">
+                        {t("contact.websiteDisplay")}
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href={t("contact.facebookUrl")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
-                >
-                  <ExternalLink
-                    size={18}
-                    className="shrink-0 text-accent/70"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-                      {t("contact.facebookLabel")}
-                    </p>
-                    <p className="font-body text-sm text-foreground group-hover:text-accent transition-colors">
-                      {t("contact.facebookDisplay")}
-                    </p>
-                  </div>
-                </a>
+                  <a
+                    href={t("contact.facebookUrl")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
+                  >
+                    <ExternalLink
+                      size={18}
+                      className="shrink-0 text-accent/70"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("contact.facebookLabel")}
+                      </p>
+                      <p className="font-body text-sm text-foreground transition-colors group-hover:text-accent">
+                        {t("contact.facebookDisplay")}
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href={`mailto:${t("contact.email")}`}
-                  className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
-                >
-                  <Mail
-                    size={18}
-                    className="shrink-0 text-accent/70"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-                      {t("contact.emailLabel")}
-                    </p>
-                    <p className="font-body text-sm text-foreground group-hover:text-accent transition-colors">
-                      {t("contact.email")}
-                    </p>
-                  </div>
-                </a>
+                  <a
+                    href={`mailto:${t("contact.email")}`}
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
+                  >
+                    <Mail
+                      size={18}
+                      className="shrink-0 text-accent/70"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("contact.emailLabel")}
+                      </p>
+                      <p className="font-body text-sm text-foreground transition-colors group-hover:text-accent">
+                        {t("contact.email")}
+                      </p>
+                    </div>
+                  </a>
 
-                <a
-                  href={`tel:${t("contact.phoneTel")}`}
-                  className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
-                >
-                  <Phone
-                    size={18}
-                    className="shrink-0 text-accent/70"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-                      {t("contact.phoneLabel")}
-                    </p>
-                    <p className="font-body text-sm text-foreground group-hover:text-accent transition-colors">
-                      {t("contact.phone")}
-                    </p>
-                    <p className="font-body text-xs text-muted-foreground">
-                      {t("contact.phoneNote")}
-                    </p>
-                  </div>
-                </a>
+                  <a
+                    href={`tel:${t("contact.phoneTel")}`}
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent/30"
+                  >
+                    <Phone
+                      size={18}
+                      className="shrink-0 text-accent/70"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("contact.phoneLabel")}
+                      </p>
+                      <p className="font-body text-sm text-foreground transition-colors group-hover:text-accent">
+                        {t("contact.phone")}
+                      </p>
+                      <p className="font-body text-xs text-muted-foreground">
+                        {t("contact.phoneNote")}
+                      </p>
+                    </div>
+                  </a>
 
-                <div className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-                  <MapPin
-                    size={18}
-                    className="shrink-0 text-accent/70 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
-                      {t("contact.addressLabel")}
-                    </p>
-                    <p className="font-body text-sm text-foreground leading-relaxed">
-                      {t("contact.address")}
-                    </p>
+                  <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 sm:col-span-2 lg:col-span-1">
+                    <MapPin
+                      size={18}
+                      className="mt-0.5 shrink-0 text-accent/70"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-body text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("contact.addressLabel")}
+                      </p>
+                      <p className="font-body text-sm leading-relaxed text-foreground">
+                        {t("contact.address")}
+                      </p>
+                    </div>
                   </div>
+
+                  <article className="mt-3 rounded-2xl border border-accent/15 bg-accent/5 p-6 text-left sm:col-span-2 lg:col-span-1">
+                    <h3 className="mb-2 font-display text-2xl text-foreground">
+                      {t("contact.partnership.title")}
+                    </h3>
+                    <p className="mb-5 font-body text-sm font-light leading-relaxed text-muted-foreground">
+                      {t("contact.partnership.body")}
+                    </p>
+                    <Link
+                      href={t("contact.facebookUrl")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-body text-xs font-medium uppercase tracking-wide text-accent-foreground transition-colors hover:bg-accent/80"
+                    >
+                      {t("contact.cta")}
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </Link>
+                  </article>
                 </div>
-              </div>
-            </FadeIn>
+              </FadeIn>
 
-            <FadeIn delay={0.15}>
-              <article className="mt-10 rounded-2xl border border-accent/15 bg-accent/5 p-6 md:p-8 text-center">
-                <h3 className="font-display text-2xl md:text-3xl text-foreground mb-3">
-                  {t("contact.partnership.title")}
-                </h3>
-                <p className="font-body text-sm font-light text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-6">
-                  {t("contact.partnership.body")}
-                </p>
-                <Link
-                  href={t("contact.facebookUrl")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-body text-xs font-medium tracking-wide uppercase text-accent-foreground transition-colors hover:bg-accent/80"
-                >
-                  {t("contact.cta")}
-                  <ExternalLink size={14} aria-hidden="true" />
-                </Link>
-              </article>
-            </FadeIn>
+              <FadeIn delay={0.1}>
+                <ContactForm />
+              </FadeIn>
+            </div>
           </div>
         </section>
       </main>
