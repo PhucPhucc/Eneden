@@ -20,16 +20,6 @@ export const countryNames: Record<string, CountryName> = {
     en: "China",
     labelCoordinates: [106.5, 23.2],
   },
-  Thailand: {
-    vi: "Thái Lan",
-    en: "Thailand",
-    labelCoordinates: [101.0, 15.08],
-  },
-  Myanmar: {
-    vi: "Myanmar",
-    en: "Myanmar",
-    labelCoordinates: [96.5, 21.11],
-  },
 };
 
 export function getCountryName(name: string, locale: "vi" | "en"): string {

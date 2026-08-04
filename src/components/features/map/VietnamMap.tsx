@@ -22,9 +22,12 @@ import { countryGeo, neighborGeo, provinceGeo } from "@/data/map-geo";
 import {
   clampPosition,
   computeMapZoomConfig,
+  computeProvinceFitZoom,
   getCountryLabelScreenSize,
+  getIslandLabelScreenSize,
   getMapUiScale,
   getProvinceLabelScreenSize,
+  getSubIslandLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
@@ -110,8 +113,14 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     [provinces, width, height],
   );
 
-  const { position, isIntroPlaying, mapZoomConfig, setMapPosition } =
-    useMapIntroAnimation(zoomConfig, hasMeasured);
+  const {
+    position,
+    isIntroPlaying,
+    isProgrammaticAnimating,
+    mapZoomConfig,
+    setMapPosition,
+    animateToPosition,
+  } = useMapIntroAnimation(zoomConfig, hasMeasured);
 
   const labelScale = getStrokeWidth(1, position.zoom);
   const uiScale = getMapUiScale(width);
@@ -119,11 +128,22 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     position.zoom,
     uiScale,
   );
+  const islandLabelScreenSize = getIslandLabelScreenSize(
+    position.zoom,
+    uiScale,
+  );
+  const subIslandLabelScreenSize = getSubIslandLabelScreenSize(
+    position.zoom,
+    uiScale,
+  );
 
-  const filterZoomEvent = useCallback(() => !isIntroPlaying, [isIntroPlaying]);
+  const filterZoomEvent = useCallback(
+    () => !isIntroPlaying && !isProgrammaticAnimating,
+    [isIntroPlaying, isProgrammaticAnimating],
+  );
   const handleMoveEnd = useCallback(
     (nextPosition: ZoomMoveEvent) => {
-      if (isIntroPlaying) return;
+      if (isIntroPlaying || isProgrammaticAnimating) return;
 
       setMapPosition(
         clampPosition(
@@ -135,17 +155,41 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         ),
       );
     },
-    [isIntroPlaying, mapZoomConfig, setMapPosition],
+    [isIntroPlaying, isProgrammaticAnimating, mapZoomConfig, setMapPosition],
   );
 
   const showProvinceLabels = position.zoom >= mapZoomConfig.labelMinZoom;
-  const showIslandLabels = position.zoom <= mapZoomConfig.minZoom + 0.15;
 
   const handleProvinceClick = (provinceName: string) => {
-    if (isIntroPlaying) return;
+    if (isIntroPlaying || isProgrammaticAnimating) return;
 
     const slug = getRegionSlugFromProvinceName(provinceName);
-    if (slug) setSelectedRegionSlug(slug);
+    if (!slug) return;
+
+    setSelectedRegionSlug(slug);
+
+    const feature = provinces.features.find(
+      (geo) => geo.properties.name === provinceName,
+    );
+
+    if (feature) {
+      const centroid = geoCentroid(feature) as [number, number];
+      const fitZoom = computeProvinceFitZoom(
+        feature,
+        mapZoomConfig.projection.scale,
+        width,
+        height,
+        width < 640 ? 64 : 110,
+      );
+
+      animateToPosition(
+        {
+          coordinates: centroid,
+          zoom: fitZoom,
+        },
+        0.9,
+      );
+    }
   };
 
   if (!hasMeasured) {
@@ -176,7 +220,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
-                    fill="var(--muted)"
+                    fill="color-mix(in oklch, var(--muted) 30%, #161c18)"
                     stroke="var(--border)"
                     strokeWidth={getStrokeWidth(0.6, position.zoom)}
                     pointerEvents="none"
@@ -185,17 +229,17 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     focusable="false"
                     style={{
                       default: {
-                        fill: "var(--muted)",
+                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
                         outline: "none",
                         opacity: 0.9,
                       },
                       hover: {
-                        fill: "var(--muted)",
+                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
                         outline: "none",
                         opacity: 0.9,
                       },
                       pressed: {
-                        fill: "var(--muted)",
+                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
                         outline: "none",
                         opacity: 0.9,
                       },
@@ -292,6 +336,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           ? "cursor-pointer transition-colors duration-300"
                           : undefined
                       }
+                      pointerEvents={isDelta ? undefined : "none"}
                       onClick={
                         isDelta
                           ? () => handleProvinceClick(geo.properties.name)
@@ -309,9 +354,9 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                               : 0.4,
                         },
                         hover: {
-                          fill: "var(--accent)",
+                          fill: isDelta ? "var(--accent)" : "var(--muted)",
                           outline: "none",
-                          opacity: 1,
+                          opacity: isDelta ? 1 : 0.4,
                         },
                         pressed: { outline: "none" },
                       }}
@@ -408,20 +453,18 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             return (
               <g key={arch.id}>
                 {/* Main Archipelago Title Label */}
-                {showIslandLabels ? (
-                  <Marker coordinates={arch.coordinates}>
-                    <g transform={`scale(${labelScale})`}>
-                      <text
-                        textAnchor="middle"
-                        y={arch.id === "hoang-sa" ? -16 : -18}
-                        fontSize={(10.5 * uiScale) / labelScale}
-                        className="pointer-events-none fill-amber-300 font-body font-bold tracking-wide uppercase select-none drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.85)]"
-                      >
-                        {archTitle}
-                      </text>
-                    </g>
-                  </Marker>
-                ) : null}
+                <Marker coordinates={arch.coordinates}>
+                  <g transform={`scale(${labelScale})`}>
+                    <text
+                      textAnchor="middle"
+                      y={arch.id === "hoang-sa" ? -16 : -18}
+                      fontSize={islandLabelScreenSize}
+                      className="pointer-events-none fill-amber-300 font-body font-bold tracking-wide uppercase select-none drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.85)]"
+                    >
+                      {archTitle}
+                    </text>
+                  </g>
+                </Marker>
 
                 {/* Sub-Islands */}
                 {arch.subIslands.map((sub) => {
@@ -445,16 +488,14 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                             className="fill-amber-300 pointer-events-none"
                           />
                         )}
-                        {showIslandLabels ? (
-                          <text
-                            textAnchor="middle"
-                            y={-7}
-                            fontSize={(8 * uiScale) / labelScale}
-                            className="pointer-events-none fill-amber-100/90 font-body font-semibold select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
-                          >
-                            {subName}
-                          </text>
-                        ) : null}
+                        <text
+                          textAnchor="middle"
+                          y={-7}
+                          fontSize={subIslandLabelScreenSize}
+                          className="pointer-events-none fill-amber-100/90 font-body font-semibold select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+                        >
+                          {subName}
+                        </text>
                       </g>
                     </Marker>
                   );
