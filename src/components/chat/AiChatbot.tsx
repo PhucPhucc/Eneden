@@ -2,8 +2,9 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { MessageCircleIcon, SendIcon, XIcon } from "lucide-react";
+import { SendIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -65,9 +66,18 @@ export function AiChatbot() {
             className="fixed bottom-20 right-4 z-50 flex h-[min(480px,70vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-border bg-primary px-4 py-3">
-              <p className="text-sm font-semibold text-primary-foreground">
-                {t("title")}
-              </p>
+              <div className="flex items-center gap-2">
+                <Image
+                  src="https://res.cloudinary.com/qs1ntmt1/image/upload/v1783958313/mascot_thinking.png"
+                  alt="Mascot"
+                  width={28}
+                  height={28}
+                  className="size-7 object-contain"
+                />
+                <p className="text-sm font-semibold text-primary-foreground">
+                  {t("title")}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -141,10 +151,18 @@ export function AiChatbot() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-4 right-4 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+        className="fixed bottom-4 right-4 z-50 flex size-24 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95 focus:outline-none"
         aria-label={t("open")}
       >
-        <MessageCircleIcon className="size-6" />
+        <Image
+          src="https://res.cloudinary.com/qs1ntmt1/image/upload/v1783958313/mascot_thinking.png"
+          alt="AI Mascot"
+          // width={64}
+          // height={64}
+          fill
+          priority
+          className="size-24 object-contain drop-shadow-xl"
+        />
       </button>
     </>
   );
