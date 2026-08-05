@@ -140,6 +140,30 @@ export function getCountryLabelScreenSize(
   return Math.min(16.0, zoomAdjustedSize) * readableResponsiveScale;
 }
 
+/** Returns the final on-screen island (Hoàng Sa / Trường Sa) label size. */
+export function getIslandLabelScreenSize(
+  zoom: number,
+  uiScale: number,
+): number {
+  const safeZoom = Math.max(1, zoom);
+  const zoomAdjustedSize = 8.5 + Math.log2(safeZoom) * 1.1;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
+
+  return Math.min(15.0, zoomAdjustedSize) * readableResponsiveScale;
+}
+
+/** Returns the final on-screen sub-island label size. */
+export function getSubIslandLabelScreenSize(
+  zoom: number,
+  uiScale: number,
+): number {
+  const safeZoom = Math.max(1, zoom);
+  const zoomAdjustedSize = 7.0 + Math.log2(safeZoom) * 0.9;
+  const readableResponsiveScale = Math.max(0.85, uiScale);
+
+  return Math.min(12.5, zoomAdjustedSize) * readableResponsiveScale;
+}
+
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
   neighbors: CountryCollection,
@@ -223,4 +247,30 @@ export function clampPosition(
     coordinates: position.coordinates,
     zoom: clampZoom(position.zoom, zoomConfig.minZoom, zoomConfig.maxZoom),
   };
+}
+
+/** Computes the target zoom level to fit a province feature nicely inside the map viewport frame. */
+export function computeProvinceFitZoom(
+  feature: ProvinceFeature,
+  projectionScale: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  padding = 96,
+): number {
+  const [[minLng, minLat], [maxLng, maxLat]] = geoBounds(feature);
+
+  const minX = minLng * DEGREES_TO_RADIANS;
+  const maxX = maxLng * DEGREES_TO_RADIANS;
+
+  const minY = toMercatorY(minLat);
+  const maxY = toMercatorY(maxLat);
+
+  const xSpan = toPositiveFinite(maxX - minX);
+  const ySpan = toPositiveFinite(maxY - minY);
+
+  const usableWidth = toPositiveFinite(viewportWidth - padding * 2);
+  const usableHeight = toPositiveFinite(viewportHeight - padding * 2);
+
+  const fitScale = Math.min(usableWidth / xSpan, usableHeight / ySpan);
+  return roundZoom(fitScale / projectionScale);
 }

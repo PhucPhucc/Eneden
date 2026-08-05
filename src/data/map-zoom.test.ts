@@ -9,6 +9,7 @@ import {
   clampPosition,
   clampZoom,
   computeMapZoomConfig,
+  computeProvinceFitZoom,
   getProvinceLabelScreenSize,
 } from "./map-zoom";
 import { isMekongDeltaProvince } from "./mekong-delta";
@@ -220,4 +221,21 @@ test("keeps province labels compact while scaling them gently with zoom", () => 
   assert.ok(detailSize <= 14.0);
   assert.ok(mobileDetailSize < detailSize);
   assert.ok(mobileDetailSize >= 7.5);
+});
+
+test("computes fit zoom level to frame a single province feature in viewport", () => {
+  const config = computeMapZoomConfig(provinceGeo, neighborGeo, 1280, 800);
+  const sampleFeature = provinceGeo.features[0]!;
+  const fitZoom = computeProvinceFitZoom(
+    sampleFeature,
+    config.projection.scale,
+    1280,
+    800,
+    100,
+  );
+  const clampedZoom = clampZoom(fitZoom, config.minZoom, config.maxZoom);
+
+  assert.ok(Number.isFinite(fitZoom));
+  assert.ok(fitZoom > config.minZoom);
+  assert.ok(clampedZoom <= config.maxZoom);
 });
