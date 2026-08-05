@@ -79,6 +79,9 @@ export function useMapIntroAnimation(
   const animationRef = useRef<ReturnType<typeof animate> | null>(null);
   const introStartedRef = useRef(false);
 
+  const [isProgrammaticAnimating, setIsProgrammaticAnimating] = useState(false);
+  const isProgrammaticAnimatingRef = useRef(false);
+
   const isIntroPlaying = !introComplete && !skipIntro;
 
   const mapZoomConfig =
@@ -119,18 +122,19 @@ export function useMapIntroAnimation(
   const position = useMemo(() => {
     const config = mapZoomConfig;
 
-    if (introComplete || skipIntro) {
-      return clampPosition(userPosition ?? config.initialPosition, config);
-    }
-
     if (animatedPosition) {
       return animatedPosition;
+    }
+
+    if (introComplete || skipIntro) {
+      return clampPosition(userPosition ?? config.initialPosition, config);
     }
 
     return clampPosition(config.fullViewPosition, config);
   }, [animatedPosition, introComplete, mapZoomConfig, skipIntro, userPosition]);
 
   const setMapPosition = useCallback((nextPosition: MapPosition | null) => {
+    if (isProgrammaticAnimatingRef.current) return;
     animationRef.current?.stop();
     setAnimatedPosition(null);
     setIntroComplete(true);
@@ -138,11 +142,54 @@ export function useMapIntroAnimation(
     setUserPosition(nextPosition);
   }, []);
 
+  const animateToPosition = useCallback(
+    (targetPosition: MapPosition | null, duration = 0.9) => {
+      const config = mapZoomConfig;
+      const target = targetPosition
+        ? clampPosition(targetPosition, config)
+        : config.initialPosition;
+      const startPos = position;
+
+      animationRef.current?.stop();
+      isProgrammaticAnimatingRef.current = true;
+      setIsProgrammaticAnimating(true);
+      setIntroComplete(true);
+      setFrozenIntroConfig(null);
+
+      if (skipIntro || prefersReducedMotion) {
+        isProgrammaticAnimatingRef.current = false;
+        setIsProgrammaticAnimating(false);
+        setUserPosition(target);
+        setAnimatedPosition(null);
+        return;
+      }
+
+      animationRef.current = animate(0, 1, {
+        duration,
+        ease: INTRO_EASE,
+        onUpdate: (progress) => {
+          setAnimatedPosition(
+            interpolatePosition(startPos, target, progress, config),
+          );
+        },
+        onComplete: () => {
+          isProgrammaticAnimatingRef.current = false;
+          setIsProgrammaticAnimating(false);
+          setUserPosition(target);
+          setAnimatedPosition(null);
+        },
+      });
+    },
+    [mapZoomConfig, position, prefersReducedMotion, skipIntro],
+  );
+
   return {
     position,
     isIntroPlaying,
+    isProgrammaticAnimating,
     mapZoomConfig,
     setMapPosition,
+    animateToPosition,
   };
 }
 

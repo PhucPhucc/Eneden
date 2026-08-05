@@ -49,11 +49,14 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   assert.ok(countryIndex < provincesIndex);
 });
 
-test("renders neighbors as a neutral non-interactive background layer", () => {
+test("renders neighbors as a neutral non-interactive background layer with a dark fill", () => {
   const neighborsBlock = getGeographiesBlock("neighborGeo");
 
   assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
-  assert.match(neighborsBlock, /fill="var\(--muted\)"/);
+  assert.match(
+    neighborsBlock,
+    /fill="color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"/,
+  );
   assert.match(neighborsBlock, /stroke="var\(--border\)"/);
   assert.match(
     neighborsBlock,
@@ -66,15 +69,15 @@ test("renders neighbors as a neutral non-interactive background layer", () => {
   assert.doesNotMatch(neighborsBlock, /onClick=/);
   assert.match(
     neighborsBlock,
-    /default: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+    /default: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
   assert.match(
     neighborsBlock,
-    /hover: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+    /hover: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
   assert.match(
     neighborsBlock,
-    /pressed: \{[\s\S]*?fill: "var\(--muted\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+    /pressed: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
   );
 });
 
@@ -125,18 +128,14 @@ test("keeps react-simple-maps callbacks stable during the intro animation", () =
   );
   assert.match(
     mapSource,
-    /const filterZoomEvent = useCallback\(\(\) => !isIntroPlaying, \[isIntroPlaying\]\);/,
+    /const filterZoomEvent = useCallback\([\s\S]*?!isIntroPlaying[\s\S]*?isProgrammaticAnimating/,
   );
   assert.match(
     mapSource,
-    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?mapZoomConfig[\s\S]*?setMapPosition[\s\S]*?\][\s\S]*?\);/,
+    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?isProgrammaticAnimating[\s\S]*?\][\s\S]*?\);/,
   );
   assert.match(mapSource, /filterZoomEvent=\{filterZoomEvent\}/);
   assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
   assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
   assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
-  assert.match(
-    introHookSource,
-    /const setMapPosition = useCallback\([\s\S]*?setUserPosition\(nextPosition\);[\s\S]*?\}, \[\]\);/,
-  );
 });

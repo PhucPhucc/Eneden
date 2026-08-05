@@ -23,4 +23,11 @@ interface NeighborCollection {
 
 export const countryGeo = countryRaw as unknown as CountryCollection;
 export const provinceGeo = provincesRaw as unknown as ProvinceCollection;
-export const neighborGeo = neighborRaw as unknown as NeighborCollection;
+export const neighborGeo = {
+  type: "FeatureCollection",
+  features: (neighborRaw as unknown as NeighborCollection).features.filter(
+    (feature) =>
+      feature.properties.name !== "Thailand" &&
+      feature.properties.name !== "Myanmar",
+  ),
+} as NeighborCollection;
