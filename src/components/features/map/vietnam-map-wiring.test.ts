@@ -7,7 +7,7 @@ const mapSource = readFileSync(
   join(dirname(import.meta.filename), "VietnamMap.tsx"),
   "utf8",
 );
-const introHookSource = readFileSync(
+const _introHookSource = readFileSync(
   join(
     dirname(import.meta.filename),
     "../../../hook/use-map-intro-animation.ts",

@@ -16,7 +16,7 @@ export const SPECIES_BACKGROUND_IMAGE =
 
 export const ACTION_STEP_ILLUSTRATIONS = [
   "https://res.cloudinary.com/qs1ntmt1/image/upload/v1785589539/1_dshoak.png",
-  "https://res.cloudinary.com/qs1ntmt1/image/upload/v1785589545/2_yjzfsl.png",
+  "https://res.cloudinary.com/qs1ntmt1/image/upload/v1785911959/ENEDEN_Biodiversity_Interactive_Presentation_uepaba.png",
   "https://res.cloudinary.com/qs1ntmt1/image/upload/v1785588933/ChatGPT_Image_19_49_39_1_thg_8_2026_ymzktm.png",
 ] as const;
 

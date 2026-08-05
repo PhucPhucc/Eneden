@@ -16,23 +16,35 @@ import {
   type MapZoomConfig,
 } from "@/data/map-zoom";
 
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 function useIsClient() {
   return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot,
   );
 }
 
+const subscribeReducedMotion = (onStoreChange: () => void) => {
+  if (typeof window === "undefined") return () => {};
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+};
+
+const getSnapshotReducedMotion = () => {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
 function usePrefersReducedMotion() {
   return useSyncExternalStore(
-    (onStoreChange) => {
-      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-      media.addEventListener("change", onStoreChange);
-      return () => media.removeEventListener("change", onStoreChange);
-    },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    subscribeReducedMotion,
+    getSnapshotReducedMotion,
+    getServerSnapshot,
   );
 }
 
@@ -77,6 +89,7 @@ export function useMapIntroAnimation(
   const [frozenIntroConfig, setFrozenIntroConfig] =
     useState<MapZoomConfig | null>(null);
   const animationRef = useRef<ReturnType<typeof animate> | null>(null);
+  const rafIdRef = useRef<number | null>(null);
   const introStartedRef = useRef(false);
 
   const [isProgrammaticAnimating, setIsProgrammaticAnimating] = useState(false);
@@ -98,21 +111,38 @@ export function useMapIntroAnimation(
     const from = config.fullViewPosition;
     const to = config.initialPosition;
 
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+    }
     animationRef.current?.stop();
+
     animationRef.current = animate(0, 1, {
       duration: INTRO_DURATION_SECONDS,
       ease: INTRO_EASE,
       onUpdate: (progress) => {
-        setAnimatedPosition(interpolatePosition(from, to, progress, config));
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+        }
+        rafIdRef.current = requestAnimationFrame(() => {
+          setAnimatedPosition(interpolatePosition(from, to, progress, config));
+        });
       },
       onComplete: () => {
-        setAnimatedPosition(config.initialPosition);
-        setIntroComplete(true);
-        setFrozenIntroConfig(null);
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+        }
+        rafIdRef.current = requestAnimationFrame(() => {
+          setAnimatedPosition(config.initialPosition);
+          setIntroComplete(true);
+          setFrozenIntroConfig(null);
+        });
       },
     });
 
     return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
       animationRef.current?.stop();
     };
     // Intro runs once; zoomConfig is captured when layout is first ready.
@@ -135,6 +165,9 @@ export function useMapIntroAnimation(
 
   const setMapPosition = useCallback((nextPosition: MapPosition | null) => {
     if (isProgrammaticAnimatingRef.current) return;
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+    }
     animationRef.current?.stop();
     setAnimatedPosition(null);
     setIntroComplete(true);
@@ -150,6 +183,9 @@ export function useMapIntroAnimation(
         : config.initialPosition;
       const startPos = position;
 
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
       animationRef.current?.stop();
       isProgrammaticAnimatingRef.current = true;
       setIsProgrammaticAnimating(true);
@@ -168,15 +204,25 @@ export function useMapIntroAnimation(
         duration,
         ease: INTRO_EASE,
         onUpdate: (progress) => {
-          setAnimatedPosition(
-            interpolatePosition(startPos, target, progress, config),
-          );
+          if (rafIdRef.current !== null) {
+            cancelAnimationFrame(rafIdRef.current);
+          }
+          rafIdRef.current = requestAnimationFrame(() => {
+            setAnimatedPosition(
+              interpolatePosition(startPos, target, progress, config),
+            );
+          });
         },
         onComplete: () => {
-          isProgrammaticAnimatingRef.current = false;
-          setIsProgrammaticAnimating(false);
-          setUserPosition(target);
-          setAnimatedPosition(null);
+          if (rafIdRef.current !== null) {
+            cancelAnimationFrame(rafIdRef.current);
+          }
+          rafIdRef.current = requestAnimationFrame(() => {
+            isProgrammaticAnimatingRef.current = false;
+            setIsProgrammaticAnimating(false);
+            setUserPosition(target);
+            setAnimatedPosition(null);
+          });
         },
       });
     },

@@ -65,6 +65,7 @@ const eslintConfig = defineConfig([
             "`",
             "~",
             " ~ ",
+            "cm",
           ],
           ignoreProps: true,
         },

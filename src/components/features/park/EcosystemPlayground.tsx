@@ -25,11 +25,13 @@ import {
 } from "@/data/ecosystem-playground";
 import type { Locale } from "@/i18n/config";
 import { useUserStore } from "@/store/userStore";
+import type { MetricState } from "@/types/park-simulator";
 
 import { EcosystemCertificate } from "./EcosystemCertificate";
 import { EcosystemControls } from "./EcosystemControls";
 import { EcosystemDashboard } from "./EcosystemDashboard";
 import { EcosystemStage } from "./EcosystemStage";
+import { StorySimulatorEngine } from "./StorySimulatorEngine";
 
 interface EcosystemPlaygroundProps {
   locale: Locale;
@@ -123,8 +125,12 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
   const shouldReduce = useReducedMotion();
 
   // State
-  const [waterLevelCm, setWaterLevelCm] = useState<number>(20);
-  const [mode, setMode] = useState<"preset" | "sandbox">("preset");
+  const [waterLevelCm, setWaterLevelCm] = useState<number>(25);
+  const [mode, setMode] = useState<"story" | "preset" | "sandbox">("story");
+  const [simulatorMetrics, setSimulatorMetrics] = useState<MetricState | null>(
+    null,
+  );
+
   const [selectedChoice, setSelectedChoice] = useState<EcosystemChoice | null>(
     null,
   );
@@ -143,8 +149,24 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
   );
   const hasStamp = useUserStore((state) => state.hasStamp);
 
-  const metrics = calculateEcosystemMetrics(waterLevelCm);
-  const moodCopy = moodStyles[metrics.mood];
+  const calculatedMetrics = calculateEcosystemMetrics(waterLevelCm);
+  const activeMetrics =
+    mode === "story" && simulatorMetrics
+      ? {
+          biodiversityScore: simulatorMetrics.biodiversityScore,
+          tuberDensity: simulatorMetrics.tuberDensity,
+          craneCount: simulatorMetrics.craneCount,
+          fireRisk: simulatorMetrics.fireRisk,
+          mood:
+            simulatorMetrics.fireRisk > 40
+              ? ("stressed" as const)
+              : simulatorMetrics.tuberDensity > 50
+                ? ("balanced" as const)
+                : ("recovering" as const),
+        }
+      : calculatedMetrics;
+
+  const moodCopy = moodStyles[activeMetrics.mood];
 
   // Web Audio Synthesizer for Ambient Soundscape
   const toggleSound = useCallback(() => {
@@ -318,7 +340,19 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
             </div>
 
             {/* Mode Switcher */}
-            <div className="inline-flex shrink-0 items-center rounded-2xl border border-white/15 bg-black/30 p-1 backdrop-blur-md">
+            <div className="inline-flex shrink-0 flex-wrap items-center rounded-2xl border border-white/15 bg-black/30 p-1 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setMode("story")}
+                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                  mode === "story"
+                    ? "bg-emerald-400 text-emerald-950 shadow-md"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                <SparklesIcon className="size-3.5" />
+                {isVietnamese ? "Giả Lập Quản Lý" : "Director Simulator"}
+              </button>
               <button
                 type="button"
                 onClick={() => setMode("preset")}
@@ -352,7 +386,7 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
             <div className="flex flex-col">
               <EcosystemStage
                 waterLevelCm={waterLevelCm}
-                metrics={metrics}
+                metrics={activeMetrics}
                 moodCopy={{
                   ...moodCopy,
                   label: t(moodCopy.labelKey),
@@ -360,62 +394,74 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
                 setActiveHotspot={setActiveHotspot}
                 shouldReduce={!!shouldReduce}
               />
-              <EcosystemDashboard metrics={metrics} />
+              <EcosystemDashboard metrics={activeMetrics} />
             </div>
 
             {/* Right: Controls & Certificate Actions */}
             <div className="flex flex-col gap-6">
-              <EcosystemControls
-                locale={locale}
-                mode={mode}
-                selectedChoice={selectedChoice}
-                waterLevelCm={waterLevelCm}
-                handleSelectPreset={handleSelectPreset}
-                handleSliderChange={handleSliderChange}
-              />
+              {mode === "story" ? (
+                <StorySimulatorEngine
+                  locale={locale}
+                  onSelectWaterLevel={setWaterLevelCm}
+                  onMetricsChange={setSimulatorMetrics}
+                  onDownloadCertificate={handleDownloadCertificate}
+                  isExporting={isExporting}
+                />
+              ) : (
+                <>
+                  <EcosystemControls
+                    locale={locale}
+                    mode={mode}
+                    selectedChoice={selectedChoice}
+                    waterLevelCm={waterLevelCm}
+                    handleSelectPreset={handleSelectPreset}
+                    handleSliderChange={handleSliderChange}
+                  />
 
-              <div className="flex flex-col gap-4 rounded-3xl border border-white/15 bg-black/30 p-6 backdrop-blur-xl">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <span className="text-xs uppercase tracking-wider text-emerald-300/80 font-medium">
-                      {t("ecoAchievement")}
-                    </span>
-                    <h3 className="font-display text-lg font-bold text-white">
-                      {hasStamp("ecosystem_tram_chim")
-                        ? t("stampUnlocked")
-                        : t("playgroundCompleted")}
-                    </h3>
+                  <div className="flex flex-col gap-4 rounded-3xl border border-white/15 bg-black/30 p-6 backdrop-blur-xl">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-medium uppercase tracking-wider text-emerald-300/80">
+                          {t("ecoAchievement")}
+                        </span>
+                        <h3 className="font-display text-lg font-bold text-white">
+                          {hasStamp("ecosystem_tram_chim")
+                            ? t("stampUnlocked")
+                            : t("playgroundCompleted")}
+                        </h3>
+                      </div>
+                      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-200">
+                        <SparklesIcon className="size-3.5" />
+                        {t("ecoStamp")}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaterLevelCm(20);
+                          setSelectedChoice(null);
+                        }}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-white/15"
+                      >
+                        <RotateCcwIcon className="size-3.5" />
+                        {t("reset20cm")}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDownloadCertificate}
+                        disabled={isExporting}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-emerald-950 transition-all hover:bg-emerald-300 disabled:opacity-50"
+                      >
+                        <DownloadIcon className="size-3.5" />
+                        {isExporting ? t("generating") : t("downloadEcoCard")}
+                      </button>
+                    </div>
                   </div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-200">
-                    <SparklesIcon className="size-3.5" />
-                    {t("ecoStamp")}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWaterLevelCm(20);
-                      setSelectedChoice(null);
-                    }}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-white/15"
-                  >
-                    <RotateCcwIcon className="size-3.5" />
-                    {t("reset20cm")}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleDownloadCertificate}
-                    disabled={isExporting}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-emerald-950 transition-all hover:bg-emerald-300 disabled:opacity-50"
-                  >
-                    <DownloadIcon className="size-3.5" />
-                    {isExporting ? t("generating") : t("downloadEcoCard")}
-                  </button>
-                </div>
-              </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -469,7 +515,7 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
       {/* Certificate Off-screen DOM Card */}
       <EcosystemCertificate
         waterLevelCm={waterLevelCm}
-        metrics={metrics}
+        metrics={activeMetrics}
         certCardRef={certCardRef}
       />
     </main>
