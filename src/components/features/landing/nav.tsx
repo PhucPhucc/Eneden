@@ -124,9 +124,12 @@ function LanguageDropdown({
             animate="visible"
             exit="hidden"
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1 shadow-xl shadow-black/45 ring-1 ring-border backdrop-blur-2xl ${
-              fullWidth ? "left-0 right-0" : "right-0 min-w-40"
-            }`}
+            className={cn(
+              "rounded-xl border border-accent/15 bg-card/95 p-1 shadow-xl shadow-black/45 ring-1 ring-border backdrop-blur-2xl overflow-hidden",
+              fullWidth
+                ? "relative mt-2 w-full z-10"
+                : "absolute top-full right-0 min-w-40 z-50 mt-2",
+            )}
             role="listbox"
             aria-label={label}
           >
@@ -137,9 +140,10 @@ function LanguageDropdown({
                 <Button
                   key={option.locale}
                   variant={isActive ? "default" : "outline"}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleSelect(option.locale)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-3 py-2.5 mt-1 text-left font-body text-sm transition-colors duration-200",
+                    "flex w-full items-center justify-between rounded-lg px-3 py-2.5 mt-1 first:mt-0 text-left font-body text-sm transition-colors duration-200",
                     isActive
                       ? "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground"
                       : "bg-card text-muted-foreground",
@@ -480,7 +484,7 @@ export function Nav({ showProgress = false }: NavProps) {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-border"
+            className="overflow-hidden border-t border-border max-h-[calc(85vh-4rem)] overflow-y-auto"
           >
             <div className="px-4 py-6 space-y-1">
               {navLinks.map((link) => (
