@@ -8,6 +8,8 @@ export const personalityQuiz = {
   progress: "Question {current}/{total}",
   resultTitle: "You are...",
   download: "Download image for Story",
+  shareResult: "Share result",
+  linkCopied: "Link copied",
   options: {
     adventurous: "Explore and adventure",
     calm: "Peaceful and relaxed",

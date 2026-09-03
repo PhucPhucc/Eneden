@@ -36,7 +36,7 @@ import { archipelagoes, getIslandName } from "@/data/vietnam-islands";
 import {
   getStrokeWidth,
   useMapIntroAnimation,
-} from "@/hook/use-map-intro-animation";
+} from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
 import { useParks, useRegionBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
@@ -59,7 +59,11 @@ function useContainerSize() {
     const measure = () => {
       const { width, height } = element.getBoundingClientRect();
       if (width > 0 && height > 0) {
-        setSize({ width, height });
+        setSize((currentSize) =>
+          currentSize?.width === width && currentSize.height === height
+            ? currentSize
+            : { width, height },
+        );
       }
     };
 

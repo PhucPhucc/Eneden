@@ -28,7 +28,7 @@ import {
   CMS_ACCESS_DENIED_MESSAGE,
   createAdminAuthenticator,
 } from "@/cms/admin-authenticator";
-import { useCloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
+import { cloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
 import { contactSubmissionsCollection } from "@/cms/collections/contact-submissions-collection";
 import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
@@ -59,7 +59,7 @@ export function FireCMSApp() {
     localTextSearchEnabled: false,
   });
   // Dùng Cloudinary làm storage thay vì Firebase Storage
-  const storageSource = useCloudinaryStorageSource();
+  const storageSource = cloudinaryStorageSource;
   const authController = useFirebaseAuthController({
     firebaseApp,
     signInOptions: ["google.com"] as FirebaseSignInProvider[],

@@ -5,13 +5,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { SponsorshipModal } from "@/components/animal/SponsorshipModal";
+import { SponsorshipModal } from "@/components/features/animal/SponsorshipModal";
 import { AnimalStaticDetail } from "@/components/features/details/AnimalStaticDetail";
 import type { Locale } from "@/i18n/config";
-import {
-  useAnimalBySlug,
-  useParkAnimalRecordsByAnimalSlug,
-} from "@/lib/queries";
+import { useAnimalBySlug } from "@/lib/queries";
 import { useUserStore } from "@/store/userStore";
 
 interface AnimalDetailViewProps {
@@ -35,7 +32,6 @@ function LoadingSkeleton() {
 export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
   const t = useTranslations("details");
   const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
-  const { data: parkRecords } = useParkAnimalRecordsByAnimalSlug(slug);
   const [sponsorOpen, setSponsorOpen] = useState(false);
   const trackAnimalSponsored = useUserStore(
     (state) => state.trackAnimalSponsored,
@@ -74,7 +70,6 @@ export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
         animal={animal}
         locale={locale}
         onSponsor={() => setSponsorOpen(true)}
-        parkRecords={parkRecords}
       />
 
       <SponsorshipModal

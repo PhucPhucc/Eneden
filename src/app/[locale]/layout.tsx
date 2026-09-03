@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
-import { AiChatbot } from "@/components/chat/AiChatbot";
-import { UnlockFeedback } from "@/components/gamification/UnlockFeedback";
-import { AppProviders } from "@/components/providers/app-providers";
+import { GlobalEngagementWidgets } from "@/components/features/engagement/GlobalEngagementWidgets";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { hasLocale, locales } from "@/i18n/config";
 
 interface LocaleLayoutProps {
@@ -46,11 +45,10 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <AppProviders>
+      <QueryProvider>
         {children}
-        <AiChatbot />
-        <UnlockFeedback />
-      </AppProviders>
+        <GlobalEngagementWidgets />
+      </QueryProvider>
     </NextIntlClientProvider>
   );
 }

@@ -12,6 +12,10 @@ export const map = {
     speciesCount:
       "{count, plural, =0 {No species recorded} one {# endangered species} other {# endangered species}}",
     noAnimals: "No species have been recorded in this region yet.",
+    ecoToursTitle: "Eco destinations",
+    ecoToursDescription:
+      "Continue the story in the real world with local partners.",
+    ecoToursCta: "View journey",
   },
   parkPanel: {
     loading: "Loading...",

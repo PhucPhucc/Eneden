@@ -2,6 +2,7 @@
 
 import {
   CameraIcon,
+  CompassIcon,
   Gamepad2Icon,
   HeartIcon,
   Share2Icon,
@@ -69,6 +70,20 @@ export function ActionSection({
           <Gamepad2Icon className="size-5 md:size-4" />
           <span className={isHero ? "hidden md:inline" : undefined}>
             {t("playGame")}
+          </span>
+        </Link>
+        <Link
+          href={`/${locale}/spatial-animal/${animal.slug}`}
+          aria-label={t("spatial.explore")}
+          className={
+            isHero
+              ? heroSecondaryClass
+              : "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+          }
+        >
+          <CompassIcon className="size-5 md:size-4" />
+          <span className={isHero ? "hidden md:inline" : undefined}>
+            {t("spatial.explore")}
           </span>
         </Link>
         {hasModel3d && (

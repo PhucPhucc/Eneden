@@ -124,8 +124,8 @@ async function uploadToCloudinary(
 }
 
 /**
- * Hook trả về một object StorageSource tương thích với FireCMS v3.
- * Dùng trong FireCMSApp.tsx thay cho useFirebaseStorageSource.
+ * StorageSource dùng chung, tương thích với FireCMS v3.
+ * Dùng trong FireCMSApp.tsx thay cho Firebase Storage.
  *
  * Chiến lược key:
  *   - FireCMS gọi uploadFile với `path` là storagePath được định nghĩa
@@ -135,63 +135,61 @@ async function uploadToCloudinary(
  *     vào cả `path` lẫn `storageUrl` trong kết quả.
  *   - getDownloadURL nhận lại URL đó và trả về nguyên xi.
  */
-export function useCloudinaryStorageSource(): StorageSource {
-  return {
-    /**
-     * Upload file lên Cloudinary.
-     * `path` chính là storagePath từ collection config — dùng làm folder.
-     */
-    uploadFile: async ({
-      file,
-      path,
-      onProgress,
-    }: UploadFileProps): Promise<UploadFileResult> => {
-      const folder = path ?? "eneden/misc";
-      const secureUrl = await uploadToCloudinary(file, folder, onProgress);
+export const cloudinaryStorageSource: StorageSource = {
+  /**
+   * Upload file lên Cloudinary.
+   * `path` chính là storagePath từ collection config — dùng làm folder.
+   */
+  uploadFile: async ({
+    file,
+    path,
+    onProgress,
+  }: UploadFileProps): Promise<UploadFileResult> => {
+    const folder = path ?? "eneden/misc";
+    const secureUrl = await uploadToCloudinary(file, folder, onProgress);
 
-      return {
-        // path lưu URL thật để getDownloadURL có thể resolve ngay
-        path: secureUrl,
-        bucket: VIRTUAL_BUCKET,
-        storageUrl: secureUrl,
-      };
-    },
+    return {
+      // path lưu URL thật để getDownloadURL có thể resolve ngay
+      path: secureUrl,
+      bucket: VIRTUAL_BUCKET,
+      storageUrl: secureUrl,
+    };
+  },
 
-    /**
-     * Resolve path/URL thành DownloadConfig.
-     * Vì chúng ta lưu thẳng URL của Cloudinary làm `path`, trả về nguyên xi.
-     */
-    getDownloadURL: async (pathOrUrl: string): Promise<DownloadConfig> => {
-      return {
-        url: pathOrUrl,
-      };
-    },
+  /**
+   * Resolve path/URL thành DownloadConfig.
+   * Vì chúng ta lưu thẳng URL của Cloudinary làm `path`, trả về nguyên xi.
+   */
+  getDownloadURL: async (pathOrUrl: string): Promise<DownloadConfig> => {
+    return {
+      url: pathOrUrl,
+    };
+  },
 
-    /**
-     * Lấy File object từ path — không hỗ trợ (Cloudinary không cấp raw file về).
-     * Trả về null để FireCMS fallback về hiển thị preview URL.
-     */
-    getFile: async (): Promise<File | null> => {
-      return null;
-    },
+  /**
+   * Lấy File object từ path — không hỗ trợ (Cloudinary không cấp raw file về).
+   * Trả về null để FireCMS fallback về hiển thị preview URL.
+   */
+  getFile: async (): Promise<File | null> => {
+    return null;
+  },
 
-    /**
-     * Xoá file trên Cloudinary cần server-side signed request.
-     * Đây là CMS nội bộ nên bỏ qua (no-op).
-     * File vật lý còn trên Cloudinary nhưng URL trong Firestore đã bị xoá bởi CMS.
-     */
-    deleteFile: async (): Promise<void> => {
-      console.info(
-        "[CloudinaryStorage] deleteFile: File giữ nguyên trên Cloudinary. Chỉ URL trong Firestore bị xoá.",
-      );
-    },
+  /**
+   * Xoá file trên Cloudinary cần server-side signed request.
+   * Đây là CMS nội bộ nên bỏ qua (no-op).
+   * File vật lý còn trên Cloudinary nhưng URL trong Firestore đã bị xoá bởi CMS.
+   */
+  deleteFile: async (): Promise<void> => {
+    console.info(
+      "[CloudinaryStorage] deleteFile: File giữ nguyên trên Cloudinary. Chỉ URL trong Firestore bị xoá.",
+    );
+  },
 
-    /**
-     * Liệt kê file trong path — không hỗ trợ ở CMS client (cần Cloudinary Admin API).
-     * Trả về danh sách rỗng.
-     */
-    list: async (): Promise<StorageListResult> => {
-      return { prefixes: [], items: [] };
-    },
-  };
-}
+  /**
+   * Liệt kê file trong path — không hỗ trợ ở CMS client (cần Cloudinary Admin API).
+   * Trả về danh sách rỗng.
+   */
+  list: async (): Promise<StorageListResult> => {
+    return { prefixes: [], items: [] };
+  },
+};

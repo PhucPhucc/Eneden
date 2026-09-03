@@ -12,6 +12,10 @@ export const map = {
     speciesCount:
       "{count, plural, =0 {Chưa có loài nào} other {# loài quý hiếm}}",
     noAnimals: "Chưa có loài nào được ghi nhận tại khu vực này.",
+    ecoToursTitle: "Điểm đến sinh thái",
+    ecoToursDescription:
+      "Tiếp tục câu chuyện ngoài đời thực cùng các đối tác địa phương.",
+    ecoToursCta: "Xem hành trình",
   },
   parkPanel: {
     loading: "Đang tải...",

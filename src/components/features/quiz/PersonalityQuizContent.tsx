@@ -1,16 +1,15 @@
 "use client";
 
-import { Share2Icon, SparklesIcon } from "lucide-react";
+import { toPng } from "html-to-image";
+import { DownloadIcon, Share2Icon, SparklesIcon } from "lucide-react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
-import { useAuth } from "@/components/providers/auth-provider";
 import type { Locale } from "@/i18n/config";
 import { useAllAnimals } from "@/lib/queries";
 import { useUserStore } from "@/store/userStore";
-
-import { ShareAchievementModal } from "../passport/ShareAchievementModal";
 
 interface PersonalityQuizPageProps {
   locale: Locale;
@@ -67,8 +66,8 @@ const TRAIT_TO_SLUG: Record<Trait, string> = {
 
 export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
   const t = useTranslations("personalityQuiz");
-  const { user } = useAuth();
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const completePersonalityQuiz = useUserStore(
     (s) => s.completePersonalityQuiz,
@@ -110,62 +109,91 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
     : "";
 
   if (resultSlug && resultAnimal) {
-    const shareBtnText = locale === "vi" ? "Chia sẻ kết quả" : "Share Result";
-    const mockUnlock = {
-      type: "stamp" as const,
-      id: "tarot_done",
-      titleVi: "Hồn Hoang ĐBSCL",
-      titleEn: "Mekong Wild Spirit",
-      descriptionVi: "Hoàn thành trắc nghiệm tính cách động vật hoang dã.",
-      descriptionEn: "Completed wild animal personality quiz.",
+    const handleDownload = async () => {
+      if (!cardRef.current) return;
+      setIsDownloading(true);
+      try {
+        const dataUrl = await toPng(cardRef.current, {
+          pixelRatio: 3,
+          cacheBust: true,
+        });
+        const link = document.createElement("a");
+        link.download = `eneden-${resultSlug}-story.png`;
+        link.href = dataUrl;
+        link.click();
+      } finally {
+        setIsDownloading(false);
+      }
+    };
+
+    const handleShare = async () => {
+      const url = `${window.location.origin}/${locale}/animal/${resultSlug}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: resultName, url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        setIsShareOpen(true);
+      } catch {
+        setIsShareOpen(false);
+      }
     };
 
     return (
       <div className="mx-auto max-w-sm px-4 py-16">
         <div
           ref={cardRef}
-          className="aspect-[9/16] overflow-hidden rounded-3xl bg-gradient-to-b from-primary/20 via-background to-accent/20 p-6 flex flex-col justify-between shadow-xl"
+          className="relative flex aspect-[9/16] flex-col justify-between overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-xl"
         >
+          <Image
+            src={resultAnimal.heroImage}
+            alt=""
+            fill
+            sizes="360px"
+            className="object-cover opacity-65"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/75 via-emerald-950/25 to-emerald-950" />
           <div>
-            <p className="text-xs uppercase tracking-widest text-primary">
+            <p className="relative text-xs uppercase tracking-widest text-amber-200">
               {t("logoText")}
             </p>
-            <h1 className="font-display mt-2 text-2xl font-bold leading-tight">
+            <h1 className="relative mt-2 font-display text-2xl font-bold leading-tight">
               {t("resultTitle")}
             </h1>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 py-6">
-            <SparklesIcon className="size-10 text-primary" />
-            <p className="font-display text-3xl font-bold text-center">
+          <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-6">
+            <SparklesIcon className="size-10 text-amber-200" />
+            <p className="text-center font-display text-3xl font-bold">
               {resultName}
             </p>
-            <p className="text-center text-sm text-muted-foreground italic">
+            <p className="text-center text-sm italic text-white/75">
               {resultAnimal.scientificName}
             </p>
           </div>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="relative text-center text-xs text-white/70">
             {t("linkText")}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsShareOpen(true)}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground cursor-pointer"
-        >
-          <Share2Icon className="size-4" />
-          {shareBtnText}
-        </button>
-
-        <ShareAchievementModal
-          isOpen={isShareOpen}
-          onClose={() => setIsShareOpen(false)}
-          unlock={mockUnlock}
-          locale={locale}
-          userName={
-            user?.displayName ||
-            (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
-          }
-        />
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            disabled={isDownloading}
+            className="flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
+          >
+            <DownloadIcon className="size-4" />
+            {isDownloading ? "..." : t("download")}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground"
+          >
+            <Share2Icon className="size-4" />
+            {isShareOpen ? t("linkCopied") : t("shareResult")}
+          </button>
+        </div>
       </div>
     );
   }

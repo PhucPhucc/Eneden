@@ -46,6 +46,9 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("[Sponsorship Dev Confirm Error]:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to confirm the sponsorship." },
+      { status: 500 },
+    );
   }
 }

@@ -52,6 +52,9 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("[Sponsorship Pending Error]:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to create the sponsorship request." },
+      { status: 500 },
+    );
   }
 }

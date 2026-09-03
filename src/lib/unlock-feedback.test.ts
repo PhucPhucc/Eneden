@@ -176,7 +176,7 @@ test("hover still pauses the active unlock when focus belongs to an older unlock
 
 test("unlock feedback renders one active notification above inert queued layers", () => {
   const unlockFeedback = readSource(
-    "../components/gamification/UnlockFeedback.tsx",
+    "../components/features/gamification/UnlockFeedback.tsx",
   );
   const passportContent = readSource(
     "../components/features/passport/PassportContent.tsx",
@@ -203,7 +203,7 @@ test("unlock feedback renders one active notification above inert queued layers"
 
 test("unlock feedback restarts auto-dismiss when the active notification changes", () => {
   const unlockFeedback = readSource(
-    "../components/gamification/UnlockFeedback.tsx",
+    "../components/features/gamification/UnlockFeedback.tsx",
   );
 
   assert.match(unlockFeedback, /const activeUnlockId = activeUnlock\.id/);
@@ -217,7 +217,7 @@ test("unlock feedback restarts auto-dismiss when the active notification changes
 
 test("unlock feedback tracks hover and active focus independently", () => {
   const unlockFeedback = readSource(
-    "../components/gamification/UnlockFeedback.tsx",
+    "../components/features/gamification/UnlockFeedback.tsx",
   );
 
   assert.match(
@@ -250,7 +250,7 @@ test("unlock feedback tracks hover and active focus independently", () => {
 
 test("unlock feedback resets ephemeral state after the queue becomes empty", () => {
   const unlockFeedback = readSource(
-    "../components/gamification/UnlockFeedback.tsx",
+    "../components/features/gamification/UnlockFeedback.tsx",
   );
   const panelStart = unlockFeedback.indexOf("function UnlockFeedbackPanel");
   const rootStart = unlockFeedback.indexOf("export function UnlockFeedback");

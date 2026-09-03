@@ -9,6 +9,8 @@ export const personalityQuiz = {
   progress: "Câu {current}/{total}",
   resultTitle: "Bạn là...",
   download: "Tải ảnh chia sẻ Story",
+  shareResult: "Chia sẻ kết quả",
+  linkCopied: "Đã sao chép liên kết",
   options: {
     adventurous: "Khám phá và phiêu lưu",
     calm: "Bình yên và thư thái",

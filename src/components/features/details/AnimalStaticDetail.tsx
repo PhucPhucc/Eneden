@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { ModelViewer3D } from "@/components/animal/ModelViewer3D";
+import { ModelViewer3D } from "@/components/features/animal/ModelViewer3D";
 import { ActionSection } from "@/components/features/details/sections/ActionSection";
 import { DescriptionSection } from "@/components/features/details/sections/DescriptionSection";
 import { FactsSection } from "@/components/features/details/sections/FactsSection";
@@ -11,36 +11,40 @@ import { GallerySection } from "@/components/features/details/sections/GallerySe
 import { HeroSection } from "@/components/features/details/sections/HeroSection";
 import { RegionsSection } from "@/components/features/details/sections/RegionsSection";
 import { ThreatsSection } from "@/components/features/details/sections/ThreatsSection";
-import { useDeepAnimalExploration } from "@/hook/use-deep-animal-exploration";
+import { useDeepAnimalExploration } from "@/hooks/use-deep-animal-exploration";
 import type { Locale } from "@/i18n/config";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
-import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
 interface AnimalStaticDetailProps {
   animal: Animal;
   locale: Locale;
   onSponsor: () => void;
-  parkRecords?: ParkAnimalRecordWithPark[];
 }
 
 export function AnimalStaticDetail({
   animal,
   locale,
   onSponsor,
-  // parkRecords = [],
 }: AnimalStaticDetailProps) {
   const t = useTranslations("details");
   const [soundPlaying, setSoundPlaying] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const trackAnimalShared = useUserStore((state) => state.trackAnimalShared);
 
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
   const description =
     locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
-  // const story = locale === "vi" ? animal.storyVi : animal.storyEn;
 
   useDeepAnimalExploration(animal.slug);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      audioRef.current = null;
+    };
+  }, []);
 
   const toggleSoundscape = () => {
     if (!animal.soundscapeUrl) return;
@@ -62,12 +66,18 @@ export function AnimalStaticDetail({
 
   const handleShare = async () => {
     const url = `${window.location.origin}/${locale}/animal/${animal.slug}`;
-    if (navigator.share) {
-      await navigator.share({ url, title: name });
-    } else {
-      await navigator.clipboard.writeText(url);
+    try {
+      if (navigator.share) {
+        await navigator.share({ url, title: name });
+        setShareFeedback(t("spatial.shareSuccess"));
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareFeedback(t("spatial.shareFallback"));
+      }
+      trackAnimalShared(animal.slug);
+    } catch {
+      setShareFeedback(t("spatial.shareFailed"));
     }
-    trackAnimalShared(animal.slug);
   };
 
   return (
@@ -88,6 +98,14 @@ export function AnimalStaticDetail({
           />
         }
       />
+      {shareFeedback ? (
+        <p
+          aria-live="polite"
+          className="mx-auto max-w-5xl px-6 pt-5 text-sm font-medium text-primary"
+        >
+          {shareFeedback}
+        </p>
+      ) : null}
       <DescriptionSection description={description} />
 
       {animal.model3dUrl && (
@@ -115,12 +133,10 @@ export function AnimalStaticDetail({
         </section>
       )}
 
-      {/* <StorySection story={story} /> */}
       <FactsSection facts={animal.facts} locale={locale} />
       <ThreatsSection threats={animal.threats} />
       <GallerySection galleryImages={animal.galleryImages} name={name} />
       <RegionsSection regions={animal.regions} locale={locale} />
-      {/* <ManagementSection parkRecords={parkRecords} locale={locale} /> */}
     </article>
   );
 }

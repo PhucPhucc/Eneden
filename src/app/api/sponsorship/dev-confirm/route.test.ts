@@ -4,7 +4,7 @@ import test from "node:test";
 
 const routeUrl = new URL("./route.ts", import.meta.url);
 const modalUrl = new URL(
-  "../../../../components/animal/SponsorshipModal.tsx",
+  "../../../../components/features/animal/SponsorshipModal.tsx",
   import.meta.url,
 );
 

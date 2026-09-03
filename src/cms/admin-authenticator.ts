@@ -14,7 +14,7 @@ export function createAdminAuthenticator(
     const firebaseUser = getAuth(firebaseApp).currentUser;
     if (!firebaseUser) return false;
 
-    const token = await firebaseUser.getIdTokenResult(true);
+    const token = await firebaseUser.getIdTokenResult();
     const isAdmin = token.claims.admin === true;
     const partnerParkSlug =
       typeof token.claims.partnerParkSlug === "string"

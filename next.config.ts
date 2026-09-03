@@ -23,10 +23,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.vietqr.io",
       },
-      {
-        protocol: "https",
-        hostname: "**",
-      },
     ],
     formats: ["image/avif", "image/webp"],
   },

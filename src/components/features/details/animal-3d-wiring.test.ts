@@ -11,22 +11,29 @@ const detailSource = readFileSync(
   "utf8",
 );
 const viewerSource = readFileSync(
-  join(dirname(import.meta.filename), "../../animal/ModelViewer3D.tsx"),
-  "utf8",
-);
-const scrollytellingSource = readFileSync(
-  join(dirname(import.meta.filename), "AnimalScrollytelling.tsx"),
+  join(dirname(import.meta.filename), "../animal/ModelViewer3D.tsx"),
   "utf8",
 );
 const viewerTypesSource = readFileSync(
   join(dirname(import.meta.filename), "../../../types/model-viewer.d.ts"),
   "utf8",
 );
+const spatialSource = readFileSync(
+  join(dirname(import.meta.filename), "SpatialAnimalExperience.tsx"),
+  "utf8",
+);
+const spatialRouteSource = readFileSync(
+  join(
+    dirname(import.meta.filename),
+    "../../../app/[locale]/(engagement)/spatial-animal/[slug]/page.tsx",
+  ),
+  "utf8",
+);
 
 test("wires the localized 3D section into the live animal detail flow", () => {
   assert.match(
     detailSource,
-    /import \{ ModelViewer3D \} from ["']@\/components\/animal\/ModelViewer3D["'];/,
+    /import \{ ModelViewer3D \} from ["']@\/components\/features\/animal\/ModelViewer3D["'];/,
   );
   assert.match(detailSource, /const t = useTranslations\("details"\);/);
   assert.match(
@@ -92,10 +99,6 @@ test("owns source resets and supports shared caller sizing", () => {
     /cn\([\s\S]*?"h-\[360px\] w-full md:h-\[520px\]"[\s\S]*?className[\s\S]*?\)/,
   );
   assert.match(viewerSource, /className="h-full w-full/);
-  assert.match(
-    scrollytellingSource,
-    /<ModelViewer3D[\s\S]*?className="h-full md:h-full"[\s\S]*?\/>/,
-  );
 });
 
 test("provides complete 3D guidance and error copy in both locales", () => {
@@ -116,4 +119,20 @@ test("provides complete 3D guidance and error copy in both locales", () => {
     assert.match(details.model3dAlt, /\{name\}/);
     assert.ok(details.model3dError.trim().length > 0);
   }
+});
+
+test("provides a separate spatial route with 3D fallback and accessible escape", () => {
+  assert.match(
+    spatialRouteSource,
+    /<SpatialAnimalExperience slug=\{slug\} locale=\{locale as Locale\} \/>/,
+  );
+  assert.match(spatialSource, /presentation="immersive"/);
+  assert.match(spatialSource, /src=\{animal\.heroImage\}/);
+  assert.match(
+    spatialSource,
+    /if \(event\.key === "Escape"\) setLightboxIndex\(null\)/,
+  );
+  assert.match(spatialSource, /audioRef\.current\?\.pause\(\)/);
+  assert.match(spatialSource, /<SponsorshipModal/);
+  assert.match(spatialSource, /animal\/\$\{animal\.slug\}\/game/);
 });

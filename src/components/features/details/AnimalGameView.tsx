@@ -4,7 +4,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { GameRouter } from "@/components/games/GameRouter";
+import { GameRouter } from "@/components/features/games/GameRouter";
 import type { Locale } from "@/i18n/config";
 import { useAnimalBySlug } from "@/lib/queries";
 

@@ -10,7 +10,7 @@ const mapSource = readFileSync(
 const _introHookSource = readFileSync(
   join(
     dirname(import.meta.filename),
-    "../../../hook/use-map-intro-animation.ts",
+    "../../../hooks/use-map-intro-animation.ts",
   ),
   "utf8",
 );
@@ -138,4 +138,16 @@ test("keeps react-simple-maps callbacks stable during the intro animation", () =
   assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
   assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
   assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
+});
+
+test("guards controlled map callbacks from writing an unchanged position", () => {
+  assert.match(_introHookSource, /function arePositionsEqual\(/);
+  assert.match(
+    _introHookSource,
+    /if \(arePositionsEqual\(positionRef\.current, nextPosition\)\) return;/,
+  );
+  assert.match(
+    _introHookSource,
+    /setUserPosition\(\(currentPosition\) =>[\s\S]*?arePositionsEqual\(currentPosition, nextPosition\)/,
+  );
 });

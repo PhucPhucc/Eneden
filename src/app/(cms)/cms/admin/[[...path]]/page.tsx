@@ -1,6 +1,5 @@
 "use client";
 
-import { CircularProgressCenter } from "@firecms/core";
 import dynamic from "next/dynamic";
 
 const FireCMSAdminClient = dynamic(
@@ -10,7 +9,11 @@ const FireCMSAdminClient = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex min-h-screen items-center justify-center bg-surface-950 text-text-primary-dark">
-        <CircularProgressCenter />
+        <div
+          aria-label="Loading CMS"
+          className="size-8 animate-spin rounded-full border-2 border-current border-t-transparent"
+          role="status"
+        />
       </div>
     ),
   },

@@ -226,12 +226,19 @@ export async function POST(request: Request) {
       error: message,
     });
 
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to process the webhook." },
+      { status: 500 },
+    );
   }
 }
 
 /** Health check + cấu hình (không lộ secret). */
 export async function GET() {
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const admin = getFirebaseAdminDiagnostics();
   const clientProjectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? null;
 
