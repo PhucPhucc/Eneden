@@ -135,6 +135,11 @@ service cloud.firestore {
       allow create: if false;
     }
 
+    // Bộ đếm khách được đọc/ghi qua Admin SDK ở /api/visitors (bypass rules).
+    match /siteStats/{document} {
+      allow read, write: if false;
+    }
+
     // Giai đoạn 3 — Vườn đối tác
     match /parks/{slug} {
       allow read: if true;
