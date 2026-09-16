@@ -29,6 +29,7 @@ export const park = {
     parkBoundary: "Tram Chim National Park Boundary (7,300ha)",
     observationPoint: "Wildlife observation point",
     zoneLabel: "Habitat zone",
+    unknownZone: "Unknown zone",
     estimatedPopulation: "Estimated population",
     individuals: "birds",
     viewAnimalDetail: "Explore species details",

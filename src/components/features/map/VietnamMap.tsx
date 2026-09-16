@@ -14,6 +14,7 @@ import {
 
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
   getCountryLabelCoordinates,
   getCountryName,
@@ -95,7 +96,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
   const selectedRegionSlug = useMapStore((s) => s.selectedRegionSlug);
   const setSelectedRegionSlug = useMapStore((s) => s.setSelectedRegionSlug);
   const setSelectedParkSlug = useMapStore((s) => s.setSelectedParkSlug);
-  const { data: parks } = useParks();
+  const { data: parks, error: parksError, refetch: refetchParks } = useParks();
   const { data: selectedRegionData } = useRegionBySlug(selectedRegionSlug);
 
   const selectedProvinceFeature = useMemo(() => {
@@ -202,6 +203,14 @@ export function VietnamMap({ locale }: VietnamMapProps) {
 
   return (
     <div ref={ref} className="relative h-full w-full bg-primary/20">
+      {parksError ? (
+        <div className="absolute right-3 top-16 z-20 max-w-xs rounded-xl bg-background/95 shadow-md">
+          <CatalogFeedback
+            error={parksError}
+            onRetry={() => void refetchParks()}
+          />
+        </div>
+      ) : null}
       <ComposableMap
         projection="geoMercator"
         projectionConfig={mapZoomConfig.projection}

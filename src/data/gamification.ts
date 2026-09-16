@@ -1,4 +1,3 @@
-import { SEED_ANIMALS } from "@/data/seed-data";
 import type {
   AchievementDefinition,
   StampDefinition,
@@ -6,20 +5,6 @@ import type {
 } from "@/types/gamification";
 
 import { TRAM_CHIM_PLAYGROUND_STAMP_ID } from "./ecosystem-playground";
-
-const LEGACY_PASSPORT_ANIMAL_SLUGS = [
-  "ca-cat",
-  "lu-ot",
-  "rai-ca",
-  "ran-ho-mang",
-] as const;
-
-export const KNOWN_PASSPORT_ANIMAL_SLUGS = Array.from(
-  new Set([
-    ...SEED_ANIMALS.map((animal) => animal.slug),
-    ...LEGACY_PASSPORT_ANIMAL_SLUGS,
-  ]),
-).sort();
 
 export const STAMP_TEMPLATES = {
   quiz: {

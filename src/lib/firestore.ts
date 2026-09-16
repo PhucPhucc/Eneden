@@ -7,30 +7,25 @@ import {
   where,
 } from "firebase/firestore";
 
-import { resolveAnimalModel3dUrl } from "@/data/animal-models";
 import {
-  getSeedAnimals,
-  getSeedRegions,
+  CatalogError,
   hydrateAnimalRegions,
   hydrateRegionAnimals,
-  SEED_ANIMALS,
-  SEED_REGIONS,
-} from "@/data/seed-data";
-import {
-  SEED_PARK_ANIMAL_RECORDS,
-  SEED_PARKS,
-  SEED_SIGHTING_LOGS,
-} from "@/data/seed-parks";
-import { getDb, isFirebaseConfigured } from "@/lib/firebase";
+} from "@/lib/catalog";
+import { getDb } from "@/lib/firebase";
 import type { Animal } from "@/types/animal";
 import type { Park } from "@/types/park";
 import type {
   ParkAnimalRecord,
-  ParkAnimalRecordEnriched,
   ParkAnimalRecordWithPark,
-  SightingLog,
 } from "@/types/parkAnimalRecord";
 import type { Region } from "@/types/region";
+
+function requireDb() {
+  const db = getDb();
+  if (!db) throw new CatalogError("not-configured");
+  return db;
+}
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -72,7 +67,10 @@ function mapAnimalDoc(
     scientificName: data.scientificName as string,
     redListStatus: data.redListStatus as Animal["redListStatus"],
     heroImage: data.heroImage as string,
-    model3dUrl: resolveAnimalModel3dUrl(data.slug as string, data.model3dUrl),
+    model3dUrl:
+      typeof data.model3dUrl === "string"
+        ? data.model3dUrl.trim() || undefined
+        : undefined,
     soundscapeUrl: data.soundscapeUrl as string | undefined,
     galleryImages: (data.galleryImages as string[]) ?? [],
     descriptionVi: data.descriptionVi as string,
@@ -95,31 +93,28 @@ function mapAnimalDoc(
 }
 
 async function fetchAllAnimalsRaw(): Promise<Animal[]> {
-  const db = getDb();
-  if (!db) return getSeedAnimals();
+  const db = requireDb();
 
   const snap = await getDocs(collection(db, "animals"));
-  if (snap.empty) return getSeedAnimals();
+  if (snap.empty) return [];
 
   const regions = await fetchAllRegionsRaw();
   return snap.docs.map((d) =>
-    mapAnimalDoc(d.data() as Record<string, unknown>, regions),
+    mapAnimalDoc({ ...d.data(), slug: d.id }, regions),
   );
 }
 
 async function fetchAllRegionsRaw(): Promise<
   Omit<Region, "totalAnimals" | "animals">[]
 > {
-  const db = getDb();
-  if (!db) return SEED_REGIONS;
+  const db = requireDb();
 
   const snap = await getDocs(collection(db, "regions"));
-  if (snap.empty) return SEED_REGIONS;
 
   return snap.docs.map((d) => {
     const data = d.data() as Record<string, unknown>;
     return {
-      slug: data.slug as string,
+      slug: d.id,
       nameVi: data.nameVi as string,
       nameEn: data.nameEn as string,
       province: data.province as string,
@@ -134,54 +129,22 @@ async function fetchAllRegionsRaw(): Promise<
   });
 }
 
-export async function getRegions(): Promise<Region[]> {
-  if (!isFirebaseConfigured()) return getSeedRegions();
-
-  const animals = await fetchAllAnimalsRaw();
-  const regions = await fetchAllRegionsRaw();
-  return regions.map((r) => hydrateRegionAnimals(r, animals));
-}
-
 export async function getRegionBySlug(slug: string): Promise<Region> {
-  if (!isFirebaseConfigured()) {
-    const region = getSeedRegions().find((r) => r.slug === slug);
-    if (!region) throw new Error("Region not found");
-    return region;
-  }
-
-  const db = getDb();
-  if (!db) {
-    const region = getSeedRegions().find((r) => r.slug === slug);
-    if (!region) throw new Error("Region not found");
-    return region;
-  }
-
+  const db = requireDb();
   const snap = await getDoc(doc(db, "regions", slug));
-  if (!snap.exists()) throw new Error("Region not found");
+  if (!snap.exists()) throw new CatalogError("not-found");
 
   const animals = await fetchAllAnimalsRaw();
-  return mapRegionDoc(snap.data() as Record<string, unknown>, animals);
+  return mapRegionDoc({ ...snap.data(), slug: snap.id }, animals);
 }
 
 export async function getAnimalBySlug(slug: string): Promise<Animal> {
-  if (!isFirebaseConfigured()) {
-    const animal = getSeedAnimals().find((a) => a.slug === slug);
-    if (!animal) throw new Error("Animal not found");
-    return animal;
-  }
-
-  const db = getDb();
-  if (!db) {
-    const animal = getSeedAnimals().find((a) => a.slug === slug);
-    if (!animal) throw new Error("Animal not found");
-    return animal;
-  }
-
+  const db = requireDb();
   const snap = await getDoc(doc(db, "animals", slug));
-  if (!snap.exists()) throw new Error("Animal not found");
+  if (!snap.exists()) throw new CatalogError("not-found");
 
   const regions = await fetchAllRegionsRaw();
-  return mapAnimalDoc(snap.data() as Record<string, unknown>, regions);
+  return mapAnimalDoc({ ...snap.data(), slug: snap.id }, regions);
 }
 
 export async function getRandomAnimals(limit = 6): Promise<Animal[]> {
@@ -191,38 +154,6 @@ export async function getRandomAnimals(limit = 6): Promise<Animal[]> {
 
 export async function getAllAnimals(): Promise<Animal[]> {
   return fetchAllAnimalsRaw();
-}
-
-export async function getAnimalsByRegionSlug(slug: string): Promise<Animal[]> {
-  const all = await fetchAllAnimalsRaw();
-  return all.filter((a) => a.regionSlugs.includes(slug));
-}
-
-export async function getAnimalsByStatus(
-  status: Animal["redListStatus"],
-): Promise<Animal[]> {
-  if (!isFirebaseConfigured()) {
-    return SEED_ANIMALS.filter((a) => a.redListStatus === status).map((a) =>
-      hydrateAnimalRegions(a, SEED_REGIONS),
-    );
-  }
-
-  const db = getDb();
-  if (!db) {
-    return SEED_ANIMALS.filter((a) => a.redListStatus === status).map((a) =>
-      hydrateAnimalRegions(a, SEED_REGIONS),
-    );
-  }
-
-  const q = query(
-    collection(db, "animals"),
-    where("redListStatus", "==", status),
-  );
-  const snap = await getDocs(q);
-  const regions = await fetchAllRegionsRaw();
-  return snap.docs.map((d) =>
-    mapAnimalDoc(d.data() as Record<string, unknown>, regions),
-  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -285,97 +216,32 @@ function mapParkAnimalRecordDoc(
 }
 
 export async function getParks(): Promise<Park[]> {
-  if (!isFirebaseConfigured()) return SEED_PARKS;
-
-  const db = getDb();
-  if (!db) return SEED_PARKS;
-
+  const db = requireDb();
   const snap = await getDocs(collection(db, "parks"));
-  if (snap.empty) return SEED_PARKS;
 
-  return snap.docs.map((d) => mapParkDoc(d.data() as Record<string, unknown>));
+  return snap.docs.map((d) => mapParkDoc({ ...d.data(), slug: d.id }));
 }
 
 export async function getParkBySlug(slug: string): Promise<Park> {
-  if (!isFirebaseConfigured()) {
-    const park = SEED_PARKS.find((p) => p.slug === slug);
-    if (!park) throw new Error("Park not found");
-    return park;
-  }
-
-  const db = getDb();
-  if (!db) {
-    const park = SEED_PARKS.find((p) => p.slug === slug);
-    if (!park) throw new Error("Park not found");
-    return park;
-  }
-
+  const db = requireDb();
   const snap = await getDoc(doc(db, "parks", slug));
-  if (!snap.exists()) {
-    const fallback = SEED_PARKS.find((p) => p.slug === slug);
-    if (fallback) return fallback;
-    throw new Error("Park not found");
-  }
+  if (!snap.exists()) throw new CatalogError("not-found");
 
-  return mapParkDoc(snap.data() as Record<string, unknown>);
+  return mapParkDoc({ ...snap.data(), slug: snap.id });
 }
 
 async function fetchParkAnimalRecordsRaw(
-  filterKey: "parkSlug" | "animalSlug",
-  value: string,
+  parkSlug: string,
 ): Promise<ParkAnimalRecord[]> {
-  const seedMatches = SEED_PARK_ANIMAL_RECORDS.filter(
-    (r) => r[filterKey] === value,
-  );
-
-  if (!isFirebaseConfigured()) return seedMatches;
-
-  const db = getDb();
-  if (!db) return seedMatches;
-
+  const db = requireDb();
   const q = query(
     collection(db, "parkAnimalRecords"),
-    where(filterKey, "==", value),
+    where("parkSlug", "==", parkSlug),
   );
   const snap = await getDocs(q);
-  if (snap.empty) return seedMatches;
 
   return snap.docs.map((d) =>
-    mapParkAnimalRecordDoc(d.data() as Record<string, unknown>),
-  );
-}
-
-export async function getSightingLogs(
-  recordId: string,
-): Promise<SightingLog[]> {
-  const seedLogs = SEED_SIGHTING_LOGS[recordId] ?? [];
-
-  if (!isFirebaseConfigured()) return seedLogs;
-
-  const db = getDb();
-  if (!db) return seedLogs;
-
-  const snap = await getDocs(
-    collection(db, "parkAnimalRecords", recordId, "sightings"),
-  );
-  if (snap.empty) return seedLogs;
-
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }) as SightingLog)
-    .sort((a, b) => b.dateObserved.localeCompare(a.dateObserved));
-}
-
-async function hydrateWithLatestSighting(
-  records: ParkAnimalRecord[],
-): Promise<ParkAnimalRecordEnriched[]> {
-  return Promise.all(
-    records.map(async (record) => {
-      const sightings = await getSightingLogs(record.id);
-      return {
-        ...record,
-        latestSighting: sightings[0],
-      };
-    }),
+    mapParkAnimalRecordDoc({ ...d.data(), id: d.id }),
   );
 }
 
@@ -383,35 +249,11 @@ async function hydrateWithLatestSighting(
 export async function getParkAnimalRecordsForPark(
   park: Park,
 ): Promise<ParkAnimalRecordWithPark[]> {
-  const records = await fetchParkAnimalRecordsRaw("parkSlug", park.slug);
-  const enriched = await hydrateWithLatestSighting(records);
-  return enriched.map((record) => ({
+  // Map markers do not display sightings; keep that subcollection off this path.
+  const records = await fetchParkAnimalRecordsRaw(park.slug);
+  return records.map((record) => ({
     ...record,
     parkNameVi: park.nameVi,
     parkNameEn: park.nameEn,
   }));
-}
-
-/**
- * Tất cả hồ sơ quản lý của 1 loài trên toàn bộ vườn đối tác (dùng trong chapter
- * "Quản lý minh bạch" ở trang chi tiết loài).
- */
-export async function getParkAnimalRecordsByAnimalSlug(
-  animalSlug: string,
-): Promise<ParkAnimalRecordWithPark[]> {
-  const records = await fetchParkAnimalRecordsRaw("animalSlug", animalSlug);
-  if (records.length === 0) return [];
-
-  const parks = await getParks();
-  const parkBySlug = new Map(parks.map((p) => [p.slug, p]));
-
-  const enriched = await hydrateWithLatestSighting(records);
-  return enriched.map((record) => {
-    const park = parkBySlug.get(record.parkSlug);
-    return {
-      ...record,
-      parkNameVi: park?.nameVi ?? record.parkSlug,
-      parkNameEn: park?.nameEn ?? record.parkSlug,
-    };
-  });
 }

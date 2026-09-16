@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -93,6 +94,8 @@ export function RegionSheet({ locale }: RegionSheetProps) {
     data: region,
     isLoading,
     isError,
+    error,
+    refetch,
   } = useRegionBySlug(selectedRegionSlug);
 
   const handleOpenChange = (open: boolean) => {
@@ -133,7 +136,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
           <>
             <SheetHeader>
               <SheetTitle>{t("errorTitle")}</SheetTitle>
-              <SheetDescription>{t("errorDescription")}</SheetDescription>
+              <CatalogFeedback error={error} onRetry={() => void refetch()} />
             </SheetHeader>
           </>
         ) : region ? (

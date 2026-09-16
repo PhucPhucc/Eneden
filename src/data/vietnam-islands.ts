@@ -19,13 +19,6 @@ export interface ArchipelagoDefinition {
   subIslands: SubIsland[];
 }
 
-export interface IslandDefinition {
-  id: IslandId;
-  coordinates: [number, number];
-  nameVi: string;
-  nameEn: string;
-}
-
 export const archipelagoes: ArchipelagoDefinition[] = [
   {
     id: "hoang-sa",
@@ -174,13 +167,6 @@ export const archipelagoes: ArchipelagoDefinition[] = [
 export const ISLAND_CENTROIDS: [number, number][] = archipelagoes.flatMap(
   (arch) => arch.subIslands.map((sub) => sub.coordinates),
 );
-
-export const vietnamIslands: IslandDefinition[] = archipelagoes.map((arch) => ({
-  id: arch.id,
-  coordinates: arch.coordinates,
-  nameVi: arch.nameVi,
-  nameEn: arch.nameEn,
-}));
 
 export function getIslandName(
   island: { nameVi: string; nameEn: string },

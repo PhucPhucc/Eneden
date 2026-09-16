@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import type { Locale } from "@/i18n/config";
 import { useAllAnimals } from "@/lib/queries";
 import { useUserStore } from "@/store/userStore";
@@ -72,7 +73,13 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
   const completePersonalityQuiz = useUserStore(
     (s) => s.completePersonalityQuiz,
   );
-  const { data: animals = [] } = useAllAnimals();
+  const {
+    data: animals = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAllAnimals();
 
   const [step, setStep] = useState(0);
   const [scores, setScores] = useState<Record<Trait, number>>({
@@ -95,7 +102,9 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
       )[0][0];
       const slug = TRAIT_TO_SLUG[winner];
       setResultSlug(slug);
-      completePersonalityQuiz();
+      if (animals.some((animal) => animal.slug === slug)) {
+        completePersonalityQuiz();
+      }
     } else {
       setStep((s) => s + 1);
     }
@@ -107,6 +116,28 @@ export function PersonalityQuizContent({ locale }: PersonalityQuizPageProps) {
       ? resultAnimal.nameVi
       : resultAnimal.nameEn
     : "";
+
+  if (
+    isLoading ||
+    isError ||
+    animals.length === 0 ||
+    (resultSlug && !resultAnimal)
+  ) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center px-6">
+        <CatalogFeedback
+          loading={isLoading}
+          error={error}
+          onRetry={() => {
+            setStep(0);
+            setResultSlug(null);
+            setScores({ water: 0, forest: 0, sky: 0, night: 0 });
+            void refetch();
+          }}
+        />
+      </div>
+    );
+  }
 
   if (resultSlug && resultAnimal) {
     const handleDownload = async () => {

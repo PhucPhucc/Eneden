@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { ParkInteractiveMapLazy } from "@/components/features/park/ParkInteractiveMapLazy";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import type { Locale } from "@/i18n/config";
 import {
   useAllAnimals,
@@ -40,9 +41,17 @@ function LoadingSkeleton() {
 
 export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
   const t = useTranslations("park");
-  const { data: park, isLoading, isError } = useParkBySlug(slug);
-  const { data: records } = useParkAnimalRecords(park);
-  const { data: animals } = useAllAnimals();
+  const {
+    data: park,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useParkBySlug(slug);
+  const recordsQuery = useParkAnimalRecords(park);
+  const animalsQuery = useAllAnimals();
+  const { data: records } = recordsQuery;
+  const { data: animals } = animalsQuery;
 
   const parkAnimals = useMemo(() => {
     if (!park || !animals) return [];
@@ -54,7 +63,7 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
   if (isError || !park) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-muted-foreground">{t("notFound")}</p>
+        <CatalogFeedback error={error} onRetry={() => void refetch()} />
         <Link
           href={`/${locale}/map`}
           className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
@@ -139,14 +148,27 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
           </Link>
         ) : null}
 
-        {parkAnimals.length > 0 && records ? (
+        {recordsQuery.isLoading || animalsQuery.isLoading ? (
+          <CatalogFeedback loading />
+        ) : recordsQuery.isError ||
+          animalsQuery.isError ||
+          parkAnimals.length === 0 ||
+          !records?.length ? (
+          <CatalogFeedback
+            error={recordsQuery.error ?? animalsQuery.error}
+            onRetry={() => {
+              void recordsQuery.refetch();
+              void animalsQuery.refetch();
+            }}
+          />
+        ) : (
           <ParkInteractiveMapLazy
             park={park}
             animals={parkAnimals}
             records={records}
             locale={locale}
           />
-        ) : null}
+        )}
 
         <section className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">

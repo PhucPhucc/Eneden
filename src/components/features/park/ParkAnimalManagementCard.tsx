@@ -46,6 +46,7 @@ function formatDate(iso: string, locale: Locale) {
   }
 }
 
+// Reserved for the future management view; not mounted by the current park page.
 export function ParkAnimalManagementCard({
   record,
   locale,

@@ -18,8 +18,9 @@ import {
 import { AnimalMarkerIcon } from "@/components/features/park/AnimalMarkerIcon";
 import { AnimalMarkerPopup } from "@/components/features/park/AnimalMarkerPopup";
 import type { Locale } from "@/i18n/config";
+import { buildParkMapMarkers } from "@/lib/park-map-markers";
 import type { Animal } from "@/types/animal";
-import type { Park, ParkZone } from "@/types/park";
+import type { Park } from "@/types/park";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
 
 /* -------------------------------------------------------------------------- */
@@ -49,18 +50,6 @@ function createAnimalIcon(heroImage: string): L.DivIcon {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Types for enriched marker data                                              */
-/* -------------------------------------------------------------------------- */
-
-interface AnimalMarkerData {
-  animal: Animal;
-  record: ParkAnimalRecordWithPark;
-  zone: ParkZone;
-  lat: number;
-  lng: number;
-}
-
-/* -------------------------------------------------------------------------- */
 /* Component                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -79,37 +68,10 @@ export function ParkInteractiveMap({
 }: ParkInteractiveMapProps) {
   const t = useTranslations("park");
 
-  const animalBySlug = useMemo(() => {
-    const map = new Map<string, Animal>();
-    animals.forEach((a) => map.set(a.slug, a));
-    return map;
-  }, [animals]);
-
-  const zoneById = useMemo(() => {
-    const map = new Map<string, ParkZone>();
-    park.zones.forEach((z) => map.set(z.id, z));
-    return map;
-  }, [park.zones]);
-
-  const markers: AnimalMarkerData[] = useMemo(() => {
-    return records
-      .filter((r) => r.markerLat != null && r.markerLng != null)
-      .map((record) => {
-        const animal = animalBySlug.get(record.animalSlug);
-        const zone = record.zoneId ? zoneById.get(record.zoneId) : undefined;
-
-        if (!animal) return null;
-
-        return {
-          animal,
-          record,
-          zone: zone ?? park.zones[0],
-          lat: record.markerLat!,
-          lng: record.markerLng!,
-        };
-      })
-      .filter((m): m is AnimalMarkerData => m !== null);
-  }, [records, animalBySlug, zoneById, park.zones]);
+  const markers = useMemo(
+    () => buildParkMapMarkers(animals, park.zones, records),
+    [animals, park.zones, records],
+  );
 
   return (
     <section>
@@ -166,7 +128,13 @@ export function ParkInteractiveMap({
                 <AnimalMarkerPopup
                   animal={m.animal}
                   record={m.record}
-                  zoneName={locale === "vi" ? m.zone.nameVi : m.zone.nameEn}
+                  zoneName={
+                    m.zone
+                      ? locale === "vi"
+                        ? m.zone.nameVi
+                        : m.zone.nameEn
+                      : t("interactiveMap.unknownZone")
+                  }
                   locale={locale}
                 />
               </Popup>

@@ -29,6 +29,7 @@ export const park = {
     parkBoundary: "Ranh giới Vườn Quốc Gia Tràm Chim (7.300ha)",
     observationPoint: "Điểm quan sát động vật hoang dã",
     zoneLabel: "Khu vực phân bố",
+    unknownZone: "Chưa xác định khu vực",
     estimatedPopulation: "Quần thể ước tính",
     individuals: "cá thể",
     viewAnimalDetail: "Khám phá thêm về loài này",

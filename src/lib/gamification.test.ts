@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ACHIEVEMENTS, KNOWN_PASSPORT_ANIMAL_SLUGS } from "@/data/gamification";
-import { SEED_ANIMALS } from "@/data/seed-data";
+import { ACHIEVEMENTS } from "@/data/gamification";
 import {
   buildAnimalStampId,
   buildGameId,
@@ -23,16 +22,15 @@ const getAchievementDefinition = (id: string) => {
   return definition;
 };
 
-test("known Passport animal slugs cover the active seed catalog", () => {
-  const knownSlugs = new Set(KNOWN_PASSPORT_ANIMAL_SLUGS);
-
-  for (const animal of SEED_ANIMALS) {
-    assert.equal(
-      knownSlugs.has(animal.slug),
-      true,
-      `${animal.slug} is missing from Passport slug canonicalization`,
-    );
-  }
+test("new Firestore animal slugs earn progress without a bundled catalog", () => {
+  const normalized = normalizeUserProgress({
+    stamps: ["quiz_new-species-2026"],
+  });
+  assert.deepEqual(normalized.stamps, ["quiz_new-species-2026"]);
+  assert.deepEqual(normalized.trackedActions.completedGameIds, [
+    "quiz_new-species-2026",
+  ]);
+  assert.ok(normalized.achievements.includes("first_lesson"));
 });
 
 test("achievement Vietnamese copy uses proper diacritics", () => {

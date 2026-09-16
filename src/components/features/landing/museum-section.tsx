@@ -16,6 +16,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
   Dialog,
   DialogContent,
@@ -112,7 +113,13 @@ export function MuseumSection() {
   const locale = useLocale() as Locale;
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
-  const { data: animals, isLoading, isError } = useRandomAnimals(6);
+  const {
+    data: animals,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRandomAnimals(6);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [factsOpenForId, setFactsOpenForId] = useState<string | null>(null);
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
@@ -199,9 +206,7 @@ export function MuseumSection() {
         )}
 
         {!isLoading && (isError || !hasSpecies) && (
-          <p className="font-body text-sm text-muted-foreground text-center">
-            {t("empty")}
-          </p>
+          <CatalogFeedback error={error} onRetry={() => void refetch()} />
         )}
 
         {hasSpecies && selected && (

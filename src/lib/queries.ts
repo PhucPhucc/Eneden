@@ -3,18 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getAllAnimals,
   getAnimalBySlug,
-  getParkAnimalRecordsByAnimalSlug,
   getParkAnimalRecordsForPark,
   getParkBySlug,
   getParks,
   getRandomAnimals,
   getRegionBySlug,
-  getRegions,
 } from "@/lib/firestore";
 import type { Park } from "@/types/park";
 
 export const regionKeys = {
-  all: ["regions"] as const,
   detail: (slug: string) => ["regions", slug] as const,
 };
 
@@ -29,16 +26,7 @@ export const parkKeys = {
   detail: (slug: string) => ["parks", slug] as const,
   animalRecords: (parkSlug: string) =>
     ["parks", parkSlug, "animalRecords"] as const,
-  animalRecordsByAnimal: (animalSlug: string) =>
-    ["parkAnimalRecords", "byAnimal", animalSlug] as const,
 };
-
-export function useRegions() {
-  return useQuery({
-    queryKey: regionKeys.all,
-    queryFn: getRegions,
-  });
-}
 
 export function useRegionBySlug(slug: string | null) {
   return useQuery({
@@ -90,13 +78,5 @@ export function useParkAnimalRecords(park: Park | undefined) {
     queryKey: parkKeys.animalRecords(park?.slug ?? ""),
     queryFn: () => getParkAnimalRecordsForPark(park!),
     enabled: !!park,
-  });
-}
-
-export function useParkAnimalRecordsByAnimalSlug(slug: string) {
-  return useQuery({
-    queryKey: parkKeys.animalRecordsByAnimal(slug),
-    queryFn: () => getParkAnimalRecordsByAnimalSlug(slug),
-    enabled: !!slug,
   });
 }

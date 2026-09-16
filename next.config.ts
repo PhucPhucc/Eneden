@@ -23,6 +23,23 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.vietqr.io",
       },
+      // Existing catalog image hosts; new CMS media should use Cloudinary.
+      {
+        protocol: "https",
+        hostname: "images.baoangiang.com.vn",
+      },
+      {
+        protocol: "https",
+        hostname: "cdnmedia.baotintuc.vn",
+      },
+      {
+        protocol: "https",
+        hostname: "blogger.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "seudongthap.vn",
+      },
     ],
     formats: ["image/avif", "image/webp"],
   },

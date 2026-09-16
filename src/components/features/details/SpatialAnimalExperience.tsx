@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ModelViewer3D } from "@/components/features/animal/ModelViewer3D";
 import { SponsorshipModal } from "@/components/features/animal/SponsorshipModal";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import type { Locale } from "@/i18n/config";
 import { useAnimalBySlug } from "@/lib/queries";
@@ -35,7 +36,13 @@ export function SpatialAnimalExperience({
   locale,
 }: SpatialAnimalExperienceProps) {
   const t = useTranslations("details");
-  const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
+  const {
+    data: animal,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAnimalBySlug(slug);
   const shouldReduceMotion = useReducedMotion();
   const [viewMode, setViewMode] = useState<ViewMode>("habitat");
   const [soundPlaying, setSoundPlaying] = useState(false);
@@ -77,7 +84,7 @@ export function SpatialAnimalExperience({
   if (isError || !animal) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
-        <p className="text-muted-foreground">{t("error")}</p>
+        <CatalogFeedback error={error} onRetry={() => void refetch()} />
         <Link
           href={`/${locale}/map`}
           className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"

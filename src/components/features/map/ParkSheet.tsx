@@ -10,6 +10,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -49,7 +50,13 @@ export function ParkSheet({ locale }: ParkSheetProps) {
     (state) => state.trackPartnerParkVisited,
   );
 
-  const { data: park, isLoading, isError } = useParkBySlug(selectedParkSlug);
+  const {
+    data: park,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useParkBySlug(selectedParkSlug);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) clearSelection();
@@ -83,7 +90,7 @@ export function ParkSheet({ locale }: ParkSheetProps) {
         ) : isError ? (
           <SheetHeader>
             <SheetTitle>{t("errorTitle")}</SheetTitle>
-            <SheetDescription>{t("errorDescription")}</SheetDescription>
+            <CatalogFeedback error={error} onRetry={() => void refetch()} />
           </SheetHeader>
         ) : park ? (
           <>

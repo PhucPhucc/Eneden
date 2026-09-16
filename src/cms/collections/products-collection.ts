@@ -1,6 +1,8 @@
 import { buildCollection } from "@firecms/core";
 
-export const productsCollection = buildCollection({
+import type { Product } from "@/types/shop";
+
+export const productsCollection = buildCollection<Product>({
   id: "products",
   path: "products",
   name: "Products",

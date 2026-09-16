@@ -1,16 +1,22 @@
 import { getRequestConfig } from "next-intl/server";
 
-import { defaultLocale, locales } from "./config";
+import { defaultLocale, hasLocale } from "./config";
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
+  const requestedLocale = await requestLocale;
+  const locale =
+    requestedLocale && hasLocale(requestedLocale)
+      ? requestedLocale
+      : defaultLocale;
 
-  if (!locale || !locales.includes(locale as "vi" | "en")) {
-    locale = defaultLocale;
-  }
+  // Explicit entrypoints avoid a recursive webpack context over every message file.
+  const messages =
+    locale === "en"
+      ? (await import("../messages/en/index")).default
+      : (await import("../messages/vi/index")).default;
 
   return {
     locale,
-    messages: (await import(`../messages/${locale}`)).default,
+    messages,
   };
 });

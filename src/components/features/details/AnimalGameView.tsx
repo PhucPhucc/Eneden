@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { GameRouter } from "@/components/features/games/GameRouter";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import type { Locale } from "@/i18n/config";
 import { useAnimalBySlug } from "@/lib/queries";
 
@@ -15,7 +16,13 @@ interface AnimalGameViewProps {
 
 export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
   const t = useTranslations("game");
-  const { data: animal, isLoading, isError } = useAnimalBySlug(slug);
+  const {
+    data: animal,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAnimalBySlug(slug);
 
   if (isLoading) {
     return (
@@ -28,7 +35,7 @@ export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
   if (isError || !animal) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <p className="text-muted-foreground">{t("error")}</p>
+        <CatalogFeedback error={error} onRetry={() => void refetch()} />
         <Link
           href={`/${locale}/map`}
           className="flex items-center gap-2 text-sm text-primary"

@@ -1,7 +1,6 @@
 import {
   ACHIEVEMENTS,
   ECOSYSTEM_PLAYGROUND_STAMP,
-  KNOWN_PASSPORT_ANIMAL_SLUGS,
   PERSONALITY_STAMP,
 } from "@/data/gamification";
 import type {
@@ -17,9 +16,17 @@ const compareStrings = (left: string, right: string): number =>
 const sortStrings = (values: string[]): string[] =>
   [...values].sort(compareStrings);
 
-const KNOWN_PASSPORT_ANIMAL_SLUG_SET = new Set<string>(
-  KNOWN_PASSPORT_ANIMAL_SLUGS,
-);
+// Only historical underscore IDs need aliases. New Firestore slugs need no registry.
+const LEGACY_ANIMAL_SLUG_ALIASES: Readonly<Record<string, string>> = {
+  ca_cat: "ca-cat",
+  lu_ot: "lu-ot",
+  rai_ca: "rai-ca",
+  ran_ho_mang: "ran-ho-mang",
+  giang_sen: "giang-sen",
+  co_oc: "co-oc",
+  seu_dau_do: "seu-dau-do",
+  bo_nong_chan_xam: "bo-nong-chan-xam",
+};
 
 const LEGACY_STAMP_ALIASES = {
   tarot_done: PERSONALITY_STAMP.id,
@@ -57,7 +64,7 @@ export const canonicalizeStampId = (stampId: string): string => {
       continue;
     }
 
-    const slug = getKnownPassportAnimalSlug(aliased.slice(prefix.length));
+    const slug = getPassportAnimalSlug(aliased.slice(prefix.length));
 
     return slug ? `${prefix}${slug}` : aliased;
   }
@@ -65,7 +72,7 @@ export const canonicalizeStampId = (stampId: string): string => {
   return aliased;
 };
 
-const isKnownPassportAnimalStampId = (stampId: string): boolean => {
+const isAnimalStampId = (stampId: string): boolean => {
   const normalized = stampId.trim();
 
   for (const prefix of LEGACY_ANIMAL_STAMP_PREFIXES) {
@@ -73,7 +80,7 @@ const isKnownPassportAnimalStampId = (stampId: string): boolean => {
       continue;
     }
 
-    return getKnownPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
+    return getPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
   }
 
   return false;
@@ -85,7 +92,7 @@ export const isPassportStampId = (stampId: string): boolean => {
   return (
     canonicalStampId === PERSONALITY_STAMP.id ||
     canonicalStampId === ECOSYSTEM_PLAYGROUND_STAMP.id ||
-    isKnownPassportAnimalStampId(canonicalStampId)
+    isAnimalStampId(canonicalStampId)
   );
 };
 
@@ -95,16 +102,18 @@ const canonicalizeCompatibleSlug = (value: string): string => {
   return normalized ? normalized.replaceAll("_", "-") : "";
 };
 
-const getKnownPassportAnimalSlug = (value: string): string | null => {
-  const normalized = canonicalizeCompatibleSlug(value);
+const getPassportAnimalSlug = (value: string): string | null => {
+  const trimmed = value.trim();
+  const normalized = LEGACY_ANIMAL_SLUG_ALIASES[trimmed] ?? trimmed;
 
-  return normalized && KNOWN_PASSPORT_ANIMAL_SLUG_SET.has(normalized)
-    ? normalized
-    : null;
+  // Structural validation only; this is not authorization or proof of completion.
+  // UI actions receive animal slugs from the Firestore catalog. Preserve old IDs
+  // independently of catalog availability or later removal of an animal.
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized) ? normalized : null;
 };
 
-export const isKnownPassportAnimalSlug = (value: string): boolean =>
-  getKnownPassportAnimalSlug(value) !== null;
+export const isPassportAnimalSlug = (value: string): boolean =>
+  getPassportAnimalSlug(value) !== null;
 
 const canonicalizeTrackedAnimalSlug = (value: string): string => {
   const normalized = value.trim();
@@ -113,7 +122,7 @@ const canonicalizeTrackedAnimalSlug = (value: string): string => {
     return "";
   }
 
-  return getKnownPassportAnimalSlug(normalized) ?? normalized;
+  return getPassportAnimalSlug(normalized) ?? normalized;
 };
 
 const canonicalizeTrackedGameId = (value: string): string => {
@@ -129,7 +138,7 @@ const canonicalizeTrackedGameId = (value: string): string => {
     }
 
     const suffix = normalized.slice(prefix.length);
-    const canonicalSlug = getKnownPassportAnimalSlug(suffix);
+    const canonicalSlug = getPassportAnimalSlug(suffix);
 
     return canonicalSlug ? `${prefix}${canonicalSlug}` : normalized;
   }
@@ -137,7 +146,7 @@ const canonicalizeTrackedGameId = (value: string): string => {
   return normalized;
 };
 
-const isKnownPassportGameId = (value: string): boolean => {
+const isPassportGameId = (value: string): boolean => {
   const normalized = value.trim();
 
   for (const prefix of KNOWN_GAME_ID_PREFIXES) {
@@ -145,7 +154,7 @@ const isKnownPassportGameId = (value: string): boolean => {
       continue;
     }
 
-    return getKnownPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
+    return getPassportAnimalSlug(normalized.slice(prefix.length)) !== null;
   }
 
   return false;
@@ -273,24 +282,23 @@ const getMetricValue = (
 ): number => {
   switch (metric) {
     case "completed_games":
-      return progress.trackedActions.completedGameIds.filter(
-        isKnownPassportGameId,
-      ).length;
+      return progress.trackedActions.completedGameIds.filter(isPassportGameId)
+        .length;
     case "completed_personality_quiz":
       return progress.trackedActions.completedPersonalityQuiz ? 1 : 0;
     case "explored_animals":
       return progress.trackedActions.exploredAnimalSlugs.filter(
-        isKnownPassportAnimalSlug,
+        isPassportAnimalSlug,
       ).length;
     case "explored_regions":
       return progress.trackedActions.exploredRegionSlugs.length;
     case "shared_animals":
       return progress.trackedActions.sharedAnimalSlugs.filter(
-        isKnownPassportAnimalSlug,
+        isPassportAnimalSlug,
       ).length;
     case "sponsored_animals":
       return progress.trackedActions.sponsoredAnimalSlugs.filter(
-        isKnownPassportAnimalSlug,
+        isPassportAnimalSlug,
       ).length;
     case "stamps_collected":
       return progress.stamps.filter(isPassportStampId).length;
@@ -371,7 +379,7 @@ const getLegacyStampSlug = (stampId: string, prefix: string): string | null => {
     return null;
   }
 
-  return getKnownPassportAnimalSlug(stampId.slice(prefix.length));
+  return getPassportAnimalSlug(stampId.slice(prefix.length));
 };
 
 const inferTrackedActionsFromLegacyStamps = (
