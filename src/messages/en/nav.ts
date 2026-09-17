@@ -49,6 +49,7 @@ export const nav = {
       href: "map",
       label: "Ecosystem",
     },
+    { href: "news", label: "News" },
     {
       href: "passport",
       label: "Passport",

@@ -22,6 +22,7 @@ import {
   useFirestoreDelegate,
   useInitialiseFirebase,
 } from "@firecms/firebase";
+import { getAuth } from "firebase/auth";
 import { useCallback, useMemo } from "react";
 
 import {
@@ -31,6 +32,7 @@ import {
 import { cloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
 import { contactSubmissionsCollection } from "@/cms/collections/contact-submissions-collection";
+import { newsCollection } from "@/cms/collections/news-collection";
 import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
 import { parksCollection } from "@/cms/collections/parks-collection";
 import { productsCollection } from "@/cms/collections/products-collection";
@@ -41,17 +43,26 @@ export function FireCMSApp() {
   const { firebaseApp, firebaseConfigLoading, configError } =
     useInitialiseFirebase({ firebaseConfig, name: "EnedenCMS" });
 
-  const collectionsBuilder = useCallback(
-    () => [
+  const collectionsBuilder = useCallback(async () => {
+    const user = firebaseApp ? getAuth(firebaseApp).currentUser : null;
+    if (!user) return [];
+    const { claims } = await user.getIdTokenResult();
+    if (claims.admin !== true && claims.media === true)
+      return claims.partnerParkSlug
+        ? [newsCollection, parksCollection, parkAnimalRecordsCollection]
+        : [newsCollection];
+    const collections = [
       animalsCollection,
       regionsCollection,
       productsCollection,
       parksCollection,
       parkAnimalRecordsCollection,
       contactSubmissionsCollection,
-    ],
-    [],
-  );
+    ];
+    return claims.admin === true || claims.media === true
+      ? [...collections, newsCollection]
+      : collections;
+  }, [firebaseApp]);
 
   const modeController = useBuildModeController();
   const firestoreDelegate = useFirestoreDelegate({

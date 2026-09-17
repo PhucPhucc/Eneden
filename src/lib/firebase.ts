@@ -1,4 +1,4 @@
-import { type FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
+import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
 import { type Auth, getAuth } from "firebase/auth";
 import { type Firestore, getFirestore } from "firebase/firestore";
 
@@ -22,7 +22,9 @@ let auth: Auth | null = null;
 function initFirebase(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
   if (app) return app;
-  app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  app =
+    getApps().find((candidate) => candidate.name === "[DEFAULT]") ??
+    initializeApp(firebaseConfig);
   return app;
 }
 

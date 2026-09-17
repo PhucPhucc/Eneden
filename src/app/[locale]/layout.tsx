@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
-import { GlobalEngagementWidgets } from "@/components/features/engagement/GlobalEngagementWidgets";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { VisitorCountProvider } from "@/components/providers/visitor-count-provider";
 import { hasLocale, locales } from "@/i18n/config";
@@ -47,10 +46,7 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider messages={messages}>
       <QueryProvider>
-        <VisitorCountProvider>
-          {children}
-          <GlobalEngagementWidgets />
-        </VisitorCountProvider>
+        <VisitorCountProvider>{children}</VisitorCountProvider>
       </QueryProvider>
     </NextIntlClientProvider>
   );

@@ -14,6 +14,7 @@ import { matching } from "./matching";
 import { metadata } from "./metadata";
 import { museum } from "./museum";
 import { nav } from "./nav";
+import { news } from "./news";
 import { park } from "./park";
 import { passport } from "./passport";
 import { personalityQuiz } from "./personalityQuiz";
@@ -24,6 +25,7 @@ const messages = {
   language,
   common,
   nav,
+  news,
   hero,
   landingStory,
   museum,

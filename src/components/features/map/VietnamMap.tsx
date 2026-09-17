@@ -8,12 +8,14 @@ import {
   Geographies,
   Geography,
   Marker,
-  ZoomableGroup,
   type ZoomMoveEvent,
+  type ZoomPanEvent,
 } from "react-simple-maps";
 
+import { MapViewport } from "@/components/features/map/MapViewport";
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
+import { ProvinceLabels } from "@/components/features/map/ProvinceLabels";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
   getCountryLabelCoordinates,
@@ -27,17 +29,12 @@ import {
   getCountryLabelScreenSize,
   getIslandLabelScreenSize,
   getMapUiScale,
-  getProvinceLabelScreenSize,
   getSubIslandLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
-import { getProvinceName } from "@/data/province-names";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { archipelagoes, getIslandName } from "@/data/vietnam-islands";
-import {
-  getStrokeWidth,
-  useMapIntroAnimation,
-} from "@/hooks/use-map-intro-animation";
+import { useMapIntroAnimation } from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
 import { useParks, useRegionBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
@@ -127,18 +124,17 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     animateToPosition,
   } = useMapIntroAnimation(zoomConfig, hasMeasured);
 
-  const labelScale = getStrokeWidth(1, position.zoom);
+  const [gesture, setGesture] = useState<ZoomPanEvent | null>(null);
+
+  const handleMove = useCallback((nextGesture: ZoomPanEvent) => {
+    setGesture(nextGesture);
+  }, []);
+
+  const visibleZoom = gesture?.zoom ?? position.zoom;
   const uiScale = getMapUiScale(width);
-  const provinceLabelScreenSize = getProvinceLabelScreenSize(
-    position.zoom,
-    uiScale,
-  );
-  const islandLabelScreenSize = getIslandLabelScreenSize(
-    position.zoom,
-    uiScale,
-  );
+  const islandLabelScreenSize = getIslandLabelScreenSize(visibleZoom, uiScale);
   const subIslandLabelScreenSize = getSubIslandLabelScreenSize(
-    position.zoom,
+    visibleZoom,
     uiScale,
   );
 
@@ -150,6 +146,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     (nextPosition: ZoomMoveEvent) => {
       if (isIntroPlaying || isProgrammaticAnimating) return;
 
+      setGesture(null);
       setMapPosition(
         clampPosition(
           {
@@ -162,8 +159,6 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     },
     [isIntroPlaying, isProgrammaticAnimating, mapZoomConfig, setMapPosition],
   );
-
-  const showProvinceLabels = position.zoom >= mapZoomConfig.labelMinZoom;
 
   const handleProvinceClick = (provinceName: string) => {
     if (isIntroPlaying || isProgrammaticAnimating) return;
@@ -218,12 +213,14 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         height={height}
         className="h-full w-full touch-none"
       >
-        <ZoomableGroup
+        <MapViewport
+          projectionScale={mapZoomConfig.projection.scale}
           center={position.coordinates}
           zoom={position.zoom}
           minZoom={mapZoomConfig.minZoom}
           maxZoom={mapZoomConfig.maxZoom}
           filterZoomEvent={filterZoomEvent}
+          onMove={handleMove}
           onMoveEnd={handleMoveEnd}
         >
           <Geographies geography={neighborGeo}>
@@ -235,7 +232,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     geography={geo}
                     fill="color-mix(in oklch, var(--muted) 30%, #161c18)"
                     stroke="var(--border)"
-                    strokeWidth={getStrokeWidth(0.6, position.zoom)}
+                    strokeWidth={0.6}
                     pointerEvents="none"
                     tabIndex={-1}
                     aria-hidden="true"
@@ -269,7 +266,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     centroid,
                   );
                   const countryLabelScreenSize = getCountryLabelScreenSize(
-                    position.zoom,
+                    visibleZoom,
                     uiScale,
                   );
 
@@ -278,7 +275,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                       key={`${geo.rsmKey}-country-label`}
                       coordinates={coordinates}
                     >
-                      <g transform={`scale(${labelScale})`}>
+                      <g>
                         <text
                           textAnchor="middle"
                           y={4}
@@ -303,7 +300,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   geography={geo}
                   fill="var(--background)"
                   stroke="var(--border)"
-                  strokeWidth={getStrokeWidth(0.6, position.zoom)}
+                  strokeWidth={0.6}
                   style={{
                     default: { outline: "none" },
                     hover: { outline: "none" },
@@ -340,10 +337,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           ? "var(--accent-foreground)"
                           : "var(--border)"
                       }
-                      strokeWidth={getStrokeWidth(
-                        isSelected ? 1.2 : 0.45,
-                        position.zoom,
-                      )}
+                      strokeWidth={isSelected ? 1.2 : 0.45}
                       className={
                         isDelta
                           ? "cursor-pointer transition-colors duration-300"
@@ -376,43 +370,23 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     />
                   );
                 })}
-
-                {showProvinceLabels
-                  ? geographies.map((geo) => {
-                      const centroid = geoCentroid(geo);
-                      const label = getProvinceName(
-                        geo.properties.name,
-                        locale,
-                      );
-
-                      return (
-                        <Marker
-                          key={`${geo.rsmKey}-label`}
-                          coordinates={centroid}
-                        >
-                          <g transform={`scale(${labelScale})`}>
-                            <text
-                              textAnchor="middle"
-                              y={3}
-                              fontSize={provinceLabelScreenSize}
-                              className="pointer-events-none text-primary-foreground font-body font-semibold select-none"
-                            >
-                              {label}
-                            </text>
-                          </g>
-                        </Marker>
-                      );
-                    })
-                  : null}
               </>
             )}
           </Geographies>
+
+          <ProvinceLabels
+            provinces={provinces}
+            locale={locale}
+            zoom={visibleZoom}
+            minZoom={mapZoomConfig.labelMinZoom}
+            uiScale={uiScale}
+          />
 
           {selectedProvinceCentroid &&
           selectedRegionData &&
           selectedRegionData.animals.length > 0 ? (
             <Marker coordinates={selectedProvinceCentroid}>
-              <g transform={`scale(${labelScale})`}>
+              <g>
                 <foreignObject
                   x={-140 * uiScale}
                   y={-100 * uiScale}
@@ -467,7 +441,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               <g key={arch.id}>
                 {/* Main Archipelago Title Label */}
                 <Marker coordinates={arch.coordinates}>
-                  <g transform={`scale(${labelScale})`}>
+                  <g>
                     <text
                       textAnchor="middle"
                       y={arch.id === "hoang-sa" ? -16 : -18}
@@ -485,7 +459,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
 
                   return (
                     <Marker key={sub.id} coordinates={sub.coordinates}>
-                      <g transform={`scale(${labelScale})`}>
+                      <g>
                         <circle
                           r={sub.isMain ? 4.5 : 3}
                           className={
@@ -522,12 +496,12 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               key={park.slug}
               park={park}
               locale={locale}
-              labelScale={labelScale}
+              labelScale={1}
               uiScale={uiScale}
               onSelect={setSelectedParkSlug}
             />
           ))}
-        </ZoomableGroup>
+        </MapViewport>
       </ComposableMap>
 
       <MapZoomControls

@@ -49,6 +49,7 @@ export const nav = {
       href: "map",
       label: "Hệ sinh thái",
     },
+    { href: "news", label: "Tin tức" },
     {
       href: "passport",
       label: "Passport",

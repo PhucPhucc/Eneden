@@ -92,6 +92,55 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.partnerParkSlug == parkSlug;
     }
 
+    function isMedia() {
+      return request.auth != null && request.auth.token.media == true;
+    }
+
+    function newsText(data, key, maximum) {
+      return data.get(key, null) is string && data[key].size() > 0 &&
+        data[key].size() <= maximum;
+    }
+
+    function validNews(slug) {
+      let data = request.resource.data;
+      let englishEmpty = data.get("titleEn", "") in ["", null] &&
+        data.get("excerptEn", "") in ["", null] &&
+        data.get("contentEn", "") in ["", null] &&
+        data.get("coverAltEn", "") in ["", null];
+      let englishComplete = newsText(data, "titleEn", 200) &&
+        newsText(data, "excerptEn", 600) && newsText(data, "contentEn", 200000) &&
+        newsText(data, "coverAltEn", 300);
+      return data.keys().hasOnly([
+        "slug", "status", "titleVi", "excerptVi", "contentVi", "titleEn",
+        "excerptEn", "contentEn", "coverImage", "coverAltVi", "coverAltEn",
+        "author", "createdAt", "updatedAt", "publishedAt"
+      ]) && data.slug == slug && slug.size() <= 120 &&
+        slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+        data.status in ["draft", "published"] &&
+        data.createdAt is timestamp && data.updatedAt is timestamp &&
+        data.createdAt <= request.time && data.updatedAt <= request.time &&
+        (data.publishedAt == null ||
+          (data.publishedAt is timestamp && data.publishedAt <= request.time)) &&
+        (data.status == "draft" || (
+          newsText(data, "titleVi", 200) && newsText(data, "excerptVi", 600) &&
+          newsText(data, "contentVi", 200000) && newsText(data, "author", 120) &&
+          newsText(data, "coverAltVi", 300) &&
+          data.coverImage is string &&
+          data.coverImage.matches('https://res[.]cloudinary[.]com/.*') &&
+          data.publishedAt is timestamp && (englishEmpty || englishComplete)
+        ));
+    }
+
+    match /news/{slug} {
+      allow read: if resource.data.status == "published" || isAdmin() || isMedia();
+      allow create: if (isAdmin() || isMedia()) && validNews(slug);
+      allow update: if (isAdmin() || isMedia()) && validNews(slug) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (resource.data.publishedAt == null ||
+          request.resource.data.publishedAt == resource.data.publishedAt);
+      allow delete: if isAdmin() || isMedia();
+    }
+
     match /animals/{slug} {
       allow read: if true;
       allow write: if isAdmin();

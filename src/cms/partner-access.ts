@@ -13,10 +13,15 @@
  */
 export interface PartnerAccess {
   isAdmin: boolean;
+  isMedia: boolean;
   partnerParkSlug: string | null;
 }
 
-let currentAccess: PartnerAccess = { isAdmin: false, partnerParkSlug: null };
+let currentAccess: PartnerAccess = {
+  isAdmin: false,
+  isMedia: false,
+  partnerParkSlug: null,
+};
 
 export function setPartnerAccess(access: PartnerAccess) {
   currentAccess = access;

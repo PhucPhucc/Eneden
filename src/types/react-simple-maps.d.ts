@@ -1,6 +1,6 @@
 declare module "react-simple-maps" {
   import type { GeoProjection } from "d3-geo";
-  import type { ReactNode, SVGProps } from "react";
+  import type { ReactNode, RefObject, SVGProps } from "react";
 
   export interface ProjectionConfig {
     center?: [number, number];
@@ -61,6 +61,12 @@ declare module "react-simple-maps" {
     zoom: number;
   }
 
+  export interface ZoomPanEvent {
+    x: number;
+    y: number;
+    zoom: number;
+  }
+
   export interface ZoomableGroupProps extends SVGProps<SVGGElement> {
     center?: [number, number];
     zoom?: number;
@@ -69,7 +75,7 @@ declare module "react-simple-maps" {
     translateExtent?: [[number, number], [number, number]];
     filterZoomEvent?: (event: Event) => boolean;
     onMoveStart?: (position: ZoomMoveEvent) => void;
-    onMove?: (position: ZoomMoveEvent) => void;
+    onMove?: (position: ZoomPanEvent) => void;
     onMoveEnd?: (position: ZoomMoveEvent) => void;
   }
 
@@ -78,4 +84,28 @@ declare module "react-simple-maps" {
   export function Geography(props: GeographyProps): JSX.Element;
   export function Marker(props: MarkerProps): JSX.Element;
   export function ZoomableGroup(props: ZoomableGroupProps): JSX.Element;
+  export function MapProvider(props: {
+    width: number;
+    height: number;
+    projection: string;
+    projectionConfig: ProjectionConfig;
+    children: ReactNode;
+  }): JSX.Element;
+  export function useZoomPan(
+    options: Pick<
+      ZoomableGroupProps,
+      "center" | "zoom" | "filterZoomEvent" | "onMove" | "onMoveEnd"
+    > & { scaleExtent: [number, number] },
+  ): {
+    mapRef: RefObject<SVGGElement | null>;
+    position: { x: number; y: number; k: number };
+  };
+  export function useMapContext(): {
+    width: number;
+    height: number;
+    projection: {
+      (coordinates: [number, number]): [number, number] | null;
+      invert(point: [number, number]): [number, number] | null;
+    };
+  };
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
+import { ChatWidget } from "@/components/features/chat/ChatWidget";
 import { CTASection } from "@/components/features/landing/cta-section";
 import { Footer } from "@/components/features/landing/footer";
 import { Hero } from "@/components/features/landing/hero";
@@ -51,6 +52,7 @@ export default async function Home({ params }: HomeProps) {
       </main>
 
       <Footer />
+      <ChatWidget />
     </div>
   );
 }

@@ -58,10 +58,7 @@ test("renders neighbors as a neutral non-interactive background layer with a dar
     /fill="color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"/,
   );
   assert.match(neighborsBlock, /stroke="var\(--border\)"/);
-  assert.match(
-    neighborsBlock,
-    /strokeWidth=\{getStrokeWidth\([^,]+, position\.zoom\)\}/,
-  );
+  assert.match(neighborsBlock, /strokeWidth=\{0\.6\}/);
   assert.match(neighborsBlock, /pointerEvents="none"/);
   assert.match(neighborsBlock, /tabIndex=\{-1\}/);
   assert.match(neighborsBlock, /aria-hidden="true"/);
@@ -101,24 +98,22 @@ test("preserves the Delta province interaction path", () => {
   assert.doesNotMatch(provincesBlock, /focusable="false"/);
 });
 
-test("scales compact province labels with the current zoom", () => {
-  assert.match(
-    mapSource,
-    /import \{[\s\S]*?getProvinceLabelScreenSize[\s\S]*?\} from "@\/data\/map-zoom";/,
+test("reprojects map vectors and labels without scaling their SVG layer", () => {
+  const viewportSource = readFileSync(
+    join(dirname(import.meta.filename), "MapViewport.tsx"),
+    "utf8",
   );
-  assert.match(
-    mapSource,
-    /const provinceLabelScreenSize = getProvinceLabelScreenSize\([\s\S]*?position\.zoom,[\s\S]*?uiScale,[\s\S]*?\);/,
-  );
-  assert.match(mapSource, /fontSize=\{provinceLabelScreenSize\}/);
-  assert.doesNotMatch(
-    mapSource,
-    /fontSize=\{provinceLabelScreenSize \/ labelScale\}/,
-  );
-  assert.doesNotMatch(
-    mapSource,
-    /fontSize=\{\(7\.5 \* uiScale\) \/ labelScale\}/,
-  );
+  assert.match(viewportSource, /scale: projectionScale \* position\.k/);
+  assert.doesNotMatch(viewportSource, /transform=/);
+  assert.doesNotMatch(mapSource, /ZoomableGroup|transform=|getStrokeWidth/);
+  const labelsIndex = mapSource.indexOf("<ProvinceLabels");
+  assert.ok(labelsIndex > mapSource.indexOf("<MapViewport"));
+  assert.ok(labelsIndex < mapSource.indexOf("</MapViewport>"));
+  assert.ok(labelsIndex < mapSource.indexOf("{selectedProvinceCentroid &&"));
+  assert.match(mapSource, /onMove=\{handleMove\}/);
+  assert.match(mapSource, /zoom=\{visibleZoom\}/);
+  assert.match(mapSource, /setGesture\(nextGesture\)/);
+  assert.match(mapSource, /setGesture\(null\)/);
 });
 
 test("keeps react-simple-maps callbacks stable during the intro animation", () => {
