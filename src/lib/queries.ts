@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getAllAnimals,
   getAnimalBySlug,
+  getMapRegions,
   getParkAnimalRecordsForPark,
   getParkBySlug,
   getParks,
@@ -12,8 +13,13 @@ import {
 import type { Park } from "@/types/park";
 
 export const regionKeys = {
+  map: ["regions", "map"] as const,
   detail: (slug: string) => ["regions", slug] as const,
 };
+
+export function useMapRegions() {
+  return useQuery({ queryKey: regionKeys.map, queryFn: getMapRegions });
+}
 
 export const animalKeys = {
   all: ["animals"] as const,

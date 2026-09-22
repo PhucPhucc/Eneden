@@ -109,7 +109,7 @@ test("reprojects map vectors and labels without scaling their SVG layer", () => 
   const labelsIndex = mapSource.indexOf("<ProvinceLabels");
   assert.ok(labelsIndex > mapSource.indexOf("<MapViewport"));
   assert.ok(labelsIndex < mapSource.indexOf("</MapViewport>"));
-  assert.ok(labelsIndex < mapSource.indexOf("{selectedProvinceCentroid &&"));
+  assert.ok(labelsIndex < mapSource.indexOf("<AnimalDiscoveryLayer"));
   assert.match(mapSource, /onMove=\{handleMove\}/);
   assert.match(mapSource, /zoom=\{visibleZoom\}/);
   assert.match(mapSource, /setGesture\(nextGesture\)/);

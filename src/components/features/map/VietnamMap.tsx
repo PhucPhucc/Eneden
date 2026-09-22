@@ -1,7 +1,7 @@
 "use client";
 
 import { geoCentroid } from "d3-geo";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ComposableMap,
@@ -12,10 +12,12 @@ import {
   type ZoomPanEvent,
 } from "react-simple-maps";
 
+import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
 import { MapViewport } from "@/components/features/map/MapViewport";
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
 import { ProvinceLabels } from "@/components/features/map/ProvinceLabels";
+import { Button } from "@/components/ui/button";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
   getCountryLabelCoordinates,
@@ -29,6 +31,7 @@ import {
   getCountryLabelScreenSize,
   getIslandLabelScreenSize,
   getMapUiScale,
+  getProvinceLabelScreenSize,
   getSubIslandLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
@@ -36,7 +39,8 @@ import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { archipelagoes, getIslandName } from "@/data/vietnam-islands";
 import { useMapIntroAnimation } from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
-import { useParks, useRegionBySlug } from "@/lib/queries";
+import { buildDiscoveryPins } from "@/lib/map-discovery";
+import { useMapRegions, useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 import type { CountryCollection, ProvinceCollection } from "@/types/geo";
 
@@ -87,15 +91,20 @@ const countryOutline: CountryCollection = {
 };
 
 export function VietnamMap({ locale }: VietnamMapProps) {
-  const router = useRouter();
+  const t = useTranslations("map.discovery");
   const { ref, width, height, hasMeasured } = useContainerSize();
   const provinces = provinceGeo as ProvinceCollection;
   const selectedRegionSlug = useMapStore((s) => s.selectedRegionSlug);
   const setSelectedRegionSlug = useMapStore((s) => s.setSelectedRegionSlug);
   const setSelectedParkSlug = useMapStore((s) => s.setSelectedParkSlug);
   const { data: parks, error: parksError, refetch: refetchParks } = useParks();
-  const { data: selectedRegionData } = useRegionBySlug(selectedRegionSlug);
-
+  const {
+    data: regions,
+    isLoading: regionsLoading,
+    error: regionsError,
+    refetch: refetchRegions,
+  } = useMapRegions();
+  const setRegionSheetOpen = useMapStore((s) => s.setRegionSheetOpen);
   const selectedProvinceFeature = useMemo(() => {
     if (!selectedRegionSlug) return null;
     return provinces.features.find(
@@ -105,14 +114,29 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     );
   }, [provinces, selectedRegionSlug]);
 
-  const selectedProvinceCentroid = useMemo(() => {
-    if (!selectedProvinceFeature) return null;
-    return geoCentroid(selectedProvinceFeature) as [number, number];
-  }, [selectedProvinceFeature]);
-
   const zoomConfig = useMemo(
     () => computeMapZoomConfig(provinces, neighborGeo, width, height),
     [provinces, width, height],
+  );
+
+  // Anchor layout to the initial exploration zoom; pan/zoom must not reshuffle pins.
+  const pins = useMemo(
+    () =>
+      buildDiscoveryPins(regions ?? [], provinces, {
+        projectionScale:
+          zoomConfig.projection.scale * zoomConfig.initialPosition.zoom,
+        labelFontSize: getProvinceLabelScreenSize(
+          zoomConfig.initialPosition.zoom,
+          getMapUiScale(width),
+        ),
+        obstacles: (parks ?? []).map((park) => ({
+          coordinates: [park.lng, park.lat],
+          width: 112 * getMapUiScale(width),
+          height: 78 * getMapUiScale(width),
+          offsetY: -14 * getMapUiScale(width),
+        })),
+      }),
+    [regions, provinces, parks, zoomConfig, width],
   );
 
   const {
@@ -139,7 +163,10 @@ export function VietnamMap({ locale }: VietnamMapProps) {
   );
 
   const filterZoomEvent = useCallback(
-    () => !isIntroPlaying && !isProgrammaticAnimating,
+    (event: Event) =>
+      !isIntroPlaying &&
+      !isProgrammaticAnimating &&
+      !(event.target instanceof Element && event.target.closest("button")),
     [isIntroPlaying, isProgrammaticAnimating],
   );
   const handleMoveEnd = useCallback(
@@ -206,6 +233,40 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           />
         </div>
       ) : null}
+      <div className="absolute left-3 top-16 z-20 max-w-[min(20rem,calc(100%-1.5rem))] space-y-2">
+        <div className="rounded-2xl border border-border bg-card/95 px-4 py-3 text-sm text-foreground shadow-md backdrop-blur-md">
+          <p className="font-semibold">{t("heading")}</p>
+          <p className="mt-1 text-xs text-muted-foreground" role="status">
+            {regionsLoading
+              ? t("loading")
+              : regionsError
+                ? t("loadError")
+                : pins.length
+                  ? t("hint")
+                  : t("empty")}
+          </p>
+          {regionsError ? (
+            <CatalogFeedback
+              error={regionsError}
+              onRetry={() => void refetchRegions()}
+            />
+          ) : null}
+        </div>
+        {selectedProvinceFeature ? (
+          <Button
+            variant="outline"
+            className="min-h-11 max-w-full whitespace-normal bg-card/95"
+            onClick={() => setRegionSheetOpen(true)}
+          >
+            {t("provinceInfo", {
+              region:
+                locale === "vi"
+                  ? selectedProvinceFeature.properties.nameVi
+                  : selectedProvinceFeature.properties.nameEn,
+            })}
+          </Button>
+        ) : null}
+      </div>
       <ComposableMap
         projection="geoMercator"
         projectionConfig={mapZoomConfig.projection}
@@ -382,58 +443,6 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             uiScale={uiScale}
           />
 
-          {selectedProvinceCentroid &&
-          selectedRegionData &&
-          selectedRegionData.animals.length > 0 ? (
-            <Marker coordinates={selectedProvinceCentroid}>
-              <g>
-                <foreignObject
-                  x={-140 * uiScale}
-                  y={-100 * uiScale}
-                  width={280 * uiScale}
-                  height={200 * uiScale}
-                  className="overflow-visible pointer-events-auto z-40"
-                >
-                  <div className="flex flex-col items-center justify-center gap-1.5 animate-in fade-in-0 zoom-in-95 duration-200">
-                    <div className="flex items-center gap-2 rounded-2xl border border-accent/40 bg-card/95 p-2 shadow-2xl backdrop-blur-md ring-2 ring-accent/60">
-                      {selectedRegionData.animals.slice(0, 5).map((animal) => {
-                        const name =
-                          locale === "vi" ? animal.nameVi : animal.nameEn;
-
-                        return (
-                          <button
-                            key={animal.slug}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/${locale}/animal/${animal.slug}`);
-                            }}
-                            className="group relative flex flex-col items-center gap-1 cursor-pointer transition-transform duration-200 hover:scale-110 focus:outline-none"
-                            title={name}
-                          >
-                            <div className="relative size-12 overflow-hidden rounded-xl bg-muted border-2 border-accent/50 shadow-md group-hover:border-accent group-hover:shadow-lg sm:size-14">
-                              <img
-                                src={animal.heroImage}
-                                alt={name}
-                                className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
-                              />
-                              <div className="absolute bottom-0 inset-x-0 bg-black/70 px-1 py-0.5 text-[9px] font-bold text-white text-center truncate">
-                                {animal.redListStatus}
-                              </div>
-                            </div>
-                            <span className="max-w-[4.5rem] truncate text-[10px] font-semibold leading-tight text-foreground group-hover:text-primary sm:max-w-[5.5rem] sm:text-xs">
-                              {name}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </foreignObject>
-              </g>
-            </Marker>
-          ) : null}
-
           {archipelagoes.map((arch) => {
             const archTitle = getIslandName(arch, locale);
 
@@ -501,6 +510,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
               onSelect={setSelectedParkSlug}
             />
           ))}
+          <AnimalDiscoveryLayer
+            pins={pins}
+            locale={locale}
+            disabled={isIntroPlaying || isProgrammaticAnimating}
+          />
         </MapViewport>
       </ComposableMap>
 

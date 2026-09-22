@@ -156,6 +156,18 @@ export async function getAllAnimals(): Promise<Animal[]> {
   return fetchAllAnimalsRaw();
 }
 
+/** One read per collection for the map, rather than one catalog read per province. */
+export async function getMapRegions(): Promise<Region[]> {
+  const [regions, snapshot] = await Promise.all([
+    fetchAllRegionsRaw(),
+    getDocs(collection(requireDb(), "animals")),
+  ]);
+  const animals = snapshot.docs.map((entry) =>
+    mapAnimalDoc({ ...entry.data(), slug: entry.id }, regions),
+  );
+  return regions.map((region) => hydrateRegionAnimals(region, animals));
+}
+
 /* -------------------------------------------------------------------------- */
 /* Parks (Giai đoạn 3 — Vườn đối tác)                                        */
 /* -------------------------------------------------------------------------- */

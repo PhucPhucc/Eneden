@@ -164,6 +164,23 @@ export function getSubIslandLabelScreenSize(
   return Math.min(12.5, zoomAdjustedSize) * readableResponsiveScale;
 }
 
+/** Use each province's largest landmass to center the closer phone view. */
+function largestLandmass(feature: ProvinceFeature): ProvinceFeature {
+  if (feature.geometry.type !== "MultiPolygon") return feature;
+  const polygons = feature.geometry.coordinates as [number, number][][][];
+  const area = (ring: [number, number][]) =>
+    Math.abs(
+      ring.reduce((sum, [x, y], i) => {
+        const next = ring[(i + 1) % ring.length];
+        return sum + x * next[1] - next[0] * y;
+      }, 0),
+    );
+  const largest = [...polygons].sort((a, b) => area(b[0]) - area(a[0]))[0];
+  return largest
+    ? { ...feature, geometry: { type: "Polygon", coordinates: largest } }
+    : feature;
+}
+
 export function computeMapZoomConfig(
   provinces: ProvinceCollection,
   neighbors: CountryCollection,
@@ -212,9 +229,16 @@ export function computeMapZoomConfig(
     ),
   );
 
+  const isPortraitMobile = width < 640 && height > width;
+  const focusBounds = isPortraitMobile
+    ? geoBounds({
+        type: "FeatureCollection",
+        features: deltaFeatures.map(largestLandmass),
+      })
+    : deltaBounds;
   const deltaCenter: [number, number] = [
-    (deltaBounds[0][0] + deltaBounds[1][0]) / 2,
-    (deltaBounds[0][1] + deltaBounds[1][1]) / 2,
+    (focusBounds[0][0] + focusBounds[1][0]) / 2,
+    (focusBounds[0][1] + focusBounds[1][1]) / 2,
   ];
 
   const projection = fitBoundsProjection(fullViewBounds, width, height);
@@ -225,7 +249,8 @@ export function computeMapZoomConfig(
     maxZoom,
     initialPosition: {
       coordinates: deltaCenter,
-      zoom: deltaZoom,
+      // Portrait phones need a closer discovery view for 44px tap targets.
+      zoom: isPortraitMobile ? Math.min(maxZoom, deltaZoom * 1.75) : deltaZoom,
     },
     fullViewPosition: {
       coordinates: projection.center,

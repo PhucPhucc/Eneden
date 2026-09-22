@@ -239,3 +239,17 @@ test("computes fit zoom level to frame a single province feature in viewport", (
   assert.ok(fitZoom > config.minZoom);
   assert.ok(clampedZoom <= config.maxZoom);
 });
+
+test("portrait mobile starts closer for discovery pins while preserving the full-country reset", () => {
+  const portrait = computeMapZoomConfig(provinceGeo, neighborGeo, 390, 844);
+  const desktop = computeMapZoomConfig(provinceGeo, neighborGeo, 1440, 960);
+  const landscape = computeMapZoomConfig(provinceGeo, neighborGeo, 600, 390);
+  assert.ok(portrait.initialPosition.zoom > desktop.initialPosition.zoom);
+  assert.ok(
+    portrait.initialPosition.coordinates[0] >
+      desktop.initialPosition.coordinates[0],
+  );
+  assert.ok(portrait.initialPosition.zoom <= portrait.maxZoom);
+  assert.equal(landscape.initialPosition.zoom, desktop.initialPosition.zoom);
+  assert.equal(portrait.fullViewPosition.zoom, portrait.minZoom);
+});

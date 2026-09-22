@@ -86,6 +86,8 @@ export function RegionSheet({ locale }: RegionSheetProps) {
   const router = useRouter();
   const selectedRegionSlug = useMapStore((s) => s.selectedRegionSlug);
   const clearSelection = useMapStore((s) => s.clearSelection);
+  const isOpen = useMapStore((s) => s.isRegionSheetOpen);
+  const setOpen = useMapStore((s) => s.setRegionSheetOpen);
   const trackRegionExplored = useUserStore(
     (state) => state.trackRegionExplored,
   );
@@ -96,10 +98,10 @@ export function RegionSheet({ locale }: RegionSheetProps) {
     isError,
     error,
     refetch,
-  } = useRegionBySlug(selectedRegionSlug);
+  } = useRegionBySlug(isOpen ? selectedRegionSlug : null);
 
   const handleOpenChange = (open: boolean) => {
-    if (!open) clearSelection();
+    setOpen(open);
   };
 
   const handleAnimalNavigate = (slug: string) => {
@@ -119,7 +121,10 @@ export function RegionSheet({ locale }: RegionSheetProps) {
       : `"${region.descriptionEn}"`);
 
   return (
-    <Sheet open={!!selectedRegionSlug} onOpenChange={handleOpenChange}>
+    <Sheet
+      open={isOpen && !!selectedRegionSlug}
+      onOpenChange={handleOpenChange}
+    >
       <SheetContent
         side="right"
         overlayClassName="bg-transparent pointer-events-none"

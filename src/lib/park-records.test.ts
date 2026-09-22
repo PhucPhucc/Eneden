@@ -194,3 +194,22 @@ test("3D models appear only when configured in Firestore", async () => {
     "https://res.cloudinary.com/test/raw/upload/model.glb",
   );
 });
+
+test("map catalog loads both collections once and hydrates the region's animal references", async () => {
+  const { queries, calls } = loadQueries();
+  const result = await queries.getMapRegions();
+  assert.deepEqual(calls.sort(), ["animals", "regions"]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].animals[0].slug, animal.slug);
+  assert.equal(result[0].totalAnimals, 1);
+  assert.equal(
+    (await loadQueries({ empty: true }).queries.getMapRegions()).length,
+    0,
+  );
+  await assert.rejects(
+    loadQueries({
+      failure: new Error("permission-denied"),
+    }).queries.getMapRegions(),
+    /permission-denied/,
+  );
+});
