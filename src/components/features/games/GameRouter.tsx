@@ -26,6 +26,13 @@ const Safari = dynamic(
   () => import("./photo-safari/PhotoSafariGame").then((m) => m.PhotoSafariGame),
   { ssr: false, loading: Loading },
 );
+const EcosystemArcade = dynamic(
+  () =>
+    import("./ecosystem-arcade/EcosystemArcadeGame").then(
+      (module) => module.EcosystemArcadeGame,
+    ),
+  { ssr: false, loading: Loading },
+);
 
 interface GameModule {
   layout: "content" | "immersive";
@@ -66,6 +73,11 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
     layout: "immersive",
     validate: validateGameConfig,
     Component: Safari,
+  },
+  "ecosystem-arcade": {
+    layout: "immersive",
+    validate: validateGameConfig,
+    Component: EcosystemArcade,
   },
 };
 

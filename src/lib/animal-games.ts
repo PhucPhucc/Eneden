@@ -1,6 +1,9 @@
+import { buildMekongCrocGame } from "@/data/mekong-croc-game";
 import type { Animal } from "@/types/animal";
 import type {
   AnimalGame,
+  EcosystemArcadeConfig,
+  EcosystemSpecies,
   GameType,
   PhotoSafariConfig,
   Point,
@@ -13,6 +16,7 @@ export const GAME_TYPES: GameType[] = [
   "puzzle",
   "sort",
   "photo-safari",
+  "ecosystem-arcade",
 ];
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -23,6 +27,8 @@ const number = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 const positive = (value: unknown): value is number =>
   number(value) && value > 0;
+const nonNegative = (value: unknown): value is number =>
+  number(value) && value >= 0;
 const id = (value: unknown): value is string =>
   text(value) && idPattern.test(value);
 export function mediaUrl(value: unknown): value is string {
@@ -160,6 +166,83 @@ export function parseSafariConfig(value: unknown): PhotoSafariConfig {
   return value as unknown as PhotoSafariConfig;
 }
 
+const ecosystemRoles = ["prey", "observe", "rival", "hazard"] as const;
+
+function localAssetUrl(value: unknown): value is string {
+  return text(value) && value.startsWith("/images/") && !value.includes("..");
+}
+
+function ecosystemSpecies(value: unknown): value is EcosystemSpecies {
+  return (
+    isRecord(value) &&
+    id(value.id) &&
+    text(value.nameVi) &&
+    text(value.nameEn) &&
+    text(value.scientificName) &&
+    ecosystemRoles.includes(value.role as (typeof ecosystemRoles)[number]) &&
+    Number.isInteger(value.spriteIndex) &&
+    Number(value.spriteIndex) >= 0 &&
+    [1, 2, 3].includes(Number(value.minimumStage)) &&
+    nonNegative(value.energy) &&
+    nonNegative(value.points) &&
+    number(value.balanceImpact) &&
+    text(value.factVi) &&
+    text(value.factEn) &&
+    sourceUrl(value.sourceUrl)
+  );
+}
+
+export function parseEcosystemArcadeConfig(
+  value: unknown,
+): EcosystemArcadeConfig {
+  if (!isRecord(value))
+    throw new Error("ecosystem-arcade: config must be an object");
+  if (
+    !positive(value.durationSeconds) ||
+    Number(value.durationSeconds) > 300 ||
+    !positive(value.worldWidth) ||
+    !positive(value.worldHeight) ||
+    !localAssetUrl(value.arenaImageUrl) ||
+    !localAssetUrl(value.atlasImageUrl) ||
+    !Number.isInteger(value.atlasColumns) ||
+    !positive(value.atlasColumns) ||
+    !Number.isInteger(value.atlasRows) ||
+    !positive(value.atlasRows) ||
+    !Array.isArray(value.playerSpriteIndices) ||
+    value.playerSpriteIndices.length !== 3 ||
+    !value.playerSpriteIndices.every(
+      (entry) => Number.isInteger(entry) && Number(entry) >= 0,
+    ) ||
+    !Array.isArray(value.stageThresholds) ||
+    value.stageThresholds.length !== 2 ||
+    !value.stageThresholds.every(positive) ||
+    Number(value.stageThresholds[0]) >= Number(value.stageThresholds[1]) ||
+    !Number.isInteger(value.adultPreyTarget) ||
+    !positive(value.adultPreyTarget) ||
+    !Number.isInteger(value.targetDiscoveries) ||
+    !positive(value.targetDiscoveries) ||
+    !number(value.minimumBalance) ||
+    Number(value.minimumBalance) < 0 ||
+    Number(value.minimumBalance) > 100 ||
+    !Array.isArray(value.species) ||
+    value.species.length < 4 ||
+    value.species.length > 20 ||
+    !value.species.every(ecosystemSpecies) ||
+    !unique(value.species as EcosystemSpecies[])
+  )
+    throw new Error("ecosystem-arcade: invalid configuration");
+  const cellCount = Number(value.atlasColumns) * Number(value.atlasRows);
+  const spriteIndices = [
+    ...(value.playerSpriteIndices as number[]),
+    ...(value.species as EcosystemSpecies[]).map((entry) => entry.spriteIndex),
+  ];
+  if (spriteIndices.some((entry) => entry >= cellCount))
+    throw new Error("ecosystem-arcade: sprite index outside atlas");
+  if (Number(value.targetDiscoveries) > value.species.length)
+    throw new Error("ecosystem-arcade: discovery target exceeds species");
+  return value as unknown as EcosystemArcadeConfig;
+}
+
 export function configArray(value: unknown): unknown[] {
   if (typeof value === "string") {
     try {
@@ -177,6 +260,10 @@ export function configArray(value: unknown): unknown[] {
 }
 export function validateGameConfig(game: AnimalGame): void {
   if (game.version !== 1) throw new Error("Unsupported game config version");
+  if (game.type === "ecosystem-arcade") {
+    parseEcosystemArcadeConfig(game.config);
+    return;
+  }
   if (game.type === "photo-safari") {
     parseSafariConfig(game.config);
     return;
@@ -258,7 +345,9 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
     !Object.keys(old.config).length ||
     !GAME_TYPES.includes(old.type)
   )
-    return [];
+    return animal.scientificName === "Crocodylus porosus"
+      ? [buildMekongCrocGame()]
+      : [];
   return [
     {
       id: `legacy-${old.type}`,
@@ -280,7 +369,9 @@ export function hasPlayableGames(animal: Animal): boolean {
     return getAnimalGames(animal).some((game) => {
       if (
         !game.enabled ||
-        !["quiz", "matching", "photo-safari"].includes(game.type)
+        !["quiz", "matching", "photo-safari", "ecosystem-arcade"].includes(
+          game.type,
+        )
       )
         return false;
       try {

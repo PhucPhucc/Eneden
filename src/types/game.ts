@@ -1,7 +1,8 @@
 import type { Locale } from "@/i18n/config";
 import type { Animal } from "@/types/animal";
 
-export type GameType = "quiz" | "matching" | "puzzle" | "sort" | "photo-safari";
+export type GameType =
+  "quiz" | "matching" | "puzzle" | "sort" | "photo-safari" | "ecosystem-arcade";
 
 export interface AnimalGame {
   id: string;
@@ -67,4 +68,38 @@ export interface PhotoSafariConfig {
   calmDelay: number;
   walkSpeed: number;
   fleeSpeed: number;
+}
+
+export type EcosystemSpeciesRole = "prey" | "observe" | "rival" | "hazard";
+
+export interface EcosystemSpecies {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  scientificName: string;
+  role: EcosystemSpeciesRole;
+  spriteIndex: number;
+  minimumStage: 1 | 2 | 3;
+  energy: number;
+  points: number;
+  balanceImpact: number;
+  factVi: string;
+  factEn: string;
+  sourceUrl: string;
+}
+
+export interface EcosystemArcadeConfig {
+  durationSeconds: number;
+  worldWidth: number;
+  worldHeight: number;
+  arenaImageUrl: string;
+  atlasImageUrl: string;
+  atlasColumns: number;
+  atlasRows: number;
+  playerSpriteIndices: [number, number, number];
+  stageThresholds: [number, number];
+  adultPreyTarget: number;
+  targetDiscoveries: number;
+  minimumBalance: number;
+  species: EcosystemSpecies[];
 }

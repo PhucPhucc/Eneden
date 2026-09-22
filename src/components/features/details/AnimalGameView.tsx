@@ -58,7 +58,7 @@ export function AnimalGameView({ slug, locale, gameId }: AnimalGameViewProps) {
           className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" />
-          {t("backToAnimal")} — {name}
+          {t("backToAnimal")} - {name}
         </Link>
         <div className="mb-5">
           <h1 className="font-display text-3xl font-bold text-foreground">

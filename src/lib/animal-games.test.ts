@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { buildSarusGame } from "../../scripts/content/sarus-game";
+import { buildMekongCrocGame } from "../data/mekong-croc-game";
 import type { Animal } from "../types/animal";
 import {
   getAnimalGames,
   hasPlayableGames,
+  parseEcosystemArcadeConfig,
   parseGames,
   parseSafariConfig,
   validateGameConfig,
@@ -62,6 +64,40 @@ test("legacy adapter preserves IDs; explicit empty games does not invent a quiz"
   const selected = getAnimalGames({ ...legacy, games: [safari()] });
   assert.equal(selected[0].type, "photo-safari");
   assert.equal(selected[0].legacy, undefined);
+});
+test("saltwater crocodile receives its first-party arcade when Firestore has no games field", () => {
+  const crocodile: Animal = {
+    ...legacy,
+    slug: "ca-sau-hoa-ca",
+    nameVi: "Cá sấu hoa cà",
+    nameEn: "Saltwater crocodile",
+    scientificName: "Crocodylus porosus",
+    miniGame: { type: "quiz", config: {} },
+  };
+  assert.equal(getAnimalGames(crocodile)[0].type, "ecosystem-arcade");
+  assert.equal(hasPlayableGames(crocodile), true);
+  assert.deepEqual(getAnimalGames({ ...crocodile, games: [] }), []);
+});
+test("ecosystem arcade validates local assets, educational species and atlas bounds", () => {
+  const game = buildMekongCrocGame();
+  validateGameConfig(game);
+  const config = parseEcosystemArcadeConfig(game.config);
+  assert.equal(config.durationSeconds, 210);
+  assert.equal(config.species.length, 9);
+  assert.ok(config.species.some((species) => species.role === "observe"));
+  assert.equal(config.adultPreyTarget, 5);
+  assert.throws(() =>
+    parseEcosystemArcadeConfig({
+      ...game.config,
+      playerSpriteIndices: [0, 1, 99],
+    }),
+  );
+  assert.throws(() =>
+    parseEcosystemArcadeConfig({
+      ...game.config,
+      arenaImageUrl: "https://example.com/untrusted.png",
+    }),
+  );
 });
 test("game parsing rejects duplicate IDs and strips untrusted legacy flags", () => {
   assert.throws(() => parseGames([safari(), safari()]));
