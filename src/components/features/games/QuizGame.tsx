@@ -26,6 +26,7 @@ interface QuizQuestion {
 interface QuizGameProps {
   animal: Animal;
   locale: Locale;
+  onComplete?: () => void;
 }
 
 function parseQuestions(config: Record<string, unknown>): QuizQuestion[] {
@@ -59,7 +60,7 @@ const OPTION_LETTERS = ["A", "B", "C", "D"];
 
 type GamePhase = "question" | "reveal" | "result";
 
-export function QuizGame({ animal, locale }: QuizGameProps) {
+export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
   const t = useTranslations("game");
   const shouldReduce = useReducedMotion();
   const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
@@ -102,8 +103,9 @@ export function QuizGame({ animal, locale }: QuizGameProps) {
     const finalScore = score + (isCorrect ? 0 : 0); // already accumulated
     if (isLastQuestion) {
       const passed = finalScore >= Math.ceil(total * 0.6);
-      if (passed && !alreadyHasStamp) {
-        completeAnimalGame({ animalSlug: animal.slug, gameType: "quiz" });
+      if (passed) {
+        if (onComplete) onComplete();
+        else completeAnimalGame({ animalSlug: animal.slug, gameType: "quiz" });
       }
       setPhase("result");
     } else {

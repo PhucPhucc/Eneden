@@ -12,9 +12,10 @@ import { useAnimalBySlug } from "@/lib/queries";
 interface AnimalGameViewProps {
   slug: string;
   locale: Locale;
+  gameId?: string;
 }
 
-export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
+export function AnimalGameView({ slug, locale, gameId }: AnimalGameViewProps) {
   const t = useTranslations("game");
   const {
     data: animal,
@@ -50,22 +51,30 @@ export function AnimalGameView({ slug, locale }: AnimalGameViewProps) {
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
 
   return (
-    <div className=" px-6 py-16">
-      <div className="mx-auto max-w-3xl">
+    <div className="px-3 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-7xl">
         <Link
           href={`/${locale}/animal/${slug}`}
-          className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" />
           {t("backToAnimal")} — {name}
         </Link>
-        <div className="mb-8">
+        <div className="mb-5">
           <h1 className="font-display text-3xl font-bold text-foreground">
             {t("title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <GameRouter animal={animal} locale={locale} />
+        {gameId && (
+          <Link
+            href={`/${locale}/animal/${slug}/game`}
+            className="mb-4 inline-block text-sm text-primary"
+          >
+            {t("allGames")}
+          </Link>
+        )}
+        <GameRouter animal={animal} locale={locale} gameId={gameId} />
       </div>
     </div>
   );

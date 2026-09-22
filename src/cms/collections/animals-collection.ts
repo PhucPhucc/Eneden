@@ -1,5 +1,9 @@
 import { buildCollection } from "@firecms/core";
 
+import { parseGames, validateGameConfig } from "@/lib/animal-games";
+
+import { animalGamesProperty } from "./animal-games-property";
+
 const redListStatus = {
   EX: "Extinct",
   EW: "Extinct in Wild",
@@ -20,7 +24,16 @@ export const animalsCollection = buildCollection({
     "Wildlife catalog — bilingual animal entries. Media: paste Cloudinary URLs (không upload Firebase Storage).",
   textSearchEnabled: true,
   customId: true,
+  callbacks: {
+    onPreSave: ({ values }) => {
+      if (values.games !== undefined && values.games !== null) {
+        for (const game of parseGames(values.games)) validateGameConfig(game);
+      }
+      return values;
+    },
+  },
   properties: {
+    games: animalGamesProperty,
     slug: {
       dataType: "string",
       name: "Slug",

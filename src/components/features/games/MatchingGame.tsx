@@ -119,9 +119,14 @@ function MatchCard({
 interface MatchingGameProps {
   animal: Animal;
   locale: Locale;
+  onComplete?: () => void;
 }
 
-export function MatchingGame({ animal, locale }: MatchingGameProps) {
+export function MatchingGame({
+  animal,
+  locale,
+  onComplete,
+}: MatchingGameProps) {
   const t = useTranslations("matching");
   const shouldReduce = useReducedMotion();
   const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
@@ -167,7 +172,8 @@ export function MatchingGame({ animal, locale }: MatchingGameProps) {
 
       if (next.size === total) {
         setTimeout(() => {
-          if (!alreadyHasStamp) {
+          if (onComplete) onComplete();
+          else {
             completeAnimalGame({
               animalSlug: animal.slug,
               gameType: "matching",

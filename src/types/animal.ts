@@ -1,3 +1,4 @@
+import type { GameType } from "@/types/game";
 import type { RedListStatus } from "@/types/region";
 
 export interface AnimalFact {
@@ -35,8 +36,9 @@ export interface Animal {
   storyEn: string;
   threats: string[];
   facts: AnimalFact[];
+  games?: unknown;
   miniGame: {
-    type: "matching" | "puzzle" | "quiz" | "sort";
+    type: GameType;
     config: Record<string, unknown>;
   };
   conservationTrend?: string | null;

@@ -79,6 +79,7 @@ function mapAnimalDoc(
     storyEn: data.storyEn as string,
     threats: (data.threats as string[]) ?? [],
     facts: (data.facts as Animal["facts"]) ?? [],
+    games: data.games,
     miniGame: (data.miniGame as Animal["miniGame"]) ?? {
       type: "quiz",
       config: {},

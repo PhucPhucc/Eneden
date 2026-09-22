@@ -1,10 +1,61 @@
 export const game = {
   meta: {
-    title: "Knowledge Quiz",
-    description: "Test your knowledge about Mekong Delta wildlife.",
+    title: "Wildlife discovery games",
+    description: "Play and discover wildlife in the Mekong Delta.",
   },
-  title: "Knowledge Quiz",
-  subtitle: "How much do you know about this species?",
+  title: "Play in the wild",
+  subtitle: "Every game is a new way to understand wildlife.",
+  play: "Play game",
+  allGames: "All games for this species",
+  noGames: "There are no games for this species yet. Please check back later.",
+  unavailable: "This game does not exist or is currently disabled.",
+  invalidConfig: "This game's content is not ready. Please check back later.",
+  safari: {
+    eyebrow: "A naturalist's field journal",
+    progress: "Photographed {count}/{total}",
+    canvasLabel: "Habitat map. Find {name} and frame a photograph.",
+    loading: "Preparing your map and camera…",
+    assetError:
+      "Images or the camera could not be prepared. Try loading the game again.",
+    retry: "Reload game",
+    closer: "Move closer",
+    farther: "Move farther away",
+    capture: "Take photo",
+    album: "Album",
+    help: "How to play",
+    intro:
+      "Find and photograph {name}. There are {total} individuals in these habitats. There is no time limit — take your time and observe.",
+    distanceRule:
+      "A green frame means the animal is clear enough to photograph. Get too close and the animal will move away. Step back and wait for it to calm down. Zooming simulates approaching in this game; it is not real-world distance guidance.",
+    controls:
+      "Desktop: drag the map, scroll to approach/retreat, click to shoot. Mobile: drag, pinch and tap Take photo. Keyboard: arrows/WASD pan; Shift + arrows move the frame; +/− approach/retreat; Enter or Space shoots.",
+    start: "Start observing",
+    touchControls: "Drag to explore · Pinch to approach/retreat · Tap to shoot",
+    continue: "Keep observing",
+    factTitle: "Did you know…",
+    albumDescription:
+      "Photos and facts stay in this round. Leaving or reloading the page starts a new round.",
+    photoAlt: "Photograph {number} of {name} in your album",
+    source: "Fact source",
+    result: "See results",
+    completeTitle: "A wonderful day of discovery!",
+    completeDescription:
+      "You photographed every individual on the map. Completion has been recorded in your discovery passport.",
+    again: "Play again",
+    backToMap: "Back to map",
+    status: {
+      search:
+        "Explore the habitats on the map and bring {name} into your frame.",
+      far: "Too far — move a little closer for a clear photograph.",
+      close: "Too close! Step back so the animal feels safe.",
+      framing: "Adjust your frame to include the whole animal.",
+      scared:
+        "The animal is alert. Keep your distance and wait for it to calm down.",
+      already:
+        "You have already photographed this individual. Look for the others.",
+      ready: "A lovely composition! You can take the photo now.",
+    },
+  },
   loading: "Loading...",
   error: "Could not load game.",
   backToAnimal: "Back to species page",

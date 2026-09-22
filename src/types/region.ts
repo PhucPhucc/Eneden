@@ -8,6 +8,7 @@ export interface EcoTour {
 }
 
 export interface RegionAnimalSummary {
+  hasPlayableGames?: boolean;
   slug: string;
   nameVi: string;
   nameEn: string;

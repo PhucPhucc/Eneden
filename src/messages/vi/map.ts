@@ -18,6 +18,7 @@ export const map = {
     rediscover: "Bạn đã khám phá {name}",
     question: "Bạn có muốn khám phá về {name} không?",
     gameSoon: "Chơi trò chơi — Sắp ra mắt",
+    playGame: "Chơi trò chơi",
     basicInfo: "Thông tin cơ bản",
     later: "Để sau",
     provinceInfo: "Thông tin tỉnh: {region}",

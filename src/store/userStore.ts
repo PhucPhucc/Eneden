@@ -17,6 +17,7 @@ import {
   mergeUserProgress,
   normalizeUserProgress,
 } from "@/lib/gamification";
+import type { GameType } from "@/types/game";
 import type {
   StampSourceType,
   TrackedActions,
@@ -25,11 +26,11 @@ import type {
 } from "@/types/gamification";
 
 type SyncStatus = "idle" | "syncing" | "synced" | "error";
-type GameType = "quiz" | "matching" | "puzzle" | "sort";
 
 interface CompleteAnimalGameInput {
   animalSlug: string;
   gameType: GameType;
+  gameId?: string;
 }
 
 interface UserStoreState {
@@ -321,9 +322,9 @@ export const useUserStore = create<UserStoreState>()(
           ? get().stamps.includes(canonicalStampId)
           : false;
       },
-      completeAnimalGame: ({ animalSlug, gameType }) =>
+      completeAnimalGame: ({ animalSlug, gameType, gameId: instanceId }) =>
         set((state) => {
-          const gameId = buildGameId(gameType, animalSlug);
+          const gameId = buildGameId(gameType, animalSlug, instanceId);
           const stampId = getGameCompletionStampId(animalSlug, gameType);
 
           return {

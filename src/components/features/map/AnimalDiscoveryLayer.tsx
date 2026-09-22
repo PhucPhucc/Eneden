@@ -238,10 +238,22 @@ export function AnimalDiscoveryLayer({
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-3">
-                <Button disabled className="min-h-11 w-full whitespace-normal">
-                  <Gamepad2 aria-hidden />
-                  {t("gameSoon")}
-                </Button>
+                {active.animal.hasPlayableGames ? (
+                  <Button asChild className="min-h-11 w-full whitespace-normal">
+                    <Link href={`/${locale}/animal/${active.animal.slug}/game`}>
+                      <Gamepad2 aria-hidden />
+                      {t("playGame")}
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button
+                    disabled
+                    className="min-h-11 w-full whitespace-normal"
+                  >
+                    <Gamepad2 aria-hidden />
+                    {t("gameSoon")}
+                  </Button>
+                )}
                 <Button asChild variant="outline" className="min-h-11 w-full">
                   <Link href={`/${locale}/animal/${active.animal.slug}`}>
                     <BookOpen aria-hidden />

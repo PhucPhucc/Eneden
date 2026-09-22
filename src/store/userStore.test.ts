@@ -20,6 +20,25 @@ test.beforeEach(() => {
   resetUserStore();
 });
 
+test("photo safari records each game once without inventing a quiz stamp", () => {
+  const store = useUserStore.getState();
+  for (let i = 0; i < 2; i++)
+    store.completeAnimalGame({
+      animalSlug: "seu-dau-do",
+      gameType: "photo-safari",
+      gameId: "sarus-photo-safari",
+    });
+  store.completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameType: "photo-safari",
+    gameId: "second-safari",
+  });
+  const state = useUserStore.getState();
+  assert.equal(state.trackedActions.completedGameIds.length, 2);
+  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
+  assert.ok(state.achievements.includes("first_lesson"));
+});
+
 test("completeAnimalGame puzzle tracks progress without inventing a quiz stamp", () => {
   useUserStore.getState().completeAnimalGame({
     animalSlug: "seu-dau-do",

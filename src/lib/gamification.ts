@@ -3,6 +3,7 @@ import {
   ECOSYSTEM_PLAYGROUND_STAMP,
   PERSONALITY_STAMP,
 } from "@/data/gamification";
+import type { GameType } from "@/types/game";
 import type {
   AchievementMetric,
   AchievementProgress,
@@ -148,6 +149,12 @@ const canonicalizeTrackedGameId = (value: string): string => {
 
 const isPassportGameId = (value: string): boolean => {
   const normalized = value.trim();
+  if (
+    /^animal-game:[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(
+      normalized,
+    )
+  )
+    return true;
 
   for (const prefix of KNOWN_GAME_ID_PREFIXES) {
     if (!normalized.startsWith(prefix)) {
@@ -458,9 +465,18 @@ export const buildAnimalStampId = (
 ): string => `${source}_${assertValidAnimalSlug(animalSlug)}`;
 
 export const buildGameId = (
-  gameType: "quiz" | "matching" | "puzzle" | "sort",
+  gameType: GameType,
   animalSlug: string,
-): string => `${gameType}_${assertValidAnimalSlug(animalSlug)}`;
+  gameId?: string,
+): string => {
+  const slug = assertValidAnimalSlug(animalSlug);
+  if (gameId !== undefined) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId))
+      throw new Error("Invalid game ID");
+    return `animal-game:${slug}:${gameId}`;
+  }
+  return `${gameType}_${slug}`;
+};
 
 export const getPersonalityStampId = (): string => PERSONALITY_STAMP.id;
 
