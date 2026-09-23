@@ -257,6 +257,11 @@ const getGameCompletionStampId = (
     return buildAnimalStampId("quiz", animalSlug);
   }
 
+  if (gameType === "typing") {
+    // Typing uses the matching stamp prefix (shared stamp pool, no new source type needed)
+    return buildAnimalStampId("matching", animalSlug);
+  }
+
   return null;
 };
 

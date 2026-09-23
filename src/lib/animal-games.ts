@@ -1,3 +1,4 @@
+import { parseTypingGameConfig } from "@/lib/typing-game";
 import type { Animal } from "@/types/animal";
 import type {
   AnimalGame,
@@ -9,6 +10,8 @@ import type {
   Rect,
 } from "@/types/game";
 
+export { parseTypingGameConfig };
+
 export const GAME_TYPES: GameType[] = [
   "quiz",
   "matching",
@@ -16,6 +19,7 @@ export const GAME_TYPES: GameType[] = [
   "sort",
   "photo-safari",
   "ecosystem-arcade",
+  "typing",
 ];
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -302,6 +306,10 @@ export function validateGameConfig(game: AnimalGame): void {
     )
       throw new Error("Invalid matching pairs");
   }
+  if (game.type === "typing") {
+    parseTypingGameConfig(game.config);
+    return;
+  }
 }
 
 export function parseGames(value: unknown): AnimalGame[] {
@@ -366,9 +374,13 @@ export function hasPlayableGames(animal: Animal): boolean {
     return getAnimalGames(animal).some((game) => {
       if (
         !game.enabled ||
-        !["quiz", "matching", "photo-safari", "ecosystem-arcade"].includes(
-          game.type,
-        )
+        ![
+          "quiz",
+          "matching",
+          "photo-safari",
+          "ecosystem-arcade",
+          "typing",
+        ].includes(game.type)
       )
         return false;
       try {

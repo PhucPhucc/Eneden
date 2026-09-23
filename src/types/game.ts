@@ -2,7 +2,13 @@ import type { Locale } from "@/i18n/config";
 import type { Animal } from "@/types/animal";
 
 export type GameType =
-  "quiz" | "matching" | "puzzle" | "sort" | "photo-safari" | "ecosystem-arcade";
+  | "quiz"
+  | "matching"
+  | "puzzle"
+  | "sort"
+  | "photo-safari"
+  | "ecosystem-arcade"
+  | "typing";
 
 export interface AnimalGame {
   id: string;
@@ -102,4 +108,24 @@ export interface EcosystemArcadeConfig {
   targetDiscoveries: number;
   minimumBalance: number;
   species: EcosystemSpecies[];
+}
+
+export type TypingWordCategory =
+  "habitat" | "food" | "behavior" | "threat" | "misc";
+
+export interface TypingGameWord {
+  id?: string;
+  word: string;
+  wordEn: string;
+  category: TypingWordCategory;
+  factVi: string;
+  factEn: string;
+  isValidForAnimal: boolean;
+  sourceUrl?: string;
+}
+
+export interface TypingGameConfig {
+  durationSeconds: number;
+  targetScore: number;
+  typingWords: TypingGameWord[];
 }

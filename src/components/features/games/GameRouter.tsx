@@ -33,6 +33,9 @@ const EcosystemArcade = dynamic(
     ),
   { ssr: false, loading: Loading },
 );
+const Typing = dynamic(() => import("./TypingGame").then((m) => m.TypingGame), {
+  loading: Loading,
+});
 
 interface GameModule {
   layout: "content" | "immersive";
@@ -78,6 +81,21 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
     layout: "immersive",
     validate: validateGameConfig,
     Component: EcosystemArcade,
+  },
+  typing: {
+    layout: "content",
+    validate: validateGameConfig,
+    Component: ({ animal, game, locale, onComplete }) => (
+      <Typing
+        animal={{
+          ...animal,
+          miniGame: { type: game.type, config: game.config },
+        }}
+        locale={locale}
+        onComplete={onComplete}
+        config={game.config}
+      />
+    ),
   },
 };
 

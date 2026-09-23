@@ -47,6 +47,7 @@ const KNOWN_GAME_ID_PREFIXES = [
   "matching_",
   "puzzle_",
   "sort_",
+  "typing_",
 ] as const;
 
 export const canonicalizeStampId = (stampId: string): string => {

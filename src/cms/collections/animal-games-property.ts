@@ -32,6 +32,7 @@ export const animalGamesProperty = {
         enumValues: {
           "photo-safari": "Photo safari — tìm và chụp ảnh",
           "ecosystem-arcade": "Ecosystem arcade — cân bằng sinh thái",
+          typing: "Typing game — gõ từ bảo vệ loài",
           quiz: "Quiz",
           matching: "Matching",
           puzzle: "Puzzle (chưa hỗ trợ)",
@@ -179,6 +180,29 @@ export const animalGamesProperty = {
             leftEn: string("Left EN"),
             rightVi: string("Phải VI"),
             rightEn: string("Right EN"),
+          }),
+          targetScore: numeric("Typing — điểm mục tiêu hoàn thành"),
+          typingWords: array("Typing — danh sách từ vựng", {
+            word: string("Từ (VI)"),
+            wordEn: string("Word (EN)"),
+            category: {
+              dataType: "string",
+              name: "Nhóm từ",
+              enumValues: {
+                habitat: "Môi trường (Habitat)",
+                food: "Thức ăn (Food)",
+                behavior: "Tập tính (Behavior)",
+                threat: "Mối đe dọa (Threat)",
+                misc: "Khác (Misc)",
+              },
+            },
+            isValidForAnimal: {
+              dataType: "boolean",
+              name: "Đúng đặc điểm loài",
+            },
+            factVi: string("Kiến thức giải thích (VI)"),
+            factEn: string("Fact explain (EN)"),
+            sourceUrl: { dataType: "string", name: "Nguồn HTTPS", url: true },
           }),
         },
       },
