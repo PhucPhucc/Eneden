@@ -65,7 +65,7 @@ test("legacy adapter preserves IDs; explicit empty games does not invent a quiz"
   assert.equal(selected[0].type, "photo-safari");
   assert.equal(selected[0].legacy, undefined);
 });
-test("saltwater crocodile receives its first-party arcade when Firestore has no games field", () => {
+test("saltwater crocodile only has the arcade when Firestore publishes it", () => {
   const crocodile: Animal = {
     ...legacy,
     slug: "ca-sau-hoa-ca",
@@ -74,9 +74,13 @@ test("saltwater crocodile receives its first-party arcade when Firestore has no 
     scientificName: "Crocodylus porosus",
     miniGame: { type: "quiz", config: {} },
   };
-  assert.equal(getAnimalGames(crocodile)[0].type, "ecosystem-arcade");
-  assert.equal(hasPlayableGames(crocodile), true);
+  assert.deepEqual(getAnimalGames(crocodile), []);
+  assert.equal(hasPlayableGames(crocodile), false);
+  assert.deepEqual(getAnimalGames({ ...crocodile, games: null }), []);
   assert.deepEqual(getAnimalGames({ ...crocodile, games: [] }), []);
+  const published = { ...crocodile, games: [buildMekongCrocGame()] };
+  assert.equal(getAnimalGames(published)[0].type, "ecosystem-arcade");
+  assert.equal(hasPlayableGames(published), true);
 });
 test("ecosystem arcade validates local assets, educational species and atlas bounds", () => {
   const game = buildMekongCrocGame();

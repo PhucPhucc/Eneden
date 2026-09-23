@@ -28,12 +28,20 @@ Chưa có `games` (hoặc null) thì dùng `miniGame` cũ; `games: []` nghĩa l�
 
 Nội dung trong `animals` vốn được đọc công khai. `enabled=false` chỉ tắt trải nghiệm trong UI, không phải cơ chế bảo mật bản nháp.
 
+## Cấu hình Ecosystem arcade trong CMS
+
+Chọn `ecosystem-arcade`, version `1`. Các trường có nhãn **Arcade** cho phép chỉnh thời gian, kích thước thế giới, ảnh sân chơi/atlas, số hàng/cột atlas, ba sprite nhân vật, hai ngưỡng trưởng thành, số mồi sau trưởng thành, số loài cần nhận biết và cân bằng tối thiểu. Khai báo từng loài cùng vai trò, sprite, năng lượng, điểm, tác động cân bằng và kiến thức VI/EN có nguồn.
+
+Upload tài nguyên mới lên Cloudinary rồi dán URL HTTPS vào CMS. Đường dẫn `/images/` của game cá sấu đã phát hành vẫn được hỗ trợ. Mọi mục tiêu hoàn thành phải cùng được đáp ứng; `onPreSave` kiểm tra cấu hình trước khi lưu. Game hiện vẫn dùng lời hướng dẫn về cá sấu/Mũi Cà Mau, nên đổi nhân vật hoặc bối cảnh cần cập nhật nội dung giao diện tương ứng.
+
+Điều khiển cảm ứng nằm dưới canvas và hiện trên thiết bị có con trỏ cảm ứng, kể cả tablet và điện thoại ngang. Bàn phím chỉ điều khiển khi canvas có focus; bắt đầu lượt chơi tự đưa focus vào canvas. Chuyển focus, chuyển ứng dụng hoặc ẩn tab sẽ xóa trạng thái phím đang giữ.
+
 ## Thêm một loại game mới
 
 1. Bổ sung `GameType` và giá trị tương ứng trong `GAME_TYPES`/enum CMS.
 2. Định nghĩa config, viết validator và thêm trường CMS. Không dùng `any` hay chỉ ép kiểu dữ liệu từ Firestore.
 3. Tạo component theo `GameModuleProps`; gọi `onComplete()` khi người chơi thực sự hoàn thành. Không tự tạo tem quiz hay ghi user progress từ engine.
-4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator.
+4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Cập nhật danh sách loại hỗ trợ trong `hasPlayableGames` để catalog/bản đồ nhận biết game mới.
 5. Thêm bản dịch VI/EN và test hành vi; đăng ký test mới trong `package.json`.
 
 Game mới dùng ID thành tích `animal-game:<animalSlug>:<gameId>`, nên hai game cùng loại vẫn độc lập. Chơi lại không cộng trùng. Adapter cũ giữ `quiz_<slug>` và `matching_<slug>` cùng các stamp đã có. Loại mới tự tham gia thành tích `completed_games`; thêm huy hiệu riêng là thay đổi độc lập.

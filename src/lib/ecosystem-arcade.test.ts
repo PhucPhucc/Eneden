@@ -7,6 +7,7 @@ import {
   applyEcosystemInteraction,
   createEcosystemScore,
   ecosystemMissionComplete,
+  fitEcosystemWorld,
   shouldRelocateAfterInteraction,
   stageForEnergy,
 } from "./ecosystem-arcade";
@@ -17,6 +18,22 @@ test("growth stages follow configured energy thresholds", () => {
   assert.equal(stageForEnergy(25, config.stageThresholds), 1);
   assert.equal(stageForEnergy(70, config.stageThresholds), 2);
   assert.equal(stageForEnergy(145, config.stageThresholds), 3);
+});
+
+test("a narrow canvas contains every edge of the playable world", () => {
+  const canvasWidth = 320;
+  const canvasHeight = 360;
+  const { scale, offsetX, offsetY } = fitEcosystemWorld(
+    canvasWidth,
+    canvasHeight,
+    config.worldWidth,
+    config.worldHeight,
+  );
+  assert.ok(scale > 0);
+  assert.ok(offsetX >= 0);
+  assert.ok(offsetY >= 0);
+  assert.ok(offsetX + config.worldWidth * scale <= canvasWidth);
+  assert.ok(offsetY + config.worldHeight * scale <= canvasHeight);
 });
 
 test("prey grows the crocodile while repeat hunting reduces balance", () => {
@@ -59,42 +76,52 @@ test("prey caught while growing into an adult does not count toward the adult ta
 
   assert.equal(stageForEnergy(result.state.energy, config.stageThresholds), 3);
   assert.equal(result.state.adultPreyCaught, 0);
-  assert.equal(
-    ecosystemMissionComplete(
-      result.state,
-      config.stageThresholds,
-      config.adultPreyTarget,
-    ),
-    false,
-  );
+  assert.equal(ecosystemMissionComplete(result.state, config), false);
 });
 
-test("mission completes after an adult catches five more prey", () => {
+test("repeating one prey does not complete the mission with low balance and few discoveries", () => {
   const prawn = config.species.find((species) => species.id === "prawn")!;
   let score = createEcosystemScore();
   score.energy = config.stageThresholds[1];
 
-  for (let caught = 0; caught < config.adultPreyTarget - 1; caught += 1) {
+  for (let caught = 0; caught < 15; caught += 1) {
     score = applyEcosystemInteraction(score, prawn, 3).state;
   }
+  assert.equal(score.adultPreyCaught, 15);
+  assert.equal(score.balance, 0);
+  assert.equal(score.discoveries.length, 1);
+  assert.equal(ecosystemMissionComplete(score, config), false);
+});
 
+test("mission requires adult prey, discoveries, and balance together", () => {
+  const score = createEcosystemScore();
+  score.energy = config.stageThresholds[1];
+  score.adultPreyCaught = config.adultPreyTarget;
+  score.balance = config.minimumBalance;
+  score.discoveries = config.species
+    .slice(0, config.targetDiscoveries)
+    .map((species) => species.id);
+
+  assert.equal(ecosystemMissionComplete(score, config), true);
   assert.equal(
     ecosystemMissionComplete(
-      score,
-      config.stageThresholds,
-      config.adultPreyTarget,
+      { ...score, adultPreyCaught: config.adultPreyTarget - 1 },
+      config,
     ),
     false,
   );
-
-  score = applyEcosystemInteraction(score, prawn, 3).state;
-  assert.equal(score.adultPreyCaught, 5);
   assert.equal(
     ecosystemMissionComplete(
-      score,
-      config.stageThresholds,
-      config.adultPreyTarget,
+      { ...score, discoveries: score.discoveries.slice(1) },
+      config,
     ),
-    true,
+    false,
+  );
+  assert.equal(
+    ecosystemMissionComplete(
+      { ...score, balance: config.minimumBalance - 1 },
+      config,
+    ),
+    false,
   );
 });

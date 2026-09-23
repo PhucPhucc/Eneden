@@ -89,7 +89,7 @@ export const game = {
     introTitle: "Mekong Balance",
     introContext: "An educational simulation set in the present day",
     introDescription:
-      "Help the crocodile reach adulthood, then catch {meals} more prey to complete the run.",
+      "Help the crocodile reach adulthood, catch {meals} more prey, identify {species} species, and keep balance at {balance}% or higher.",
     ruleHunt: "Choose suitable prey",
     ruleLearn: "Identify wildlife",
     ruleProtect: "Observe protected species",
@@ -120,6 +120,7 @@ export const game = {
     actionShort: "ACTION",
     desktopControls:
       "Move with WASD or arrow keys. Press Space or Enter to act.",
-    mission: "Goal: reach adulthood, then catch {meals} more prey.",
+    mission:
+      "Goal: reach adulthood, catch {meals} more prey, identify {species} species, and keep balance at {balance}% or higher.",
   },
 } as const;

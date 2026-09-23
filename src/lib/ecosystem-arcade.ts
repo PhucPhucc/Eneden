@@ -1,4 +1,4 @@
-import type { EcosystemSpecies } from "@/types/game";
+import type { EcosystemArcadeConfig, EcosystemSpecies } from "@/types/game";
 
 export interface EcosystemScore {
   energy: number;
@@ -28,6 +28,20 @@ export function shouldRelocateAfterInteraction(
 
 const clamp = (value: number, minimum: number, maximum: number) =>
   Math.min(maximum, Math.max(minimum, value));
+
+export function fitEcosystemWorld(
+  canvasWidth: number,
+  canvasHeight: number,
+  worldWidth: number,
+  worldHeight: number,
+) {
+  const scale = Math.min(canvasWidth / worldWidth, canvasHeight / worldHeight);
+  return {
+    scale,
+    offsetX: (canvasWidth - worldWidth * scale) / 2,
+    offsetY: (canvasHeight - worldHeight * scale) / 2,
+  };
+}
 
 export function stageForEnergy(
   energy: number,
@@ -129,11 +143,18 @@ export function applyEcosystemInteraction(
 
 export function ecosystemMissionComplete(
   score: EcosystemScore,
-  thresholds: [number, number],
-  adultPreyTarget: number,
+  config: Pick<
+    EcosystemArcadeConfig,
+    | "stageThresholds"
+    | "adultPreyTarget"
+    | "targetDiscoveries"
+    | "minimumBalance"
+  >,
 ) {
   return (
-    stageForEnergy(score.energy, thresholds) === 3 &&
-    score.adultPreyCaught >= adultPreyTarget
+    stageForEnergy(score.energy, config.stageThresholds) === 3 &&
+    score.adultPreyCaught >= config.adultPreyTarget &&
+    score.discoveries.length >= config.targetDiscoveries &&
+    score.balance >= config.minimumBalance
   );
 }

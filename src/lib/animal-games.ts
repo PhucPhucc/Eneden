@@ -1,4 +1,3 @@
-import { buildMekongCrocGame } from "@/data/mekong-croc-game";
 import type { Animal } from "@/types/animal";
 import type {
   AnimalGame,
@@ -202,8 +201,8 @@ export function parseEcosystemArcadeConfig(
     Number(value.durationSeconds) > 300 ||
     !positive(value.worldWidth) ||
     !positive(value.worldHeight) ||
-    !localAssetUrl(value.arenaImageUrl) ||
-    !localAssetUrl(value.atlasImageUrl) ||
+    !(mediaUrl(value.arenaImageUrl) || localAssetUrl(value.arenaImageUrl)) ||
+    !(mediaUrl(value.atlasImageUrl) || localAssetUrl(value.atlasImageUrl)) ||
     !Number.isInteger(value.atlasColumns) ||
     !positive(value.atlasColumns) ||
     !Number.isInteger(value.atlasRows) ||
@@ -345,9 +344,7 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
     !Object.keys(old.config).length ||
     !GAME_TYPES.includes(old.type)
   )
-    return animal.scientificName === "Crocodylus porosus"
-      ? [buildMekongCrocGame()]
-      : [];
+    return [];
   return [
     {
       id: `legacy-${old.type}`,

@@ -23,9 +23,11 @@ import {
   type EcosystemInteraction,
   ecosystemMissionComplete,
   type EcosystemScore,
+  fitEcosystemWorld,
   shouldRelocateAfterInteraction,
   stageForEnergy,
 } from "@/lib/ecosystem-arcade";
+import { bindArcadeKeyboard } from "@/lib/ecosystem-arcade-input";
 import type {
   EcosystemArcadeConfig,
   EcosystemSpecies,
@@ -282,14 +284,15 @@ export function EcosystemArcadeGame({
         canvas.width = targetWidth;
         canvas.height = targetHeight;
       }
-      const scale = Math.max(
-        canvas.width / config.worldWidth,
-        canvas.height / config.worldHeight,
+      const { scale, offsetX, offsetY } = fitEcosystemWorld(
+        canvas.width,
+        canvas.height,
+        config.worldWidth,
+        config.worldHeight,
       );
-      const offsetX = (canvas.width - config.worldWidth * scale) / 2;
-      const offsetY = (canvas.height - config.worldHeight * scale) / 2;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
       context.setTransform(scale, 0, 0, scale, offsetX, offsetY);
-      context.clearRect(0, 0, config.worldWidth, config.worldHeight);
       context.drawImage(
         images.arena,
         0,
@@ -397,11 +400,7 @@ export function EcosystemArcadeGame({
           setRemaining(secondsLeft);
           setScore({ ...scoreRef.current });
         }
-        const success = ecosystemMissionComplete(
-          scoreRef.current,
-          config.stageThresholds,
-          config.adultPreyTarget,
-        );
+        const success = ecosystemMissionComplete(scoreRef.current, config);
         if (success || secondsLeft === 0) {
           finish(success);
         }
@@ -470,28 +469,23 @@ export function EcosystemArcadeGame({
   }, [assetsReady, config, finish, interact]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (
-        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)
-      )
-        event.preventDefault();
-      if (key === " " || key === "Enter") {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    return bindArcadeKeyboard({
+      surface: canvas,
+      windowTarget: window,
+      documentTarget: document,
+      keys: keysRef.current,
+      isPlaying: () => phaseRef.current === "playing",
+      onAction: () => {
         actionUntilRef.current = performance.now() + 280;
-        return;
-      }
-      keysRef.current.add(key);
-    };
-    const onKeyUp = (event: KeyboardEvent) => {
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      keysRef.current.delete(key);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-    };
+      },
+      onReset: () => {
+        touchDirectionRef.current = { x: 0, y: 0 };
+        actionUntilRef.current = 0;
+        actionConsumedRef.current = false;
+      },
+    });
   }, []);
 
   useEffect(
@@ -514,12 +508,15 @@ export function EcosystemArcadeGame({
     lastHudUpdateRef.current = 0;
     actionUntilRef.current = 0;
     actionConsumedRef.current = false;
+    keysRef.current.clear();
+    touchDirectionRef.current = { x: 0, y: 0 };
     setScore({ ...scoreRef.current });
     setRemaining(config.durationSeconds);
     setFactNotice(null);
     setWon(false);
     phaseRef.current = "playing";
     setPhase("playing");
+    canvasRef.current?.focus({ preventScroll: true });
   };
 
   const pressDirection = (x: number, y: number) => {
@@ -546,12 +543,16 @@ export function EcosystemArcadeGame({
             {t("location")}
           </p>
         </div>
-        <div className="grid grid-cols-4 gap-2 text-center text-xs sm:flex sm:gap-3">
+        <div className="grid grid-cols-5 gap-1 text-center text-xs sm:flex sm:gap-3">
           <HudValue label={t("time")} value={formatTime(remaining)} />
           <HudValue label={t("stage")} value={`${stage}/3`} />
           <HudValue
             label={t("adultPrey")}
             value={`${score.adultPreyCaught}/${config.adultPreyTarget}`}
+          />
+          <HudValue
+            label={t("species")}
+            value={`${score.discoveries.length}/${config.targetDiscoveries}`}
           />
           <HudValue
             label={t("balance")}
@@ -563,7 +564,11 @@ export function EcosystemArcadeGame({
       <div className="relative aspect-[3/2] min-h-[360px] w-full overflow-hidden bg-[#38aaa2] sm:min-h-[520px]">
         <canvas
           ref={canvasRef}
-          className="size-full touch-none"
+          tabIndex={0}
+          onPointerDown={() =>
+            canvasRef.current?.focus({ preventScroll: true })
+          }
+          className="size-full touch-none outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-300"
           aria-label={t("canvasLabel")}
         />
 
@@ -584,8 +589,8 @@ export function EcosystemArcadeGame({
         ) : null}
 
         {assetsReady && phase === "intro" ? (
-          <div className="absolute inset-0 grid place-items-center bg-emerald-950/72 p-4 backdrop-blur-sm">
-            <div className="max-w-xl rounded-3xl border border-white/20 bg-[#f4fff4] p-5 text-emerald-950 shadow-2xl sm:p-7 dark:bg-[#173b35] dark:text-emerald-50">
+          <div className="absolute inset-0 grid place-items-center overflow-y-auto bg-emerald-950/72 p-4 backdrop-blur-sm">
+            <div className="my-auto w-full max-w-xl rounded-3xl border border-white/20 bg-[#f4fff4] p-5 text-emerald-950 shadow-2xl sm:p-7 dark:bg-[#173b35] dark:text-emerald-50">
               <div className="mb-4 flex items-center gap-3">
                 <span className="grid size-12 place-items-center rounded-2xl bg-amber-300 text-emerald-950">
                   <Sparkles aria-hidden className="size-6" />
@@ -600,6 +605,8 @@ export function EcosystemArcadeGame({
               <p className="text-sm leading-relaxed sm:text-base">
                 {t("introDescription", {
                   meals: config.adultPreyTarget,
+                  species: config.targetDiscoveries,
+                  balance: config.minimumBalance,
                 })}
               </p>
               <div className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
@@ -705,57 +712,61 @@ export function EcosystemArcadeGame({
             </div>
           </div>
         ) : null}
-
-        {phase === "playing" ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-end justify-between px-3 sm:hidden">
-            <div className="pointer-events-auto grid w-32 grid-cols-3 grid-rows-3 gap-1">
-              <DirectionButton
-                label={t("moveUp")}
-                className="col-start-2 row-start-1"
-                onPress={() => pressDirection(0, -1)}
-                onRelease={releaseDirection}
-              >
-                <ChevronUp />
-              </DirectionButton>
-              <DirectionButton
-                label={t("moveLeft")}
-                className="col-start-1 row-start-2"
-                onPress={() => pressDirection(-1, 0)}
-                onRelease={releaseDirection}
-              >
-                <ChevronLeft />
-              </DirectionButton>
-              <DirectionButton
-                label={t("moveDown")}
-                className="col-start-2 row-start-2"
-                onPress={() => pressDirection(0, 1)}
-                onRelease={releaseDirection}
-              >
-                <ChevronDown />
-              </DirectionButton>
-              <DirectionButton
-                label={t("moveRight")}
-                className="col-start-3 row-start-2"
-                onPress={() => pressDirection(1, 0)}
-                onRelease={releaseDirection}
-              >
-                <ChevronRight />
-              </DirectionButton>
-            </div>
-            <button
-              type="button"
-              aria-label={t("action")}
-              onPointerDown={() => {
-                actionUntilRef.current = performance.now() + 280;
-              }}
-              className="pointer-events-auto grid size-20 touch-none place-items-center rounded-full border-4 border-white/65 bg-amber-300 font-display text-sm font-black text-emerald-950 shadow-xl active:scale-95"
-            >
-              {t("actionShort")}
-            </button>
-          </div>
-        ) : null}
       </div>
 
+      {phase === "playing" ? (
+        <div className="hidden items-center justify-between px-4 py-3 [@media(any-pointer:coarse)]:flex">
+          <div className="pointer-events-auto grid w-32 grid-cols-3 grid-rows-3 gap-1">
+            <DirectionButton
+              label={t("moveUp")}
+              className="col-start-2 row-start-1"
+              onPress={() => pressDirection(0, -1)}
+              onRelease={releaseDirection}
+            >
+              <ChevronUp />
+            </DirectionButton>
+            <DirectionButton
+              label={t("moveLeft")}
+              className="col-start-1 row-start-2"
+              onPress={() => pressDirection(-1, 0)}
+              onRelease={releaseDirection}
+            >
+              <ChevronLeft />
+            </DirectionButton>
+            <DirectionButton
+              label={t("moveDown")}
+              className="col-start-2 row-start-2"
+              onPress={() => pressDirection(0, 1)}
+              onRelease={releaseDirection}
+            >
+              <ChevronDown />
+            </DirectionButton>
+            <DirectionButton
+              label={t("moveRight")}
+              className="col-start-3 row-start-2"
+              onPress={() => pressDirection(1, 0)}
+              onRelease={releaseDirection}
+            >
+              <ChevronRight />
+            </DirectionButton>
+          </div>
+          <button
+            type="button"
+            aria-label={t("action")}
+            onPointerDown={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              actionUntilRef.current = performance.now() + 280;
+            }}
+            onClick={(event) => {
+              if (event.detail === 0)
+                actionUntilRef.current = performance.now() + 280;
+            }}
+            className="pointer-events-auto grid size-20 touch-none place-items-center rounded-full border-4 border-white/65 bg-amber-300 font-display text-sm font-black text-emerald-950 shadow-xl active:scale-95"
+          >
+            {t("actionShort")}
+          </button>
+        </div>
+      ) : null}
       <div className="hidden items-center justify-between gap-4 px-5 py-3 text-sm sm:flex">
         <p className="text-emerald-950/70 dark:text-emerald-50/70">
           {t("desktopControls")}
@@ -763,6 +774,8 @@ export function EcosystemArcadeGame({
         <p className="font-semibold">
           {t("mission", {
             meals: config.adultPreyTarget,
+            species: config.targetDiscoveries,
+            balance: config.minimumBalance,
           })}
         </p>
       </div>
@@ -815,6 +828,7 @@ function DirectionButton({
       type="button"
       aria-label={label}
       onPointerDown={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         onPress();
       }}

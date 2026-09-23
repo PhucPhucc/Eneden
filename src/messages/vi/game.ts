@@ -86,7 +86,7 @@ export const game = {
     introTitle: "Cân bằng Mekong",
     introContext: "Một mô phỏng giáo dục trong bối cảnh hiện tại",
     introDescription:
-      "Giúp cá sấu trưởng thành, sau đó săn thành công thêm {meals} con mồi để hoàn thành lượt chơi.",
+      "Giúp cá sấu trưởng thành, săn thêm {meals} con mồi, nhận biết {species} loài và giữ cân bằng sinh thái từ {balance}% trở lên.",
     ruleHunt: "Săn con mồi phù hợp",
     ruleLearn: "Nhận biết động vật",
     ruleProtect: "Quan sát loài cần bảo tồn",
@@ -117,6 +117,7 @@ export const game = {
     actionShort: "HÀNH ĐỘNG",
     desktopControls:
       "Di chuyển bằng WASD hoặc phím mũi tên. Nhấn Space hay Enter để hành động.",
-    mission: "Mục tiêu: trưởng thành, sau đó săn thêm {meals} con mồi.",
+    mission:
+      "Mục tiêu: trưởng thành, săn thêm {meals} con mồi, nhận biết {species} loài và giữ cân bằng sinh thái từ {balance}% trở lên.",
   },
 } as const;
