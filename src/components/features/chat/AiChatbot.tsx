@@ -4,7 +4,6 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { SendIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -16,6 +15,7 @@ import {
   shouldShowAssistantLoading,
   sliceTextByVisibleLength,
 } from "./chat-ui-state";
+import { ChatMascot } from "./ChatMascot";
 
 const TYPEWRITER_INTERVAL_MS = 8;
 const TYPEWRITER_VISIBLE_STEP = 6;
@@ -67,17 +67,11 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
             initial={{ opacity: 0, y: 16, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            className="fixed bottom-20 right-4 z-50 flex h-[min(480px,70vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
+            className="fixed bottom-32 right-4 z-50 flex h-[min(480px,70vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-border bg-primary px-4 py-3">
               <div className="flex items-center gap-2">
-                <Image
-                  src="https://res.cloudinary.com/qs1ntmt1/image/upload/v1783958313/mascot_thinking.png"
-                  alt="Mascot"
-                  width={28}
-                  height={28}
-                  className="size-7 object-contain"
-                />
+                <ChatMascot label={t("title")} size={32} />
                 <p className="text-sm font-semibold text-primary-foreground">
                   {t("title")}
                 </p>
@@ -152,20 +146,14 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
         )}
       </AnimatePresence>
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-4 right-4 z-50 flex size-24 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95 focus:outline-none"
-        aria-label={t("open")}
-      >
-        <Image
-          src="https://res.cloudinary.com/qs1ntmt1/image/upload/v1783958313/mascot_thinking.png"
-          alt="AI Mascot"
-          fill
-          sizes="96px"
-          className="size-24 object-contain drop-shadow-xl"
+      <div className="fixed bottom-4 right-4 z-50">
+        <ChatMascot
+          className="drop-shadow-xl transition-transform hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          label={open ? t("close") : t("open")}
+          onActivate={() => setOpen((value) => !value)}
+          size={96}
         />
-      </button>
+      </div>
     </>
   );
 }
