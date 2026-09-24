@@ -7,6 +7,7 @@ import type {
   PhotoSafariConfig,
   Point,
   Rect,
+  RiverRunnerConfig,
 } from "@/types/game";
 
 export const GAME_TYPES: GameType[] = [
@@ -16,6 +17,7 @@ export const GAME_TYPES: GameType[] = [
   "sort",
   "photo-safari",
   "ecosystem-arcade",
+  "river-runner",
 ];
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -257,8 +259,37 @@ export function configArray(value: unknown): unknown[] {
       .map(([, v]) => v);
   return [];
 }
+export function parseRiverRunnerConfig(value: unknown): RiverRunnerConfig {
+  if (!isRecord(value)) throw new Error("river-runner: expected config");
+  const ranges: Record<keyof RiverRunnerConfig, [number, number]> = {
+    initialSpeed: [8, 16],
+    maximumSpeed: [16, 32],
+    accelerationSeconds: [30, 180],
+    spawnIntervalSeconds: [1.4, 3],
+    laneChangeSeconds: [0.12, 0.3],
+    jumpSeconds: [0.7, 1],
+  };
+  for (const [key, [min, max]] of Object.entries(ranges)) {
+    const field = value[key];
+    if (!number(field) || field < min || field > max)
+      throw new Error(`river-runner: invalid ${key}`);
+  }
+  if (
+    Number(value.maximumSpeed) < Number(value.initialSpeed) ||
+    Number(value.maximumSpeed) > Number(value.initialSpeed) * 2
+  )
+    throw new Error(
+      "river-runner: maximum speed must be between initial and twice initial",
+    );
+  return value as unknown as RiverRunnerConfig;
+}
+
 export function validateGameConfig(game: AnimalGame): void {
   if (game.version !== 1) throw new Error("Unsupported game config version");
+  if (game.type === "river-runner") {
+    parseRiverRunnerConfig(game.config);
+    return;
+  }
   if (game.type === "ecosystem-arcade") {
     parseEcosystemArcadeConfig(game.config);
     return;
@@ -335,9 +366,24 @@ export function parseGames(value: unknown): AnimalGame[] {
 }
 
 export function getAnimalGames(animal: Animal): AnimalGame[] {
-  if (animal.games !== undefined && animal.games !== null)
-    return parseGames(animal.games);
   const old = animal.miniGame;
+  if (animal.games !== undefined && animal.games !== null) {
+    return parseGames(animal.games).map((game) => {
+      // Reserved adapter IDs allow a legacy quiz to remain accessible alongside
+      // newly published games, without trusting a CMS-supplied legacy flag.
+      if (
+        old &&
+        (old.type === "quiz" || old.type === "matching") &&
+        game.id === `legacy-${old.type}` &&
+        game.type === old.type &&
+        isRecord(old.config) &&
+        Object.keys(old.config).length
+      ) {
+        return { ...game, config: old.config, legacy: true };
+      }
+      return game;
+    });
+  }
   if (
     !old ||
     !isRecord(old.config) ||
@@ -366,9 +412,13 @@ export function hasPlayableGames(animal: Animal): boolean {
     return getAnimalGames(animal).some((game) => {
       if (
         !game.enabled ||
-        !["quiz", "matching", "photo-safari", "ecosystem-arcade"].includes(
-          game.type,
-        )
+        ![
+          "quiz",
+          "matching",
+          "photo-safari",
+          "ecosystem-arcade",
+          "river-runner",
+        ].includes(game.type)
       )
         return false;
       try {

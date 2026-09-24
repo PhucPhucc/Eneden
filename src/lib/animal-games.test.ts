@@ -169,3 +169,25 @@ test("multiple same-type games count individually; replay and sync deduplicate t
   assert.ok(state.achievements.includes("first_lesson"));
   assert.deepEqual(normalizeUserProgress(state), state);
 });
+
+test("reserved legacy entry preserves quiz access and Passport identity alongside runner", () => {
+  const old = getAnimalGames(legacy)[0];
+  const animal = {
+    ...legacy,
+    games: [
+      {
+        ...old,
+        titleVi: "Quiz",
+        titleEn: "Quiz",
+        descriptionVi: "Quiz",
+        descriptionEn: "Quiz",
+      },
+      safari(),
+    ],
+  };
+  const games = getAnimalGames(animal);
+  assert.equal(games.length, 2);
+  assert.equal(games[0].legacy, true);
+  assert.deepEqual(games[0].config, legacy.miniGame?.config);
+  assert.equal(games[1].legacy, undefined);
+});

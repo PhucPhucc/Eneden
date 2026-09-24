@@ -75,3 +75,78 @@ Chạy `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, 
 Một lượt hoàn chỉnh phải có đủ sáu ảnh khác nhau, fact tương ứng, popup hoàn thành, chơi lại 0/6 và thành tích không trùng. Kéo không chụp nhầm; pinch không chụp; quá gần thì né, lùi xa thì bình tĩnh; mở popup/album và ẩn tab tạm dừng. Tải lại trang không giữ lượt dở hoặc album; thành tích đã hoàn thành được lưu theo cơ chế Passport hiện có.
 
 Việc cập nhật nội dung Firestore không triển khai mã Next.js lên website. Chỉ công bố URL website sau khi bản ứng dụng đã được deploy qua quy trình hiện có.
+
+## River runner — rái cá lông mũi
+
+Module `river-runner`, version `1`, game ID `otter-river-runner`, animal thật
+`rai-ca-long-mui` (Lutra sumatrana). Canvas 2D vẽ phối cảnh giả 3D bằng code,
+không có asset cần upload. Engine và lưu kỷ lục ở `src/lib/river-runner.ts`;
+UI, renderer nằm trong `src/components/features/games/river-runner/`.
+
+- Ba làn, tự bơi vô tận. Trái/phải đổi một làn, lên nhảy; giữ phím không lặp,
+  không nhảy kép, được đổi làn trên không. Mobile có vuốt và ba nút.
+- Mỗi cá bằng một điểm. Cá mặt nước cần bơi tới, cá trên cao cần nhảy.
+  Gỗ/chai nhỏ có thể nhảy; cụm rác có lốp xe phải đổi làn. Một va chạm kết thúc lượt.
+- Mỗi hàng vật cản có một làn trống; giới hạn cấu hình đảm bảo đủ thời gian
+  phản ứng và chuyển hai làn giữa các hàng. Tốc độ mặc định tăng 12 → 24 trong 90 giây.
+- CMS chỉnh `initialSpeed`, `maximumSpeed`, `accelerationSeconds`,
+  `spawnIntervalSeconds`, `laneChangeSeconds`, `jumpSeconds`.
+  Validator chặn cấu hình ngoài giới hạn gameplay; không thay đổi ba làn/một mạng.
+- Ẩn tab, mất focus hoặc bấm tạm dừng sẽ ngừng mô phỏng, tiếp tục bằng nút.
+  Kỷ lục localStorage dùng khóa `eneden-river-runner-v1:<animalSlug>:<gameId>`;
+  dùng chung VI/EN, không đồng bộ tài khoản. Chơi lại/reload xóa lượt dở.
+  Module không gọi `onComplete` và không cấp tem Passport.
+
+### Phát hành an toàn với ứng dụng cũ
+
+Ứng dụng cũ từ chối loại game chưa biết ngay khi parse `games`, kể cả
+`enabled=false`. Vì vậy, trước khi deploy code mới, chỉ lưu vào `gameDrafts`:
+
+```sh
+node --import tsx --env-file=.env.local scripts/publish-otter-game.ts --inspect
+node --import tsx --env-file=.env.local scripts/publish-otter-game.ts --stage
+```
+
+`gameDrafts` là vùng soạn nội dung trong FireCMS, không được catalog/runtime đọc;
+`enabled=true` tại đây cũng không phát hành. Dữ liệu animal vẫn công khai, nên
+đây không phải vùng chứa nội dung bí mật. Script sao lưu trường bị sửa và đọc lại
+để xác minh; dừng nếu ID đã tồn tại hoặc document bị sửa đồng thời.
+
+Sau khi deploy và xác minh ứng dụng/CMS hỗ trợ `river-runner`, chạy:
+
+```sh
+node --import tsx --env-file=.env.local scripts/publish-otter-game.ts --publish --app-ready
+```
+
+`--app-ready` là xác nhận của người vận hành, không phải kiểm tra deployment tự động.
+Script lấy cấu hình đã sửa trong `gameDrafts` (nếu có), thêm vào `games` với
+`enabled=false`. Quiz legacy được đưa vào danh sách với ID `legacy-quiz` và giữ
+định danh thành tích cũ. Với ID dành riêng `legacy-quiz`/`legacy-matching`, nội dung
+vẫn đọc từ `miniGame`; sửa quiz này tại `miniGame`, không sửa bản sao config trong Games.
+Không xóa `miniGame`. Sau đó bật riêng runner trong Games ở CMS và kiểm tra:
+
+- `/vi/animal/rai-ca-long-mui/game/otter-river-runner` và đường dẫn `/en/` tương ứng.
+- Danh sách `/animal/rai-ca-long-mui/game` có quiz cũ và runner.
+- Trang animal/bản đồ dẫn được đến game; điểm, pause, replay, kỷ lục, mobile hoạt động.
+
+Ưu tiên tắt runner trong CMS khi rollback. Nếu chưa có sửa đổi khác, khôi phục đúng
+trường `games` hoặc `gameDrafts` bằng backup do script in ra:
+
+```sh
+node --import tsx --env-file=.env.local scripts/publish-otter-game.ts --restore .cache/otter-game/backup-<timestamp>.json
+```
+
+Giữ backup ngoài cache trước khi dọn máy. Không cần thay Firebase rules/indexes.
+
+### Kiểm tra với giới hạn tài nguyên
+
+`npm test` chạy từng file (`--test-concurrency=1`); Next build dùng 2 worker.
+Chạy lần lượt test → lint → typecheck → format → build, không chạy song song
+với Chromium. Có thể đặt `NODE_OPTIONS=--max-old-space-size=1024` cho kiểm tra
+mã nguồn và `--max-old-space-size=1536` cho build.
+
+Runner không giữ vật thể đã trôi qua, không sao chép/sắp xếp mảng mỗi frame;
+canvas giới hạn DPR 1.5 và ngừng requestAnimationFrame ở menu/pause/game over.
+Test mô phỏng 10 phút kiểm tra mảng vật thể được tái sử dụng và không vượt 80 mục.
+Browser QA chỉ chạy một browser/tab, có thời hạn và đóng browser/server trong
+`finally`; không dùng deep equality trên buffer ảnh (diff lớn có thể làm đầy RAM).

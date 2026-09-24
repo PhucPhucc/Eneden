@@ -1,4 +1,35 @@
 export const game = {
+  runner: {
+    eyebrow: "Dòng sông hoang dã",
+    score: "Cá đã ăn",
+    best: "Kỷ lục",
+    canvasLabel: "Sông ba làn. Phím trái, phải để đổi làn; phím lên để nhảy.",
+    pause: "Tạm dừng",
+    paused: "Nghỉ một nhịp",
+    gameOver: "Chuyến bơi kết thúc",
+    introTitle: "Cùng rái cá vượt dòng",
+    intro:
+      "Nhặt thật nhiều cá trên dòng sông. Đổi làn, nhảy qua vật cản và thử vượt kỷ lục của bạn!",
+    pauseHint: "Dòng sông đang chờ. Tiếp tục khi bạn sẵn sàng.",
+    result: "Bạn đã ăn {score} cá. Kỷ lục: {best} cá.",
+    resume: "Bơi tiếp",
+    again: "Thử lượt mới",
+    start: "Bắt đầu bơi",
+    localBest: "Kỷ lục được lưu trên trình duyệt này.",
+    left: "Sang trái",
+    right: "Sang phải",
+    jump: "Nhảy",
+    howToPlay: "Cách chơi",
+    controls:
+      "← → đổi làn · ↑ nhảy · Esc tạm dừng. Trên điện thoại: vuốt trái, phải, lên hoặc dùng ba nút dưới sân chơi.",
+    fishRule:
+      "Cá vàng = 1 điểm. Cá trên cao cần nhảy lên để ăn; cá mặt nước cần bơi tới.",
+    jumpRule:
+      "Gỗ nâu và chai rác nhỏ: nhảy qua hoặc đổi làn. Bạn có thể đổi làn khi đang nhảy.",
+    barrierRule: "Cụm rác lớn có lốp xe: bắt buộc đổi làn, không thể nhảy qua.",
+    endRule:
+      "Dòng chảy nhanh dần. Va chạm một lần sẽ kết thúc lượt. Lượt chơi này không cấp tem Passport.",
+  },
   meta: {
     title: "Trò chơi khám phá động vật",
     description: "Chơi và khám phá thiên nhiên Đồng bằng sông Cửu Long.",

@@ -29,11 +29,21 @@ export const animalsCollection = buildCollection({
       if (values.games !== undefined && values.games !== null) {
         for (const game of parseGames(values.games)) validateGameConfig(game);
       }
+      if (values.gameDrafts !== undefined && values.gameDrafts !== null) {
+        for (const game of parseGames(values.gameDrafts))
+          validateGameConfig(game);
+      }
       return values;
     },
   },
   properties: {
     games: animalGamesProperty,
+    gameDrafts: {
+      ...animalGamesProperty,
+      name: "Game drafts — chưa đưa vào ứng dụng",
+      description:
+        "Nội dung chờ phiên bản ứng dụng hỗ trợ. Bật enabled ở đây không phát hành; chỉ chuyển vào Games sau khi deploy module tương ứng.",
+    },
     slug: {
       dataType: "string",
       name: "Slug",

@@ -32,6 +32,7 @@ export const animalGamesProperty = {
         enumValues: {
           "photo-safari": "Photo safari — tìm và chụp ảnh",
           "ecosystem-arcade": "Ecosystem arcade — cân bằng sinh thái",
+          "river-runner": "River runner — bơi ba làn",
           quiz: "Quiz",
           matching: "Matching",
           puzzle: "Puzzle (chưa hỗ trợ)",
@@ -54,6 +55,18 @@ export const animalGamesProperty = {
         description:
           "Photo safari dùng bản đồ/vùng/cá thể/fact. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs. Thời gian tính bằng giây; tốc độ là đơn vị bản đồ/giây.",
         properties: {
+          initialSpeed: numeric("Runner — tốc độ đầu (8–16 đơn vị/giây)"),
+          maximumSpeed: numeric("Runner — tốc độ cuối (16–32, tối đa gấp đôi)"),
+          accelerationSeconds: numeric(
+            "Runner — thời gian tăng tốc (30–180 giây)",
+          ),
+          spawnIntervalSeconds: numeric(
+            "Runner — khoảng sinh vật thể (1.4–3 giây)",
+          ),
+          laneChangeSeconds: numeric(
+            "Runner — thời gian đổi làn (0.12–0.3 giây)",
+          ),
+          jumpSeconds: numeric("Runner — thời gian nhảy (0.7–1 giây)"),
           durationSeconds: numeric("Arcade — thời gian lượt chơi (1–300 giây)"),
           worldWidth: numeric("Arcade — chiều rộng thế giới"),
           worldHeight: numeric("Arcade — chiều cao thế giới"),

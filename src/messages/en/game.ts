@@ -1,4 +1,37 @@
 export const game = {
+  runner: {
+    eyebrow: "Into the wild river",
+    score: "Fish eaten",
+    best: "Personal best",
+    canvasLabel:
+      "Three-lane river. Left and right arrows change lanes; up arrow jumps.",
+    pause: "Pause",
+    paused: "Take a breath",
+    gameOver: "End of the swim",
+    introTitle: "Ride the river",
+    intro:
+      "Gather fish as you swim downstream. Switch lanes, leap over obstacles and beat your personal best!",
+    pauseHint: "The river can wait. Continue when you are ready.",
+    result: "You ate {score} fish. Personal best: {best} fish.",
+    resume: "Keep swimming",
+    again: "Try another run",
+    start: "Start swimming",
+    localBest: "Your best is saved in this browser.",
+    left: "Left",
+    right: "Right",
+    jump: "Jump",
+    howToPlay: "How to play",
+    controls:
+      "← → change lanes · ↑ jump · Esc pause. On mobile: swipe left, right or up, or use the three buttons below.",
+    fishRule:
+      "Golden fish = 1 point. Jump to catch high fish; stay on the water to catch low fish.",
+    jumpRule:
+      "Brown logs and small bottles: jump over or switch lanes. You can switch lanes in midair.",
+    barrierRule:
+      "Large rubbish piles with tyres: switch lanes. These cannot be jumped over.",
+    endRule:
+      "The current gets faster. One collision ends your run. This game does not award Passport stamps.",
+  },
   meta: {
     title: "Wildlife discovery games",
     description: "Play and discover wildlife in the Mekong Delta.",

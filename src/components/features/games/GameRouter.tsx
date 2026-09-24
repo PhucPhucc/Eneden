@@ -34,6 +34,11 @@ const EcosystemArcade = dynamic(
   { ssr: false, loading: Loading },
 );
 
+const RiverRunner = dynamic(
+  () => import("./river-runner/RiverRunnerGame").then((m) => m.RiverRunnerGame),
+  { ssr: false, loading: Loading },
+);
+
 interface GameModule {
   layout: "content" | "immersive";
   validate: (game: AnimalGame) => void;
@@ -41,6 +46,11 @@ interface GameModule {
 }
 /** New mechanics integrate here; new scenarios are authored entirely in FireCMS. */
 export const gameModules: Partial<Record<GameType, GameModule>> = {
+  "river-runner": {
+    layout: "immersive",
+    validate: validateGameConfig,
+    Component: RiverRunner,
+  },
   quiz: {
     layout: "content",
     validate: validateGameConfig,

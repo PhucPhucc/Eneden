@@ -2,7 +2,13 @@ import type { Locale } from "@/i18n/config";
 import type { Animal } from "@/types/animal";
 
 export type GameType =
-  "quiz" | "matching" | "puzzle" | "sort" | "photo-safari" | "ecosystem-arcade";
+  | "quiz"
+  | "matching"
+  | "puzzle"
+  | "sort"
+  | "photo-safari"
+  | "ecosystem-arcade"
+  | "river-runner";
 
 export interface AnimalGame {
   id: string;
@@ -102,4 +108,13 @@ export interface EcosystemArcadeConfig {
   targetDiscoveries: number;
   minimumBalance: number;
   species: EcosystemSpecies[];
+}
+
+export interface RiverRunnerConfig {
+  initialSpeed: number;
+  maximumSpeed: number;
+  accelerationSeconds: number;
+  spawnIntervalSeconds: number;
+  laneChangeSeconds: number;
+  jumpSeconds: number;
 }
