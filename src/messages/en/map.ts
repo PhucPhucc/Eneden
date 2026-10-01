@@ -2,6 +2,8 @@ export const map = {
   title: "Mekong Delta Map",
   description:
     "Explore the Mekong Delta provinces and their native biodiversity.",
+  eyebrow: "Discovery map",
+  heading: "Mekong Delta",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   resetView: "Reset view",
@@ -12,6 +14,7 @@ export const map = {
     loadError: "Unable to load wildlife clues.",
     empty: "No animals to discover on this map yet.",
     mystery: "?",
+    progress: "{found}/{total} species found",
     mysteryPin: "Mystery clue · {region}",
     unlockedPin: "{name} in {region} — discovered",
     found: "You found {name}!",
@@ -24,6 +27,15 @@ export const map = {
     provinceInfo: "Province information: {region}",
     storageWarning:
       "Your browser could not save progress. These discoveries are only kept for this session.",
+  },
+  legend: {
+    title: "Legend",
+    delta: "Delta province — tap to explore",
+    province: "Other provinces",
+    park: "Partner national park",
+    mysteryMark: "?",
+    mystery: "Mystery clue",
+    found: "Species found",
   },
   panel: {
     loading: "Loading...",

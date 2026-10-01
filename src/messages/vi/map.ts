@@ -2,16 +2,19 @@ export const map = {
   title: "Bản đồ Đồng bằng sông Cửu Long",
   description:
     "Khám phá các tỉnh Đồng bằng sông Cửu Long và đa dạng sinh học bản địa.",
+  eyebrow: "Bản đồ khám phá",
+  heading: "Đồng bằng sông Cửu Long",
   zoomIn: "Phóng to",
   zoomOut: "Thu nhỏ",
   resetView: "Đặt lại khung nhìn",
   discovery: {
     heading: "Khám phá động vật",
-    hint: "Chạm vào ? để tìm động vật. Chọn một tỉnh để phóng to.",
+    hint: "Chạm vào dấu ? để tìm động vật, hoặc chọn một tỉnh để phóng to.",
     loading: "Đang tìm các dấu vết…",
     loadError: "Chưa tải được các dấu vết.",
     empty: "Chưa có động vật để khám phá trên bản đồ.",
     mystery: "?",
+    progress: "{found}/{total} loài đã tìm thấy",
     mysteryPin: "Dấu vết bí ẩn · {region}",
     unlockedPin: "{name} tại {region} — đã tìm thấy",
     found: "Bạn đã tìm thấy {name}!",
@@ -24,6 +27,15 @@ export const map = {
     provinceInfo: "Thông tin tỉnh: {region}",
     storageWarning:
       "Trình duyệt chưa lưu được tiến độ. Các khám phá hiện chỉ được giữ trong phiên này.",
+  },
+  legend: {
+    title: "Chú giải",
+    delta: "Tỉnh ĐBSCL — chạm để khám phá",
+    province: "Tỉnh, thành khác",
+    park: "Vườn quốc gia đối tác",
+    mysteryMark: "?",
+    mystery: "Dấu vết bí ẩn",
+    found: "Loài đã tìm thấy",
   },
   panel: {
     loading: "Đang tải...",

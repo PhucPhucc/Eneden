@@ -49,33 +49,42 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   assert.ok(countryIndex < provincesIndex);
 });
 
-test("renders neighbors as a neutral non-interactive background layer with a dark fill", () => {
+test("renders neighbors as a neutral non-interactive background layer", () => {
   const neighborsBlock = getGeographiesBlock("neighborGeo");
 
-  assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
   assert.match(
-    neighborsBlock,
-    /fill="color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"/,
+    mapSource,
+    /const NEIGHBOR_FILL =\s*"color-mix\(in oklch, var\(--secondary\) 45%, var\(--background\)\)";/,
   );
-  assert.match(neighborsBlock, /stroke="var\(--border\)"/);
-  assert.match(neighborsBlock, /strokeWidth=\{0\.6\}/);
+  assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
+  assert.match(neighborsBlock, /fill=\{NEIGHBOR_FILL\}/);
   assert.match(neighborsBlock, /pointerEvents="none"/);
   assert.match(neighborsBlock, /tabIndex=\{-1\}/);
   assert.match(neighborsBlock, /aria-hidden="true"/);
   assert.match(neighborsBlock, /focusable="false"/);
   assert.doesNotMatch(neighborsBlock, /onClick=/);
+  for (const state of ["default", "hover", "pressed"]) {
+    assert.match(
+      neighborsBlock,
+      new RegExp(
+        String.raw`${state}: \{[\s\S]*?fill: NEIGHBOR_FILL,[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}`,
+      ),
+    );
+  }
+});
+
+test("only highlights a province whose region slug is selected", () => {
+  const provincesBlock = getGeographiesBlock("provinces");
+
+  // Non-Delta provinces map to a null slug and must not match a null selection.
   assert.match(
-    neighborsBlock,
-    /default: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+    provincesBlock,
+    /const isSelected =\s*slug !== null && slug === selectedRegionSlug;/,
   );
-  assert.match(
-    neighborsBlock,
-    /hover: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
-  );
-  assert.match(
-    neighborsBlock,
-    /pressed: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
-  );
+});
+
+test("remounts the zoom viewport when the map is resized", () => {
+  assert.match(mapSource, /key=\{`\$\{width\}x\$\{height\}`\}/);
 });
 
 test("preserves the Delta province interaction path", () => {

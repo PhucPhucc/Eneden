@@ -13,11 +13,12 @@ import {
 } from "react-simple-maps";
 
 import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
+import { MapDiscoveryPanel } from "@/components/features/map/MapDiscoveryPanel";
+import { MapLegend } from "@/components/features/map/MapLegend";
 import { MapViewport } from "@/components/features/map/MapViewport";
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
 import { ProvinceLabels } from "@/components/features/map/ProvinceLabels";
-import { Button } from "@/components/ui/button";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
   getCountryLabelCoordinates,
@@ -82,6 +83,18 @@ function useContainerSize() {
     height: size?.height ?? 1,
   };
 }
+
+/** Map palette, derived from theme tokens so it follows the brand colors. */
+const NEIGHBOR_FILL =
+  "color-mix(in oklch, var(--secondary) 45%, var(--background))";
+const PROVINCE_FILL =
+  "color-mix(in oklch, var(--primary) 14%, var(--background))";
+const DELTA_HOVER_FILL =
+  "color-mix(in oklch, var(--primary) 70%, var(--accent))";
+const LAND_STROKE = "color-mix(in oklch, var(--background) 80%, transparent)";
+
+const mapSurfaceClassName =
+  "relative h-full w-full overflow-hidden bg-linear-to-br from-[oklch(0.93_0.04_200)] via-[oklch(0.88_0.05_195)] to-[oklch(0.8_0.06_210)]";
 
 const countryOutline: CountryCollection = {
   type: "FeatureCollection",
@@ -219,62 +232,66 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     }
   };
 
+  const discoveryStatus = regionsLoading
+    ? t("loading")
+    : regionsError
+      ? t("loadError")
+      : pins.length
+        ? t("hint")
+        : t("empty");
+  const selectedRegionName = selectedProvinceFeature
+    ? locale === "vi"
+      ? selectedProvinceFeature.properties.nameVi
+      : selectedProvinceFeature.properties.nameEn
+    : undefined;
+
   if (!hasMeasured) {
-    return <div ref={ref} className="relative h-full w-full bg-primary/20" />;
+    return <div ref={ref} className={mapSurfaceClassName} />;
   }
 
   return (
-    <div ref={ref} className="relative h-full w-full bg-primary/20">
+    <div ref={ref} className={mapSurfaceClassName}>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.55),transparent_55%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(16,58,64,0.18))]"
+      />
       {parksError ? (
-        <div className="absolute right-3 top-16 z-20 max-w-xs rounded-xl bg-background/95 shadow-md">
+        <div className="absolute top-3 right-3 z-20 max-w-xs rounded-2xl border border-white/60 bg-card/90 shadow-lg backdrop-blur-xl sm:top-4 sm:right-4">
           <CatalogFeedback
             error={parksError}
             onRetry={() => void refetchParks()}
           />
         </div>
       ) : null}
-      <div className="absolute left-3 top-16 z-20 max-w-[min(20rem,calc(100%-1.5rem))] space-y-2">
-        <div className="rounded-2xl border border-border bg-card/95 px-4 py-3 text-sm text-foreground shadow-md backdrop-blur-md">
-          <p className="font-semibold">{t("heading")}</p>
-          <p className="mt-1 text-xs text-muted-foreground" role="status">
-            {regionsLoading
-              ? t("loading")
-              : regionsError
-                ? t("loadError")
-                : pins.length
-                  ? t("hint")
-                  : t("empty")}
-          </p>
-          {regionsError ? (
+      <MapDiscoveryPanel
+        locale={locale}
+        pins={pins}
+        status={discoveryStatus}
+        feedback={
+          regionsError ? (
             <CatalogFeedback
               error={regionsError}
               onRetry={() => void refetchRegions()}
             />
-          ) : null}
-        </div>
-        {selectedProvinceFeature ? (
-          <Button
-            variant="outline"
-            className="min-h-11 max-w-full whitespace-normal bg-card/95"
-            onClick={() => setRegionSheetOpen(true)}
-          >
-            {t("provinceInfo", {
-              region:
-                locale === "vi"
-                  ? selectedProvinceFeature.properties.nameVi
-                  : selectedProvinceFeature.properties.nameEn,
-            })}
-          </Button>
-        ) : null}
-      </div>
+          ) : null
+        }
+        selectedRegionName={selectedRegionName}
+        onOpenRegion={() => setRegionSheetOpen(true)}
+      />
       <ComposableMap
         projection="geoMercator"
         projectionConfig={mapZoomConfig.projection}
         width={width}
         height={height}
-        className="h-full w-full touch-none"
+        className="relative h-full w-full touch-none"
       >
         <MapViewport
+          // useZoomPan skips re-centering when only the size changes; remount on resize.
+          key={`${width}x${height}`}
           projectionScale={mapZoomConfig.projection.scale}
           center={position.coordinates}
           zoom={position.zoom}
@@ -291,26 +308,26 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
-                    fill="color-mix(in oklch, var(--muted) 30%, #161c18)"
-                    stroke="var(--border)"
-                    strokeWidth={0.6}
+                    fill={NEIGHBOR_FILL}
+                    stroke={LAND_STROKE}
+                    strokeWidth={0.8}
                     pointerEvents="none"
                     tabIndex={-1}
                     aria-hidden="true"
                     focusable="false"
                     style={{
                       default: {
-                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
+                        fill: NEIGHBOR_FILL,
                         outline: "none",
                         opacity: 0.9,
                       },
                       hover: {
-                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
+                        fill: NEIGHBOR_FILL,
                         outline: "none",
                         opacity: 0.9,
                       },
                       pressed: {
-                        fill: "color-mix(in oklch, var(--muted) 30%, #161c18)",
+                        fill: NEIGHBOR_FILL,
                         outline: "none",
                         opacity: 0.9,
                       },
@@ -341,7 +358,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           textAnchor="middle"
                           y={4}
                           fontSize={countryLabelScreenSize}
-                          className="pointer-events-none fill-foreground/70 font-body font-bold tracking-wider uppercase select-none opacity-85"
+                          className="pointer-events-none fill-secondary-foreground/55 font-body font-semibold tracking-[0.3em] uppercase select-none"
                         >
                           {label}
                         </text>
@@ -360,8 +377,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   key={geo.rsmKey}
                   geography={geo}
                   fill="var(--background)"
-                  stroke="var(--border)"
-                  strokeWidth={0.6}
+                  stroke="var(--background)"
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                  pointerEvents="none"
+                  className="drop-shadow-[0_6px_14px_rgba(16,58,64,0.25)]"
                   style={{
                     default: { outline: "none" },
                     hover: { outline: "none" },
@@ -380,7 +400,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   const slug = getRegionSlugFromProvinceName(
                     geo.properties.name,
                   );
-                  const isSelected = slug === selectedRegionSlug;
+                  const isSelected =
+                    slug !== null && slug === selectedRegionSlug;
 
                   return (
                     <Geography
@@ -391,14 +412,13 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           ? "var(--accent)"
                           : isDelta
                             ? "var(--primary)"
-                            : "var(--muted)"
+                            : PROVINCE_FILL
                       }
                       stroke={
-                        isSelected
-                          ? "var(--accent-foreground)"
-                          : "var(--border)"
+                        isSelected ? "var(--accent-foreground)" : LAND_STROKE
                       }
-                      strokeWidth={isSelected ? 1.2 : 0.45}
+                      strokeWidth={isSelected ? 1.6 : isDelta ? 0.9 : 0.6}
+                      strokeLinejoin="round"
                       className={
                         isDelta
                           ? "cursor-pointer transition-colors duration-300"
@@ -413,18 +433,19 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                       style={{
                         default: {
                           outline: "none",
-                          opacity: isSelected
-                            ? 1
-                            : isDelta
-                              ? selectedRegionSlug
-                                ? 0.75
-                                : 1
-                              : 0.4,
+                          opacity:
+                            isDelta && selectedRegionSlug && !isSelected
+                              ? 0.7
+                              : 1,
                         },
                         hover: {
-                          fill: isDelta ? "var(--accent)" : "var(--muted)",
+                          fill: isSelected
+                            ? "var(--accent)"
+                            : isDelta
+                              ? DELTA_HOVER_FILL
+                              : PROVINCE_FILL,
                           outline: "none",
-                          opacity: isDelta ? 1 : 0.4,
+                          opacity: 1,
                         },
                         pressed: { outline: "none" },
                       }}
@@ -455,7 +476,10 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                       textAnchor="middle"
                       y={arch.id === "hoang-sa" ? -16 : -18}
                       fontSize={islandLabelScreenSize}
-                      className="pointer-events-none fill-amber-300 font-body font-bold tracking-wide uppercase select-none drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.85)]"
+                      stroke="var(--background)"
+                      strokeWidth={3}
+                      paintOrder="stroke"
+                      className="pointer-events-none fill-amber-800 font-body font-bold tracking-wide uppercase select-none"
                     >
                       {archTitle}
                     </text>
@@ -488,7 +512,10 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                           textAnchor="middle"
                           y={-7}
                           fontSize={subIslandLabelScreenSize}
-                          className="pointer-events-none fill-amber-100/90 font-body font-semibold select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+                          stroke="var(--background)"
+                          strokeWidth={2.5}
+                          paintOrder="stroke"
+                          className="pointer-events-none fill-amber-900/80 font-body font-semibold select-none"
                         >
                           {subName}
                         </text>
@@ -526,6 +553,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         isInteractionDisabled={isIntroPlaying}
         onPositionChange={setMapPosition}
       />
+      <MapLegend />
     </div>
   );
 }

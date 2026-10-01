@@ -32,7 +32,7 @@ function AnimalPortrait({
   const [loaded, setLoaded] = useState(false);
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-background bg-card text-primary shadow-md ring-1 ring-primary/40 ${large ? "size-24" : "size-8"}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-card text-primary shadow-[0_4px_10px_rgba(20,50,20,0.35)] ring-2 ring-primary ${large ? "size-24" : "size-9"}`}
     >
       {!loaded && (
         <PawPrint aria-hidden className={large ? "size-10" : "size-5"} />
@@ -151,7 +151,7 @@ export function AnimalDiscoveryLayer({
                         />
                         <span
                           aria-hidden
-                          className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-card bg-primary"
+                          className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-accent"
                         />
                       </motion.span>
                     ) : (
@@ -160,9 +160,15 @@ export function AnimalDiscoveryLayer({
                           reducedMotion ? false : { opacity: 0, scale: 0.8 }
                         }
                         animate={{ opacity: 1, scale: 1 }}
-                        className="pointer-events-none flex size-8 items-center justify-center rounded-full border border-primary-foreground/30 bg-primary font-body text-lg leading-none font-semibold text-primary-foreground shadow-md ring-2 ring-background/90"
+                        className="pointer-events-none relative flex size-8 items-center justify-center"
                       >
-                        {t("mystery")}
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 rounded-full bg-accent/50 motion-safe:animate-ping motion-safe:[animation-duration:2.4s]"
+                        />
+                        <span className="relative flex size-8 items-center justify-center rounded-full bg-accent font-body text-base leading-none font-bold text-accent-foreground shadow-[0_4px_10px_rgba(80,50,0,0.35)] ring-2 ring-white">
+                          {t("mystery")}
+                        </span>
                       </motion.span>
                     )}
                   </motion.button>
