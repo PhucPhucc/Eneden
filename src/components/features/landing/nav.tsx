@@ -16,6 +16,7 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+import { cn } from "@/lib/utils";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { DesktopMenu } from "./nav/DesktopMenu";
@@ -108,6 +109,7 @@ export function Nav({
   }));
 
   const navLinks = tNav.raw("links") as NavLink[];
+  const musicLabel = isPlaying ? tNav("musicOff") : tNav("musicOn");
 
   function isLinkActive(link: NavLink) {
     const href = getNavHref(link.href, currentLocale);
@@ -167,14 +169,8 @@ export function Nav({
     <motion.div
       aria-hidden="true"
       style={{ scaleX: scrollYProgress }}
-      className="relative h-full w-full origin-left bg-gradient-to-r from-emerald-500 via-teal-400 via-amber-400 to-accent shadow-[0_0_10px_rgba(232,184,74,0.8),0_0_18px_rgba(16,185,129,0.5)]"
-    >
-      {/* Shimmer light overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
-
-      {/* Glowing lead tip bead */}
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 size-2 rounded-full bg-amber-300 shadow-[0_0_6px_#E8B84A,0_0_12px_#10B981] ring-1 ring-amber-200/60" />
-    </motion.div>
+      className="relative h-full w-full origin-left rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-accent shadow-[0_0_10px_rgba(232,184,74,0.6)]"
+    />
   );
 
   return (
@@ -184,7 +180,7 @@ export function Nav({
           initial={{ opacity: 0 }}
           animate={{ opacity: headerVisible ? 1 : 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] bg-emerald-500/10"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-white/[0.04]"
         >
           {progressFill}
         </motion.div>
@@ -211,23 +207,18 @@ export function Nav({
         }}
         onFocusCapture={() => setFocusWithin(true)}
         onBlurCapture={handleBlurCapture}
-        className={`fixed left-1/2 -translate-x-1/2 z-50
-        w-[calc(100%-2rem)] max-w-7xl
-        rounded-2xl border border-border
-        transition-[top,background-color,box-shadow,backdrop-filter] duration-500
-        ${
-          scrolled
-            ? "top-3 bg-card/85 backdrop-blur-2xl shadow-lg shadow-black/20"
-            : "top-4 bg-card/60 backdrop-blur-xl"
-        }`}
+        className={cn(
+          "fixed left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl -translate-x-1/2 rounded-3xl border transition-[top,background-color,border-color,box-shadow] duration-500 lg:w-[calc(100%-2rem)] lg:rounded-full",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150",
+          scrolled || mobileOpen
+            ? "top-3 border-white/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)]"
+            : "top-4 border-white/[0.07] bg-background/45",
+        )}
       >
         {showProgress && !autoHide && (
-          <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none z-20">
-            <div className="absolute inset-x-0 bottom-0 h-[3.5px]">
-              {/* Track background line */}
-              <div className="absolute inset-0 bg-muted-foreground/10 dark:bg-emerald-500/10" />
-
-              {/* Animated progress fill */}
+          <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]">
+            <div className="absolute inset-x-6 bottom-0 h-[2px] lg:inset-x-10">
+              <div className="absolute inset-0 rounded-full bg-white/[0.06]" />
               {progressFill}
             </div>
           </div>
@@ -235,6 +226,7 @@ export function Nav({
 
         <DesktopMenu
           currentLocale={currentLocale as Locale}
+          navLabel={tNav("mainLabel")}
           logoAlt={tNav("logoAlt")}
           logoVisible={logoVisible}
           navLinks={navLinks}
@@ -243,6 +235,8 @@ export function Nav({
           handleChildClick={handleChildClick}
           isPlaying={isPlaying}
           toggleAudio={toggleAudio}
+          musicLabel={musicLabel}
+          ctaLabel={tNav("protect")}
           languageLabel={tLang("label")}
           languageOptions={languageOptions}
           handleLocaleChange={handleLocaleChange}
@@ -250,21 +244,23 @@ export function Nav({
 
         <MobileMenu
           currentLocale={currentLocale as Locale}
+          navLabel={tNav("mainLabel")}
           logoAlt={tNav("logoAlt")}
           logoVisible={logoVisible}
           navLinks={navLinks}
           mobileOpen={mobileOpen}
           setMobileOpen={setMobileOpen}
           isLinkActive={isLinkActive}
+          handleChildClick={handleChildClick}
           isPlaying={isPlaying}
           toggleAudio={toggleAudio}
+          musicLabel={musicLabel}
+          ctaLabel={tNav("protect")}
           languageLabel={tLang("label")}
           languageOptions={languageOptions}
           handleLocaleChange={handleLocaleChange}
-          tNavLearn={tNav("learn")}
-          tNavProtect={tNav("protect")}
-          tNavCloseMenu={tNav("closeMenu")}
-          tNavOpenMenu={tNav("openMenu")}
+          openMenuLabel={tNav("openMenu")}
+          closeMenuLabel={tNav("closeMenu")}
         />
       </motion.header>
     </>
