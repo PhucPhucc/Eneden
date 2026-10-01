@@ -1,0 +1,302 @@
+"use client";
+
+import { useFrame } from "@react-three/fiber";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import {
+  Color,
+  DoubleSide,
+  type InstancedMesh,
+  Object3D,
+  type ShaderMaterial,
+  Vector3,
+} from "three";
+
+import { buildPlant, noise, type PlantKind, random } from "./plant-geometry";
+import { SUN_DIRECTION } from "./shaders";
+
+const sunDir = new Vector3(...SUN_DIRECTION).normalize();
+const sunLane = Math.atan2(SUN_DIRECTION[0], -SUN_DIRECTION[2]);
+const CAMERA_Z = 6.8;
+
+export interface PlantField {
+  kind: PlantKind;
+  seed: number;
+  count: number;
+  /** Area to scatter over: x range and z range (towards the camera is +z). */
+  x: readonly [number, number];
+  z: readonly [number, number];
+  height: readonly [number, number];
+  /** Clump threshold on the layout noise; higher means sparser clumps. */
+  clump: number;
+  /** Keep the open water around the crane and the sun's reflection clear. */
+  clearings?: boolean;
+  /** Only place near the left/right edges of the frame. */
+  framing?: number;
+  /** Lie flat on the water and drift instead of swaying. */
+  floating?: boolean;
+}
+
+/** Wetland plant fields, from the far marsh to the blurred foreground. */
+export function plantFields(scale: number): PlantField[] {
+  const n = (count: number) => Math.round(count * scale);
+  return [
+    {
+      kind: "reed",
+      seed: 11,
+      count: n(1500),
+      x: [-18, 18],
+      z: [-20, 2.5],
+      height: [0.8, 2.3],
+      clump: 0.4,
+      clearings: true,
+    },
+    {
+      kind: "clump",
+      seed: 13,
+      count: n(320),
+      x: [-15, 15],
+      z: [-15, 3.5],
+      height: [0.7, 1.4],
+      clump: 0.42,
+      clearings: true,
+    },
+    {
+      kind: "plume",
+      seed: 17,
+      count: n(170),
+      x: [-18, 18],
+      z: [-22, -1],
+      height: [1.6, 2.5],
+      clump: 0.5,
+      clearings: true,
+    },
+    {
+      kind: "cattail",
+      seed: 19,
+      count: n(90),
+      x: [-14, 14],
+      z: [-12, 2],
+      height: [1.1, 1.7],
+      clump: 0.58,
+      clearings: true,
+    },
+    {
+      kind: "tuft",
+      seed: 23,
+      count: n(260),
+      x: [-10, 10],
+      z: [-8, 4.8],
+      height: [0.8, 1.4],
+      clump: 0.35,
+      clearings: true,
+    },
+    {
+      kind: "sedge",
+      seed: 29,
+      count: n(70),
+      x: [-6, 6],
+      z: [1, 4.6],
+      height: [0.8, 1.3],
+      clump: 0.3,
+      framing: 1.7,
+    },
+    // Close to the lens: tall blades in the corners for depth of field.
+    {
+      kind: "sedge",
+      seed: 31,
+      count: n(16),
+      x: [-2.6, 3.2],
+      z: [4.6, 5.7],
+      height: [0.9, 1.3],
+      clump: 0,
+      framing: 1.15,
+    },
+    {
+      kind: "clump",
+      seed: 37,
+      count: n(14),
+      x: [-2.6, 3.2],
+      z: [4.4, 5.8],
+      height: [0.9, 1.4],
+      clump: 0,
+      framing: 1.25,
+    },
+    {
+      kind: "pad",
+      seed: 41,
+      count: n(170),
+      x: [-9, 10],
+      z: [-9, 5],
+      height: [0.1, 0.24],
+      clump: 0.47,
+      clearings: true,
+      floating: true,
+    },
+    {
+      kind: "lotus",
+      seed: 43,
+      count: n(14),
+      x: [-7, 8],
+      z: [-6, 3.5],
+      height: [0.9, 1.2],
+      clump: 0.5,
+      clearings: true,
+    },
+  ];
+}
+
+const dummy = new Object3D();
+
+function placeField(target: InstancedMesh, field: PlantField) {
+  const rand = random(field.seed);
+  let placed = 0;
+  let attempts = 0;
+
+  while (placed < field.count && attempts < field.count * 60) {
+    attempts++;
+    const x = field.x[0] + rand() * (field.x[1] - field.x[0]);
+    const z = field.z[0] + Math.pow(rand(), 0.85) * (field.z[1] - field.z[0]);
+
+    if (noise(x * 0.35 + field.seed, z * 0.35) < field.clump) continue;
+    if (field.clearings) {
+      const craneGap = Math.hypot((x - 1.4) / 2.2, z / 2.4);
+      const laneOffset = Math.abs(Math.atan2(x, CAMERA_Z - z) - sunLane);
+      const tall = !field.floating && field.kind !== "lotus";
+      if (craneGap < 1 && rand() > 0.03) continue;
+      if (tall && laneOffset < 0.05 && rand() > 0.15) continue;
+    }
+    // Near the camera only frame the corners, leaving the hero text clear.
+    if (field.framing && Math.abs(x - 0.6) < field.framing) continue;
+
+    const size = field.height[0] + rand() * (field.height[1] - field.height[0]);
+    dummy.position.set(x, field.floating ? 0.012 : -0.04, z);
+    if (field.floating) {
+      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+      dummy.scale.setScalar(size);
+    } else {
+      dummy.rotation.set(
+        (rand() - 0.5) * 0.25,
+        rand() * Math.PI * 2,
+        (rand() - 0.5) * 0.25,
+      );
+      dummy.scale.set(0.8 + rand() * 0.5, size, 0.8 + rand() * 0.5);
+    }
+    dummy.updateMatrix();
+    target.setMatrixAt(placed, dummy.matrix);
+    placed++;
+  }
+
+  target.count = placed;
+  target.instanceMatrix.needsUpdate = true;
+}
+
+const vertexShader = /* glsl */ `
+  uniform float uTime;
+  attribute float aHeight;
+  attribute vec3 aTint;
+  varying float vHeight;
+  varying float vShade;
+  varying vec3 vTint;
+  varying vec3 vWorld;
+  void main() {
+    vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    float bend = aHeight * aHeight;
+    float sway = sin(uTime * 1.1 + world.x * 0.55 + world.z * 0.35) * 0.14
+      + sin(uTime * 2.4 + world.x * 1.7 + world.z) * 0.035;
+    world.x += sway * bend;
+    world.z += sway * 0.4 * bend;
+    vHeight = aHeight;
+    vTint = aTint;
+    vShade = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+    vWorld = world.xyz;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  uniform vec3 uSunDir;
+  uniform vec3 uRim;
+  uniform vec3 uHaze;
+  varying float vHeight;
+  varying float vShade;
+  varying vec3 vTint;
+  varying vec3 vWorld;
+  void main() {
+    vec3 col = vTint * mix(0.3, 0.85, smoothstep(0.0, 0.6, vHeight));
+    // Light shining through the leaves only right around the low sun, so
+    // most plants stay dark silhouettes with golden tips.
+    vec3 view = normalize(vWorld - cameraPosition);
+    float back = pow(max(dot(view, normalize(uSunDir)), 0.0), 24.0);
+    float tips = smoothstep(0.55, 1.0, vHeight);
+    col += uRim * (back * 0.9 + 0.06) * tips * (0.5 + vShade * 0.9);
+    col *= 0.7 + vShade * 0.45;
+    // Aerial perspective: far plants melt into the warm haze.
+    float dist = length(vWorld - cameraPosition);
+    col = mix(col, uHaze, smoothstep(12.0, 45.0, dist) * 0.75);
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+function PlantFieldMesh({ field }: { field: PlantField }) {
+  const material = useRef<ShaderMaterial>(null);
+  const geometry = useMemo(
+    () => buildPlant(field.kind, field.seed),
+    [field.kind, field.seed],
+  );
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uSunDir: { value: sunDir },
+      uRim: { value: new Color(1.0, 0.62, 0.26) },
+      uHaze: { value: new Color(0.5, 0.27, 0.3) },
+    }),
+    [],
+  );
+
+  // A callback ref re-places the instances whenever R3F (re)creates the mesh.
+  const place = useCallback(
+    (target: InstancedMesh | null) => {
+      if (target) placeField(target, field);
+    },
+    [field],
+  );
+
+  useFrame((_, delta) => {
+    if (material.current) material.current.uniforms.uTime.value += delta;
+  });
+
+  if (field.count === 0) return null;
+
+  return (
+    <instancedMesh
+      ref={place}
+      args={[geometry, undefined, field.count]}
+      frustumCulled={false}
+    >
+      <shaderMaterial
+        ref={material}
+        uniforms={uniforms}
+        side={DoubleSide}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+      />
+    </instancedMesh>
+  );
+}
+
+/** Reeds, grasses, sedges, cattails, lily pads and lotus across the marsh. */
+export function Vegetation({ density }: { density: number }) {
+  const fields = useMemo(() => plantFields(density), [density]);
+
+  return (
+    <>
+      {fields.map((field) => (
+        <PlantFieldMesh key={`${field.kind}-${field.seed}`} field={field} />
+      ))}
+    </>
+  );
+}

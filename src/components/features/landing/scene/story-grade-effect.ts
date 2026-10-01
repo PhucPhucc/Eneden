@@ -2,8 +2,10 @@ import { BlendFunction, Effect } from "postprocessing";
 import { Uniform, type WebGLRenderer, type WebGLRenderTarget } from "three";
 
 /**
- * Story colour grade: drains colour to a cool grey, brings it back as a
- * circle growing from the centre of the screen, and adds film grain.
+ * Story colour grade: a cinematic sunset look (violet shadows, rose mids,
+ * amber highlights, firmer contrast), drained to a cool grey for the threats
+ * chapter and brought back as a circle growing from the centre of the
+ * screen, with film grain on top.
  */
 const fragmentShader = /* glsl */ `
   uniform float uSaturation;
@@ -18,6 +20,17 @@ const fragmentShader = /* glsl */ `
 
   void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
     vec3 color = inputColor.rgb;
+
+    // Split-tone: violet shadows, warm amber highlights.
+    float tone = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    vec3 shadows = vec3(0.92, 0.86, 1.1);
+    vec3 highlights = vec3(1.04, 0.98, 0.92);
+    color *= mix(shadows, highlights, smoothstep(0.04, 0.6, tone));
+    // Contrast around mid-grey in a log-like space, then a touch of vibrance.
+    color = 0.18 * pow(max(color, vec3(0.0)) / 0.18, vec3(1.15));
+    float graded = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color = mix(vec3(graded), color, 1.12);
+
     float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
     // Bleak, slightly darkened cool grey.
     vec3 grey = vec3(pow(luma, 1.25) * 0.72) * vec3(0.93, 0.97, 1.04);

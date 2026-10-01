@@ -15,7 +15,6 @@ import {
   BufferGeometry,
   ClampToEdgeWrapping,
   Color,
-  DoubleSide,
   HalfFloatType,
   type InstancedMesh,
   LinearFilter,
@@ -31,41 +30,16 @@ import {
   WebGLRenderTarget,
 } from "three";
 
+import { noise, random } from "./plant-geometry";
 import {
   NOISE_GLSL,
   SKY_BAKE_GLSL,
   SKY_SAMPLE_GLSL,
   SUN_DIRECTION,
 } from "./shaders";
+import { Water } from "./water";
 
 const sunDir = new Vector3(...SUN_DIRECTION).normalize();
-
-/** Seeded PRNG so the layout is identical on every render. */
-function random(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return (state - 1) / 2147483646;
-  };
-}
-
-/** Smooth 2D value noise used to cluster reeds into clumps. */
-function noise(x: number, y: number) {
-  const cell = (ix: number, iy: number) => {
-    const h = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453;
-    return h - Math.floor(h);
-  };
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-  const top = cell(ix, iy) + (cell(ix + 1, iy) - cell(ix, iy)) * ux;
-  const bottom =
-    cell(ix, iy + 1) + (cell(ix + 1, iy + 1) - cell(ix, iy + 1)) * ux;
-  return top + (bottom - top) * uy;
-}
 
 /**
  * Renders the static procedural sky once into an HDR panorama, so the dome
@@ -123,13 +97,19 @@ function useBakedSky(width: number) {
 }
 
 /** Sky dome and water, both reading the same baked sky panorama. */
-export function SkyAndWater({ skyResolution }: { skyResolution: number }) {
+export function SkyAndWater({
+  skyResolution,
+  reflectionScale,
+}: {
+  skyResolution: number;
+  reflectionScale: number;
+}) {
   const sky = useBakedSky(skyResolution);
 
   return (
     <>
       <Sky sky={sky} />
-      <Water sky={sky} />
+      <Water sky={sky} reflectionScale={reflectionScale} />
     </>
   );
 }
@@ -169,91 +149,6 @@ function Sky({ sky }: { sky: Texture }) {
   );
 }
 
-function Water({ sky }: { sky: Texture }) {
-  const material = useRef<ShaderMaterial>(null);
-  const uniforms = useMemo(
-    () => ({
-      uSunDir: { value: sunDir },
-      uTime: { value: 0 },
-      uSky: { value: sky },
-    }),
-    [sky],
-  );
-
-  useFrame((_, delta) => {
-    if (material.current) material.current.uniforms.uTime.value += delta;
-  });
-
-  return (
-    <mesh rotation-x={-Math.PI / 2} position-y={0}>
-      <planeGeometry args={[160, 160, 1, 1]} />
-      <shaderMaterial
-        ref={material}
-        uniforms={uniforms}
-        vertexShader={
-          /* glsl */ `
-          varying vec3 vWorld;
-          void main() {
-            vec4 world = modelMatrix * vec4(position, 1.0);
-            vWorld = world.xyz;
-            gl_Position = projectionMatrix * viewMatrix * world;
-          }
-        `
-        }
-        fragmentShader={
-          /* glsl */ `
-          uniform float uTime;
-          uniform vec3 uSunDir;
-          varying vec3 vWorld;
-          ${SKY_SAMPLE_GLSL}
-          ${NOISE_GLSL}
-
-          vec2 waveSlope(vec2 p) {
-            vec2 s = vec2(0.0);
-            s += vec2(0.8, 0.3) * cos(dot(p, vec2(0.8, 0.3)) * 1.6 + uTime * 0.9) * 0.05;
-            s += vec2(-0.4, 0.9) * cos(dot(p, vec2(-0.4, 0.9)) * 2.7 + uTime * 1.3) * 0.035;
-            s += vec2(0.2, -1.0) * cos(dot(p, vec2(0.2, -1.0)) * 5.1 + uTime * 1.9) * 0.02;
-            s += vec2(-0.9, -0.2) * cos(dot(p, vec2(-0.9, -0.2)) * 9.3 + uTime * 2.4) * 0.012;
-            return s;
-          }
-
-          void main() {
-            vec2 slope = waveSlope(vWorld.xz);
-            vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
-            vec3 v = normalize(cameraPosition - vWorld);
-            vec3 r = reflect(-v, n);
-            r.y = abs(r.y);
-
-            float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-            vec3 deep = vec3(0.05, 0.03, 0.06);
-            vec3 col = mix(deep, skyColor(r) * 0.7, clamp(fresnel * 1.1 + 0.08, 0.0, 1.0));
-
-            float sun = max(dot(r, normalize(uSunDir)), 0.0);
-            col += vec3(1.0, 0.75, 0.45) * pow(sun, 220.0) * 2.4;
-            col += vec3(1.0, 0.6, 0.35) * pow(sun, 60.0) * 0.12;
-
-            // Glittering column of sunlight running from the sun to the viewer.
-            vec2 toSun = normalize(uSunDir.xz);
-            vec2 toFrag = normalize(vWorld.xz - cameraPosition.xz);
-            float align = dot(toFrag, toSun);
-            float column = smoothstep(0.996, 0.99985, align);
-            float sparkle = noise2(vWorld.xz * vec2(5.0, 26.0) + vec2(uTime * 0.6, uTime * 1.7));
-            sparkle = pow(sparkle, 5.0);
-            col += vec3(1.0, 0.7, 0.32) * column * (0.15 + sparkle * 5.0);
-
-            float dist = length(vWorld.xz - cameraPosition.xz);
-            col = mix(col, skyColor(normalize(vec3(-v.x, 0.001, -v.z))), smoothstep(25.0, 75.0, dist));
-
-            gl_FragColor = vec4(col, 1.0);
-            #include <colorspace_fragment>
-          }
-        `
-        }
-      />
-    </mesh>
-  );
-}
-
 export function Fireflies({ count }: { count: number }) {
   const material = useRef<ShaderMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
@@ -263,16 +158,21 @@ export function Fireflies({ count }: { count: number }) {
     const positions = new Float32Array(count * 3);
     const seeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (rand() - 0.5) * 26;
-      positions[i * 3 + 1] = 0.15 + rand() * 3.4;
-      positions[i * 3 + 2] = -16 + rand() * 21;
-      seeds[i] = rand();
+      // Most drift over the marsh; one in twenty hangs just in front of the
+      // lens, where it reads as a large out-of-focus bokeh orb.
+      const near = i % 20 === 0;
+      positions[i * 3] = near ? (rand() - 0.5) * 6 : (rand() - 0.5) * 26;
+      positions[i * 3 + 1] = near ? 0.3 + rand() * 1.6 : 0.15 + rand() * 3.4;
+      positions[i * 3 + 2] = near ? 3 + rand() * 2.6 : -16 + rand() * 21;
+      seeds[i] = near ? 0.9 + rand() * 0.1 : rand() * 0.85;
     }
     const geo = new BufferGeometry();
     geo.setAttribute("position", new BufferAttribute(positions, 3));
     geo.setAttribute("aSeed", new BufferAttribute(seeds, 1));
     return geo;
   }, [count]);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   const uniforms = useMemo(
     () => ({ uTime: { value: 0 }, uPixelRatio: { value: 1 } }),
@@ -286,7 +186,7 @@ export function Fireflies({ count }: { count: number }) {
   });
 
   return (
-    <points geometry={geometry}>
+    <points geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
         uniforms={uniforms}
@@ -308,9 +208,8 @@ export function Fireflies({ count }: { count: number }) {
             p.z += cos(t * 0.8) * 0.6;
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * mv;
-            // A few large near-camera points read as out-of-focus bokeh.
-            float bokeh = step(0.86, aSeed);
-            gl_PointSize = (40.0 + aSeed * 50.0 + bokeh * 90.0) * uPixelRatio / -mv.z;
+            float bokeh = step(0.9, aSeed);
+            gl_PointSize = (40.0 + aSeed * 40.0 + bokeh * 90.0) * uPixelRatio / -mv.z;
             vBokeh = bokeh;
             vAlpha = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * (1.5 + aSeed * 2.0) + aSeed * 90.0), 3.0);
           }
@@ -324,9 +223,11 @@ export function Fireflies({ count }: { count: number }) {
             float d = length(gl_PointCoord - 0.5);
             float glow = smoothstep(0.5, 0.0, d);
             glow *= glow;
-            float disc = smoothstep(0.5, 0.4, d) * 0.22;
+            // Bokeh: a soft disc with a slightly brighter rim.
+            float disc = smoothstep(0.5, 0.42, d) * (0.3 + smoothstep(0.3, 0.46, d) * 0.25);
             float shape = mix(glow, disc, vBokeh);
-            gl_FragColor = vec4(vec3(1.0, 0.72, 0.32) * shape * vAlpha * 1.6, 1.0);
+            vec3 tint = mix(vec3(1.0, 0.75, 0.35), vec3(1.0, 0.58, 0.22), vBokeh);
+            gl_FragColor = vec4(tint * shape * vAlpha * mix(1.8, 1.2, vBokeh), 1.0);
           }
         `
         }
@@ -335,144 +236,62 @@ export function Fireflies({ count }: { count: number }) {
   );
 }
 
-const reedDummy = new Object3D();
-
-export function Reeds({ count }: { count: number }) {
-  const material = useRef<ShaderMaterial>(null);
-
-  const geometry = useMemo(() => {
-    const geo = new PlaneGeometry(0.05, 1, 1, 5);
-    geo.translate(0, 0.5, 0);
-    return geo;
-  }, []);
-
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uBase: { value: new Color("#120f10") },
-      uMid: { value: new Color("#3a3c1e") },
-      uTip: { value: new Color("#f2c46a") },
-    }),
-    [],
-  );
-
-  // A callback ref re-places the instances whenever R3F (re)creates the mesh.
-  const placeReeds = useCallback(
-    (target: InstancedMesh | null) => {
-      if (!target) return;
-      const rand = random(11);
-      const sunLane = Math.atan2(SUN_DIRECTION[0], -SUN_DIRECTION[2]);
-      let placed = 0;
-      while (placed < count) {
-        // Clumps fill the marsh from the foreground to the far shore.
-        const x = (rand() - 0.5) * 34;
-        const z = -18 + Math.pow(rand(), 0.8) * 21;
-        // Keep open water around the crane and along the sun's reflection.
-        const craneGap = Math.hypot((x - 1.4) / 2.2, z / 2.6);
-        const laneOffset = Math.abs(Math.atan2(x, 6.8 - z) - sunLane);
-        const keep =
-          (craneGap > 1 || rand() < 0.04) &&
-          (laneOffset > 0.05 || rand() < 0.15) &&
-          noise(x * 0.35, z * 0.35) > 0.38 &&
-          // Close to the camera, only frame the corners.
-          (z < 1 || Math.abs(x - 0.75) > 1.8);
-        if (!keep) continue;
-
-        reedDummy.position.set(x, -0.05, z);
-        reedDummy.rotation.set(
-          (rand() - 0.5) * 0.3,
-          rand() * Math.PI,
-          (rand() - 0.5) * 0.3,
-        );
-        const height = (0.7 + rand() * 1.9) * (z > 1 ? 0.55 : 1);
-        reedDummy.scale.set(0.8 + rand() * 0.8, height, 1);
-        reedDummy.updateMatrix();
-        target.setMatrixAt(placed, reedDummy.matrix);
-        placed++;
-      }
-      target.instanceMatrix.needsUpdate = true;
-    },
-    [count],
-  );
-
-  useFrame((_, delta) => {
-    if (material.current) material.current.uniforms.uTime.value += delta;
-  });
-
-  return (
-    <instancedMesh
-      ref={placeReeds}
-      args={[geometry, undefined, count]}
-      frustumCulled={false}
-    >
-      <shaderMaterial
-        ref={material}
-        uniforms={uniforms}
-        side={DoubleSide}
-        vertexShader={
-          /* glsl */ `
-          uniform float uTime;
-          varying float vHeight;
-          varying float vShade;
-          void main() {
-            vec3 p = position;
-            p.x *= 1.0 - uv.y * 0.92;
-            vec4 world = modelMatrix * instanceMatrix * vec4(p, 1.0);
-            float bend = uv.y * uv.y;
-            float sway = sin(uTime * 1.2 + world.x * 0.55 + world.z * 0.35) * 0.16
-              + sin(uTime * 2.6 + world.x * 1.7) * 0.04;
-            world.x += sway * bend;
-            world.z += sway * 0.4 * bend;
-            vHeight = uv.y;
-            vShade = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
-            gl_Position = projectionMatrix * viewMatrix * world;
-          }
-        `
-        }
-        fragmentShader={
-          /* glsl */ `
-          uniform vec3 uBase;
-          uniform vec3 uMid;
-          uniform vec3 uTip;
-          varying float vHeight;
-          varying float vShade;
-          void main() {
-            vec3 col = mix(uBase, uMid, smoothstep(0.0, 0.55, vHeight));
-            // Backlit tips catch the low golden sun.
-            col = mix(col, uTip, smoothstep(0.55, 1.0, vHeight) * (0.55 + vShade * 0.45));
-            col *= 0.8 + vShade * 0.35;
-            gl_FragColor = vec4(col, 1.0);
-            #include <colorspace_fragment>
-          }
-        `
-        }
-      />
-    </instancedMesh>
-  );
-}
-
 const hillDummy = new Object3D();
 
 const HILL_LAYERS = [
-  { seed: 23, count: 54, z: -40, depth: 6, height: 3.2, color: "#1f1322" },
-  { seed: 31, count: 44, z: -58, depth: 10, height: 5, color: "#3d2238" },
+  {
+    seed: 19,
+    count: 26,
+    z: -28,
+    depth: 4,
+    height: 2.2,
+    spread: 60,
+    color: "#0d070f",
+    haze: 0.02,
+  },
+  {
+    seed: 23,
+    count: 54,
+    z: -40,
+    depth: 6,
+    height: 3.4,
+    spread: 75,
+    color: "#160c19",
+    haze: 0.07,
+  },
+  {
+    seed: 31,
+    count: 44,
+    z: -58,
+    depth: 10,
+    height: 5.2,
+    spread: 80,
+    color: "#2a1830",
+    haze: 0.16,
+  },
 ] as const;
 
-/** Rounded limestone karst towers on the horizon, layered into the haze. */
+/**
+ * Limestone karst towers on the horizon. Sphere instances are roughened in
+ * the vertex shader into craggy, tree-capped silhouettes whose bases fade
+ * into the mist.
+ */
 function KarstLayer({
   seed,
   count,
   z,
   depth,
   height,
+  spread,
   color,
+  haze,
 }: (typeof HILL_LAYERS)[number]) {
   const placeHills = useCallback(
     (target: InstancedMesh | null) => {
       if (!target) return;
       const rand = random(seed);
       for (let i = 0; i < count; i++) {
-        const x = -75 + (i / count) * 150 + (rand() - 0.5) * 5;
+        const x = -spread + (i / count) * spread * 2 + (rand() - 0.5) * 5;
         // Lower the ridge where the sun sets so the disc stays visible.
         const nearSun = Math.exp(-Math.pow((x - -z * 0.42) / 7, 2));
         // Group towers into clusters with low saddles between them.
@@ -490,13 +309,72 @@ function KarstLayer({
       }
       target.instanceMatrix.needsUpdate = true;
     },
-    [seed, count, z, depth, height],
+    [seed, count, z, depth, height, spread],
+  );
+
+  const uniforms = useMemo(
+    () => ({
+      uColor: { value: new Color(color) },
+      uMist: { value: new Color(0.42, 0.2, 0.24) },
+      uHaze: { value: haze },
+      uSunDir: { value: sunDir },
+      uSeed: { value: seed },
+    }),
+    [color, haze, seed],
   );
 
   return (
     <instancedMesh ref={placeHills} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 14, 10]} />
-      <meshBasicMaterial color={color} />
+      <sphereGeometry args={[1, 28, 18]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={
+          /* glsl */ `
+          uniform float uSeed;
+          varying vec3 vWorld;
+          varying float vY;
+          varying vec3 vNormal;
+          ${NOISE_GLSL}
+          void main() {
+            vec3 p = position;
+            float id = instanceMatrix[3].x * 0.37 + uSeed;
+            // Craggy limestone sides and a fuzzy canopy of trees on top.
+            float crag = fbm(vec2(atan(p.z, p.x) * 2.0 + id, p.y * 2.5)) - 0.5;
+            float canopy = noise2(vec2(atan(p.z, p.x) * 9.0 + id, p.y * 7.0)) - 0.5;
+            float top = smoothstep(0.2, 0.9, p.y);
+            p += normal * (crag * 0.35 + canopy * 0.12 * top);
+            vec4 world = modelMatrix * instanceMatrix * vec4(p, 1.0);
+            vWorld = world.xyz;
+            vY = p.y;
+            vNormal = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * world;
+          }
+        `
+        }
+        fragmentShader={
+          /* glsl */ `
+          uniform vec3 uColor;
+          uniform vec3 uMist;
+          uniform float uHaze;
+          uniform vec3 uSunDir;
+          varying vec3 vWorld;
+          varying float vY;
+          varying vec3 vNormal;
+          void main() {
+            vec3 col = uColor;
+            // Warm rim where the flank faces the low sun.
+            float rim = pow(max(dot(normalize(vNormal), normalize(uSunDir)), 0.0), 3.0);
+            col += vec3(0.5, 0.22, 0.12) * rim * (1.0 - uHaze * 0.5);
+            // Distance haze, and bases dissolving into the low mist.
+            col = mix(col, uMist, uHaze);
+            float base = 1.0 - smoothstep(0.0, 1.6, vWorld.y);
+            col = mix(col, uMist, base * base * 0.45);
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
+          }
+        `
+        }
+      />
     </instancedMesh>
   );
 }
@@ -512,8 +390,11 @@ export function KarstHills() {
 }
 
 const MIST_BANKS = [
-  { z: -36, y: 0.9, height: 2.6, opacity: 0.75 },
-  { z: -22, y: 0.45, height: 1.4, opacity: 0.4 },
+  { z: -52, y: 0.6, height: 1.7, opacity: 0.55 },
+  { z: -36, y: 0.45, height: 1.2, opacity: 0.5 },
+  { z: -25, y: 0.3, height: 0.9, opacity: 0.4 },
+  { z: -14, y: 0.25, height: 0.9, opacity: 0.35 },
+  { z: -6, y: 0.15, height: 0.55, opacity: 0.22 },
 ] as const;
 
 function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
@@ -564,11 +445,12 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
                 // Two octaves are plenty for soft, low-contrast mist.
                 vec2 q = vec2(vWorld.x * 0.08 + uTime * 0.02, vUv.y * 1.5);
                 float n = noise2(q) * 0.65 + noise2(q * 2.3 + 5.0) * 0.35;
-                float band = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
-                float alpha = band * smoothstep(0.25, 0.75, n) * uOpacity;
+                float band = smoothstep(0.0, 0.3, vUv.y) * (1.0 - smoothstep(0.3, 1.0, vUv.y));
+                float alpha = band * smoothstep(0.2, 0.75, n) * uOpacity;
                 vec3 dir = normalize(vWorld - cameraPosition);
                 float sun = max(dot(dir, normalize(uSunDir)), 0.0);
-                vec3 col = mix(vec3(0.6, 0.34, 0.4), vec3(1.0, 0.62, 0.36), pow(sun, 8.0));
+                // Sunlit mist glows gold towards the sun, rose elsewhere.
+                vec3 col = mix(vec3(0.6, 0.32, 0.38), vec3(1.05, 0.6, 0.34), pow(sun, 12.0));
                 gl_FragColor = vec4(col, alpha);
                 #include <colorspace_fragment>
               }
@@ -579,7 +461,7 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
   );
 }
 
-/** Low drifting mist banks that soften the karst bases and the far marsh. */
+/** Drifting mist banks, from the karst bases down to a thin layer on the water. */
 export function Mist() {
   return (
     <>

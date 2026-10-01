@@ -1,0 +1,245 @@
+"use client";
+
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  HalfFloatType,
+  LinearFilter,
+  Matrix4,
+  type Mesh,
+  PerspectiveCamera,
+  Plane,
+  type ShaderMaterial,
+  type Texture,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderTarget,
+} from "three";
+
+import { NOISE_GLSL, SKY_SAMPLE_GLSL, SUN_DIRECTION } from "./shaders";
+
+const sunDir = new Vector3(...SUN_DIRECTION).normalize();
+const UP = new Vector3(0, 1, 0);
+const ORIGIN = new Vector3();
+
+const mirrorCamera = new PerspectiveCamera();
+const cameraPosition = new Vector3();
+const rotation = new Matrix4();
+const lookAt = new Vector3();
+const view = new Vector3();
+const target = new Vector3();
+const clipPlane = new Plane();
+const clip = new Vector4();
+const q = new Vector4();
+
+/**
+ * Points `mirrorCamera` at the scene as seen from below the water plane
+ * (y = 0) and writes the matching projective texture matrix. Uses an
+ * oblique near plane so nothing under the water leaks into the reflection.
+ * Adapted from three.js' Reflector.
+ */
+function updateMirror(camera: PerspectiveCamera, textureMatrix: Matrix4) {
+  cameraPosition.setFromMatrixPosition(camera.matrixWorld);
+  if (cameraPosition.y <= 0) return false;
+
+  view.subVectors(ORIGIN, cameraPosition).reflect(UP).negate();
+  rotation.extractRotation(camera.matrixWorld);
+  lookAt.set(0, 0, -1).applyMatrix4(rotation).add(cameraPosition);
+  target.subVectors(ORIGIN, lookAt).reflect(UP).negate();
+
+  mirrorCamera.position.copy(view);
+  mirrorCamera.up.set(0, 1, 0).applyMatrix4(rotation).reflect(UP);
+  mirrorCamera.lookAt(target);
+  mirrorCamera.far = camera.far;
+  mirrorCamera.updateMatrixWorld();
+  mirrorCamera.projectionMatrix.copy(camera.projectionMatrix);
+
+  textureMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  textureMatrix.multiply(mirrorCamera.projectionMatrix);
+  textureMatrix.multiply(mirrorCamera.matrixWorldInverse);
+
+  clipPlane.setFromNormalAndCoplanarPoint(UP, ORIGIN);
+  clipPlane.applyMatrix4(mirrorCamera.matrixWorldInverse);
+  clip.set(
+    clipPlane.normal.x,
+    clipPlane.normal.y,
+    clipPlane.normal.z,
+    clipPlane.constant,
+  );
+  const p = mirrorCamera.projectionMatrix.elements;
+  q.set(
+    (Math.sign(clip.x) + p[8]) / p[0],
+    (Math.sign(clip.y) + p[9]) / p[5],
+    -1,
+    (1 + p[10]) / p[14],
+  );
+  clip.multiplyScalar(2 / clip.dot(q));
+  p[2] = clip.x;
+  p[6] = clip.y;
+  p[10] = clip.z + 1;
+  p[14] = clip.w;
+  return true;
+}
+
+const vertexShader = /* glsl */ `
+  uniform mat4 uTextureMatrix;
+  varying vec3 vWorld;
+  varying vec4 vReflect;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    vReflect = uTextureMatrix * world;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  uniform float uTime;
+  uniform vec3 uSunDir;
+  uniform vec2 uCrane;
+  uniform sampler2D uReflection;
+  uniform float uUseReflection;
+  varying vec3 vWorld;
+  varying vec4 vReflect;
+  ${SKY_SAMPLE_GLSL}
+  ${NOISE_GLSL}
+
+  vec2 waveSlope(vec2 p) {
+    vec2 s = vec2(0.0);
+    s += vec2(0.8, 0.3) * cos(dot(p, vec2(0.8, 0.3)) * 1.6 + uTime * 0.9) * 0.035;
+    s += vec2(-0.4, 0.9) * cos(dot(p, vec2(-0.4, 0.9)) * 2.7 + uTime * 1.3) * 0.025;
+    s += vec2(0.2, -1.0) * cos(dot(p, vec2(0.2, -1.0)) * 5.1 + uTime * 1.9) * 0.016;
+    s += vec2(-0.9, -0.2) * cos(dot(p, vec2(-0.9, -0.2)) * 9.3 + uTime * 2.4) * 0.01;
+    // Rings spreading from the crane's legs.
+    vec2 d = p - uCrane;
+    float r = length(d);
+    float ring = sin(r * 13.0 - uTime * 2.2) * exp(-r * 0.75) * smoothstep(0.05, 0.25, r);
+    s += (d / max(r, 0.001)) * ring * 0.045;
+    return s;
+  }
+
+  void main() {
+    vec2 slope = waveSlope(vWorld.xz);
+    vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
+    vec3 v = normalize(cameraPosition - vWorld);
+    vec3 r = reflect(-v, n);
+    r.y = abs(r.y);
+
+    // Mirror image of the marsh, rippled by the wave normal.
+    vec2 uv = vReflect.xy / vReflect.w + slope * vec2(0.22, 0.12);
+    vec3 mirror = texture2D(uReflection, uv).rgb;
+    vec3 reflection = mix(skyColor(r), mirror, uUseReflection);
+
+    // Shallow, muddy water: darker mud flats reflect less.
+    float mud = smoothstep(0.55, 0.75, fbm(vWorld.xz * 0.16 + 3.0));
+    mud *= smoothstep(-24.0, -10.0, vWorld.z) * smoothstep(6.0, 2.0, vWorld.z);
+    vec3 deep = mix(vec3(0.05, 0.035, 0.05), vec3(0.09, 0.055, 0.035), mud);
+
+    float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+    float mirrorAmount = clamp(fresnel * 1.2 + 0.3, 0.0, 0.92) * (1.0 - mud * 0.55);
+    vec3 col = mix(deep, reflection * 0.85, mirrorAmount);
+
+    float sun = max(dot(r, normalize(uSunDir)), 0.0);
+    col += vec3(1.0, 0.75, 0.45) * pow(sun, 260.0) * 3.0;
+
+    // Glittering column of sunlight running from the sun to the viewer.
+    vec2 toSun = normalize(uSunDir.xz);
+    vec2 toFrag = normalize(vWorld.xz - cameraPosition.xz);
+    float align = dot(toFrag, toSun);
+    float column = smoothstep(0.994, 0.9998, align);
+    float sparkle = noise2(vWorld.xz * vec2(6.0, 28.0) + vec2(uTime * 0.6, uTime * 1.7));
+    sparkle = pow(sparkle, 6.0);
+    col += vec3(1.0, 0.68, 0.3) * column * (0.25 + sparkle * 7.0) * (1.0 - mud * 0.7);
+
+    float dist = length(vWorld.xz - cameraPosition.xz);
+    col = mix(col, skyColor(normalize(vec3(-v.x, 0.001, -v.z))), smoothstep(30.0, 80.0, dist));
+
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+/**
+ * Shallow wetland water. With `reflectionScale > 0` it renders a planar
+ * mirror image of the scene each frame; otherwise it reflects only the sky.
+ */
+export function Water({
+  sky,
+  reflectionScale,
+}: {
+  sky: Texture;
+  reflectionScale: number;
+}) {
+  const mesh = useRef<Mesh>(null);
+  const material = useRef<ShaderMaterial>(null);
+  const size = useThree((state) => state.size);
+  const dpr = useThree((state) => state.viewport.dpr);
+  const aspect = size.width / size.height;
+
+  const renderTarget = useMemo(() => {
+    if (reflectionScale <= 0) return null;
+    return new WebGLRenderTarget(1, 1, {
+      type: HalfFloatType,
+      minFilter: LinearFilter,
+      magFilter: LinearFilter,
+      generateMipmaps: false,
+    });
+  }, [reflectionScale]);
+
+  useEffect(() => {
+    renderTarget?.setSize(
+      Math.max(1, Math.round(size.width * dpr * reflectionScale)),
+      Math.max(1, Math.round(size.height * dpr * reflectionScale)),
+    );
+  }, [renderTarget, size, dpr, reflectionScale]);
+
+  useEffect(() => () => renderTarget?.dispose(), [renderTarget]);
+
+  const uniforms = useMemo(
+    () => ({
+      uSunDir: { value: sunDir },
+      uTime: { value: 0 },
+      uSky: { value: sky },
+      uCrane: { value: new Vector2(1.4, 0) },
+      uReflection: { value: renderTarget?.texture ?? sky },
+      uUseReflection: { value: renderTarget ? 1 : 0 },
+      uTextureMatrix: { value: new Matrix4() },
+    }),
+    [sky, renderTarget],
+  );
+
+  useFrame((state, delta) => {
+    const shader = material.current;
+    const water = mesh.current;
+    if (!shader || !water) return;
+    shader.uniforms.uTime.value += delta;
+    // The crane stands right of centre on wide screens (see Crane).
+    shader.uniforms.uCrane.value.set(aspect > 1 ? 1.4 : 0, 0);
+
+    if (!renderTarget) return;
+    const camera = state.camera as PerspectiveCamera;
+    if (!updateMirror(camera, shader.uniforms.uTextureMatrix.value)) return;
+
+    const { gl, scene } = state;
+    const previous = gl.getRenderTarget();
+    water.visible = false;
+    gl.setRenderTarget(renderTarget);
+    gl.clear();
+    gl.render(scene, mirrorCamera);
+    gl.setRenderTarget(previous);
+    water.visible = true;
+  });
+
+  return (
+    <mesh ref={mesh} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[160, 160, 1, 1]} />
+      <shaderMaterial
+        ref={material}
+        uniforms={uniforms}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+      />
+    </mesh>
+  );
+}

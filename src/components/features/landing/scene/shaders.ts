@@ -45,44 +45,49 @@ export const SKY_GLSL = /* glsl */ `
     vec3 sunDir = normalize(uSunDir);
     float sun = max(dot(dir, sunDir), 0.0);
 
-    // Golden horizon → peach → rose → violet zenith.
-    vec3 horizon = vec3(1.0, 0.6, 0.26);
-    vec3 peach = vec3(0.86, 0.38, 0.26);
-    vec3 rose = vec3(0.55, 0.22, 0.36);
-    vec3 violet = vec3(0.24, 0.14, 0.34);
-    vec3 zenith = vec3(0.09, 0.07, 0.2);
+    // Golden horizon → peach → rose → violet → deep indigo zenith.
+    vec3 horizon = vec3(1.0, 0.58, 0.24);
+    vec3 peach = vec3(0.9, 0.4, 0.27);
+    vec3 rose = vec3(0.6, 0.24, 0.36);
+    vec3 violet = vec3(0.27, 0.14, 0.34);
+    vec3 zenith = vec3(0.08, 0.06, 0.19);
 
-    vec3 col = mix(horizon, peach, smoothstep(0.0, 0.08, h));
-    col = mix(col, rose, smoothstep(0.06, 0.2, h));
-    col = mix(col, violet, smoothstep(0.18, 0.42, h));
-    col = mix(col, zenith, smoothstep(0.4, 0.9, h));
+    vec3 col = mix(horizon, peach, smoothstep(0.0, 0.07, h));
+    col = mix(col, rose, smoothstep(0.05, 0.18, h));
+    col = mix(col, violet, smoothstep(0.16, 0.4, h));
+    col = mix(col, zenith, smoothstep(0.38, 0.85, h));
     col = mix(col, horizon * 0.6, smoothstep(0.0, -0.2, h));
 
     // Broad warm glow around the low sun.
-    col += vec3(1.0, 0.55, 0.22) * pow(sun, 8.0) * 0.28;
-    col += vec3(1.0, 0.75, 0.4) * pow(sun, 90.0) * 0.4;
+    col += vec3(1.0, 0.5, 0.2) * pow(sun, 14.0) * 0.3;
+    col += vec3(1.0, 0.72, 0.36) * pow(sun, 120.0) * 0.6;
 
-    // Streaky sunset clouds projected onto a flat layer.
-    if (h > 0.0) {
-      vec2 uv = dir.xz / (h + 0.08);
-      uv *= vec2(0.55, 1.6);
-      float shape = fbm(uv * 0.9 + vec2(3.0, 1.0));
-      float detail = fbm(uv * 3.2 - vec2(7.0, 2.0));
-      float density = shape * 0.75 + detail * 0.35;
-      float cover = smoothstep(0.42, 0.7, density);
-      cover *= smoothstep(0.015, 0.07, h) * (1.0 - smoothstep(0.55, 0.95, h));
+    // Altocumulus deck: many small cloudlets, lit gold near the sun and rose
+    // to violet away from it, with bright thin edges (silver lining).
+    if (h > -0.02) {
+      vec2 uv = dir.xz / (h + 0.1);
+      vec2 cuv = uv * vec2(0.85, 1.7);
+      float base = fbm(cuv * 0.45 + vec2(3.0, 1.0));
+      float puffs = fbm(cuv * 2.3 - vec2(7.0, 2.0));
+      float density = base * 0.62 + puffs * 0.55;
+      float cover = smoothstep(0.46, 0.62, density);
+      cover *= smoothstep(0.004, 0.05, h) * (1.0 - smoothstep(0.75, 1.0, h));
+      // Keep the sun disc itself clear.
+      cover *= 1.0 - smoothstep(0.996, 0.9995, sun) * 0.85;
 
-      float lit = pow(sun, 3.0);
-      vec3 shadow = mix(vec3(0.26, 0.12, 0.26), vec3(0.5, 0.2, 0.24), smoothstep(0.35, 0.0, h));
-      vec3 rim = mix(vec3(0.98, 0.42, 0.26), vec3(1.0, 0.68, 0.3), lit);
-      float edge = smoothstep(0.5, 0.62, density) - smoothstep(0.66, 0.85, density) * 0.5;
-      vec3 cloud = mix(shadow, rim, clamp(0.35 + lit * 0.9 + edge * 0.5 - h * 0.6, 0.0, 1.0));
-      col = mix(col, cloud, cover * 0.95);
+      float lit = pow(sun, 7.0);
+      float thin = smoothstep(0.78, 0.5, density);
+      vec3 shade = mix(vec3(0.14, 0.06, 0.17), vec3(0.38, 0.12, 0.2), smoothstep(0.5, 0.04, h));
+      vec3 litCol = mix(vec3(0.95, 0.34, 0.34), vec3(1.25, 0.62, 0.24), lit);
+      float light = clamp(0.1 + lit * 1.1 + thin * 0.55 - h * 0.9, 0.0, 1.15);
+      vec3 cloud = mix(shade, litCol, light);
+      cloud += vec3(1.0, 0.72, 0.38) * pow(sun, 14.0) * thin * 1.3;
+      col = mix(col, cloud, cover);
     }
 
-    // Sun disc with a soft halo.
-    col += vec3(1.0, 0.86, 0.6) * pow(sun, 900.0) * 1.2;
-    col += vec3(1.0, 0.96, 0.85) * smoothstep(0.99935, 0.99965, sun) * 1.6;
+    // Sun disc with a soft halo, bright enough to bloom.
+    col += vec3(1.0, 0.82, 0.55) * pow(sun, 600.0) * 1.6;
+    col += vec3(1.0, 0.95, 0.82) * smoothstep(0.9992, 0.99955, sun) * 4.0;
     return col;
   }
 `;

@@ -13,30 +13,36 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Color, Vector3 } from "three";
 
 import { Crane } from "./crane";
-import { Fireflies, KarstHills, Mist, Reeds, SkyAndWater } from "./environment";
+import { Fireflies, KarstHills, Mist, SkyAndWater } from "./environment";
+import { ForegroundBlurEffect } from "./foreground-blur-effect";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
 import { StoryGradeEffect } from "./story-grade-effect";
+import { Vegetation } from "./vegetation";
 
 export type QualityTier = "high" | "low";
 
 const QUALITY = {
   high: {
     particles: 9000,
-    reeds: 2400,
-    fireflies: 220,
+    vegetation: 1,
+    fireflies: 240,
     dpr: 1.5,
     msaa: 2,
     sky: 2048,
+    reflection: 0.5,
+    depthOfField: true,
   },
   low: {
     particles: 3500,
-    reeds: 1100,
-    fireflies: 110,
+    vegetation: 0.45,
+    fireflies: 120,
     dpr: 1.2,
     msaa: 0,
     sky: 1024,
+    reflection: 0,
+    depthOfField: false,
   },
 } as const;
 
@@ -86,10 +92,6 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
   return null;
 }
 
-/**
- * Fires once the suspended assets (crane, environment) have mounted and a few
- * frames have rendered, so shaders are compiled before the page is revealed.
- */
 /** Forwards the asset loading progress (0–1) to the landing intro. */
 function ProgressReporter({
   onProgress,
@@ -105,6 +107,10 @@ function ProgressReporter({
   return null;
 }
 
+/**
+ * Fires once the suspended assets (crane, environment) have mounted and a few
+ * frames have rendered, so shaders are compiled before the page is revealed.
+ */
 function ReadySignal({ onReady }: { onReady: () => void }) {
   const frames = useRef(0);
 
@@ -114,6 +120,19 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   });
 
   return null;
+}
+
+/** Soft foreground grass; the blur fades out as the camera rises over the map. */
+function ForegroundBlur({ progress }: { progress: SectionProgressStore }) {
+  const effect = useMemo(() => new ForegroundBlurEffect(), []);
+
+  useEffect(() => () => effect.dispose(), [effect]);
+
+  useFrame(() => {
+    effect.setStrength(1 - deriveSceneState(progress.values).mapReveal);
+  });
+
+  return <primitive object={effect} />;
 }
 
 function Grade({ progress }: { progress: SectionProgressStore }) {
@@ -179,10 +198,13 @@ export default function LandingCanvas({
       <directionalLight position={[4, 3, 6]} intensity={0.5} color="#9fb6ff" />
 
       <CameraRig progress={progress} />
-      <SkyAndWater skyResolution={quality.sky} />
+      <SkyAndWater
+        skyResolution={quality.sky}
+        reflectionScale={quality.reflection}
+      />
       <KarstHills />
       <Mist />
-      <Reeds count={quality.reeds} />
+      <Vegetation density={quality.vegetation} />
       <Fireflies count={quality.fireflies} />
 
       <Suspense fallback={null}>
@@ -208,11 +230,12 @@ export default function LandingCanvas({
       <MekongMap progress={progress} pins={pins} onSelectPin={onSelectPin} />
 
       <EffectComposer multisampling={quality.msaa}>
+        {quality.depthOfField ? <ForegroundBlur progress={progress} /> : <></>}
         <Bloom
           mipmapBlur
-          luminanceThreshold={0.9}
+          luminanceThreshold={1}
           luminanceSmoothing={0.2}
-          intensity={0.6}
+          intensity={0.55}
         />
         <Grade progress={progress} />
         <Vignette offset={0.3} darkness={0.55} />
