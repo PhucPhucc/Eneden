@@ -52,3 +52,22 @@ export function projectMekongProvinces(
         })),
     }));
 }
+
+/** Axis-aligned XZ bounds of projected polygons: [minX, minZ, maxX, maxZ]. */
+export function projectedBounds(
+  polygons: ProjectedPolygon[],
+): [number, number, number, number] {
+  let minX = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxZ = -Infinity;
+  for (const polygon of polygons) {
+    for (const [x, z] of polygon.outer) {
+      minX = Math.min(minX, x);
+      minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x);
+      maxZ = Math.max(maxZ, z);
+    }
+  }
+  return [minX, minZ, maxX, maxZ];
+}

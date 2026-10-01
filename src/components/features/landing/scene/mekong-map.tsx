@@ -20,7 +20,11 @@ import {
 
 import { provinceGeo } from "@/data/map-geo";
 
-import { projectLngLat, projectMekongProvinces } from "./map-projection";
+import {
+  projectedBounds,
+  projectLngLat,
+  projectMekongProvinces,
+} from "./map-projection";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 
 export interface MapPin {
@@ -32,6 +36,16 @@ export interface MapPin {
 
 /** Where the map sits; the camera rig frames this point. */
 export const MAP_ORIGIN: [number, number, number] = [0, 0, -1.5];
+/** World-space XZ box the risen map covers: [minX, minZ, maxX, maxZ]. */
+export const MAP_FOOTPRINT = (() => {
+  const [minX, minZ, maxX, maxZ] = projectedBounds(
+    projectMekongProvinces(provinceGeo).flatMap(
+      (province) => province.polygons,
+    ),
+  );
+  const [x, , z] = MAP_ORIGIN;
+  return [minX + x, minZ + z, maxX + x, maxZ + z] as const;
+})();
 const DEPTH = 0.18;
 const PROVINCE_COLORS = ["#0f3f3a", "#12463c", "#0d3a37", "#154b40", "#10433e"];
 

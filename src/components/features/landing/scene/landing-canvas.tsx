@@ -204,7 +204,7 @@ export default function LandingCanvas({
       />
       <KarstHills />
       <Mist />
-      <Vegetation density={quality.vegetation} />
+      <Vegetation density={quality.vegetation} progress={progress} />
       <Fireflies count={quality.fireflies} />
 
       <Suspense fallback={null}>

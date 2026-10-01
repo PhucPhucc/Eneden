@@ -9,9 +9,12 @@ import {
   Object3D,
   type ShaderMaterial,
   Vector3,
+  Vector4,
 } from "three";
 
+import { MAP_FOOTPRINT } from "./mekong-map";
 import { buildPlant, noise, type PlantKind, random } from "./plant-geometry";
+import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
 
 const sunDir = new Vector3(...SUN_DIRECTION).normalize();
@@ -190,8 +193,12 @@ function placeField(target: InstancedMesh, field: PlantField) {
   target.instanceMatrix.needsUpdate = true;
 }
 
+const mapBox = new Vector4(...MAP_FOOTPRINT);
+
 const vertexShader = /* glsl */ `
   uniform float uTime;
+  uniform float uMapReveal;
+  uniform vec4 uMapBox;
   attribute float aHeight;
   attribute vec3 aTint;
   varying float vHeight;
@@ -205,6 +212,13 @@ const vertexShader = /* glsl */ `
       + sin(uTime * 2.4 + world.x * 1.7 + world.z) * 0.035;
     world.x += sway * bend;
     world.z += sway * 0.4 * bend;
+    // Plants on and around the Mekong map sink into the water as it rises,
+    // otherwise the reeds poke straight through it.
+    vec4 root = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    vec2 outside = max(uMapBox.xy - root.xz, root.xz - uMapBox.zw);
+    float gap = length(max(outside, 0.0));
+    float sink = uMapReveal * (1.0 - smoothstep(0.8, 2.2, gap));
+    world.xyz = mix(world.xyz, root.xyz - vec3(0.0, 0.2, 0.0), sink);
     vHeight = aHeight;
     vTint = aTint;
     vShade = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
@@ -238,7 +252,13 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function PlantFieldMesh({ field }: { field: PlantField }) {
+function PlantFieldMesh({
+  field,
+  progress,
+}: {
+  field: PlantField;
+  progress: SectionProgressStore;
+}) {
   const material = useRef<ShaderMaterial>(null);
   const geometry = useMemo(
     () => buildPlant(field.kind, field.seed),
@@ -253,6 +273,8 @@ function PlantFieldMesh({ field }: { field: PlantField }) {
       uSunDir: { value: sunDir },
       uRim: { value: new Color(1.0, 0.62, 0.26) },
       uHaze: { value: new Color(0.5, 0.27, 0.3) },
+      uMapReveal: { value: 0 },
+      uMapBox: { value: mapBox },
     }),
     [],
   );
@@ -266,7 +288,10 @@ function PlantFieldMesh({ field }: { field: PlantField }) {
   );
 
   useFrame((_, delta) => {
-    if (material.current) material.current.uniforms.uTime.value += delta;
+    if (!material.current) return;
+    const { uniforms } = material.current;
+    uniforms.uTime.value += delta;
+    uniforms.uMapReveal.value = deriveSceneState(progress.values).mapReveal;
   });
 
   if (field.count === 0) return null;
@@ -289,13 +314,23 @@ function PlantFieldMesh({ field }: { field: PlantField }) {
 }
 
 /** Reeds, grasses, sedges, cattails, lily pads and lotus across the marsh. */
-export function Vegetation({ density }: { density: number }) {
+export function Vegetation({
+  density,
+  progress,
+}: {
+  density: number;
+  progress: SectionProgressStore;
+}) {
   const fields = useMemo(() => plantFields(density), [density]);
 
   return (
     <>
       {fields.map((field) => (
-        <PlantFieldMesh key={`${field.kind}-${field.seed}`} field={field} />
+        <PlantFieldMesh
+          key={`${field.kind}-${field.seed}`}
+          field={field}
+          progress={progress}
+        />
       ))}
     </>
   );
