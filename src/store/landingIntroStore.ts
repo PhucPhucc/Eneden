@@ -10,14 +10,26 @@ export type LandingIntroPhase = "loading" | "morphing" | "done";
 
 interface LandingIntroStore {
   phase: LandingIntroPhase;
+  /** The 3D canvas chunk has loaded and started fetching assets. */
+  sceneStarted: boolean;
+  /** Asset loading progress inside the 3D scene, 0–1. */
+  sceneProgress: number;
   sceneReady: boolean;
+  setSceneProgress: (progress: number) => void;
   markSceneReady: () => void;
   setPhase: (phase: LandingIntroPhase) => void;
 }
 
 export const useLandingIntroStore = create<LandingIntroStore>((set) => ({
   phase: "loading",
+  sceneStarted: false,
+  sceneProgress: 0,
   sceneReady: false,
-  markSceneReady: () => set({ sceneReady: true }),
+  setSceneProgress: (progress) =>
+    set((state) => ({
+      sceneStarted: true,
+      sceneProgress: Math.max(state.sceneProgress, progress),
+    })),
+  markSceneReady: () => set({ sceneReady: true, sceneProgress: 1 }),
   setPhase: (phase) => set({ phase }),
 }));

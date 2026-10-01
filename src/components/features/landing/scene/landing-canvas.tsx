@@ -5,6 +5,7 @@ import {
   Lightformer,
   PerformanceMonitor,
   Preload,
+  useProgress,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
@@ -89,6 +90,21 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
  * Fires once the suspended assets (crane, environment) have mounted and a few
  * frames have rendered, so shaders are compiled before the page is revealed.
  */
+/** Forwards the asset loading progress (0–1) to the landing intro. */
+function ProgressReporter({
+  onProgress,
+}: {
+  onProgress: (progress: number) => void;
+}) {
+  const progress = useProgress((state) => state.progress);
+
+  useEffect(() => {
+    onProgress(progress / 100);
+  }, [progress, onProgress]);
+
+  return null;
+}
+
 function ReadySignal({ onReady }: { onReady: () => void }) {
   const frames = useRef(0);
 
@@ -124,12 +140,14 @@ export default function LandingCanvas({
   onSelectPin,
   tier,
   onReady,
+  onProgress,
 }: {
   progress: SectionProgressStore;
   pins: MapPin[];
   onSelectPin: (slug: string) => void;
   tier: QualityTier;
   onReady: () => void;
+  onProgress: (progress: number) => void;
 }) {
   const quality = QUALITY[tier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
@@ -147,6 +165,7 @@ export default function LandingCanvas({
     >
       {/* Drop to 1x when frames suffer, restore when they recover; after
           repeated flip-flops settle on 1x for good. */}
+      <ProgressReporter onProgress={onProgress} />
       <PerformanceMonitor
         onIncline={() => setDpr(quality.dpr)}
         onDecline={() => setDpr(1)}

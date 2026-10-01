@@ -1,6 +1,7 @@
 export const landing = {
   intro: {
     label: "Đang chuẩn bị trải nghiệm ENEDEN…",
+    tagline: "Đồng bằng sông Cửu Long đang thức giấc",
   },
   hero: {
     eyebrow: "Đồng bằng sông Cửu Long",

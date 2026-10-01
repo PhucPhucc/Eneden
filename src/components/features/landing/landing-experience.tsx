@@ -63,6 +63,9 @@ function SceneLayer() {
   const { data: regions } = useMapRegions();
   const [ready, setReady] = useState(false);
   const markSceneReady = useLandingIntroStore((state) => state.markSceneReady);
+  const setSceneProgress = useLandingIntroStore(
+    (state) => state.setSceneProgress,
+  );
 
   const pins = useMemo<MapPin[]>(
     () =>
@@ -97,6 +100,7 @@ function SceneLayer() {
           setReady(true);
           markSceneReady();
         }}
+        onProgress={setSceneProgress}
       />
     </motion.div>
   );

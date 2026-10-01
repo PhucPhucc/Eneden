@@ -1,6 +1,7 @@
 export const landing = {
   intro: {
     label: "Preparing the ENEDEN experience…",
+    tagline: "The Mekong Delta is waking up",
   },
   hero: {
     eyebrow: "Mekong Delta, Vietnam",
