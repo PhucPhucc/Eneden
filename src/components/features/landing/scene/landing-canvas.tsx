@@ -15,8 +15,18 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Color, type Mesh, Vector3 } from "three";
+import {
+  type AmbientLight,
+  type DirectionalLight,
+  type Fog,
+  type HemisphereLight,
+  type Mesh,
+  Vector3,
+} from "three";
 
+import type { AtmosphereParams } from "@/lib/atmosphere";
+
+import { AtmosphereRuntime } from "./atmosphere-runtime";
 import { Crane } from "./crane";
 import {
   Fireflies,
@@ -27,8 +37,8 @@ import {
 } from "./environment";
 import { ForegroundBlurEffect } from "./foreground-blur-effect";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
+import { Rain } from "./rain";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
-import { SUN_DIRECTION } from "./shaders";
 import { StoryGradeEffect } from "./story-grade-effect";
 import { Vegetation } from "./vegetation";
 
@@ -45,6 +55,7 @@ const QUALITY = {
     reflection: 0.5,
     depthOfField: true,
     godRays: true,
+    rain: 2400,
   },
   low: {
     particles: 3500,
@@ -56,6 +67,7 @@ const QUALITY = {
     reflection: 0,
     depthOfField: false,
     godRays: false,
+    rain: 1000,
   },
 } as const;
 
@@ -148,7 +160,13 @@ function ForegroundBlur({ progress }: { progress: SectionProgressStore }) {
   return <primitive object={effect} />;
 }
 
-function Grade({ progress }: { progress: SectionProgressStore }) {
+function Grade({
+  progress,
+  atmosphere,
+}: {
+  progress: SectionProgressStore;
+  atmosphere: AtmosphereRuntime;
+}) {
   const effect = useMemo(() => new StoryGradeEffect(), []);
 
   useEffect(() => () => effect.dispose(), [effect]);
@@ -161,9 +179,78 @@ function Grade({ progress }: { progress: SectionProgressStore }) {
       grain: story.grain,
       aspect: state.size.width / state.size.height,
     });
+    const look = atmosphere.current;
+    effect.setAtmosphere({
+      shadows: look.gradeShadows,
+      highlights: look.gradeHighlights,
+      exposure: look.exposure,
+      flash: atmosphere.flash,
+    });
   });
 
   return <primitive object={effect} />;
+}
+
+const KEY_LIGHT_DISTANCE = 20;
+
+/**
+ * The fog and lights, driven by the atmosphere. It also eases the atmosphere
+ * every frame, before anything else reads it.
+ */
+function AtmosphereLights({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
+  const fog = useRef<Fog>(null);
+  const ambient = useRef<AmbientLight>(null);
+  const hemi = useRef<HemisphereLight>(null);
+  const keyLight = useRef<DirectionalLight>(null);
+  const fillLight = useRef<DirectionalLight>(null);
+
+  useFrame((_, delta) => {
+    atmosphere.update(delta);
+    const look = atmosphere.current;
+    if (fog.current) {
+      fog.current.color.copy(atmosphere.fogColor);
+      fog.current.near = look.fogNear;
+      fog.current.far = look.fogFar;
+    }
+    if (ambient.current) {
+      ambient.current.color.copy(atmosphere.ambient);
+      ambient.current.intensity = look.ambientIntensity;
+    }
+    if (hemi.current) {
+      hemi.current.color.copy(atmosphere.hemiSky);
+      hemi.current.groundColor.copy(atmosphere.hemiGround);
+      hemi.current.intensity = look.hemiIntensity;
+    }
+    if (keyLight.current) {
+      keyLight.current.position
+        .copy(atmosphere.uniforms.sunDir.value)
+        .multiplyScalar(KEY_LIGHT_DISTANCE);
+      keyLight.current.color.copy(atmosphere.keyLight);
+      keyLight.current.intensity = look.keyIntensity;
+    }
+    if (fillLight.current) {
+      fillLight.current.color.copy(atmosphere.fillLight);
+      fillLight.current.intensity = look.fillIntensity;
+    }
+  }, -1);
+
+  return (
+    <>
+      <fog ref={fog} attach="fog" args={[atmosphere.fogColor, 40, 150]} />
+      <ambientLight ref={ambient} />
+      <hemisphereLight ref={hemi} />
+      <directionalLight ref={keyLight} />
+      <directionalLight ref={fillLight} position={[4, 3, 6]} />
+    </>
+  );
+}
+
+function toHex([r, g, b]: AtmosphereParams["keyLight"]) {
+  const channel = (value: number) =>
+    Math.round(Math.min(1, Math.max(0, value)) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(r)}${channel(g)}${channel(b)}`;
 }
 
 export default function LandingCanvas({
@@ -171,6 +258,7 @@ export default function LandingCanvas({
   pins,
   onSelectPin,
   tier,
+  atmosphere: look,
   onReady,
   onProgress,
 }: {
@@ -178,17 +266,23 @@ export default function LandingCanvas({
   pins: MapPin[];
   onSelectPin: (slug: string) => void;
   tier: QualityTier;
+  /** Target time-of-day and weather look; the scene eases towards it. */
+  atmosphere: AtmosphereParams;
   onReady: () => void;
   onProgress: (progress: number) => void;
 }) {
   const quality = QUALITY[tier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
   const [sunMesh, setSunMesh] = useState<Mesh | null>(null);
-  const fogColor = useMemo(() => new Color().setRGB(0.46, 0.25, 0.33), []);
-  const sun = useMemo(
-    () => new Vector3(...SUN_DIRECTION).normalize().multiplyScalar(20),
-    [],
-  );
+  // Created once with the first look; later looks are eased towards.
+  const [atmosphere] = useState(() => new AtmosphereRuntime(look));
+
+  useEffect(() => atmosphere.setTarget(look), [atmosphere, look]);
+
+  // The environment map is baked once, so re-bake it when the light changes.
+  const keyColor = toHex(look.keyLight);
+  const fillColor = toHex(look.fillLight);
+  const keyStrength = Math.round((look.keyIntensity / 2.4) * 10) / 10;
 
   return (
     <Canvas
@@ -205,39 +299,49 @@ export default function LandingCanvas({
         flipflops={3}
         onFallback={() => setDpr(1)}
       />
-      <fog attach="fog" args={[fogColor, 40, 150]} />
-      <ambientLight intensity={0.35} color="#ffd9b8" />
-      <hemisphereLight args={["#f6a76a", "#14202a", 0.6]} />
-      <directionalLight position={sun} intensity={2.4} color="#ffb27a" />
-      <directionalLight position={[4, 3, 6]} intensity={0.5} color="#9fb6ff" />
+      <AtmosphereLights atmosphere={atmosphere} />
 
       <CameraRig progress={progress} />
       <SkyAndWater
         skyResolution={quality.sky}
         reflectionScale={quality.reflection}
+        atmosphere={atmosphere}
       />
-      <SunDisc onMesh={setSunMesh} />
-      <KarstHills />
-      <Mist />
-      <Vegetation density={quality.vegetation} progress={progress} />
-      <Fireflies count={quality.fireflies} />
+      <SunDisc atmosphere={atmosphere} onMesh={setSunMesh} />
+      <KarstHills atmosphere={atmosphere} />
+      <Mist atmosphere={atmosphere} />
+      <Vegetation
+        density={quality.vegetation}
+        progress={progress}
+        atmosphere={atmosphere}
+      />
+      <Fireflies count={quality.fireflies} atmosphere={atmosphere} />
+      <Rain count={quality.rain} atmosphere={atmosphere} />
 
       <Suspense fallback={null}>
-        <Environment resolution={64} frames={1}>
+        <Environment
+          key={`${keyColor}-${fillColor}-${keyStrength}`}
+          resolution={64}
+          frames={1}
+        >
           <Lightformer
-            intensity={2.2}
-            color="#ffb070"
+            intensity={2.2 * keyStrength}
+            color={keyColor}
             position={[-6, 2, -10]}
             scale={[14, 5, 1]}
           />
           <Lightformer
             intensity={0.8}
-            color="#6a5aa8"
+            color={fillColor}
             position={[6, 6, 6]}
             scale={[10, 10, 1]}
           />
         </Environment>
-        <Crane progress={progress} particleCount={quality.particles} />
+        <Crane
+          progress={progress}
+          particleCount={quality.particles}
+          atmosphere={atmosphere}
+        />
         <Preload all />
         <ReadySignal onReady={onReady} />
       </Suspense>
@@ -267,7 +371,7 @@ export default function LandingCanvas({
           luminanceSmoothing={0.2}
           intensity={0.4}
         />
-        <Grade progress={progress} />
+        <Grade progress={progress} atmosphere={atmosphere} />
         <Vignette offset={0.3} darkness={0.55} />
       </EffectComposer>
     </Canvas>

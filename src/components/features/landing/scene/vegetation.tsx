@@ -3,21 +3,19 @@
 import { useFrame } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
-  Color,
   DoubleSide,
   type InstancedMesh,
   Object3D,
   type ShaderMaterial,
-  Vector3,
   Vector4,
 } from "three";
 
+import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { MAP_FOOTPRINT } from "./mekong-map";
 import { buildPlant, noise, type PlantKind, random } from "./plant-geometry";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
 
-const sunDir = new Vector3(...SUN_DIRECTION).normalize();
 const sunLane = Math.atan2(SUN_DIRECTION[0], -SUN_DIRECTION[2]);
 const CAMERA_Z = 6.8;
 
@@ -247,12 +245,14 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSunDir;
   uniform vec3 uRim;
   uniform vec3 uHaze;
+  uniform float uLight;
+  uniform float uHazeDensity;
   varying float vHeight;
   varying float vShade;
   varying vec3 vTint;
   varying vec3 vWorld;
   void main() {
-    vec3 col = vTint * mix(0.14, 0.45, smoothstep(0.0, 0.6, vHeight));
+    vec3 col = vTint * mix(0.14, 0.45, smoothstep(0.0, 0.6, vHeight)) * uLight;
     // Backlit leaves lose their green: pull towards a warm, dusky olive.
     float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(col, lum * vec3(1.25, 0.95, 0.85), 0.35);
@@ -267,7 +267,7 @@ const fragmentShader = /* glsl */ `
     // Plants near the lens read as darker silhouettes against the water.
     col *= mix(0.55, 1.0, smoothstep(2.5, 9.0, dist));
     // Aerial perspective: the far bank melts into the haze.
-    col = mix(col, uHaze, smoothstep(9.0, 40.0, dist) * 0.8);
+    col = mix(col, uHaze, smoothstep(9.0 / uHazeDensity, 40.0 / uHazeDensity, dist) * min(0.8 * uHazeDensity, 0.95));
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -276,9 +276,11 @@ const fragmentShader = /* glsl */ `
 function PlantFieldMesh({
   field,
   progress,
+  atmosphere,
 }: {
   field: PlantField;
   progress: SectionProgressStore;
+  atmosphere: AtmosphereRuntime;
 }) {
   const material = useRef<ShaderMaterial>(null);
   const geometry = useMemo(
@@ -291,13 +293,15 @@ function PlantFieldMesh({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uSunDir: { value: sunDir },
-      uRim: { value: new Color(1.0, 0.62, 0.26) },
-      uHaze: { value: new Color(0.5, 0.28, 0.36) },
+      uSunDir: atmosphere.uniforms.sunDir,
+      uRim: atmosphere.uniforms.plantRim,
+      uHaze: atmosphere.uniforms.plantHaze,
+      uLight: atmosphere.uniforms.plantLight,
+      uHazeDensity: atmosphere.uniforms.plantHazeDensity,
       uMapReveal: { value: 0 },
       uMapBox: { value: mapBox },
     }),
-    [],
+    [atmosphere],
   );
 
   // A callback ref re-places the instances whenever R3F (re)creates the mesh.
@@ -338,9 +342,11 @@ function PlantFieldMesh({
 export function Vegetation({
   density,
   progress,
+  atmosphere,
 }: {
   density: number;
   progress: SectionProgressStore;
+  atmosphere: AtmosphereRuntime;
 }) {
   const fields = useMemo(() => plantFields(density), [density]);
 
@@ -351,6 +357,7 @@ export function Vegetation({
           key={`${field.kind}-${field.seed}`}
           field={field}
           progress={progress}
+          atmosphere={atmosphere}
         />
       ))}
     </>

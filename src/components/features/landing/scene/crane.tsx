@@ -8,6 +8,7 @@ import {
   Box3,
   BufferAttribute,
   BufferGeometry,
+  Color,
   type Group,
   Mesh,
   type MeshBasicMaterial,
@@ -17,18 +18,19 @@ import {
 } from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 
+import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
-import { SUN_DIRECTION } from "./shaders";
 
 export const CRANE_MODEL_URL = "/model3d/landing/seu-dau-do.glb";
 export const DRACO_DECODER_PATH = "/draco/";
 
 const CRANE_HEIGHT = 2.3;
 
-const sunDir = new Vector3(...SUN_DIRECTION).normalize();
-
-/** Sun direction in view space, shared by every crane material's rim light. */
-const rimUniforms = { uSunView: { value: new Vector3() } };
+/** Sun direction in view space and rim colour, shared by every crane material. */
+const rimUniforms = {
+  uSunView: { value: new Vector3() },
+  uRimColor: { value: new Color(1.0, 0.6, 0.28) },
+};
 
 /**
  * Warm backlit rim: the low sun sits behind the crane, so its silhouette
@@ -37,8 +39,12 @@ const rimUniforms = { uSunView: { value: new Vector3() } };
 function addRimLight(material: MeshStandardMaterial) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uSunView = rimUniforms.uSunView;
+    shader.uniforms.uRimColor = rimUniforms.uRimColor;
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 uSunView;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform vec3 uSunView;\nuniform vec3 uRimColor;",
+      )
       .replace(
         "#include <emissivemap_fragment>",
         /* glsl */ `#include <emissivemap_fragment>
@@ -46,7 +52,7 @@ function addRimLight(material: MeshStandardMaterial) {
           vec3 viewDir = normalize(vViewPosition);
           float edge = pow(1.0 - saturate(dot(normal, viewDir)), 3.0);
           float towardSun = saturate(dot(normal, uSunView) * 0.8 + 0.45);
-          totalEmissiveRadiance += vec3(1.0, 0.6, 0.28) * edge * towardSun * 0.9;
+          totalEmissiveRadiance += uRimColor * edge * towardSun * 0.9;
         }`,
       );
   };
@@ -128,9 +134,11 @@ function buildCrane(source: Group, particleCount: number) {
 export function Crane({
   progress,
   particleCount,
+  atmosphere,
 }: {
   progress: SectionProgressStore;
   particleCount: number;
+  atmosphere: AtmosphereRuntime;
 }) {
   const { scene } = useGLTF(CRANE_MODEL_URL, DRACO_DECODER_PATH);
   const group = useRef<Group>(null);
@@ -167,8 +175,9 @@ export function Crane({
     const story = deriveSceneState(progress.values);
     const time = state.clock.elapsedTime;
     rimUniforms.uSunView.value
-      .copy(sunDir)
+      .copy(atmosphere.uniforms.sunDir.value)
       .transformDirection(state.camera.matrixWorldInverse);
+    rimUniforms.uRimColor.value.copy(atmosphere.uniforms.craneRim.value);
 
     if (group.current) {
       group.current.position.x = aspect > 1 ? 1.4 : 0;

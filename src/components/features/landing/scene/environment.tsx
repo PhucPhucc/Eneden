@@ -22,6 +22,7 @@ import {
   Object3D,
   OrthographicCamera,
   PlaneGeometry,
+  type Points,
   RepeatWrapping,
   Scene,
   ShaderMaterial,
@@ -30,6 +31,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 
+import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { noise, random } from "./plant-geometry";
 import {
   NOISE_GLSL,
@@ -39,15 +41,17 @@ import {
 } from "./shaders";
 import { Water } from "./water";
 
-const sunDir = new Vector3(...SUN_DIRECTION).normalize();
+/** Fixed sun bearing, for laying out things that gather along it. */
+const sunBearing = new Vector3(...SUN_DIRECTION).normalize();
 
 /**
- * Renders the static procedural sky once into an HDR panorama, so the dome
- * and the water reflection cost one texture fetch per pixel instead of
- * evaluating cloud noise every frame.
+ * Renders the procedural sky into an HDR panorama, so the dome and the water
+ * reflection cost one texture fetch per pixel instead of evaluating cloud
+ * noise every frame. It is re-baked only while the atmosphere is changing.
  */
-function useBakedSky(width: number) {
+function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
   const gl = useThree((state) => state.gl);
+  const baked = useRef(-1);
 
   const target = useMemo(() => {
     const rt = new WebGLRenderTarget(width, width / 2, {
@@ -62,9 +66,26 @@ function useBakedSky(width: number) {
     return rt;
   }, [width]);
 
-  useLayoutEffect(() => {
+  const bake = useMemo(() => {
+    const u = atmosphere.uniforms;
     const material = new ShaderMaterial({
-      uniforms: { uSunDir: { value: sunDir } },
+      uniforms: {
+        uSunDir: u.sunDir,
+        uHorizonSun: u.skyHorizonSun,
+        uHorizonAway: u.skyHorizonAway,
+        uLowSun: u.skyLowSun,
+        uLowAway: u.skyLowAway,
+        uSkyMid: u.skyMid,
+        uSkyHigh: u.skyHigh,
+        uSkyUpper: u.skyUpper,
+        uZenith: u.skyZenith,
+        uGlow: u.sunGlow,
+        uGlowStrength: u.sunGlowStrength,
+        uCloudCover: u.cloudCover,
+        uCloudShade: u.cloudShade,
+        uCloudLit: u.cloudLit,
+        uStars: u.stars,
+      },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
         void main() {
@@ -81,15 +102,35 @@ function useBakedSky(width: number) {
     const scene = new Scene();
     scene.add(quad);
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    return { scene, camera, quad, material };
+  }, [atmosphere]);
 
+  useEffect(
+    () => () => {
+      bake.quad.geometry.dispose();
+      bake.material.dispose();
+    },
+    [bake],
+  );
+
+  const render = useCallback(() => {
     const previous = gl.getRenderTarget();
     gl.setRenderTarget(target);
-    gl.render(scene, camera);
+    gl.render(bake.scene, bake.camera);
     gl.setRenderTarget(previous);
+    baked.current = atmosphere.skyVersion;
+  }, [gl, target, bake, atmosphere]);
 
-    quad.geometry.dispose();
-    material.dispose();
-  }, [gl, target]);
+  // Bake before the first frame, then again whenever the atmosphere moved.
+  useLayoutEffect(render, [render]);
+  // While easing, re-bake on every other frame to halve the cost; the final
+  // look is always baked.
+  const frame = useRef(0);
+  useFrame(() => {
+    frame.current += 1;
+    if (baked.current === atmosphere.skyVersion) return;
+    if (atmosphere.settled || frame.current % 2 === 0) render();
+  });
 
   useEffect(() => () => target.dispose(), [target]);
 
@@ -100,16 +141,22 @@ function useBakedSky(width: number) {
 export function SkyAndWater({
   skyResolution,
   reflectionScale,
+  atmosphere,
 }: {
   skyResolution: number;
   reflectionScale: number;
+  atmosphere: AtmosphereRuntime;
 }) {
-  const sky = useBakedSky(skyResolution);
+  const sky = useBakedSky(skyResolution, atmosphere);
 
   return (
     <>
       <Sky sky={sky} />
-      <Water sky={sky} reflectionScale={reflectionScale} />
+      <Water
+        sky={sky}
+        reflectionScale={reflectionScale}
+        atmosphere={atmosphere}
+      />
     </>
   );
 }
@@ -153,12 +200,26 @@ const SUN_DISTANCE = 86;
 const SUN_RADIUS = 2.4;
 
 /**
- * The sun disc, kept at a fixed bearing from the camera so it lines up with
- * the baked halo. As real geometry it sets behind the karst and is the
- * light source the god rays stream from.
+ * The sun (or moon) disc, kept at a fixed bearing from the camera so it lines
+ * up with the baked halo. As real geometry it sets behind the karst and is
+ * the light source the god rays stream from; clouds fade it out.
  */
-export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
+export function SunDisc({
+  atmosphere,
+  onMesh,
+}: {
+  atmosphere: AtmosphereRuntime;
+  onMesh?: (mesh: Mesh | null) => void;
+}) {
   const mesh = useRef<Mesh | null>(null);
+  const uniforms = useMemo(
+    () => ({
+      uCore: atmosphere.uniforms.discCore,
+      uEdge: atmosphere.uniforms.discEdge,
+      uOpacity: atmosphere.uniforms.discOpacity,
+    }),
+    [atmosphere],
+  );
 
   const setMesh = useCallback(
     (value: Mesh | null) => {
@@ -170,7 +231,7 @@ export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
 
   useFrame((state) => {
     mesh.current?.position
-      .copy(sunDir)
+      .copy(atmosphere.uniforms.sunDir.value)
       .multiplyScalar(SUN_DISTANCE)
       .add(state.camera.position);
   });
@@ -181,6 +242,7 @@ export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
       <shaderMaterial
         transparent
         depthWrite={false}
+        uniforms={uniforms}
         vertexShader={
           /* glsl */ `
           varying float vFacing;
@@ -194,6 +256,9 @@ export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
         }
         fragmentShader={
           /* glsl */ `
+          uniform vec3 uCore;
+          uniform vec3 uEdge;
+          uniform float uOpacity;
           varying float vFacing;
           void main() {
             // Limb darkening keeps a readable gradient instead of a flat,
@@ -202,8 +267,8 @@ export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
             // then smears across the whole frame.
             float facing = clamp(vFacing, 0.0, 1.0);
             float limb = sqrt(facing) * (0.75 + 0.25 * facing);
-            vec3 col = mix(vec3(1.0, 0.5, 0.22), vec3(1.2, 0.95, 0.7), limb);
-            float alpha = smoothstep(0.0, 0.45, facing);
+            vec3 col = mix(uEdge, uCore, limb);
+            float alpha = smoothstep(0.0, 0.45, facing) * uOpacity;
             gl_FragColor = vec4(col, alpha);
             #include <colorspace_fragment>
           }
@@ -214,7 +279,14 @@ export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
   );
 }
 
-export function Fireflies({ count }: { count: number }) {
+export function Fireflies({
+  count,
+  atmosphere,
+}: {
+  count: number;
+  atmosphere: AtmosphereRuntime;
+}) {
+  const points = useRef<Points>(null);
   const material = useRef<ShaderMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
 
@@ -227,7 +299,8 @@ export function Fireflies({ count }: { count: number }) {
       // one in four strays wider so the rest of the marsh is not empty.
       const z = -18 + rand() * 18;
       const spread = i % 4 === 0 ? 9 : 2.5;
-      positions[i * 3] = (6.8 - z) * sunDir.x * 1.08 + (rand() - 0.5) * spread;
+      positions[i * 3] =
+        (6.8 - z) * sunBearing.x * 1.08 + (rand() - 0.5) * spread;
       positions[i * 3 + 1] = 0.2 + rand() * 2.4;
       positions[i * 3 + 2] = z;
       seeds[i] = rand() * 0.85;
@@ -241,18 +314,26 @@ export function Fireflies({ count }: { count: number }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uPixelRatio: { value: 1 } }),
-    [],
+    () => ({
+      uTime: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uIntensity: atmosphere.uniforms.fireflies,
+    }),
+    [atmosphere],
   );
 
   useFrame((_, delta) => {
     if (!material.current) return;
     material.current.uniforms.uTime.value += delta;
     material.current.uniforms.uPixelRatio.value = dpr;
+    // Bright daylight and storms have no fireflies.
+    if (points.current) {
+      points.current.visible = atmosphere.uniforms.fireflies.value > 0.01;
+    }
   });
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <points ref={points} geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
         uniforms={uniforms}
@@ -280,12 +361,13 @@ export function Fireflies({ count }: { count: number }) {
         }
         fragmentShader={
           /* glsl */ `
+          uniform float uIntensity;
           varying float vAlpha;
           void main() {
             float d = length(gl_PointCoord - 0.5);
             float glow = smoothstep(0.5, 0.0, d);
             glow *= glow;
-            gl_FragColor = vec4(vec3(1.0, 0.75, 0.38) * glow * vAlpha * 1.1, 1.0);
+            gl_FragColor = vec4(vec3(1.0, 0.75, 0.38) * glow * vAlpha * 1.1 * uIntensity, 1.0);
           }
         `
         }
@@ -343,7 +425,8 @@ function KarstLayer({
   spread,
   color,
   haze,
-}: (typeof HILL_LAYERS)[number]) {
+  atmosphere,
+}: (typeof HILL_LAYERS)[number] & { atmosphere: AtmosphereRuntime }) {
   const placeHills = useCallback(
     (target: InstancedMesh | null) => {
       if (!target) return;
@@ -373,12 +456,16 @@ function KarstLayer({
   const uniforms = useMemo(
     () => ({
       uColor: { value: new Color(color) },
-      uMist: { value: new Color(0.42, 0.22, 0.32) },
+      uMist: atmosphere.uniforms.hillMist,
+      uMistSun: atmosphere.uniforms.mistSun,
+      uRim: atmosphere.uniforms.hillRim,
+      uLift: atmosphere.uniforms.hillLift,
+      uHazeBoost: atmosphere.uniforms.hillHaze,
       uHaze: { value: haze },
-      uSunDir: { value: sunDir },
+      uSunDir: atmosphere.uniforms.sunDir,
       uSeed: { value: seed },
     }),
-    [color, haze, seed],
+    [color, haze, seed, atmosphere],
   );
 
   return (
@@ -413,24 +500,29 @@ function KarstLayer({
           /* glsl */ `
           uniform vec3 uColor;
           uniform vec3 uMist;
+          uniform vec3 uMistSun;
+          uniform vec3 uRim;
+          uniform vec3 uLift;
           uniform float uHaze;
+          uniform float uHazeBoost;
           uniform vec3 uSunDir;
           varying vec3 vWorld;
           varying float vY;
           varying vec3 vNormal;
           void main() {
-            vec3 col = uColor;
+            vec3 col = uColor + uLift;
+            float haze = min(uHaze + uHazeBoost, 0.95);
             // Warm rim where the flank faces the low sun; only the nearest
             // ridges are crisp enough to show it.
             float rim = pow(max(dot(normalize(vNormal), normalize(uSunDir)), 0.0), 3.0);
-            col += vec3(0.55, 0.24, 0.12) * rim * (1.0 - uHaze);
+            col += uRim * rim * (1.0 - haze);
             // Haze glows gold towards the sun and mauve away from it.
             vec3 view = normalize(vWorld - cameraPosition);
             float sunward = pow(max(dot(view, normalize(uSunDir)), 0.0), 10.0);
-            vec3 mist = mix(uMist, vec3(1.0, 0.6, 0.34), sunward * 0.7);
+            vec3 mist = mix(uMist, uMistSun, sunward * 0.7);
             // Distance haze, thicker low down, and bases dissolving into the mist.
             float low = 1.0 - smoothstep(0.0, 5.0, vWorld.y);
-            col = mix(col, mist, clamp(uHaze * (0.8 + low * 0.35), 0.0, 0.85));
+            col = mix(col, mist, clamp(haze * (0.8 + low * 0.35), 0.0, 0.9));
             float base = 1.0 - smoothstep(0.0, 1.6, vWorld.y);
             col = mix(col, mist, base * base * 0.55);
             gl_FragColor = vec4(col, 1.0);
@@ -443,11 +535,11 @@ function KarstLayer({
   );
 }
 
-export function KarstHills() {
+export function KarstHills({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
   return (
     <>
       {HILL_LAYERS.map((layer) => (
-        <KarstLayer key={layer.seed} {...layer} />
+        <KarstLayer key={layer.seed} {...layer} atmosphere={atmosphere} />
       ))}
     </>
   );
@@ -461,15 +553,24 @@ const MIST_BANKS = [
   { z: -6, y: 0.15, height: 0.55, opacity: 0.12 },
 ] as const;
 
-function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
+function MistBank({
+  z,
+  y,
+  height,
+  opacity,
+  atmosphere,
+}: (typeof MIST_BANKS)[number] & { atmosphere: AtmosphereRuntime }) {
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uOpacity: { value: opacity },
-      uSunDir: { value: sunDir },
+      uDensity: atmosphere.uniforms.mistDensity,
+      uColor: atmosphere.uniforms.mist,
+      uSunColor: atmosphere.uniforms.mistSun,
+      uSunDir: atmosphere.uniforms.sunDir,
     }),
-    [opacity],
+    [opacity, atmosphere],
   );
 
   useFrame((_, delta) => {
@@ -501,6 +602,9 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
           /* glsl */ `
               uniform float uTime;
               uniform float uOpacity;
+              uniform float uDensity;
+              uniform vec3 uColor;
+              uniform vec3 uSunColor;
               uniform vec3 uSunDir;
               varying vec2 vUv;
               varying vec3 vWorld;
@@ -510,11 +614,11 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
                 vec2 q = vec2(vWorld.x * 0.08 + uTime * 0.02, vUv.y * 1.5);
                 float n = noise2(q) * 0.65 + noise2(q * 2.3 + 5.0) * 0.35;
                 float band = smoothstep(0.0, 0.3, vUv.y) * (1.0 - smoothstep(0.3, 1.0, vUv.y));
-                float alpha = band * smoothstep(0.2, 0.75, n) * uOpacity;
+                float alpha = min(band * smoothstep(0.2, 0.75, n) * uOpacity * uDensity, 0.9);
                 vec3 dir = normalize(vWorld - cameraPosition);
                 float sun = max(dot(dir, normalize(uSunDir)), 0.0);
-                // Sunlit mist glows gold towards the sun, rose elsewhere.
-                vec3 col = mix(vec3(0.52, 0.29, 0.4), vec3(1.05, 0.62, 0.34), pow(sun, 10.0));
+                // Mist glows towards the sun and takes the sky tint elsewhere.
+                vec3 col = mix(uColor, uSunColor, pow(sun, 10.0));
                 gl_FragColor = vec4(col, alpha);
                 #include <colorspace_fragment>
               }
@@ -526,11 +630,11 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
 }
 
 /** Drifting mist banks, from the karst bases down to a thin layer on the water. */
-export function Mist() {
+export function Mist({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
   return (
     <>
       {MIST_BANKS.map((bank) => (
-        <MistBank key={bank.z} {...bank} />
+        <MistBank key={bank.z} {...bank} atmosphere={atmosphere} />
       ))}
     </>
   );

@@ -1,11 +1,16 @@
 import { BlendFunction, Effect } from "postprocessing";
-import { Uniform, type WebGLRenderer, type WebGLRenderTarget } from "three";
+import {
+  Uniform,
+  Vector3,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
+} from "three";
 
 /**
- * Story colour grade: a cinematic sunset look (violet shadows, rose mids,
- * amber highlights, firmer contrast), drained to a cool grey for the threats
+ * Story colour grade: a cinematic split-tone (tinted by the time of day:
+ * violet shadows and amber highlights at sunset), firmer contrast, drained to a cool grey for the threats
  * chapter and brought back as a circle growing from the centre of the
- * screen, with film grain on top.
+ * screen, with film grain on top and lightning flashes in a storm.
  */
 const fragmentShader = /* glsl */ `
   uniform float uSaturation;
@@ -13,6 +18,10 @@ const fragmentShader = /* glsl */ `
   uniform float uGrain;
   uniform float uTime;
   uniform float uAspect;
+  uniform vec3 uShadows;
+  uniform vec3 uHighlights;
+  uniform float uExposure;
+  uniform float uFlash;
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -27,13 +36,11 @@ const fragmentShader = /* glsl */ `
   }
 
   void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-    vec3 color = shoulder(max(inputColor.rgb, vec3(0.0)));
+    vec3 color = shoulder(max(inputColor.rgb * uExposure, vec3(0.0)));
 
-    // Split-tone: violet shadows, warm amber highlights.
+    // Split-tone shadows and highlights.
     float tone = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    vec3 shadows = vec3(0.92, 0.86, 1.1);
-    vec3 highlights = vec3(1.04, 0.98, 0.92);
-    color *= mix(shadows, highlights, smoothstep(0.04, 0.6, tone));
+    color *= mix(uShadows, uHighlights, smoothstep(0.04, 0.6, tone));
     // Contrast around mid-grey in a log-like space, then a touch of vibrance.
     color = 0.18 * pow(max(color, vec3(0.0)) / 0.18, vec3(1.15));
     float graded = dot(color, vec3(0.2126, 0.7152, 0.0722));
@@ -47,6 +54,9 @@ const fragmentShader = /* glsl */ `
     float reveal = 1.0 - smoothstep(uReveal - 0.3, uReveal, dist);
     color = mix(grey, color, max(uSaturation, reveal));
 
+    // Lightning: a cold flash that lifts the whole frame.
+    color += uFlash * vec3(0.5, 0.56, 0.7) * (0.35 + color);
+
     float noise = hash(uv * vec2(1931.0, 1087.0) + fract(uTime * 7.0) * 113.0) - 0.5;
     color += noise * uGrain;
 
@@ -58,12 +68,16 @@ export class StoryGradeEffect extends Effect {
   constructor() {
     super("StoryGradeEffect", fragmentShader, {
       blendFunction: BlendFunction.NORMAL,
-      uniforms: new Map<string, Uniform<number>>([
+      uniforms: new Map<string, Uniform<number | Vector3>>([
         ["uSaturation", new Uniform(1)],
         ["uReveal", new Uniform(0)],
         ["uGrain", new Uniform(0.03)],
         ["uTime", new Uniform(0)],
         ["uAspect", new Uniform(1)],
+        ["uShadows", new Uniform(new Vector3(0.92, 0.86, 1.1))],
+        ["uHighlights", new Uniform(new Vector3(1.04, 0.98, 0.92))],
+        ["uExposure", new Uniform(1)],
+        ["uFlash", new Uniform(0)],
       ]),
     });
   }
@@ -78,6 +92,20 @@ export class StoryGradeEffect extends Effect {
     this.uniforms.get("uReveal")!.value = values.revealRadius;
     this.uniforms.get("uGrain")!.value = values.grain;
     this.uniforms.get("uAspect")!.value = values.aspect;
+  }
+
+  setAtmosphere(values: {
+    shadows: readonly [number, number, number];
+    highlights: readonly [number, number, number];
+    exposure: number;
+    flash: number;
+  }) {
+    (this.uniforms.get("uShadows")!.value as Vector3).set(...values.shadows);
+    (this.uniforms.get("uHighlights")!.value as Vector3).set(
+      ...values.highlights,
+    );
+    this.uniforms.get("uExposure")!.value = values.exposure;
+    this.uniforms.get("uFlash")!.value = values.flash;
   }
 
   override update(
