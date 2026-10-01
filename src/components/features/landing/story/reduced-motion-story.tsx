@@ -17,7 +17,7 @@ export function ReducedMotionStory() {
       className="bg-background px-6 py-24 md:px-10 md:py-32"
     >
       <div className="mx-auto max-w-4xl">
-        <p className="font-body text-xs uppercase tracking-[0.2em] text-accent">
+        <p className="font-body text-xs uppercase tracking-[0.2em] text-accent-ink">
           {t("intro.eyebrow")}
         </p>
         <h2 className="mt-4 font-display text-5xl leading-tight text-foreground">

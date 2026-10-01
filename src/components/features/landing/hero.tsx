@@ -1,220 +1,285 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import {
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
-import Link from "next/link";
-import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 
-const BACKGROUND_URL =
-  "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1920&q=80";
+import { useUIStore } from "@/store/uiStore";
 
-const easeOut = [0.22, 1, 0.36, 1] as const;
-
-function FloatingOrb({
-  className,
-  delay = 0,
-  duration = 8,
-}: {
-  className: string;
-  delay?: number;
-  duration?: number;
-}) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion) {
-    return <div className={className} aria-hidden="true" />;
-  }
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      className={className}
-      animate={{
-        y: [0, -24, 0],
-        x: [0, 12, 0],
-        scale: [1, 1.08, 1],
-        opacity: [0.4, 0.7, 0.4],
-      }}
-      transition={{
-        duration,
-        repeat: Infinity,
-        ease: "easeInOut",
-        delay,
-      }}
-    />
-  );
-}
+const HERO_IMAGE_URL =
+  "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=2400&q=80";
 
 export function Hero() {
   const t = useTranslations("hero");
-  const locale = useLocale();
   const prefersReducedMotion = useReducedMotion();
-  const { scrollY } = useScroll();
+  const containerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
 
-  const bgScale = useTransform(scrollY, [0, 600], [1.08, 1]);
-  const bgY = useTransform(scrollY, [0, 600], ["0%", "10%"]);
-  const contentY = useTransform(scrollY, [0, 400], ["0%", "25%"]);
-  const contentOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+  const introPhase = useUIStore((state) => state.introPhase);
+  const setIntroPhase = useUIStore((state) => state.setIntroPhase);
+  const [progress, setProgress] = useState(0);
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      if (introPhase !== "revealed") setIntroPhase("revealed");
+      return;
+    }
+
+    if (lenis) {
+      if (introPhase === "loading") {
+        lenis.scrollTo(0, { immediate: true });
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    }
+
+    if (introPhase === "loading") {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [introPhase, prefersReducedMotion, lenis, setIntroPhase]);
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    let isMounted = true;
+    const interval = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 90) return p;
+        return p + Math.random() * 15;
+      });
+    }, 100);
+
+    const img = new window.Image();
+    img.src = HERO_IMAGE_URL;
+    img.onload = () => {
+      if (!isMounted) return;
+      clearInterval(interval);
+      setProgress(100);
+
+      setTimeout(() => {
+        if (!isMounted) return;
+        setIntroPhase("staggered");
+
+        setTimeout(() => {
+          if (!isMounted) return;
+          setIntroPhase("merged");
+
+          setTimeout(() => {
+            if (!isMounted) return;
+            setIntroPhase("revealed");
+          }, 500);
+        }, 1000);
+      }, 400);
+    };
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, [prefersReducedMotion, setIntroPhase]);
+
+  // Scroll animations
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.85]);
+  const borderRadius = useTransform(scrollYProgress, [0, 1], ["0px", "40px"]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.15]);
+  const textY = useTransform(scrollYProgress, [0, 0.5], [0, -100]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+
+  const brand = t("brand"); // e.g. "ENEDEN"
 
   return (
     <section
+      ref={containerRef}
       id="hero"
-      className="relative flex h-[100svh] min-h-[680px] w-full items-center justify-center overflow-hidden bg-[#091812]"
+      className={`relative w-full bg-background ${prefersReducedMotion ? "h-screen" : "h-[150vh]"}`}
     >
-      <motion.div
-        className="absolute inset-[-6%] bg-cover bg-[center_58%] will-change-transform"
-        style={{
-          backgroundImage: `url('${BACKGROUND_URL}')`,
-          scale: bgScale,
-          y: bgY,
-        }}
-        initial={prefersReducedMotion ? false : { scale: 1.2 }}
-        animate={{ scale: prefersReducedMotion ? 1 : 1.08 }}
-        transition={{ duration: 2.4, ease: easeOut }}
-      />
-
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
-      <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(4,20,14,.8),transparent_48%,rgba(4,20,14,.2))]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,color-mix(in_oklch,var(--primary)_15%,transparent)_0%,transparent_55%)]" />
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-x-[8%] bottom-[-28%] aspect-square rounded-full border border-accent/20 md:inset-x-[28%] md:bottom-[-42%]"
-        style={{ rotate: useTransform(scrollY, [0, 700], [0, 16]) }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#07130f]/80 to-transparent"
-      />
-
-      <FloatingOrb
-        className="absolute top-1/4 left-1/4 size-64 rounded-full bg-accent/10 blur-3xl"
-        delay={0}
-        duration={9}
-      />
-      <FloatingOrb
-        className="absolute bottom-1/3 right-1/5 size-48 rounded-full bg-primary/10 blur-3xl"
-        delay={1.5}
-        duration={11}
-      />
-      <FloatingOrb
-        className="absolute top-1/3 right-1/4 size-32 rounded-full bg-chart-3/10 blur-2xl"
-        delay={0.8}
-        duration={7}
-      />
-
-      <motion.div
-        className="relative z-10 mx-auto mt-16 max-w-5xl px-6 text-center md:mt-0 md:px-8"
-        style={{ y: contentY, opacity: contentOpacity }}
-      >
-        <motion.span
-          className="mb-7 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-background/20 px-4 py-1.5 font-body text-xs font-medium uppercase tracking-[0.24em] text-accent backdrop-blur-md"
-          initial={
-            prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.9 }
-          }
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, ease: easeOut, delay: 0.2 }}
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center p-0">
+        <motion.div
+          style={prefersReducedMotion ? undefined : { scale, borderRadius }}
+          className="relative w-full h-full overflow-hidden shadow-2xl bg-background"
         >
-          {t("eyebrow")}
-        </motion.span>
+          {/* Expanding Image Layer - now always full screen, revealed by curtain */}
+          <motion.div className="absolute inset-0 z-0">
+            <motion.div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `url('${HERO_IMAGE_URL}')`,
+                scale: prefersReducedMotion ? 1 : imageScale,
+              }}
+            />
+            {/* Premium vignette/overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/60 to-black/60" />
+            <div className="absolute inset-0 bg-black/10" />
+          </motion.div>
 
-        <h1 className="font-display tracking-tight leading-tight mb-6">
-          <motion.span
-            className="block text-5xl leading-[0.95] text-foreground sm:text-6xl md:text-7xl lg:text-8xl"
-            initial={
-              prefersReducedMotion
-                ? false
-                : { opacity: 0, y: 40, filter: "blur(10px)" }
-            }
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{
-              duration: 1,
-              ease: easeOut,
-              delay: 0.45,
+          {/* Curtain Overlay */}
+          <motion.div
+            className="absolute inset-0 bg-emerald-950 z-10"
+            initial={prefersReducedMotion ? false : { y: "0%" }}
+            animate={{
+              y:
+                introPhase === "revealed" || prefersReducedMotion
+                  ? "-100%"
+                  : "0%",
             }}
-          >
-            {t("heading")}
-          </motion.span>
-        </h1>
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          />
 
-        <motion.p
-          className="mx-auto max-w-2xl font-body text-base font-light leading-relaxed text-muted-foreground md:text-lg"
-          initial={
-            prefersReducedMotion
-              ? false
-              : { opacity: 0, y: 24, filter: "blur(6px)" }
-          }
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.9, ease: easeOut, delay: 0.85 }}
-        >
-          {t("subtitle")}
-        </motion.p>
+          <motion.div
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: textY, opacity: textOpacity }
+            }
+            className="absolute inset-0 flex flex-col items-center justify-center z-20 px-6 pointer-events-none"
+          >
+            {/* Removed eyebrow text as requested */}
 
-        <motion.div
-          className="mx-auto mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: easeOut, delay: 1.1 }}
-        >
-          <Link
-            href={`/${locale}/map`}
-            className="inline-flex items-center justify-center rounded-full bg-accent px-7 py-3.5 font-body text-xs font-semibold uppercase tracking-[0.18em] text-accent-foreground shadow-[0_0_30px_color-mix(in_oklch,var(--accent)_24%,transparent)] transition-transform duration-300 hover:-translate-y-1"
+            <div className="relative flex flex-col items-center justify-center w-full">
+              <motion.h1
+                className={`font-display flex text-[15vw] md:text-[18vw] leading-[0.85] tracking-tighter transition-colors duration-1000 z-30 ${
+                  introPhase === "revealed" || prefersReducedMotion
+                    ? "text-white"
+                    : "text-white"
+                }`}
+              >
+                {brand.split("").map((letter, i) => {
+                  const isOdd = i % 2 !== 0;
+                  return (
+                    <motion.div
+                      key={i}
+                      className="overflow-hidden relative inline-block"
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { y: isOdd ? "50%" : "-50%" }
+                      }
+                      animate={
+                        prefersReducedMotion
+                          ? { y: "0%" }
+                          : {
+                              y:
+                                introPhase === "loading" ||
+                                introPhase === "staggered"
+                                  ? isOdd
+                                    ? "50%"
+                                    : "-50%"
+                                  : "0%",
+                            }
+                      }
+                      transition={{
+                        y: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
+                      }}
+                    >
+                      <motion.span
+                        className="inline-block"
+                        initial={
+                          prefersReducedMotion
+                            ? false
+                            : { y: "100%", opacity: 0 }
+                        }
+                        animate={
+                          prefersReducedMotion
+                            ? { y: "0%", opacity: 1 }
+                            : {
+                                y: introPhase === "loading" ? "100%" : "0%",
+                                opacity: introPhase === "loading" ? 0 : 1,
+                              }
+                        }
+                        transition={{
+                          y: {
+                            duration: 0.8,
+                            ease: [0.16, 1, 0.3, 1],
+                            delay: introPhase === "staggered" ? i * 0.1 : 0,
+                          },
+                          opacity: {
+                            duration: 0.4,
+                            delay: introPhase === "staggered" ? i * 0.1 : 0,
+                          },
+                        }}
+                      >
+                        {letter}
+                      </motion.span>
+                    </motion.div>
+                  );
+                })}
+              </motion.h1>
+
+              {/* Subtitle positioned at the bottom right of ENEDEN */}
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
+                animate={{
+                  opacity:
+                    introPhase === "revealed" || prefersReducedMotion ? 1 : 0,
+                  x: introPhase === "revealed" || prefersReducedMotion ? 0 : 20,
+                }}
+                transition={{ duration: 1, delay: 0.5 }}
+                className="absolute -bottom-12 md:-bottom-16 left-1/2 -translate-x-1/2 w-max max-w-[90vw] text-center font-body text-xs md:text-sm font-normal text-white/70"
+              >
+                {t("subtitle")}
+              </motion.p>
+            </div>
+          </motion.div>
+
+          <div
+            className={`absolute bottom-20 left-1/2 -translate-x-1/2 w-48 h-[2px] bg-foreground/10 overflow-hidden transition-opacity duration-500 rounded-full ${
+              introPhase === "loading"
+                ? "opacity-100"
+                : "opacity-0 pointer-events-none"
+            }`}
           >
-            {t("cta")}
-          </Link>
-          <a
-            href="#story"
-            className="inline-flex items-center justify-center rounded-full border border-foreground/20 bg-background/10 px-7 py-3.5 font-body text-xs font-medium uppercase tracking-[0.18em] text-foreground backdrop-blur-md transition-colors duration-300 hover:border-accent/50 hover:text-accent"
+            <motion.div
+              className="h-full bg-foreground rounded-full"
+              animate={{ width: `${progress}%` }}
+              transition={{ ease: "linear", duration: 0.1 }}
+            />
+          </div>
+
+          {/* Scroll indicator */}
+          <motion.div
+            style={prefersReducedMotion ? undefined : { opacity: textOpacity }}
+            className={`absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 transition-opacity duration-1000 ${
+              introPhase === "revealed"
+                ? "opacity-100"
+                : "opacity-0 pointer-events-none"
+            }`}
           >
-            {t("storyCta")}
-          </a>
+            <span className="font-body text-[10px] uppercase tracking-[0.3em] text-white/60">
+              {t("scrollHint")}
+            </span>
+            <div className="w-[1px] h-12 bg-white/20 overflow-hidden relative">
+              <motion.div
+                className="w-full h-1/2 bg-white absolute top-0"
+                animate={
+                  prefersReducedMotion
+                    ? { top: "0%" }
+                    : { top: ["-50%", "100%"] }
+                }
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 1.5, repeat: Infinity, ease: "linear" }
+                }
+              />
+            </div>
+          </motion.div>
         </motion.div>
-
-        <motion.div
-          className="mx-auto mt-9 h-px max-w-xs bg-gradient-to-r from-transparent via-accent/50 to-transparent"
-          initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 1.2, ease: easeOut, delay: 1.1 }}
-        />
-      </motion.div>
-
-      <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 z-10 text-accent"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 0.8 }}
-      >
-        <span className="font-body text-xs tracking-widest uppercase text-muted-foreground">
-          {t("scrollHint")}
-        </span>
-        <motion.div
-          animate={prefersReducedMotion ? {} : { y: [0, 8, 0] }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="opacity-70"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12l7 7 7-7" />
-          </svg>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

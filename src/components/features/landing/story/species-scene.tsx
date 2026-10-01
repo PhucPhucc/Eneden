@@ -55,7 +55,6 @@ function SpeciesCoverflowCarousel({
       onTouchStart={() => setIsPaused(true)}
       onTouchEnd={() => setIsPaused(false)}
     >
-      {/* 3D Depth Stage */}
       <div className="relative h-full w-full flex items-center justify-center py-4">
         {SARUS_CRANE_IMAGES.map((imgUrl, i) => {
           const total = SARUS_CRANE_IMAGES.length;
@@ -68,7 +67,6 @@ function SpeciesCoverflowCarousel({
           let targetX = "-50%";
           let targetScale = 1;
           let targetOpacity = 1;
-          // zIndex dùng style tĩnh, KHÔNG đưa vào animate để tránh giật
           const zIndex = isCenter ? 30 : 10;
           let targetRotate = 0;
           let targetBrightness = 1;
@@ -113,21 +111,20 @@ function SpeciesCoverflowCarousel({
                 mass: 1,
               }}
               style={{ zIndex }}
-              className="absolute left-1/2 top-1/2 h-[82%] w-[62%] cursor-pointer rounded-2xl border border-white/20 shadow-2xl overflow-hidden"
+              className="absolute left-1/2 top-1/2 h-[82%] w-[62%] cursor-none rounded-2xl border border-white/20 shadow-2xl overflow-hidden"
+              data-cursor={isCenter ? "Drag" : "View"}
             >
               <img
                 src={imgUrl}
                 alt={`Sarus Crane photo ${i + 1}`}
                 className="h-full w-full object-cover pointer-events-none"
               />
-              {/* Overlay mờ cho card phụ — animate bằng Motion, không dùng Tailwind class switch */}
               <motion.div
                 initial={false}
                 animate={{ opacity: targetOverlayOpacity }}
                 transition={{ duration: 0.45, ease: "easeInOut" }}
                 className="absolute inset-0 bg-black"
               />
-              {/* Ring highlight cho center card */}
               <motion.div
                 initial={false}
                 animate={{ opacity: isCenter ? 1 : 0 }}
@@ -278,7 +275,7 @@ export function SpeciesScene({ isMobile }: { isMobile: boolean }) {
         <motion.img
           src={SPECIES_BACKGROUND_IMAGE}
           alt="Lush wetland landscape in the Mekong Delta"
-          className="absolute inset-[-8%] h-[116%] w-[116%] object-cover opacity-35"
+          className="absolute inset-[-12%] h-[124%] w-[124%] object-cover opacity-35"
           style={{ scale: imageScale, y: imageY }}
         />
         <motion.div
@@ -303,16 +300,48 @@ export function SpeciesScene({ isMobile }: { isMobile: boolean }) {
           style={{ opacity: copyOpacity, x: copyX }}
         >
           <div className="max-w-xl">
-            <p className="mb-4 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
-              {t("eyebrow")}
-            </p>
-            <h2 className="font-display text-5xl leading-[0.95] tracking-tight text-white sm:text-6xl md:text-8xl">
-              {t("title")}
-            </h2>
-            <p className="mt-6 max-w-lg font-body text-base font-light leading-relaxed text-white/75 md:text-lg">
+            <div className="overflow-hidden mb-4">
+              <motion.p
+                initial={{ y: "100%" }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, ease: [0.33, 1, 0.68, 1] }}
+                className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-accent"
+              >
+                {t("eyebrow")}
+              </motion.p>
+            </div>
+            <div className="overflow-hidden">
+              <motion.h2
+                initial={{ y: "100%", rotate: 2 }}
+                whileInView={{ y: 0, rotate: 0 }}
+                viewport={{ once: true }}
+                transition={{
+                  duration: 0.9,
+                  ease: [0.33, 1, 0.68, 1],
+                  delay: 0.1,
+                }}
+                className="font-display text-5xl leading-[0.95] tracking-tight text-white sm:text-6xl md:text-8xl"
+              >
+                {t("title")}
+              </motion.h2>
+            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="mt-6 max-w-lg font-body text-base font-light leading-relaxed text-white/75 md:text-lg"
+            >
               {t("body")}
-            </p>
-            <div className="mt-8 flex flex-wrap items-end gap-6">
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="mt-8 flex flex-wrap items-end gap-6"
+            >
               <div>
                 <p className="font-display text-3xl text-accent md:text-4xl">
                   {t("speciesName")}
@@ -324,7 +353,7 @@ export function SpeciesScene({ isMobile }: { isMobile: boolean }) {
               <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 font-body text-[10px] uppercase tracking-[0.16em] text-white/80 backdrop-blur-md">
                 {t("status")}
               </span>
-            </div>
+            </motion.div>
           </div>
         </motion.div>
 

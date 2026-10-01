@@ -84,7 +84,7 @@ export function StoryCopy({
     <div
       className={`max-w-md ${align === "right" ? "md:ml-auto md:text-right" : ""}`}
     >
-      <p className="mb-4 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
+      <p className="mb-4 font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-accent-ink">
         {eyebrow}
       </p>
       <h2 className="font-display text-4xl leading-[0.98] tracking-tight text-foreground sm:text-5xl md:text-6xl">

@@ -1,4 +1,9 @@
 export const landingStory = {
+  mask: {
+    eyebrow: "Khám phá sinh cảnh",
+    title: "Mekong Delta",
+  },
+  galleryCounter: "{current} / {total}",
   intro: {
     eyebrow: "Chương 01 · Một vùng đất đang thở",
     title: "ĐBSCL không chỉ là sông và lúa.",

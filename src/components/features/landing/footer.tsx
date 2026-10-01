@@ -1,10 +1,10 @@
 "use client";
 
 import { Eye } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useVisitorCount } from "@/components/providers/visitor-count-provider";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -14,20 +14,14 @@ export function Footer() {
   return (
     <footer className="w-full py-16 bg-background border-t border-border relative z-10">
       <div className="flex justify-center mb-16">
-        <Image
-          src="/eneden_logo_for_darkBG.avif"
-          alt="Eneden"
-          width={300}
-          height={64}
-          quality={75}
-        />
+        <BrandLogo alt="Eneden" width={300} height={64} quality={75} />
       </div>
       <div className="mb-8 flex justify-center px-8">
         <div
           className="flex items-center gap-2 rounded-full border border-border bg-muted/50 px-4 py-2 text-sm text-muted-foreground"
           aria-live="polite"
         >
-          <Eye className="size-4 text-accent" aria-hidden="true" />
+          <Eye className="size-4 text-accent-ink" aria-hidden="true" />
           <span className="font-body">{t("visitorCount")}</span>
           <span className="font-body font-semibold tabular-nums text-foreground">
             {visitorCount === null
@@ -48,7 +42,7 @@ export function Footer() {
             <a
               key={link}
               href="#"
-              className="font-body text-xs font-medium tracking-widest text-muted-foreground hover:text-accent transition-colors duration-300"
+              className="font-body text-xs font-medium tracking-widest text-muted-foreground hover:text-accent-ink transition-colors duration-300"
             >
               {link}
             </a>

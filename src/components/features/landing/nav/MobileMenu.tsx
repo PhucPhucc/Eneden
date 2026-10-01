@@ -59,12 +59,11 @@ export function MobileMenu({
           className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
         >
           <Image
-            src="/eneden_logo_for_darkBG.avif"
+            src="/eneden_logo_for_darkBG_withoutTEXT.avif"
             alt={logoAlt}
-            width={175}
-            height={52}
-            priority
-            className="block h-11 w-auto object-contain"
+            width={44}
+            height={44}
+            className="block h-10 w-auto object-contain"
           />
         </Link>
 
@@ -125,9 +124,9 @@ export function MobileMenu({
                   href={getNavHref(link.href, currentLocale)}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-300 font-body hover:bg-muted/80 hover:text-accent",
+                    "block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-300 font-body hover:bg-muted/80 hover:text-accent-ink",
                     isLinkActive(link)
-                      ? "bg-muted text-accent font-medium"
+                      ? "bg-muted text-accent-ink font-medium"
                       : "text-muted-foreground",
                   )}
                 >
@@ -138,7 +137,7 @@ export function MobileMenu({
                 <Button
                   variant="outline"
                   onClick={toggleAudio}
-                  className="flex w-full items-center justify-center gap-2 h-10 rounded-full border border-accent/20 bg-card/80 font-body text-sm font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25"
+                  className="flex w-full items-center justify-center gap-2 h-10 rounded-full border border-muted-foreground bg-card font-body text-sm font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-0 backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent-ink focus:border-accent/70 focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {isPlaying ? (
                     <>

@@ -29,6 +29,7 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -59,57 +60,59 @@
    ──────────────────────────────────────────────────────────────────────────*/
 :root {
   /* Surfaces */
-  --background: oklch(0.99 0.008 145); /* trắng ngà xanh nhẹ */
-  --foreground: oklch(0.18 0.04 145); /* xanh rừng đậm — thay black thuần */
+  --background: oklch(0.97 0.03 80); /* Richer, warmer cream */
+  --foreground: oklch(0.15 0.04 145); /* Almost black forest green */
 
-  --card: oklch(0.97 0.012 145); /* card nền xanh pastel */
-  --card-foreground: oklch(0.18 0.04 145);
+  --card: oklch(0.99 0.01 90); /* Pure cream for cards */
+  --card-foreground: oklch(0.15 0.04 145);
 
-  --popover: oklch(0.98 0.01 145);
-  --popover-foreground: oklch(0.18 0.04 145);
+  --popover: oklch(0.99 0.01 90);
+  --popover-foreground: oklch(0.15 0.04 145);
 
-  /* Primary — xanh rừng trung tính */
-  --primary: oklch(0.5 0.11 145); /* #4E7E4B */
-  --primary-foreground: oklch(0.98 0.008 145);
+  /* Primary — Vibrant emerald */
+  --primary: oklch(0.4 0.14 145); /* Darker emerald */
+  --primary-foreground: oklch(0.99 0.005 90);
 
-  /* Secondary — amber vàng ấm nhạt */
-  --secondary: oklch(0.93 0.06 80); /* #F5DA9E nhạt */
-  --secondary-foreground: oklch(0.35 0.09 80); /* amber đậm để đọc được */
+  /* Secondary — Soft warm amber */
+  --secondary: oklch(0.9 0.08 75);
+  --secondary-foreground: oklch(0.3 0.1 75);
 
-  /* Muted — surface xanh lá rất nhạt */
-  --muted: oklch(0.94 0.018 145); /* #EAF7E8 */
-  --muted-foreground: oklch(0.5 0.07 145);
+  /* Muted — Subtle green/cream */
+  --muted: oklch(0.94 0.03 110);
+  --muted-foreground: oklch(0.4 0.08 145);
 
-  /* Accent — amber ấm nổi bật */
-  --accent: oklch(0.78 0.14 80); /* #E8B84A */
-  --accent-foreground: oklch(0.3 0.09 80); /* nâu amber để đọc trên vàng */
+  /* Accent — Vibrant amber */
+  --accent: oklch(0.65 0.18 70); /* Deeper, richer amber */
+  --accent-foreground: oklch(0.98 0.02 85);
+  /* Amber text on light surfaces; --accent remains the button/decorative fill. */
+  --accent-ink: oklch(0.5 0.15 70);
 
   /* Semantic */
-  --destructive: oklch(0.55 0.21 25); /* đỏ cảnh báo — dùng cho badge CR */
+  --destructive: oklch(0.6 0.2 25);
 
   /* Borders & inputs */
-  --border: oklch(0.88 0.03 145); /* viền xanh lá nhẹ */
-  --input: oklch(0.9 0.025 145);
-  --ring: oklch(0.65 0.1 145); /* focus ring xanh */
+  --border: oklch(0.9 0.03 110);
+  --input: oklch(0.92 0.02 110);
+  --ring: oklch(0.48 0.13 145);
 
-  /* Charts — dùng cho data viz trên bản đồ hoặc thống kê */
-  --chart-1: oklch(0.5 0.11 145); /* primary green */
-  --chart-2: oklch(0.78 0.14 80); /* accent amber */
-  --chart-3: oklch(0.65 0.13 175); /* teal — nước ĐBSCL */
-  --chart-4: oklch(0.55 0.21 25); /* đỏ nguy cấp */
-  --chart-5: oklch(0.6 0.12 110); /* vàng lá cây */
+  /* Charts */
+  --chart-1: oklch(0.55 0.15 145);
+  --chart-2: oklch(0.75 0.16 75);
+  --chart-3: oklch(0.65 0.13 175);
+  --chart-4: oklch(0.6 0.2 25);
+  --chart-5: oklch(0.65 0.15 110);
 
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar: oklch(0.96 0.015 145);
-  --sidebar-foreground: oklch(0.18 0.04 145);
-  --sidebar-primary: oklch(0.5 0.11 145);
-  --sidebar-primary-foreground: oklch(0.98 0.008 145);
-  --sidebar-accent: oklch(0.91 0.035 145);
+  --sidebar: oklch(0.96 0.015 90);
+  --sidebar-foreground: oklch(0.2 0.05 145);
+  --sidebar-primary: oklch(0.48 0.13 145);
+  --sidebar-primary-foreground: oklch(0.99 0.005 90);
+  --sidebar-accent: oklch(0.93 0.03 90);
   --sidebar-accent-foreground: oklch(0.3 0.08 145);
-  --sidebar-border: oklch(0.88 0.03 145);
-  --sidebar-ring: oklch(0.65 0.1 145);
+  --sidebar-border: oklch(0.9 0.03 110);
+  --sidebar-ring: oklch(0.48 0.13 145);
 }
 
 /* ─── Dark mode ─────────────────────────────────────────────────────────────
@@ -143,6 +146,7 @@
   /* Accent — amber giữ nguyên màu, nổi bật trên nền tối */
   --accent: oklch(0.78 0.14 80); /* #E8B84A — giữ nguyên */
   --accent-foreground: oklch(0.2 0.04 80);
+  --accent-ink: oklch(0.78 0.14 80);
 
   /* Semantic */
   --destructive: oklch(0.65 0.2 25); /* đỏ nhạt hơn trên dark */
@@ -275,6 +279,18 @@
   }
   100% {
     transform: translateX(33.33%);
+  }
+}
+
+/* Custom premium typography utilities */
+@layer utilities {
+  .text-outline {
+    -webkit-text-stroke: 1px var(--foreground);
+    color: transparent;
+  }
+  .text-outline-accent {
+    -webkit-text-stroke: 1px var(--accent);
+    color: transparent;
   }
 }
 

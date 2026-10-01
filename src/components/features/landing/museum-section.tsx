@@ -188,7 +188,7 @@ export function MuseumSection() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-14"
         >
-          <span className="inline-block px-3.5 py-1 rounded-full bg-accent/10 text-accent font-body text-xs font-medium tracking-widest uppercase mb-5">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-accent/10 text-accent-ink font-body text-xs font-medium tracking-widest uppercase mb-5">
             {t("badge")}
           </span>
           <h2 className="font-display text-4xl md:text-5xl leading-tight tracking-tight text-foreground mb-3">
@@ -239,8 +239,8 @@ export function MuseumSection() {
                       onClick={() => setSelectedId(species.id)}
                       className={`relative rounded-xl overflow-hidden text-left border transition-all duration-300 bg-card h-full ${
                         isActive
-                          ? "border-accent/50 ring-1 ring-accent/20"
-                          : "border-border hover:border-accent/30"
+                          ? "border-accent-ink ring-2 ring-accent-ink"
+                          : "border-border hover:border-accent-ink"
                       }`}
                     >
                       <div className="aspect-4/3 w-full overflow-hidden relative">
@@ -258,7 +258,7 @@ export function MuseumSection() {
                         <div className="absolute inset-0 bg-linear-to-t from-card via-card/40 to-transparent" />
                       </div>
 
-                      <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4">
+                      <div className="relative bg-card p-3 md:p-4">
                         <div className="flex items-center gap-2 mb-0.5">
                           <RedListBadge status={species.status} />
                         </div>
@@ -350,7 +350,7 @@ export function MuseumSection() {
                                   key={`${selected.id}-fact-${index}`}
                                 >
                                   <div className="flex min-h-36 flex-col rounded-xl border border-border bg-muted p-4">
-                                    <p className="font-body text-xs font-medium tracking-widest uppercase text-accent mb-2">
+                                    <p className="font-body text-xs font-medium tracking-widest uppercase text-accent-ink mb-2">
                                       {item.label}
                                     </p>
                                     <p className="font-body text-sm text-foreground/80 leading-relaxed">
@@ -413,7 +413,7 @@ export function MuseumSection() {
                   </p>
 
                   <div className="pt-1">
-                    <Button asChild size="sm">
+                    <Button asChild size="sm" className="hover:bg-primary">
                       <Link href={`/${locale}/animal/${selected.id}`}>
                         {t("viewDetails")}
                         <ArrowRight />

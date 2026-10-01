@@ -2,28 +2,6 @@ export const nav = {
   logoAlt: "Logo Eneden",
   links: [
     {
-      href: "",
-      label: "Trang chủ",
-      children: [
-        {
-          href: "#hero",
-          label: "Giới thiệu",
-        },
-        {
-          href: "#story",
-          label: "Câu chuyện",
-        },
-        {
-          href: "#species-library",
-          label: "Thư viện loài",
-        },
-        {
-          href: "#action",
-          label: "Hành động",
-        },
-      ],
-    },
-    {
       href: "about-us",
       label: "Về Eneden",
       children: [

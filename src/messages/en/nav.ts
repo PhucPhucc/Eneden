@@ -2,28 +2,6 @@ export const nav = {
   logoAlt: "Eneden logo",
   links: [
     {
-      href: "",
-      label: "Home",
-      children: [
-        {
-          href: "#hero",
-          label: "Introduction",
-        },
-        {
-          href: "#story",
-          label: "Story",
-        },
-        {
-          href: "#species-library",
-          label: "Species Library",
-        },
-        {
-          href: "#action",
-          label: "Take Action",
-        },
-      ],
-    },
-    {
       href: "about-us",
       label: "About Eneden",
       children: [

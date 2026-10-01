@@ -1,4 +1,9 @@
 export const landingStory = {
+  mask: {
+    eyebrow: "Explore the habitat",
+    title: "Mekong Delta",
+  },
+  galleryCounter: "{current} / {total}",
   intro: {
     eyebrow: "Chapter 01 · A living delta",
     title: "The Mekong Delta is more than rivers and rice.",

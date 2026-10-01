@@ -53,105 +53,106 @@ export function DesktopMenu({
     <nav
       aria-label="Main"
       data-orientation="horizontal"
-      className="hidden lg:flex items-center justify-between px-6 h-20"
+      className="hidden lg:flex items-center justify-between px-8 md:px-12 h-20 w-full"
     >
-      {/* Logo */}
+      {/* Left links */}
+      <div className="flex-1 flex justify-start">
+        <NavigationMenu viewport={false}>
+          <NavigationMenuList className="gap-2">
+            {navLinks.map((link) => (
+              <NavigationMenuItem key={link.href || "home"}>
+                {link.children?.length ? (
+                  <>
+                    <NavigationMenuTrigger
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-4 py-2 text-base md:text-lg font-bold font-body tracking-tight transition-all duration-300 mix-blend-difference text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]",
+                        isLinkActive(link)
+                          ? "scale-105 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                          : "opacity-80 hover:opacity-100 hover:scale-105",
+                      )}
+                    >
+                      <Link
+                        href={getNavHref(link.href, currentLocale)}
+                        className="inline-flex items-center text-inherit font-inherit tracking-tight"
+                      >
+                        {link.label}
+                      </Link>
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent className="z-30 min-w-60 overflow-hidden rounded-xl border border-accent/15 bg-card p-1.5 shadow-xl shadow-black/40 ring-0 backdrop-blur-2xl">
+                      <ul className="flex flex-col gap-0.5">
+                        {link.children.map((child) => (
+                          <li key={child.href}>
+                            <NavigationMenuLink
+                              asChild
+                              className={cn(
+                                "block rounded-lg px-3 py-2 text-sm font-body transition-colors duration-200 hover:bg-muted/60 hover:text-accent-ink",
+                                pathname.startsWith(
+                                  getNavHref(link.href, currentLocale) +
+                                    child.href,
+                                )
+                                  ? "bg-muted text-accent-ink font-medium"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              <Link
+                                href={
+                                  getNavHref(link.href, currentLocale) +
+                                  child.href
+                                }
+                                onClick={(e) =>
+                                  handleChildClick(e, child.href, link.href)
+                                }
+                              >
+                                {child.label}
+                              </Link>
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </NavigationMenuContent>
+                  </>
+                ) : (
+                  <NavigationMenuLink
+                    asChild
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-full px-4 py-2 text-base md:text-lg font-bold font-body tracking-tight transition-all duration-300 mix-blend-difference text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]",
+                      isLinkActive(link)
+                        ? "scale-105 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                        : "opacity-80 hover:opacity-100 hover:scale-105",
+                    )}
+                  >
+                    <Link href={getNavHref(link.href, currentLocale)}>
+                      {link.label}
+                    </Link>
+                  </NavigationMenuLink>
+                )}
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+      </div>
+
+      {/* Center Logo */}
       <Link
         href={`/${currentLocale}`}
-        className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
+        className="flex items-center justify-center shrink-0 transition-transform duration-300 hover:scale-105"
       >
         <Image
-          src="/eneden_logo_for_darkBG.avif"
+          src="/eneden_logo_for_darkBG_withoutTEXT.avif"
           alt={logoAlt}
-          width={215}
-          height={64}
-          priority
-          className="block h-14 w-auto object-contain"
+          width={48}
+          height={48}
+          className="h-10 w-auto object-contain"
         />
       </Link>
 
-      {/* Center links */}
-      <NavigationMenu viewport={false}>
-        <NavigationMenuList className="gap-2">
-          {navLinks.map((link) => (
-            <NavigationMenuItem key={link.href || "home"}>
-              {link.children?.length ? (
-                <>
-                  <NavigationMenuTrigger
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium font-body tracking-tight transition-all duration-300 hover:bg-muted/80 hover:text-accent",
-                      isLinkActive(link)
-                        ? "bg-muted text-accent font-medium"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <Link
-                      href={getNavHref(link.href, currentLocale)}
-                      className="inline-flex items-center text-sm font-inherit tracking-tight"
-                    >
-                      {link.label}
-                    </Link>
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent className="z-30 min-w-60 overflow-hidden rounded-xl border border-accent/15 bg-card/95 p-1.5 shadow-xl shadow-black/40 ring-0 backdrop-blur-2xl">
-                    <ul className="flex flex-col gap-0.5">
-                      {link.children.map((child) => (
-                        <li key={child.href}>
-                          <NavigationMenuLink
-                            asChild
-                            className={cn(
-                              "block rounded-lg px-3 py-2 text-sm font-body transition-colors duration-200 hover:bg-muted/60 hover:text-accent",
-                              pathname.startsWith(
-                                getNavHref(link.href, currentLocale) +
-                                  child.href,
-                              )
-                                ? "bg-muted text-accent font-medium"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            <Link
-                              href={
-                                getNavHref(link.href, currentLocale) +
-                                child.href
-                              }
-                              onClick={(e) =>
-                                handleChildClick(e, child.href, link.href)
-                              }
-                            >
-                              {child.label}
-                            </Link>
-                          </NavigationMenuLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </>
-              ) : (
-                <NavigationMenuLink
-                  asChild
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium font-body tracking-tight transition-all duration-300 hover:bg-muted/80 hover:text-accent",
-                    isLinkActive(link)
-                      ? "bg-muted text-accent font-medium"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  <Link href={getNavHref(link.href, currentLocale)}>
-                    {link.label}
-                  </Link>
-                </NavigationMenuLink>
-              )}
-            </NavigationMenuItem>
-          ))}
-        </NavigationMenuList>
-      </NavigationMenu>
-
       {/* Right CTA buttons */}
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex-1 flex items-center justify-end gap-3 shrink-0">
         <Button
           variant="outline"
           size="icon"
           onClick={toggleAudio}
-          className="h-10 w-10 shrink-0 rounded-full border border-accent/20 bg-card/80 text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25"
+          className="h-10 w-10 shrink-0 rounded-full border border-muted-foreground bg-card text-muted-foreground shadow-lg shadow-black/20 outline-none ring-0 backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent-ink focus:border-accent/70 focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Toggle background music"
         >
           {isPlaying ? (

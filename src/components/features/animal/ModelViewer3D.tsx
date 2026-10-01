@@ -60,18 +60,18 @@ const ModelViewer = dynamic(
             src,
             alt,
             className: "block h-full w-full",
-            "camera-controls": true,
-            "auto-rotate": autoRotate,
-            "auto-rotate-delay": "1000",
-            "rotation-per-second": "18deg",
-            "interaction-prompt": "auto",
-            "touch-action": "pan-y",
-            "shadow-intensity": "1",
-            exposure: "1",
+            cameraControls: true,
+            autoRotate: autoRotate,
+            autoRotateDelay: 1000,
+            rotationPerSecond: "18deg",
+            interactionPrompt: "auto",
+            touchAction: "pan-y",
+            shadowIntensity: 1,
+            exposure: 1,
             loading: "lazy",
             autoplay: true,
             ar: true,
-            "ar-modes": "webxr scene-viewer quick-look",
+            arModes: "webxr scene-viewer quick-look",
           },
           React.createElement(
             "button",
@@ -130,6 +130,9 @@ function ModelViewer3DForSource({
     className,
   );
 
+  const handleLoad = React.useCallback(() => setStatus("ready"), []);
+  const handleError = React.useCallback(() => setStatus("error"), []);
+
   if (!src) {
     return (
       <div
@@ -170,8 +173,8 @@ function ModelViewer3DForSource({
         src={src}
         alt={alt}
         autoRotate={!shouldReduceMotion}
-        onLoad={() => setStatus("ready")}
-        onError={() => setStatus("error")}
+        onLoad={handleLoad}
+        onError={handleError}
         arButtonText={t("viewInAR")}
       />
       {status === "loading" && (

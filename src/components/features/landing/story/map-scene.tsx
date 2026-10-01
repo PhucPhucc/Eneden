@@ -52,9 +52,10 @@ function MapPoint({
   return (
     <motion.g
       key={`point-${index}`}
-      style={{ cursor: "pointer" }}
+      style={{ cursor: "none" }}
       onMouseEnter={onHover}
       onMouseLeave={onLeave}
+      data-cursor="View"
     >
       {/* Vòng pulse ngoài cùng */}
       <motion.circle
@@ -281,6 +282,7 @@ export function MapScene({ isMobile }: { isMobile: boolean }) {
   );
   const lineProgress = useTransform(scrollYProgress, [0.12, 0.7], [0, 1]);
   const copyY = useTransform(scrollYProgress, [0, 0.22, 0.8], [40, 0, -20]);
+  const mapY = useTransform(scrollYProgress, [0, 1], [60, -60]);
 
   if (isMobile) {
     return (
@@ -291,6 +293,7 @@ export function MapScene({ isMobile }: { isMobile: boolean }) {
         data-story="ecosystem-story"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(78,126,75,.24),transparent_50%),linear-gradient(180deg,#0b1c17,#07110e)]" />
+        <div className="absolute inset-0 opacity-15 [background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E')]" />
         <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(210,230,207,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(210,230,207,.08)_1px,transparent_1px)] [background-size:72px_72px]" />
 
         <div className="relative z-10 flex flex-col gap-10">
@@ -314,7 +317,7 @@ export function MapScene({ isMobile }: { isMobile: boolean }) {
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.9, ease: "easeOut" }}
           >
-            <div className="absolute inset-[9%] rounded-full border border-primary/30 shadow-[0_0_120px_rgba(91,154,108,.18)]" />
+            <div className="absolute inset-[9%] rounded-full border border-primary/30 shadow-[0_0_120px_rgba(91,154,108,.18)] backdrop-blur-sm" />
             <div className="absolute inset-[18%] rounded-full border border-accent/20" />
             <MapSVG
               animated={false}
@@ -341,6 +344,7 @@ export function MapScene({ isMobile }: { isMobile: boolean }) {
     >
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(78,126,75,.24),transparent_50%),linear-gradient(180deg,#0b1c17,#07110e)]" />
+        <div className="absolute inset-0 opacity-15 [background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E')]" />
         <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(210,230,207,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(210,230,207,.08)_1px,transparent_1px)] [background-size:72px_72px]" />
 
         <motion.div
@@ -355,10 +359,10 @@ export function MapScene({ isMobile }: { isMobile: boolean }) {
 
           <motion.div
             className="relative mx-auto flex aspect-square w-full max-w-[34rem] items-center justify-center"
-            style={{ scale: mapScale, opacity: mapOpacity }}
+            style={{ scale: mapScale, opacity: mapOpacity, y: mapY }}
           >
-            <div className="absolute inset-[9%] rounded-full border border-primary/30 shadow-[0_0_120px_rgba(91,154,108,.18)]" />
-            <div className="absolute inset-[18%] rounded-full border border-accent/20" />
+            <div className="absolute inset-[9%] rounded-full border border-primary/30 shadow-[0_0_150px_rgba(91,154,108,.25)] backdrop-blur-sm" />
+            <div className="absolute inset-[18%] rounded-full border border-accent/30 shadow-inner" />
             <MapSVG
               animated={true}
               lineProgress={lineProgress}

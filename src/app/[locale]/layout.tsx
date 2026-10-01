@@ -4,7 +4,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
 import { QueryProvider } from "@/components/providers/query-provider";
+import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { VisitorCountProvider } from "@/components/providers/visitor-count-provider";
+import { CustomCursor } from "@/components/ui/custom-cursor";
 import { hasLocale, locales } from "@/i18n/config";
 
 interface LocaleLayoutProps {
@@ -46,7 +48,12 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider messages={messages}>
       <QueryProvider>
-        <VisitorCountProvider>{children}</VisitorCountProvider>
+        <SmoothScrollProvider>
+          <VisitorCountProvider>
+            <CustomCursor />
+            {children}
+          </VisitorCountProvider>
+        </SmoothScrollProvider>
       </QueryProvider>
     </NextIntlClientProvider>
   );

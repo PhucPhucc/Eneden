@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useScroll } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+import { useUIStore } from "@/store/uiStore";
 
 import { DesktopMenu } from "./nav/DesktopMenu";
 import { MobileMenu } from "./nav/MobileMenu";
@@ -24,10 +25,10 @@ interface NavProps {
 export function Nav({ showProgress = false }: NavProps) {
   const tNav = useTranslations("nav");
   const tLang = useTranslations("language");
-  const { scrollY, scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll();
   const pathname = usePathname();
   const router = useRouter();
-  const [scrolled, setScrolled] = useState(false);
+  const introPhase = useUIStore((state) => state.introPhase);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathnameLocale = pathname.split("/")[1] ?? "";
   const currentLocale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
@@ -110,28 +111,22 @@ export function Nav({ showProgress = false }: NavProps) {
     setMobileOpen(false);
   }
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 50);
-  });
-
   return (
     <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className={`fixed left-1/2 -translate-x-1/2 z-50
-        w-[calc(100%-2rem)] max-w-7xl
-        rounded-2xl border border-border
+      initial={{ y: -100, opacity: 0 }}
+      animate={{
+        y: introPhase === "revealed" ? 0 : -100,
+        opacity: introPhase === "revealed" ? 1 : 0,
+      }}
+      transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+      className={`fixed top-0 left-0 right-0 z-50
+        w-full
         transition-all duration-500
-        ${
-          scrolled
-            ? "top-3 bg-card/85 backdrop-blur-2xl shadow-lg shadow-black/20"
-            : "top-4 bg-card/60 backdrop-blur-xl"
-        }`}
+        bg-transparent`}
     >
       {showProgress && (
-        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none z-20">
-          <div className="absolute inset-x-0 bottom-0 h-[3.5px]">
+        <div className="absolute inset-0 overflow-visible pointer-events-none z-20">
+          <div className="absolute inset-x-0 top-0 h-[3.5px]">
             {/* Track background line */}
             <div className="absolute inset-0 bg-muted-foreground/10 dark:bg-emerald-500/10" />
 

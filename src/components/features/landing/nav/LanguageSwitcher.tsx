@@ -53,12 +53,12 @@ export function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className={`group flex h-10 items-center justify-between gap-2 rounded-full border border-accent/20 bg-card/80 px-3 font-body text-xs font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25 ${
+        className={`group flex h-10 items-center justify-between gap-2 rounded-full border border-muted-foreground bg-card px-3 font-body text-xs font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-0 backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent-ink focus:border-accent/70 focus-visible:ring-2 focus-visible:ring-ring ${
           fullWidth ? "w-full" : "min-w-32"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent ring-1 ring-accent/15 transition-colors duration-300 group-hover:bg-accent/15">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-ink ring-1 ring-accent/15 transition-colors duration-300 group-hover:bg-accent/15">
             <Languages size={13} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <span className="truncate">{selected?.label}</span>
@@ -67,7 +67,7 @@ export function LanguageSwitcher({
           size={14}
           strokeWidth={1.8}
           aria-hidden="true"
-          className={`shrink-0 text-accent/70 transition-transform duration-300 ${
+          className={`shrink-0 text-accent-ink transition-transform duration-300 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -82,7 +82,7 @@ export function LanguageSwitcher({
             exit="hidden"
             transition={{ duration: 0.18, ease: "easeOut" }}
             className={cn(
-              "rounded-xl border border-accent/15 bg-card/95 p-1 shadow-xl shadow-black/45 ring-1 ring-border backdrop-blur-2xl overflow-hidden",
+              "rounded-xl border border-accent/15 bg-card p-1 shadow-xl shadow-black/45 ring-0 backdrop-blur-2xl overflow-hidden",
               fullWidth
                 ? "relative mt-2 w-full z-10"
                 : "absolute top-full right-0 min-w-40 z-50 mt-2",
@@ -107,7 +107,7 @@ export function LanguageSwitcher({
                   )}
                 >
                   <span>{option.label}</span>
-                  <span className="font-semibold text-xs tracking-widest text-current/60">
+                  <span className="font-semibold text-xs tracking-widest text-current">
                     {option.locale.toUpperCase()}
                   </span>
                 </Button>

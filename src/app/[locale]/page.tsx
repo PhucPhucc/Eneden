@@ -24,7 +24,7 @@ export default async function Home({ params }: HomeProps) {
   setRequestLocale(locale);
 
   return (
-    <div className="dark">
+    <div>
       <style
         dangerouslySetInnerHTML={{
           __html: `

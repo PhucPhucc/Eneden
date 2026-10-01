@@ -44,15 +44,15 @@ export function ActionCard({
 
   return (
     <motion.article
-      className="group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-foreground/10 bg-background/70 p-6 shadow-2xl backdrop-blur-xl md:p-8"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-6 shadow-2xl backdrop-blur-xl md:p-8"
       style={{ opacity, y }}
     >
       <div>
         <div className="mb-5 flex items-center justify-between">
-          <span className="font-body text-xs font-semibold tracking-[0.2em] text-accent">
+          <span className="font-body text-xs font-semibold tracking-[0.2em] text-accent-ink">
             {step.number}
           </span>
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-accent/10 text-accent-ink">
             <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
           </span>
         </div>
@@ -121,7 +121,7 @@ export function ActionScene({ isMobile }: { isMobile: boolean }) {
               return (
                 <motion.article
                   key={step.number}
-                  className="group relative overflow-hidden rounded-2xl border border-foreground/10 bg-card/65 p-6 shadow-lg backdrop-blur-md"
+                  className="group relative overflow-hidden rounded-2xl border border-foreground/10 bg-card p-6 shadow-lg backdrop-blur-md"
                   initial={{ opacity: 0, y: 35 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-30px" }}
@@ -132,10 +132,10 @@ export function ActionScene({ isMobile }: { isMobile: boolean }) {
                   }}
                 >
                   <div className="mb-4 flex items-center justify-between">
-                    <span className="font-body text-xs font-semibold tracking-wider text-accent">
+                    <span className="font-body text-xs font-semibold tracking-wider text-accent-ink">
                       {step.number}
                     </span>
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent-ink">
                       <Icon size={18} strokeWidth={1.5} />
                     </span>
                   </div>
