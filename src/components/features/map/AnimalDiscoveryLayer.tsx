@@ -55,11 +55,9 @@ function AnimalPortrait({
 export function AnimalDiscoveryLayer({
   pins,
   locale,
-  disabled,
 }: {
   pins: DiscoveryPin[];
   locale: Locale;
-  disabled: boolean;
 }) {
   const t = useTranslations("map.discovery");
   const reducedMotion = useReducedMotion();
@@ -109,8 +107,7 @@ export function AnimalDiscoveryLayer({
                     data-discovery-pin={pin.id}
                     data-unlocked={unlocked}
                     aria-label={label}
-                    disabled={disabled}
-                    className="flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-wait"
+                    className="flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                     whileHover={
                       reducedMotion ? undefined : { y: -2, scale: 1.08 }
                     }

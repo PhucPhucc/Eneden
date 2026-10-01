@@ -2,14 +2,21 @@
 
 import { geoCentroid } from "d3-geo";
 import { useTranslations } from "next-intl";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type PointerEvent,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ComposableMap,
   Geographies,
   Geography,
   Marker,
   type ZoomMoveEvent,
-  type ZoomPanEvent,
 } from "react-simple-maps";
 
 import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
@@ -82,6 +89,12 @@ function useContainerSize() {
   };
 }
 
+/** A press that moves less than this (px) still counts as a tap on a province. */
+const TAP_SLOP_PX = 8;
+const TAP_MAX_DURATION_MS = 600;
+/** Ignores the native click that may follow a tap we already handled. */
+const TAP_DEDUPE_MS = 400;
+
 /** Map palette, derived from theme tokens so it follows the brand colors. */
 const NEIGHBOR_FILL =
   "color-mix(in oklch, var(--secondary) 45%, var(--background))";
@@ -150,28 +163,23 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     mapZoomConfig,
     setMapPosition,
     animateToPosition,
+    stopAnimation,
   } = useMapIntroAnimation(zoomConfig, hasMeasured);
 
-  const [gesture, setGesture] = useState<ZoomPanEvent | null>(null);
-
-  const handleMove = useCallback((nextGesture: ZoomPanEvent) => {
-    setGesture(nextGesture);
-  }, []);
-
-  const visibleZoom = gesture?.zoom ?? position.zoom;
+  // Zoom the vectors were last drawn at; the viewport scales them in between.
+  const [visibleZoom, setVisibleZoom] = useState(position.zoom);
   const uiScale = getMapUiScale(width);
+  // Gestures stay live during animations; grabbing the map simply stops them.
   const filterZoomEvent = useCallback(
     (event: Event) =>
-      !isIntroPlaying &&
-      !isProgrammaticAnimating &&
       !(event.target instanceof Element && event.target.closest("button")),
-    [isIntroPlaying, isProgrammaticAnimating],
+    [],
   );
+  const handleMoveStart = useCallback(() => {
+    if (isIntroPlaying || isProgrammaticAnimating) stopAnimation();
+  }, [isIntroPlaying, isProgrammaticAnimating, stopAnimation]);
   const handleMoveEnd = useCallback(
     (nextPosition: ZoomMoveEvent) => {
-      if (isIntroPlaying || isProgrammaticAnimating) return;
-
-      setGesture(null);
       setMapPosition(
         clampPosition(
           {
@@ -182,12 +190,10 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         ),
       );
     },
-    [isIntroPlaying, isProgrammaticAnimating, mapZoomConfig, setMapPosition],
+    [mapZoomConfig, setMapPosition],
   );
 
   const handleProvinceClick = (provinceName: string) => {
-    if (isIntroPlaying || isProgrammaticAnimating) return;
-
     const slug = getRegionSlugFromProvinceName(provinceName);
     if (!slug) return;
 
@@ -216,6 +222,265 @@ export function VietnamMap({ locale }: VietnamMapProps) {
       );
     }
   };
+
+  const provinceClickRef = useRef(handleProvinceClick);
+  useLayoutEffect(() => {
+    provinceClickRef.current = handleProvinceClick;
+  });
+  const onProvinceClick = useCallback(
+    (provinceName: string) => provinceClickRef.current(provinceName),
+    [],
+  );
+
+  // d3-zoom swallows a click if the pointer moved at all, so treat a short,
+  // nearly still press as a tap to keep provinces clickable mid-pan or mid-zoom.
+  const tapStateRef = useRef<{
+    press: { name: string; x: number; y: number; time: number } | null;
+    lastTapTime: number;
+  }>({ press: null, lastTapTime: -Infinity });
+  const provinceTap = useMemo(
+    () => ({
+      down(name: string, event: PointerEvent<SVGPathElement>) {
+        tapStateRef.current.press = {
+          name,
+          x: event.clientX,
+          y: event.clientY,
+          time: event.timeStamp,
+        };
+      },
+      up(name: string, event: PointerEvent<SVGPathElement>) {
+        const state = tapStateRef.current;
+        const start = state.press;
+        state.press = null;
+        if (!start || start.name !== name) return;
+        const distance = Math.hypot(
+          event.clientX - start.x,
+          event.clientY - start.y,
+        );
+        // A perfectly still press still gets a native click.
+        if (distance === 0 || distance > TAP_SLOP_PX) return;
+        if (event.timeStamp - start.time > TAP_MAX_DURATION_MS) return;
+        state.lastTapTime = event.timeStamp;
+        onProvinceClick(name);
+      },
+      click(name: string, event: MouseEvent<SVGPathElement>) {
+        if (event.timeStamp - tapStateRef.current.lastTapTime < TAP_DEDUPE_MS)
+          return;
+        onProvinceClick(name);
+      },
+    }),
+    [onProvinceClick],
+  );
+
+  // Built once per view change, not per animation frame or gesture event.
+  const mapLayers = useMemo(
+    () => (
+      <>
+        <Geographies geography={neighborGeo}>
+          {({ geographies }) => (
+            <>
+              {geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  fill={NEIGHBOR_FILL}
+                  stroke={LAND_STROKE}
+                  strokeWidth={0.8}
+                  pointerEvents="none"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  focusable="false"
+                  style={{
+                    default: {
+                      fill: NEIGHBOR_FILL,
+                      outline: "none",
+                      opacity: 0.9,
+                    },
+                    hover: {
+                      fill: NEIGHBOR_FILL,
+                      outline: "none",
+                      opacity: 0.9,
+                    },
+                    pressed: {
+                      fill: NEIGHBOR_FILL,
+                      outline: "none",
+                      opacity: 0.9,
+                    },
+                  }}
+                />
+              ))}
+
+              {geographies.map((geo) => {
+                const centroid = geoCentroid(geo) as [number, number];
+                const countryRawName = (geo.properties?.name as string) ?? "";
+                const label = getCountryName(countryRawName, locale);
+                const coordinates = getCountryLabelCoordinates(
+                  countryRawName,
+                  centroid,
+                );
+                const countryLabelScreenSize = getCountryLabelScreenSize(
+                  visibleZoom,
+                  uiScale,
+                );
+
+                return (
+                  <Marker
+                    key={`${geo.rsmKey}-country-label`}
+                    coordinates={coordinates}
+                  >
+                    <g>
+                      <text
+                        textAnchor="middle"
+                        y={4}
+                        fontSize={countryLabelScreenSize}
+                        className="pointer-events-none fill-secondary-foreground/55 font-body font-semibold tracking-[0.3em] uppercase select-none"
+                      >
+                        {label}
+                      </text>
+                    </g>
+                  </Marker>
+                );
+              })}
+            </>
+          )}
+        </Geographies>
+
+        <Geographies geography={countryGeo}>
+          {({ geographies }) =>
+            geographies.map((geo) => (
+              <Geography
+                key={geo.rsmKey}
+                geography={geo}
+                fill="var(--background)"
+                stroke="var(--background)"
+                strokeWidth={4}
+                strokeLinejoin="round"
+                pointerEvents="none"
+                className="drop-shadow-[0_6px_14px_rgba(16,58,64,0.25)]"
+                style={{
+                  default: { outline: "none" },
+                  hover: { outline: "none" },
+                  pressed: { outline: "none" },
+                }}
+              />
+            ))
+          }
+        </Geographies>
+
+        <Geographies geography={provinces}>
+          {({ geographies }) => (
+            <>
+              {geographies.map((geo) => {
+                const isDelta = isMekongDeltaProvince(geo.properties.name);
+                const slug = getRegionSlugFromProvinceName(geo.properties.name);
+                const isSelected = slug !== null && slug === selectedRegionSlug;
+
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    fill={
+                      isSelected
+                        ? "var(--accent)"
+                        : isDelta
+                          ? "var(--primary)"
+                          : PROVINCE_FILL
+                    }
+                    stroke={
+                      isSelected ? "var(--accent-foreground)" : LAND_STROKE
+                    }
+                    strokeWidth={isSelected ? 1.6 : isDelta ? 0.9 : 0.6}
+                    strokeLinejoin="round"
+                    className={
+                      isDelta
+                        ? "cursor-pointer transition-colors duration-300"
+                        : undefined
+                    }
+                    pointerEvents={isDelta ? undefined : "none"}
+                    onClick={
+                      isDelta
+                        ? (event: MouseEvent<SVGPathElement>) =>
+                            provinceTap.click(geo.properties.name, event)
+                        : undefined
+                    }
+                    onPointerDown={
+                      isDelta
+                        ? (event: PointerEvent<SVGPathElement>) =>
+                            provinceTap.down(geo.properties.name, event)
+                        : undefined
+                    }
+                    onPointerUp={
+                      isDelta
+                        ? (event: PointerEvent<SVGPathElement>) =>
+                            provinceTap.up(geo.properties.name, event)
+                        : undefined
+                    }
+                    style={{
+                      default: {
+                        outline: "none",
+                        opacity:
+                          isDelta && selectedRegionSlug && !isSelected
+                            ? 0.7
+                            : 1,
+                      },
+                      hover: {
+                        fill: isSelected
+                          ? "var(--accent)"
+                          : isDelta
+                            ? DELTA_HOVER_FILL
+                            : PROVINCE_FILL,
+                        outline: "none",
+                        opacity: 1,
+                      },
+                      pressed: { outline: "none" },
+                    }}
+                  />
+                );
+              })}
+            </>
+          )}
+        </Geographies>
+
+        <ProvinceLabels
+          provinces={provinces}
+          locale={locale}
+          zoom={visibleZoom}
+          minZoom={mapZoomConfig.labelMinZoom}
+          uiScale={uiScale}
+        />
+
+        <ArchipelagoLayer
+          locale={locale}
+          zoom={visibleZoom}
+          uiScale={uiScale}
+        />
+
+        {parks?.map((park) => (
+          <ParkPin
+            key={park.slug}
+            park={park}
+            locale={locale}
+            labelScale={1}
+            uiScale={uiScale}
+            onSelect={setSelectedParkSlug}
+          />
+        ))}
+        <AnimalDiscoveryLayer pins={pins} locale={locale} />
+      </>
+    ),
+    [
+      locale,
+      mapZoomConfig.labelMinZoom,
+      parks,
+      pins,
+      provinceTap,
+      provinces,
+      selectedRegionSlug,
+      setSelectedParkSlug,
+      uiScale,
+      visibleZoom,
+    ],
+  );
 
   const discoveryStatus = regionsLoading
     ? t("loading")
@@ -283,193 +548,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           minZoom={mapZoomConfig.minZoom}
           maxZoom={mapZoomConfig.maxZoom}
           filterZoomEvent={filterZoomEvent}
-          onMove={handleMove}
+          onMoveStart={handleMoveStart}
           onMoveEnd={handleMoveEnd}
+          onRenderedZoomChange={setVisibleZoom}
         >
-          <Geographies geography={neighborGeo}>
-            {({ geographies }) => (
-              <>
-                {geographies.map((geo) => (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    fill={NEIGHBOR_FILL}
-                    stroke={LAND_STROKE}
-                    strokeWidth={0.8}
-                    pointerEvents="none"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    focusable="false"
-                    style={{
-                      default: {
-                        fill: NEIGHBOR_FILL,
-                        outline: "none",
-                        opacity: 0.9,
-                      },
-                      hover: {
-                        fill: NEIGHBOR_FILL,
-                        outline: "none",
-                        opacity: 0.9,
-                      },
-                      pressed: {
-                        fill: NEIGHBOR_FILL,
-                        outline: "none",
-                        opacity: 0.9,
-                      },
-                    }}
-                  />
-                ))}
-
-                {geographies.map((geo) => {
-                  const centroid = geoCentroid(geo) as [number, number];
-                  const countryRawName = (geo.properties?.name as string) ?? "";
-                  const label = getCountryName(countryRawName, locale);
-                  const coordinates = getCountryLabelCoordinates(
-                    countryRawName,
-                    centroid,
-                  );
-                  const countryLabelScreenSize = getCountryLabelScreenSize(
-                    visibleZoom,
-                    uiScale,
-                  );
-
-                  return (
-                    <Marker
-                      key={`${geo.rsmKey}-country-label`}
-                      coordinates={coordinates}
-                    >
-                      <g>
-                        <text
-                          textAnchor="middle"
-                          y={4}
-                          fontSize={countryLabelScreenSize}
-                          className="pointer-events-none fill-secondary-foreground/55 font-body font-semibold tracking-[0.3em] uppercase select-none"
-                        >
-                          {label}
-                        </text>
-                      </g>
-                    </Marker>
-                  );
-                })}
-              </>
-            )}
-          </Geographies>
-
-          <Geographies geography={countryGeo}>
-            {({ geographies }) =>
-              geographies.map((geo) => (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill="var(--background)"
-                  stroke="var(--background)"
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                  pointerEvents="none"
-                  className="drop-shadow-[0_6px_14px_rgba(16,58,64,0.25)]"
-                  style={{
-                    default: { outline: "none" },
-                    hover: { outline: "none" },
-                    pressed: { outline: "none" },
-                  }}
-                />
-              ))
-            }
-          </Geographies>
-
-          <Geographies geography={provinces}>
-            {({ geographies }) => (
-              <>
-                {geographies.map((geo) => {
-                  const isDelta = isMekongDeltaProvince(geo.properties.name);
-                  const slug = getRegionSlugFromProvinceName(
-                    geo.properties.name,
-                  );
-                  const isSelected =
-                    slug !== null && slug === selectedRegionSlug;
-
-                  return (
-                    <Geography
-                      key={geo.rsmKey}
-                      geography={geo}
-                      fill={
-                        isSelected
-                          ? "var(--accent)"
-                          : isDelta
-                            ? "var(--primary)"
-                            : PROVINCE_FILL
-                      }
-                      stroke={
-                        isSelected ? "var(--accent-foreground)" : LAND_STROKE
-                      }
-                      strokeWidth={isSelected ? 1.6 : isDelta ? 0.9 : 0.6}
-                      strokeLinejoin="round"
-                      className={
-                        isDelta
-                          ? "cursor-pointer transition-colors duration-300"
-                          : undefined
-                      }
-                      pointerEvents={isDelta ? undefined : "none"}
-                      onClick={
-                        isDelta
-                          ? () => handleProvinceClick(geo.properties.name)
-                          : undefined
-                      }
-                      style={{
-                        default: {
-                          outline: "none",
-                          opacity:
-                            isDelta && selectedRegionSlug && !isSelected
-                              ? 0.7
-                              : 1,
-                        },
-                        hover: {
-                          fill: isSelected
-                            ? "var(--accent)"
-                            : isDelta
-                              ? DELTA_HOVER_FILL
-                              : PROVINCE_FILL,
-                          outline: "none",
-                          opacity: 1,
-                        },
-                        pressed: { outline: "none" },
-                      }}
-                    />
-                  );
-                })}
-              </>
-            )}
-          </Geographies>
-
-          <ProvinceLabels
-            provinces={provinces}
-            locale={locale}
-            zoom={visibleZoom}
-            minZoom={mapZoomConfig.labelMinZoom}
-            uiScale={uiScale}
-          />
-
-          <ArchipelagoLayer
-            locale={locale}
-            zoom={visibleZoom}
-            uiScale={uiScale}
-          />
-
-          {parks?.map((park) => (
-            <ParkPin
-              key={park.slug}
-              park={park}
-              locale={locale}
-              labelScale={1}
-              uiScale={uiScale}
-              onSelect={setSelectedParkSlug}
-            />
-          ))}
-          <AnimalDiscoveryLayer
-            pins={pins}
-            locale={locale}
-            disabled={isIntroPlaying || isProgrammaticAnimating}
-          />
+          {mapLayers}
         </MapViewport>
       </ComposableMap>
 
@@ -478,7 +561,6 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         minZoom={mapZoomConfig.minZoom}
         maxZoom={mapZoomConfig.maxZoom}
         fullViewPosition={mapZoomConfig.fullViewPosition}
-        isInteractionDisabled={isIntroPlaying}
         onPositionChange={setMapPosition}
       />
       <MapLegend />

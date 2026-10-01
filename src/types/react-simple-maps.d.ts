@@ -94,7 +94,12 @@ declare module "react-simple-maps" {
   export function useZoomPan(
     options: Pick<
       ZoomableGroupProps,
-      "center" | "zoom" | "filterZoomEvent" | "onMove" | "onMoveEnd"
+      | "center"
+      | "zoom"
+      | "filterZoomEvent"
+      | "onMoveStart"
+      | "onMove"
+      | "onMoveEnd"
     > & { scaleExtent: [number, number] },
   ): {
     mapRef: RefObject<SVGGElement | null>;

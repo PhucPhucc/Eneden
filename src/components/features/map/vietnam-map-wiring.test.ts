@@ -100,48 +100,86 @@ test("preserves the Delta province interaction path", () => {
   );
   assert.match(
     provincesBlock,
-    /onClick=\{[\s\S]*?isDelta[\s\S]*?handleProvinceClick\(geo\.properties\.name\)/,
+    /onClick=\{[\s\S]*?isDelta[\s\S]*?provinceTap\.click\(geo\.properties\.name, event\)/,
   );
   assert.doesNotMatch(provincesBlock, /tabIndex=\{-1\}/);
   assert.doesNotMatch(provincesBlock, /aria-hidden=/);
   assert.doesNotMatch(provincesBlock, /focusable="false"/);
 });
 
-test("reprojects map vectors and labels without scaling their SVG layer", () => {
+test("moves the drawn layer with a transform, then reprojects once settled", () => {
   const viewportSource = readFileSync(
     join(dirname(import.meta.filename), "MapViewport.tsx"),
     "utf8",
   );
-  assert.match(viewportSource, /scale: projectionScale \* position\.k/);
-  assert.doesNotMatch(viewportSource, /transform=/);
+  // Gestures only update a transform; vectors are redrawn at the rendered zoom.
+  assert.match(viewportSource, /scale: projectionScale \* rendered\.k/);
+  assert.match(viewportSource, /SETTLE_DELAY_MS/);
+  assert.match(viewportSource, /MAX_SCALE_DRIFT/);
+  assert.match(
+    viewportSource,
+    /`translate\(\$\{offsetX\} \$\{offsetY\}\) scale\(\$\{scale\}\)`/,
+  );
   assert.doesNotMatch(mapSource, /ZoomableGroup|transform=|getStrokeWidth/);
+
+  // Layers are memoized so per-frame position updates skip them.
+  assert.match(mapSource, /const mapLayers = useMemo\(/);
+  assert.match(mapSource, /\{mapLayers\}/);
   const labelsIndex = mapSource.indexOf("<ProvinceLabels");
-  assert.ok(labelsIndex > mapSource.indexOf("<MapViewport"));
-  assert.ok(labelsIndex < mapSource.indexOf("</MapViewport>"));
+  assert.ok(labelsIndex > mapSource.indexOf("const mapLayers = useMemo("));
   assert.ok(labelsIndex < mapSource.indexOf("<AnimalDiscoveryLayer"));
-  assert.match(mapSource, /onMove=\{handleMove\}/);
   assert.match(mapSource, /zoom=\{visibleZoom\}/);
-  assert.match(mapSource, /setGesture\(nextGesture\)/);
-  assert.match(mapSource, /setGesture\(null\)/);
+  assert.match(mapSource, /onRenderedZoomChange=\{setVisibleZoom\}/);
+  assert.doesNotMatch(mapSource, /onMove=\{/);
 });
 
-test("keeps react-simple-maps callbacks stable during the intro animation", () => {
+test("keeps react-simple-maps callbacks stable and never blocks input during animations", () => {
   assert.match(
     mapSource,
     /import \{[\s\S]*?useCallback[\s\S]*?\} from "react";/,
   );
+  // Gestures stay enabled mid-animation; starting one stops the animation instead.
   assert.match(
     mapSource,
-    /const filterZoomEvent = useCallback\([\s\S]*?!isIntroPlaying[\s\S]*?isProgrammaticAnimating/,
+    /const filterZoomEvent = useCallback\([\s\S]*?closest\("button"\)[\s\S]*?\[\],\s*\);/,
   );
   assert.match(
     mapSource,
-    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?isProgrammaticAnimating[\s\S]*?\][\s\S]*?\);/,
+    /const handleMoveStart = useCallback\([\s\S]*?stopAnimation\(\)/,
+  );
+  assert.match(
+    mapSource,
+    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?\[mapZoomConfig, setMapPosition\],\s*\);/,
   );
   assert.match(mapSource, /filterZoomEvent=\{filterZoomEvent\}/);
+  assert.match(mapSource, /onMoveStart=\{handleMoveStart\}/);
   assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
   assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
   assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
+
+  // Province clicks and discovery pins are never gated on animation state.
+  const clickHandler = mapSource.slice(
+    mapSource.indexOf("const handleProvinceClick"),
+    mapSource.indexOf("const provinceClickRef"),
+  );
+  assert.doesNotMatch(clickHandler, /isIntroPlaying|isProgrammaticAnimating/);
+  assert.match(
+    mapSource,
+    /<AnimalDiscoveryLayer pins=\{pins\} locale=\{locale\} \/>/,
+  );
+  assert.match(_introHookSource, /const stopAnimation = useCallback\(/);
+  assert.doesNotMatch(
+    _introHookSource,
+    /if \(isProgrammaticAnimatingRef\.current\) return;/,
+  );
+});
+
+test("treats a nearly still press on a province as a tap", () => {
+  const provincesBlock = getGeographiesBlock("provinces");
+  assert.match(mapSource, /const TAP_SLOP_PX = 8;/);
+  assert.match(provincesBlock, /onPointerDown=\{[\s\S]*?provinceTap\.down\(/);
+  assert.match(provincesBlock, /onPointerUp=\{[\s\S]*?provinceTap\.up\(/);
+  assert.match(provincesBlock, /onClick=\{[\s\S]*?provinceTap\.click\(/);
 });
 
 test("guards controlled map callbacks from writing an unchanged position", () => {
