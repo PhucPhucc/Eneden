@@ -67,40 +67,105 @@ export function Nav({
   const [focusWithin, setFocusWithin] = useState(false);
   const autoHidden = autoHide && scrollHidden && !mobileOpen && !focusWithin;
 
-  useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio("/Balance.mp3");
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.3;
-    }
+  // Music is on by default, but the track is only requested after the page has
+  // finished loading so it never competes with page assets. Browsers that block
+  // autoplay start it on the visitor's first interaction instead.
+  const userPausedRef = useRef(false);
 
-    const playPromise = audioRef.current.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+  useEffect(() => {
+    let cancelled = false;
+    const gestureEvents = ["pointerdown", "keydown", "touchstart"] as const;
+
+    const startOnGesture = (event: Event) => {
+      // The music button handles its own click; starting here as well would
+      // make that click immediately pause the track again.
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-music-toggle]")
+      ) {
+        return;
+      }
+      removeGestureListeners();
+      if (!cancelled && !userPausedRef.current) void playAudio();
+    };
+    const removeGestureListeners = () => {
+      for (const event of gestureEvents) {
+        window.removeEventListener(event, startOnGesture);
+      }
+    };
+
+    const tryAutoplay = async () => {
+      if (cancelled || userPausedRef.current) return;
+      const started = await playAudio();
+      if (!started && !cancelled) {
+        for (const event of gestureEvents) {
+          window.addEventListener(event, startOnGesture);
+        }
+      }
+    };
+
+    let idleHandle: number | undefined;
+    const scheduleAutoplay = () => {
+      idleHandle = window.setTimeout(() => void tryAutoplay(), 0);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleAutoplay();
+    } else {
+      window.addEventListener("load", scheduleAutoplay, { once: true });
     }
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("load", scheduleAutoplay);
+      window.clearTimeout(idleHandle);
+      removeGestureListeners();
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute("src");
         audioRef.current = null;
       }
     };
+    // playAudio only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        audioRef.current
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(console.error);
-      }
+  function getAudio() {
+    if (!audioRef.current) {
+      const audio = new Audio();
+      audio.preload = "none";
+      audio.loop = true;
+      audio.volume = 0.3;
+      // Opus is ~600 KB; MP3 is the fallback for browsers without Opus.
+      audio.src = audio.canPlayType('audio/webm; codecs="opus"')
+        ? "/Balance.webm"
+        : "/Balance.mp3";
+      audioRef.current = audio;
     }
+    return audioRef.current;
+  }
+
+  async function playAudio() {
+    try {
+      await getAudio().play();
+      setIsPlaying(true);
+      return true;
+    } catch {
+      setIsPlaying(false);
+      return false;
+    }
+  }
+
+  const toggleAudio = () => {
+    if (isPlaying && audioRef.current) {
+      userPausedRef.current = true;
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+
+    userPausedRef.current = false;
+    void playAudio();
   };
 
   const languageOptions: LanguageOption[] = locales.map((locale) => ({

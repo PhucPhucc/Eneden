@@ -178,6 +178,7 @@ export function DesktopMenu({
       <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
+          data-music-toggle
           onClick={toggleAudio}
           aria-label={musicLabel}
           aria-pressed={isPlaying}

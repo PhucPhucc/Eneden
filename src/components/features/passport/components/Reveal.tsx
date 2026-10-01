@@ -5,12 +5,22 @@ export interface RevealProps {
   children: ReactNode;
   className?: string;
   delay?: number;
+  /**
+   * Render visible from the first paint. Use for above-the-fold content so the
+   * browser can report it as the Largest Contentful Paint.
+   */
+  instant?: boolean;
 }
 
-export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  instant = false,
+}: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
+  if (instant || prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 

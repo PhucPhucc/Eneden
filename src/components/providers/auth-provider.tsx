@@ -9,7 +9,8 @@ import {
 } from "firebase/auth";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { isFirebaseConfigured } from "@/lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase-auth";
 
 interface AuthContextValue {
   user: User | null;

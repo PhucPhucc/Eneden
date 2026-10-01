@@ -95,6 +95,7 @@ export function MobileMenu({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            data-music-toggle
             onClick={toggleAudio}
             aria-label={musicLabel}
             aria-pressed={isPlaying}

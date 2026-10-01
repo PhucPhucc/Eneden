@@ -9,11 +9,20 @@ export const about = {
   },
   hero: {
     eyebrow: "About ENEDEN",
-    title: "Explore to understand. Understand to conserve.",
+    titleLead: "Explore to understand.",
+    titleAccent: "Understand to conserve.",
     subtitle:
       "Helping young people discover the Mekong Delta through vivid, interactive nature experiences.",
+    jumpLabel: "Jump to section",
+    jump: {
+      story: "Story",
+      mvv: "Mission",
+      team: "Team",
+      contact: "Contact",
+    },
   },
   story: {
+    eyebrow: "Our story",
     title: "The ENEDEN Story",
     paragraphs: [
       "ENEDEN turns conservation knowledge into maps, stories, and interactive experiences. We begin in the Mekong Delta so everyone can better understand, love, and help protect native wildlife.",
@@ -41,6 +50,7 @@ export const about = {
         "Listening in the field — ENEDEN's working session at Tram Chim National Park.",
     },
     values: {
+      title: "Core values",
       items: [
         {
           key: "education",
@@ -71,6 +81,7 @@ export const about = {
     },
   },
   team: {
+    eyebrow: "The people behind it",
     title: "Development Team",
     intro:
       "A student team connecting technology, creativity, and a shared love for nature.",
@@ -78,42 +89,44 @@ export const about = {
       {
         name: "Trần Thảo Ngân",
         role: "CEO",
-        url: "/member/2.png",
+        url: "/member/2.webp",
         bio: "K19 · Multimedia Communication, FPT University Can Tho.",
       },
       {
         name: "Đỗ Đức Hải",
         role: "CTO",
-        url: "/member/5.png",
+        url: "/member/5.webp",
         bio: "K19 · Software Engineering, FPT University Can Tho.",
       },
       {
         name: "Trương Duy Phúc",
         role: "CPO",
-        url: "/member/4.png",
+        url: "/member/4.webp",
         bio: "K19 · Software Engineering, FPT University Can Tho.",
       },
       {
         name: "Võ Thụy Quỳnh Anh",
         role: "CCO",
-        url: "/member/3.png",
+        url: "/member/3.webp",
         bio: "K19 · Multimedia Communication, FPT University Can Tho.",
       },
       {
         name: "Nhan Thế Văn",
         role: "CMO",
-        url: "/member/6.png",
+        url: "/member/6.webp",
         bio: "K19 · Multimedia Communication, FPT University Can Tho.",
       },
       {
         name: "Nguyễn Hoàng Long",
         role: "CFO",
-        url: "/member/1.png",
+        url: "/member/1.webp",
         bio: "K19 · Software Engineering, FPT University Can Tho.",
       },
     ],
   },
   contact: {
+    eyebrow: "Get in touch",
+    channelsTitle: "Contact channels",
     title: "Contact & Connect",
     intro:
       "Have a question, feedback, or a collaboration idea? Start a conversation with ENEDEN.",

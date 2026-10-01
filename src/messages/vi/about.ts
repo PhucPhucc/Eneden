@@ -9,11 +9,20 @@ export const about = {
   },
   hero: {
     eyebrow: "Về ENEDEN",
-    title: "Khám phá để thấu hiểu, thấu hiểu để bảo tồn.",
+    titleLead: "Khám phá để thấu hiểu,",
+    titleAccent: "thấu hiểu để bảo tồn.",
     subtitle:
       "Cùng người trẻ khám phá thiên nhiên Đồng bằng sông Cửu Long qua những trải nghiệm trực quan và sinh động.",
+    jumpLabel: "Đi tới nội dung",
+    jump: {
+      story: "Câu chuyện",
+      mvv: "Sứ mệnh",
+      team: "Đội ngũ",
+      contact: "Liên hệ",
+    },
   },
   story: {
+    eyebrow: "Câu chuyện",
     title: "Câu chuyện ENEDEN",
     paragraphs: [
       "ENEDEN biến kiến thức bảo tồn thành bản đồ, câu chuyện và trải nghiệm tương tác. Chúng tôi bắt đầu từ Đồng bằng sông Cửu Long để mỗi người hiểu hơn, yêu hơn và cùng bảo vệ thiên nhiên bản địa.",
@@ -41,6 +50,7 @@ export const about = {
         "Lắng nghe từ thực địa — buổi trao đổi của ENEDEN tại Vườn Quốc gia Tràm Chim.",
     },
     values: {
+      title: "Giá trị cốt lõi",
       items: [
         {
           key: "education",
@@ -71,6 +81,7 @@ export const about = {
     },
   },
   team: {
+    eyebrow: "Những người đứng sau",
     title: "Đội ngũ phát triển",
     intro:
       "Một nhóm sinh viên cùng kết nối công nghệ, sáng tạo và tình yêu thiên nhiên.",
@@ -78,42 +89,44 @@ export const about = {
       {
         name: "Trần Thảo Ngân",
         role: "CEO",
-        url: "/member/2.png",
+        url: "/member/2.webp",
         bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Đỗ Đức Hải",
         role: "CTO",
-        url: "/member/5.png",
+        url: "/member/5.webp",
         bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
       {
         name: "Trương Duy Phúc",
         role: "CPO",
-        url: "/member/4.png",
+        url: "/member/4.webp",
         bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
       {
         name: "Võ Thụy Quỳnh Anh",
         role: "CCO",
-        url: "/member/3.png",
+        url: "/member/3.webp",
         bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Nhan Thế Văn",
         role: "CMO",
-        url: "/member/6.png",
+        url: "/member/6.webp",
         bio: "K19 · Truyền thông đa phương tiện, Đại học FPT Cần Thơ.",
       },
       {
         name: "Nguyễn Hoàng Long",
         role: "CFO",
-        url: "/member/1.png",
+        url: "/member/1.webp",
         bio: "K19 · Kỹ thuật phần mềm, Đại học FPT Cần Thơ.",
       },
     ],
   },
   contact: {
+    eyebrow: "Kết nối",
+    channelsTitle: "Kênh liên lạc",
     title: "Liên hệ & Kết nối",
     intro:
       "Có câu hỏi, góp ý hoặc ý tưởng hợp tác? Hãy trò chuyện cùng ENEDEN.",

@@ -1,16 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 
-import {
-  getAllAnimals,
-  getAnimalBySlug,
-  getMapRegions,
-  getParkAnimalRecordsForPark,
-  getParkBySlug,
-  getParks,
-  getRandomAnimals,
-  getRegionBySlug,
-} from "@/lib/firestore";
 import type { Park } from "@/types/park";
+
+/**
+ * The Firestore SDK is large, so it is loaded on the first query instead of
+ * shipping in every page's initial bundle.
+ */
+const loadFirestore = () => import("@/lib/firestore");
 
 export const regionKeys = {
   map: ["regions", "map"] as const,
@@ -18,7 +14,10 @@ export const regionKeys = {
 };
 
 export function useMapRegions() {
-  return useQuery({ queryKey: regionKeys.map, queryFn: getMapRegions });
+  return useQuery({
+    queryKey: regionKeys.map,
+    queryFn: async () => (await loadFirestore()).getMapRegions(),
+  });
 }
 
 export const animalKeys = {
@@ -37,7 +36,7 @@ export const parkKeys = {
 export function useRegionBySlug(slug: string | null) {
   return useQuery({
     queryKey: regionKeys.detail(slug ?? ""),
-    queryFn: () => getRegionBySlug(slug!),
+    queryFn: async () => (await loadFirestore()).getRegionBySlug(slug!),
     enabled: !!slug,
   });
 }
@@ -45,14 +44,14 @@ export function useRegionBySlug(slug: string | null) {
 export function useRandomAnimals(limit = 6) {
   return useQuery({
     queryKey: animalKeys.random(limit),
-    queryFn: () => getRandomAnimals(limit),
+    queryFn: async () => (await loadFirestore()).getRandomAnimals(limit),
   });
 }
 
 export function useAnimalBySlug(slug: string) {
   return useQuery({
     queryKey: animalKeys.detail(slug),
-    queryFn: () => getAnimalBySlug(slug),
+    queryFn: async () => (await loadFirestore()).getAnimalBySlug(slug),
     enabled: !!slug,
   });
 }
@@ -60,21 +59,21 @@ export function useAnimalBySlug(slug: string) {
 export function useAllAnimals() {
   return useQuery({
     queryKey: animalKeys.all,
-    queryFn: getAllAnimals,
+    queryFn: async () => (await loadFirestore()).getAllAnimals(),
   });
 }
 
 export function useParks() {
   return useQuery({
     queryKey: parkKeys.all,
-    queryFn: getParks,
+    queryFn: async () => (await loadFirestore()).getParks(),
   });
 }
 
 export function useParkBySlug(slug: string | null) {
   return useQuery({
     queryKey: parkKeys.detail(slug ?? ""),
-    queryFn: () => getParkBySlug(slug!),
+    queryFn: async () => (await loadFirestore()).getParkBySlug(slug!),
     enabled: !!slug,
   });
 }
@@ -82,7 +81,8 @@ export function useParkBySlug(slug: string | null) {
 export function useParkAnimalRecords(park: Park | undefined) {
   return useQuery({
     queryKey: parkKeys.animalRecords(park?.slug ?? ""),
-    queryFn: () => getParkAnimalRecordsForPark(park!),
+    queryFn: async () =>
+      (await loadFirestore()).getParkAnimalRecordsForPark(park!),
     enabled: !!park,
   });
 }
