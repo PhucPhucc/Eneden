@@ -38,41 +38,41 @@ export function MapDiscoveryPanel({
 
   return (
     <div className="absolute top-3 left-3 z-20 w-[min(22rem,calc(100%-5.5rem))] space-y-2 sm:top-4 sm:left-4">
-      <section className="overflow-hidden rounded-2xl border border-white/60 bg-card/85 shadow-lg shadow-primary/10 backdrop-blur-xl">
+      <section className="overflow-hidden rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl">
         <div className="flex items-start gap-3 p-3 sm:p-4">
           <Link
             href={`/${locale}`}
             aria-label={t("button.backToHome")}
             title={t("button.backToHome")}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_3px_0_oklch(0.38_0.09_150)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            <ArrowLeft className="size-4" aria-hidden />
+            <ArrowLeft className="size-5" strokeWidth={2.5} aria-hidden />
           </Link>
           <div className="min-w-0">
-            <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-primary uppercase">
+            <p className="inline-flex rounded-full bg-accent/35 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-accent-foreground uppercase">
               {t("eyebrow")}
             </p>
-            <h1 className="font-display text-xl leading-tight font-semibold text-foreground sm:text-2xl">
+            <h1 className="mt-1 font-cute text-xl leading-tight font-extrabold text-balance text-[oklch(0.4_0.1_158)] sm:text-[1.4rem]">
               {t("heading")}
             </h1>
           </div>
         </div>
 
-        <div className="border-t border-border/70 bg-background/50 px-3 py-3 sm:px-4">
+        <div className="mx-2 mb-2 rounded-2xl bg-[oklch(0.96_0.035_150)] px-3 py-3">
           <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="flex items-center gap-1.5 font-semibold text-foreground">
-              <PawPrint className="size-3.5 text-primary" aria-hidden />
+            <span className="flex items-center gap-1.5 font-cute text-sm font-bold text-foreground">
+              <PawPrint className="size-4 text-primary" aria-hidden />
               {t("discovery.heading")}
             </span>
             {total ? (
-              <span className="font-medium text-muted-foreground tabular-nums">
+              <span className="rounded-full bg-white px-2 py-0.5 font-cute font-bold text-primary tabular-nums shadow-sm">
                 {t("discovery.progress", { found, total })}
               </span>
             ) : null}
           </div>
           {total ? (
             <div
-              className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/15"
+              className="mt-2 h-3 overflow-hidden rounded-full border-2 border-white bg-primary/15"
               role="progressbar"
               aria-label={t("discovery.heading")}
               aria-valuemin={0}
@@ -80,7 +80,7 @@ export function MapDiscoveryPanel({
               aria-valuenow={found}
             >
               <motion.div
-                className="h-full rounded-full bg-linear-to-r from-primary to-accent"
+                className="h-full rounded-full bg-[repeating-linear-gradient(-45deg,oklch(0.74_0.15_148)_0_6px,oklch(0.8_0.15_135)_6px_12px)]"
                 initial={false}
                 animate={{ width: `${percent}%` }}
                 transition={{ duration: 0.7, ease: "easeOut" }}
@@ -101,7 +101,7 @@ export function MapDiscoveryPanel({
         <button
           type="button"
           onClick={onOpenRegion}
-          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-accent/60 bg-accent px-4 py-2 text-left text-sm font-semibold text-accent-foreground shadow-md transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="flex min-h-11 w-full items-center gap-2 rounded-2xl border-2 border-white bg-[oklch(0.87_0.15_88)] px-4 py-2 text-left font-cute text-base font-bold text-[oklch(0.35_0.08_60)] shadow-[0_4px_0_oklch(0.62_0.13_65)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <Info className="size-4 shrink-0" aria-hidden />
           <span className="min-w-0">

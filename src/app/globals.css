@@ -10,6 +10,8 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-display);
+  /* Rounded face for the playful discovery map; `--font-baloo` is set on that route only. */
+  --font-cute: var(--font-baloo), "Baloo 2", var(--font-be-vietnam), sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,6 +53,25 @@
 @theme {
   --font-display: var(--font-eb-garamond), "EB Garamond", serif;
   --font-body: var(--font-be-vietnam), "Be Vietnam Pro", sans-serif;
+  --animate-bob: bob 2.8s ease-in-out infinite;
+
+  --animate-cloud-drift: cloud-drift 26s ease-in-out infinite alternate;
+
+  @keyframes cloud-drift {
+    to {
+      translate: var(--cloud-drift, 40px) 0;
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -3px;
+    }
+  }
 }
 
 /* ─── Light mode ────────────────────────────────────────────────────────────

@@ -28,7 +28,7 @@ function getGeographiesBlock(geography: string): string {
 test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   assert.match(
     mapSource,
-    /import \{ countryGeo, neighborGeo, provinceGeo \} from "@\/data\/map-geo";/,
+    /import \{\s*coastHaloGeo,\s*countryGeo,\s*neighborGeo,\s*provinceGeo,\s*\} from "@\/data\/map-geo";/,
   );
   assert.match(
     mapSource,
@@ -38,6 +38,7 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   const neighborsIndex = mapSource.indexOf(
     "<Geographies geography={neighborGeo}>",
   );
+  const haloIndex = mapSource.indexOf("<Geographies geography={coastHaloGeo}>");
   const countryIndex = mapSource.indexOf(
     "<Geographies geography={countryGeo}>",
   );
@@ -45,17 +46,25 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
     "<Geographies geography={provinces}>",
   );
 
-  assert.ok(neighborsIndex < countryIndex);
+  assert.ok(neighborsIndex < haloIndex);
+  assert.ok(haloIndex < countryIndex);
   assert.ok(countryIndex < provincesIndex);
+});
+
+test("draws the sticker coastline with filled bands, not wide strokes", () => {
+  const haloBlock = getGeographiesBlock("coastHaloGeo");
+  const countryBlock = getGeographiesBlock("countryGeo");
+
+  // Wide strokes on the long coastline made every panning frame re-raster slowly.
+  assert.match(haloBlock, /fill=\{geo\.properties\.band === "rim"/);
+  assert.doesNotMatch(haloBlock, /strokeWidth=/);
+  assert.doesNotMatch(countryBlock, /strokeWidth=/);
 });
 
 test("renders neighbors as a neutral non-interactive background layer", () => {
   const neighborsBlock = getGeographiesBlock("neighborGeo");
 
-  assert.match(
-    mapSource,
-    /const NEIGHBOR_FILL =\s*"color-mix\(in oklch, var\(--secondary\) 45%, var\(--background\)\)";/,
-  );
+  assert.match(mapSource, /const NEIGHBOR_FILL = "oklch\(0\.94 0\.05 80\)";/);
   assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
   assert.match(neighborsBlock, /fill=\{NEIGHBOR_FILL\}/);
   assert.match(neighborsBlock, /pointerEvents="none"/);

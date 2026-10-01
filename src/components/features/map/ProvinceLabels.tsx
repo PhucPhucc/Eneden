@@ -51,14 +51,14 @@ export function ProvinceLabels({
             y={point[1] + 3}
             textAnchor="middle"
             fontSize={fontSize}
-            stroke={isDelta ? "rgba(20, 50, 24, 0.45)" : "var(--background)"}
-            strokeWidth={isDelta ? 2 : 2.5}
+            stroke={isDelta ? "oklch(0.42 0.1 150)" : "var(--background)"}
+            strokeWidth={isDelta ? 3 : 3}
             strokeLinejoin="round"
             paintOrder="stroke"
             className={
               isDelta
-                ? "fill-white font-body font-semibold"
-                : "fill-foreground/60 font-body font-medium"
+                ? "fill-white font-cute font-bold tracking-wide"
+                : "fill-foreground/55 font-cute font-semibold"
             }
           >
             {label}

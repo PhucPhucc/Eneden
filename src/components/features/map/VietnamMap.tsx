@@ -3,6 +3,7 @@
 import { geoCentroid } from "d3-geo";
 import { useTranslations } from "next-intl";
 import {
+  Fragment,
   type MouseEvent,
   type PointerEvent,
   useCallback,
@@ -21,8 +22,13 @@ import {
 
 import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
 import { ArchipelagoLayer } from "@/components/features/map/ArchipelagoLayer";
+import { MapDecorations } from "@/components/features/map/MapDecorations";
 import { MapDiscoveryPanel } from "@/components/features/map/MapDiscoveryPanel";
 import { MapLegend } from "@/components/features/map/MapLegend";
+import {
+  MapClouds,
+  MapSeaBackdrop,
+} from "@/components/features/map/MapSeaBackdrop";
 import { MapViewport } from "@/components/features/map/MapViewport";
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
 import { ParkPin } from "@/components/features/map/ParkPin";
@@ -32,7 +38,12 @@ import {
   getCountryLabelCoordinates,
   getCountryName,
 } from "@/data/country-names";
-import { countryGeo, neighborGeo, provinceGeo } from "@/data/map-geo";
+import {
+  coastHaloGeo,
+  countryGeo,
+  neighborGeo,
+  provinceGeo,
+} from "@/data/map-geo";
 import {
   clampPosition,
   computeMapZoomConfig,
@@ -95,17 +106,34 @@ const TAP_MAX_DURATION_MS = 600;
 /** Ignores the native click that may follow a tap we already handled. */
 const TAP_DEDUPE_MS = 400;
 
-/** Map palette, derived from theme tokens so it follows the brand colors. */
-const NEIGHBOR_FILL =
-  "color-mix(in oklch, var(--secondary) 45%, var(--background))";
-const PROVINCE_FILL =
-  "color-mix(in oklch, var(--primary) 14%, var(--background))";
-const DELTA_HOVER_FILL =
-  "color-mix(in oklch, var(--primary) 70%, var(--accent))";
-const LAND_STROKE = "color-mix(in oklch, var(--background) 80%, transparent)";
+/** Candy "sticker map" palette: pastel land, white seams, a teal coastline rim. */
+const NEIGHBOR_FILL = "oklch(0.94 0.05 80)";
+const PROVINCE_FILL = "oklch(0.95 0.045 150)";
+const LAND_STROKE = "oklch(1 0 0)";
+const COAST_RIM = "oklch(0.66 0.1 205)";
+/** Each Delta province gets its own leafy shade so the region reads as a patchwork. */
+const DELTA_FILLS = [
+  "oklch(0.74 0.15 148)",
+  "oklch(0.69 0.14 160)",
+  "oklch(0.78 0.15 132)",
+  "oklch(0.71 0.13 172)",
+  "oklch(0.66 0.15 142)",
+];
+const DELTA_HOVER_FILL = "oklch(0.84 0.15 125)";
+const SELECTED_FILL = "oklch(0.87 0.15 88)";
+const SELECTED_STROKE = "oklch(0.6 0.14 60)";
+
+const deltaFillByName = new Map(
+  (provinceGeo as ProvinceCollection).features
+    .filter((feature) => isMekongDeltaProvince(feature.properties.name))
+    .map((feature, index) => [
+      feature.properties.name,
+      DELTA_FILLS[index % DELTA_FILLS.length],
+    ]),
+);
 
 const mapSurfaceClassName =
-  "relative h-full w-full overflow-hidden bg-linear-to-br from-[oklch(0.93_0.04_200)] via-[oklch(0.88_0.05_195)] to-[oklch(0.8_0.06_210)]";
+  "relative h-full w-full overflow-hidden bg-linear-to-b from-[oklch(0.91_0.06_215)] via-[oklch(0.87_0.075_205)] to-[oklch(0.81_0.085_222)] font-cute";
 
 export function VietnamMap({ locale }: VietnamMapProps) {
   const t = useTranslations("map.discovery");
@@ -333,7 +361,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                         textAnchor="middle"
                         y={4}
                         fontSize={countryLabelScreenSize}
-                        className="pointer-events-none fill-secondary-foreground/55 font-body font-semibold tracking-[0.3em] uppercase select-none"
+                        className="pointer-events-none fill-[oklch(0.55_0.08_60)] font-cute font-bold tracking-[0.3em] uppercase select-none"
                       >
                         {label}
                       </text>
@@ -345,18 +373,34 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           )}
         </Geographies>
 
+        <Geographies geography={coastHaloGeo}>
+          {({ geographies }) =>
+            geographies.map((geo) => (
+              <Geography
+                key={geo.rsmKey}
+                geography={geo}
+                fill={geo.properties.band === "rim" ? COAST_RIM : LAND_STROKE}
+                pointerEvents="none"
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{
+                  default: { outline: "none" },
+                  hover: { outline: "none" },
+                  pressed: { outline: "none" },
+                }}
+              />
+            ))
+          }
+        </Geographies>
+
         <Geographies geography={countryGeo}>
           {({ geographies }) =>
             geographies.map((geo) => (
               <Geography
                 key={geo.rsmKey}
                 geography={geo}
-                fill="var(--background)"
-                stroke="var(--background)"
-                strokeWidth={4}
-                strokeLinejoin="round"
+                fill={PROVINCE_FILL}
                 pointerEvents="none"
-                className="drop-shadow-[0_6px_14px_rgba(16,58,64,0.25)]"
                 style={{
                   default: { outline: "none" },
                   hover: { outline: "none" },
@@ -374,6 +418,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                 const isDelta = isMekongDeltaProvince(geo.properties.name);
                 const slug = getRegionSlugFromProvinceName(geo.properties.name);
                 const isSelected = slug !== null && slug === selectedRegionSlug;
+                const deltaFill =
+                  deltaFillByName.get(geo.properties.name) ?? PROVINCE_FILL;
 
                 return (
                   <Geography
@@ -381,15 +427,13 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                     geography={geo}
                     fill={
                       isSelected
-                        ? "var(--accent)"
+                        ? SELECTED_FILL
                         : isDelta
-                          ? "var(--primary)"
+                          ? deltaFill
                           : PROVINCE_FILL
                     }
-                    stroke={
-                      isSelected ? "var(--accent-foreground)" : LAND_STROKE
-                    }
-                    strokeWidth={isSelected ? 1.6 : isDelta ? 0.9 : 0.6}
+                    stroke={isSelected ? SELECTED_STROKE : LAND_STROKE}
+                    strokeWidth={isSelected ? 2.4 : isDelta ? 1.8 : 1}
                     strokeLinejoin="round"
                     className={
                       isDelta
@@ -420,12 +464,12 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                         outline: "none",
                         opacity:
                           isDelta && selectedRegionSlug && !isSelected
-                            ? 0.7
+                            ? 0.78
                             : 1,
                       },
                       hover: {
                         fill: isSelected
-                          ? "var(--accent)"
+                          ? SELECTED_FILL
                           : isDelta
                             ? DELTA_HOVER_FILL
                             : PROVINCE_FILL,
@@ -440,6 +484,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             </>
           )}
         </Geographies>
+
+        <MapDecorations scale={uiScale} />
 
         <ProvinceLabels
           provinces={provinces}
@@ -503,12 +549,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     <div ref={ref} className={mapSurfaceClassName}>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.55),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(255,255,255,0.7),transparent_50%)]"
       />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(16,58,64,0.18))]"
-      />
+      <MapSeaBackdrop />
+      {/* Clouds drift over open water only, so they never cover land or labels. */}
+      <MapClouds />
       {parksError ? (
         <div className="absolute top-3 right-3 z-20 max-w-xs rounded-2xl border border-white/60 bg-card/90 shadow-lg backdrop-blur-xl sm:top-4 sm:right-4">
           <CatalogFeedback
@@ -537,7 +582,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         projectionConfig={mapZoomConfig.projection}
         width={width}
         height={height}
-        className="relative h-full w-full touch-none"
+        className="relative h-full w-full touch-none will-change-transform"
       >
         <MapViewport
           // useZoomPan skips re-centering when only the size changes; remount on resize.

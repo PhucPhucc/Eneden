@@ -195,10 +195,10 @@ export function ArchipelagoLayer({
           width={frame.width}
           height={frame.height}
           rx={Math.min(22, frame.width / 4)}
-          fill="color-mix(in oklch, var(--primary) 7%, transparent)"
-          stroke="color-mix(in oklch, var(--primary) 55%, transparent)"
-          strokeWidth={1.2}
-          strokeDasharray="5 4"
+          fill="oklch(0.95 0.045 150 / 0.55)"
+          stroke="oklch(1 0 0)"
+          strokeWidth={2}
+          strokeDasharray="6 5"
           pointerEvents="none"
         />
         <text
@@ -210,7 +210,7 @@ export function ArchipelagoLayer({
           strokeWidth={3}
           strokeLinejoin="round"
           paintOrder="stroke"
-          className="pointer-events-none fill-foreground font-body font-bold tracking-wider uppercase"
+          className="pointer-events-none fill-[oklch(0.4_0.1_158)] font-cute font-extrabold tracking-wider uppercase"
         >
           {title}
         </text>
@@ -223,7 +223,7 @@ export function ArchipelagoLayer({
           strokeWidth={2.5}
           strokeLinejoin="round"
           paintOrder="stroke"
-          className="pointer-events-none fill-primary font-body font-semibold"
+          className="pointer-events-none fill-[oklch(0.5_0.09_205)] font-cute font-bold"
         >
           {subtitle}
         </text>
@@ -241,11 +241,9 @@ export function ArchipelagoLayer({
               <circle
                 r={radius}
                 fill={
-                  island.isSeat
-                    ? "var(--destructive)"
-                    : "color-mix(in oklch, var(--primary) 14%, var(--background))"
+                  island.isSeat ? "var(--destructive)" : "oklch(0.95 0.045 150)"
                 }
-                stroke={island.isSeat ? "var(--background)" : "var(--primary)"}
+                stroke={island.isSeat ? "oklch(1 0 0)" : "oklch(0.66 0.1 205)"}
                 strokeWidth={island.isSeat ? 1.5 : 1.25}
               />
               {island.isSeat ? (
@@ -261,7 +259,7 @@ export function ArchipelagoLayer({
                   strokeWidth={2.5}
                   strokeLinejoin="round"
                   paintOrder="stroke"
-                  className="pointer-events-none fill-foreground/75 font-body font-medium"
+                  className="pointer-events-none fill-foreground/75 font-cute font-semibold"
                 >
                   {name}
                 </text>
@@ -296,7 +294,11 @@ export function ArchipelagoLayer({
           y={seaPoint[1]}
           textAnchor="middle"
           fontSize={seaLabelSize}
-          className="pointer-events-none fill-[oklch(0.45_0.07_215)]/60 font-display font-medium tracking-[0.35em] italic"
+          stroke="oklch(1 0 0 / 0.85)"
+          strokeWidth={4}
+          strokeLinejoin="round"
+          paintOrder="stroke"
+          className="pointer-events-none fill-[oklch(0.55_0.1_215)] font-cute font-extrabold tracking-[0.3em]"
         >
           {seaText}
         </text>

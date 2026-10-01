@@ -21,6 +21,14 @@ import type { DiscoveryPin } from "@/lib/map-discovery";
 import { useDiscoveryStore } from "@/store/discoveryStore";
 import { useMapStore } from "@/store/mapStore";
 
+/** Staggers the idle bob so the clues don't move in lockstep. */
+const BOB_DELAYS = [
+  "[animation-delay:0s]",
+  "[animation-delay:-0.7s]",
+  "[animation-delay:-1.4s]",
+  "[animation-delay:-2.1s]",
+];
+
 function AnimalPortrait({
   src,
   large = false,
@@ -32,7 +40,7 @@ function AnimalPortrait({
   const [loaded, setLoaded] = useState(false);
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-card text-primary shadow-[0_4px_10px_rgba(20,50,20,0.35)] ring-2 ring-primary ${large ? "size-24" : "size-9"}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-card text-primary shadow-[0_3px_0_oklch(0.45_0.1_150)] ${large ? "size-24" : "size-9"}`}
     >
       {!loaded && (
         <PawPrint aria-hidden className={large ? "size-10" : "size-5"} />
@@ -84,7 +92,7 @@ export function AnimalDiscoveryLayer({
 
   return (
     <Tooltip.Provider delayDuration={250}>
-      {pins.map((pin) => {
+      {pins.map((pin, index) => {
         const unlocked = ids.includes(pin.id);
         const name = locale === "vi" ? pin.animal.nameVi : pin.animal.nameEn;
         const region = locale === "vi" ? pin.regionNameVi : pin.regionNameEn;
@@ -126,21 +134,9 @@ export function AnimalDiscoveryLayer({
                     }}
                   >
                     {unlocked ? (
-                      <motion.span
+                      <span
                         key="unlocked"
-                        initial={false}
-                        animate={{ x: 0 }}
-                        whileInView={
-                          reducedMotion || active
-                            ? { x: 0 }
-                            : { x: [-2, 2, -2] }
-                        }
-                        transition={{
-                          duration: 3.5,
-                          repeat: reducedMotion || active ? 0 : Infinity,
-                          ease: "easeInOut",
-                        }}
-                        className="pointer-events-none relative"
+                        className={`pointer-events-none relative block motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
                       >
                         <AnimalPortrait
                           key={pin.animal.heroImage}
@@ -150,7 +146,7 @@ export function AnimalDiscoveryLayer({
                           aria-hidden
                           className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-accent"
                         />
-                      </motion.span>
+                      </span>
                     ) : (
                       <motion.span
                         initial={
@@ -161,9 +157,11 @@ export function AnimalDiscoveryLayer({
                       >
                         <span
                           aria-hidden
-                          className="absolute inset-0 rounded-full bg-accent/50 motion-safe:animate-ping motion-safe:[animation-duration:2.4s]"
+                          className="absolute -inset-1 rounded-full bg-white/45"
                         />
-                        <span className="relative flex size-8 items-center justify-center rounded-full bg-accent font-body text-base leading-none font-bold text-accent-foreground shadow-[0_4px_10px_rgba(80,50,0,0.35)] ring-2 ring-white">
+                        <span
+                          className={`relative flex size-8 items-center justify-center rounded-full border-2 border-white bg-[oklch(0.87_0.15_88)] font-cute text-lg leading-none font-extrabold text-[oklch(0.42_0.1_60)] shadow-[0_3px_0_oklch(0.62_0.13_65)] motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
+                        >
                           {t("mystery")}
                         </span>
                       </motion.span>

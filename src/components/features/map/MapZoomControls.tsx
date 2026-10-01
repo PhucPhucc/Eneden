@@ -15,7 +15,7 @@ function useIsClient() {
 }
 
 const controlClassName =
-  "flex size-11 items-center justify-center text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4.5";
+  "flex size-11 items-center justify-center text-[oklch(0.4_0.1_158)] transition-colors hover:bg-[oklch(0.95_0.045_150)] focus-visible:bg-[oklch(0.95_0.045_150)] focus-visible:outline-none active:bg-[oklch(0.9_0.07_150)] disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-5 [&_svg]:stroke-[2.75]";
 
 interface MapZoomControlsProps {
   position: MapPosition;
@@ -64,7 +64,7 @@ export function MapZoomControls({
 
   return (
     <div className="absolute right-3 bottom-4 z-20 flex flex-col gap-2 sm:right-4">
-      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-white/60 bg-card/85 shadow-lg shadow-primary/10 backdrop-blur-xl">
+      <div className="flex flex-col divide-y-2 divide-[oklch(0.94_0.03_150)] overflow-hidden rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl">
         <button
           type="button"
           className={controlClassName}
@@ -92,7 +92,7 @@ export function MapZoomControls({
       </div>
       <button
         type="button"
-        className={`${controlClassName} rounded-2xl border border-white/60 bg-card/85 shadow-lg shadow-primary/10 backdrop-blur-xl`}
+        className={`${controlClassName} rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl`}
         onClick={handleReset}
         disabled={isClient && isInteractionDisabled}
         aria-label={t("resetView")}
