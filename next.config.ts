@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
     ],
     formats: ["image/avif", "image/webp"],
   },
-  allowedDevOrigins: ["192.168.88.182"],
+  allowedDevOrigins: ["192.168.88.182", "*.trycloudflare.com"],
   transpilePackages: ["@firecms/core", "@firecms/firebase"],
 };
 

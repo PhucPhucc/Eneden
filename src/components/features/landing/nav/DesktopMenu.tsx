@@ -21,6 +21,7 @@ import { getNavHref } from "./types";
 interface DesktopMenuProps {
   currentLocale: Locale;
   logoAlt: string;
+  logoVisible: boolean;
   navLinks: NavLink[];
   pathname: string;
   isLinkActive: (link: NavLink) => boolean;
@@ -39,6 +40,7 @@ interface DesktopMenuProps {
 export function DesktopMenu({
   currentLocale,
   logoAlt,
+  logoVisible,
   navLinks,
   pathname,
   isLinkActive,
@@ -66,7 +68,11 @@ export function DesktopMenu({
           width={215}
           height={64}
           priority
-          className="block h-14 w-auto object-contain"
+          data-intro-logo
+          className={cn(
+            "block h-14 w-auto object-contain transition-opacity duration-500",
+            !logoVisible && "opacity-0",
+          )}
         />
       </Link>
 

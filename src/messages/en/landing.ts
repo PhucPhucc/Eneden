@@ -1,4 +1,7 @@
 export const landing = {
+  intro: {
+    label: "Preparing the ENEDEN experience…",
+  },
   hero: {
     eyebrow: "Mekong Delta, Vietnam",
     title: "Don't let the wetland's last call fall silent.",

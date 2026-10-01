@@ -14,6 +14,7 @@ import { getNavHref } from "./types";
 interface MobileMenuProps {
   currentLocale: Locale;
   logoAlt: string;
+  logoVisible: boolean;
   navLinks: NavLink[];
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
@@ -32,6 +33,7 @@ interface MobileMenuProps {
 export function MobileMenu({
   currentLocale,
   logoAlt,
+  logoVisible,
   navLinks,
   mobileOpen,
   setMobileOpen,
@@ -64,7 +66,11 @@ export function MobileMenu({
             width={175}
             height={52}
             priority
-            className="block h-11 w-auto object-contain"
+            data-intro-logo
+            className={cn(
+              "block h-11 w-auto object-contain transition-opacity duration-500",
+              !logoVisible && "opacity-0",
+            )}
           />
         </Link>
 

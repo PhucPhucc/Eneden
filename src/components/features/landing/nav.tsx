@@ -11,6 +11,7 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { DesktopMenu } from "./nav/DesktopMenu";
 import { MobileMenu } from "./nav/MobileMenu";
@@ -19,9 +20,11 @@ import { getNavHref } from "./nav/types";
 
 interface NavProps {
   showProgress?: boolean;
+  /** Hide the header until the landing intro hands its wordmark over. */
+  introGate?: boolean;
 }
 
-export function Nav({ showProgress = false }: NavProps) {
+export function Nav({ showProgress = false, introGate = false }: NavProps) {
   const tNav = useTranslations("nav");
   const tLang = useTranslations("language");
   const { scrollY, scrollYProgress } = useScroll();
@@ -33,6 +36,9 @@ export function Nav({ showProgress = false }: NavProps) {
   const currentLocale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const introPhase = useLandingIntroStore((state) => state.phase);
+  const headerVisible = !introGate || introPhase !== "loading";
+  const logoVisible = !introGate || introPhase === "done";
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -116,8 +122,8 @@ export function Nav({ showProgress = false }: NavProps) {
 
   return (
     <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      initial={introGate ? { opacity: 0 } : { y: -20, opacity: 0 }}
+      animate={headerVisible ? { y: 0, opacity: 1 } : { opacity: 0 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
       className={`fixed left-1/2 -translate-x-1/2 z-50
         w-[calc(100%-2rem)] max-w-7xl
@@ -154,6 +160,7 @@ export function Nav({ showProgress = false }: NavProps) {
       <DesktopMenu
         currentLocale={currentLocale as Locale}
         logoAlt={tNav("logoAlt")}
+        logoVisible={logoVisible}
         navLinks={navLinks}
         pathname={pathname}
         isLinkActive={isLinkActive}
@@ -168,6 +175,7 @@ export function Nav({ showProgress = false }: NavProps) {
       <MobileMenu
         currentLocale={currentLocale as Locale}
         logoAlt={tNav("logoAlt")}
+        logoVisible={logoVisible}
         navLinks={navLinks}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}

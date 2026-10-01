@@ -85,6 +85,21 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
   return null;
 }
 
+/**
+ * Fires once the suspended assets (crane, environment) have mounted and a few
+ * frames have rendered, so shaders are compiled before the page is revealed.
+ */
+function ReadySignal({ onReady }: { onReady: () => void }) {
+  const frames = useRef(0);
+
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 3) onReady();
+  });
+
+  return null;
+}
+
 function Grade({ progress }: { progress: SectionProgressStore }) {
   const effect = useMemo(() => new StoryGradeEffect(), []);
 
@@ -129,7 +144,6 @@ export default function LandingCanvas({
       dpr={[1, dpr]}
       camera={{ position: [0, 1.45, 6.8], fov: 42, near: 0.1, far: 200 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
-      onCreated={() => onReady()}
     >
       {/* Drop to 1x when frames suffer, restore when they recover; after
           repeated flip-flops settle on 1x for good. */}
@@ -169,6 +183,7 @@ export default function LandingCanvas({
         </Environment>
         <Crane progress={progress} particleCount={quality.particles} />
         <Preload all />
+        <ReadySignal onReady={onReady} />
       </Suspense>
 
       <MekongMap progress={progress} pins={pins} onSelectPin={onSelectPin} />

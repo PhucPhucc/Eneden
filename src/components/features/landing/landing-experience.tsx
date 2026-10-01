@@ -2,14 +2,15 @@
 
 import "lenis/dist/lenis.css";
 
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, useLenis } from "lenis/react";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useMapRegions } from "@/lib/queries";
+import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import {
   LandingProgressProvider,
@@ -40,6 +41,20 @@ function Backdrop() {
   );
 }
 
+/** Keep smooth scrolling paused while the landing intro is on screen. */
+function LenisIntroGate() {
+  const lenis = useLenis();
+  const introDone = useLandingIntroStore((state) => state.phase === "done");
+
+  useEffect(() => {
+    if (!lenis) return;
+    if (introDone) lenis.start();
+    else lenis.stop();
+  }, [lenis, introDone]);
+
+  return null;
+}
+
 function SceneLayer() {
   const progress = useLandingProgress();
   const tier = useQualityTier();
@@ -47,6 +62,7 @@ function SceneLayer() {
   const locale = useLocale();
   const { data: regions } = useMapRegions();
   const [ready, setReady] = useState(false);
+  const markSceneReady = useLandingIntroStore((state) => state.markSceneReady);
 
   const pins = useMemo<MapPin[]>(
     () =>
@@ -77,7 +93,10 @@ function SceneLayer() {
         pins={pins}
         onSelectPin={handleSelectPin}
         tier={tier}
-        onReady={() => setReady(true)}
+        onReady={() => {
+          setReady(true);
+          markSceneReady();
+        }}
       />
     </motion.div>
   );
@@ -87,12 +106,21 @@ export function LandingExperience() {
   const prefersReducedMotion = useReducedMotion();
   const webgl = useWebGLSupport();
   const immersive = webgl === true && !prefersReducedMotion;
+  const markSceneReady = useLandingIntroStore((state) => state.markSceneReady);
+
+  // Without the 3D scene there is nothing else to wait for.
+  useEffect(() => {
+    if (webgl !== null && !immersive) markSceneReady();
+  }, [webgl, immersive, markSceneReady]);
 
   return (
     <LandingProgressProvider immersive={immersive}>
       <MotionConfig reducedMotion="user">
         {immersive ? (
-          <ReactLenis root options={{ lerp: 0.09, anchors: true }} />
+          <>
+            <ReactLenis root options={{ lerp: 0.09, anchors: true }} />
+            <LenisIntroGate />
+          </>
         ) : null}
         <Backdrop />
         {immersive ? <SceneLayer /> : null}

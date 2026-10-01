@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
 
+import { useLandingIntroStore } from "@/store/landingIntroStore";
+
 import { useTrackSection } from "../landing-progress";
 import { EASE_OUT_EXPO, Eyebrow, Magnetic } from "./shared";
 
@@ -17,6 +19,8 @@ export function HeroSection() {
   const opacity = useTransform(progress, [0, 0.55], [1, 0]);
   const y = useTransform(progress, [0, 1], [0, -140]);
   const words = t("title").split(" ");
+  // Hold the entrance until the intro starts handing over to the page.
+  const revealed = useLandingIntroStore((state) => state.phase !== "loading");
 
   return (
     <section
@@ -33,7 +37,7 @@ export function HeroSection() {
         <div className="max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE_OUT_EXPO }}
           >
             <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -45,7 +49,11 @@ export function HeroSection() {
                 key={`${word}-${index}`}
                 className="mr-[0.22em] inline-block"
                 initial={{ opacity: 0, y: 48, filter: "blur(14px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                animate={
+                  revealed
+                    ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                    : undefined
+                }
                 transition={{
                   duration: 1.1,
                   delay: 0.35 + index * 0.07,
@@ -59,7 +67,7 @@ export function HeroSection() {
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 1, delay: 1.1, ease: EASE_OUT_EXPO }}
             className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
           >
@@ -68,7 +76,7 @@ export function HeroSection() {
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 1, delay: 1.3, ease: EASE_OUT_EXPO }}
             className="mt-9 flex flex-wrap items-center gap-4"
           >
@@ -95,7 +103,7 @@ export function HeroSection() {
 
       <motion.p
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={revealed ? { opacity: 1 } : undefined}
         transition={{ duration: 1.2, delay: 1.8 }}
         className="absolute right-28 bottom-8 hidden text-xs tracking-[0.18em] text-white/55 uppercase md:block"
       >
