@@ -9,7 +9,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { useAllAnimals } from "@/lib/queries";
@@ -17,7 +17,6 @@ import type { Animal } from "@/types/animal";
 import type { RedListStatus } from "@/types/region";
 
 import { useTrackSection } from "../landing-progress";
-import { DistortImage } from "./distort-image";
 import { Eyebrow, STATUS_STYLES, useFinePointer } from "./shared";
 
 const SEVERITY: RedListStatus[] = ["EX", "EW", "CR", "EN", "VU", "NT", "LC"];
@@ -40,33 +39,53 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
   const t = useTranslations("landing.species");
   const locale = useLocale();
   const finePointer = useFinePointer();
-  const [hovered, setHovered] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const handleSettled = useCallback(() => setMounted(false), []);
+  const card = useRef<HTMLAnchorElement>(null);
+  const frame = useRef(0);
   const name = locale === "en" ? animal.nameEn : animal.nameVi;
   const style = STATUS_STYLES[animal.redListStatus];
 
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  // Glare follows the cursor through CSS variables written once per frame, so
+  // hovering never re-renders React or touches layout.
+  const handlePointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (!finePointer) return;
+    const { clientX, clientY } = event;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const element = card.current;
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      element.style.setProperty("--glare-x", `${clientX - rect.left}px`);
+      element.style.setProperty("--glare-y", `${clientY - rect.top}px`);
+    });
+  };
+
   return (
     <Link
+      ref={card}
       href={`/${locale}/animal/${animal.slug}`}
-      onPointerEnter={() => {
-        setHovered(true);
-        if (finePointer) setMounted(true);
-      }}
-      onPointerLeave={() => setHovered(false)}
-      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 shadow-2xl shadow-transparent transition-shadow duration-500 sm:w-[300px] lg:w-[340px] ${style.ring} ${index % 2 ? "md:translate-y-10" : ""}`}
+      onPointerMove={handlePointerMove}
+      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 shadow-2xl sm:w-[300px] lg:w-[340px] ${style.ring} ${index % 2 ? "md:translate-y-10" : ""}`}
     >
       <img
         src={animal.heroImage}
         alt={name}
         loading="lazy"
-        className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+        className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
       />
-      {mounted ? (
-        <DistortImage
-          src={animal.heroImage}
-          active={hovered}
-          onSettled={handleSettled}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-t to-transparent to-60% opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${style.glow}`}
+      />
+      {finePointer ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background:
+              "radial-gradient(260px circle at var(--glare-x, 50%) var(--glare-y, 30%), rgb(255 255 255 / 0.16), transparent 70%)",
+          }}
         />
       ) : null}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />

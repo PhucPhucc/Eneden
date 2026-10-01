@@ -25,6 +25,18 @@ const MIN_LOADING_MS = 2400;
 const MAX_LOADING_MS = 15000;
 const MORPH_S = 1.2;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+const SCROLL_KEYS = new Set([
+  " ",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  "Tab",
+]);
 
 /** Deterministic pseudo-random in [0, 1) so SSR and client agree. */
 function seeded(index: number, salt: number) {
@@ -166,6 +178,7 @@ export function LandingIntro() {
     (value) => Math.sin(value / 700) * 4,
   );
 
+  const overlayRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [windowLoaded, setWindowLoaded] = useState(false);
@@ -266,12 +279,45 @@ export function LandingIntro() {
     return () => window.clearTimeout(id);
   }, [ready, filled, still, phase, reduceMotion, setPhase]);
 
-  // Hold the page still until the intro finishes.
+  // Hold the page still until the intro finishes: no scrolling by wheel,
+  // touch or keys, and nothing behind the overlay can take focus or clicks.
   useEffect(() => {
     if (!active) return;
     const root = document.documentElement;
     root.classList.add("overflow-hidden");
-    return () => root.classList.remove("overflow-hidden");
+
+    const inerted: Element[] = [];
+    for (
+      let node: Element | null = overlayRef.current;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of node.parentElement?.children ?? []) {
+        if (sibling === node || sibling.hasAttribute("inert")) continue;
+        sibling.setAttribute("inert", "");
+        inerted.push(sibling);
+      }
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
+    const block = (event: Event) => event.preventDefault();
+    const blockKeys = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+    };
+    const options = { passive: false, capture: true };
+    window.addEventListener("wheel", block, options);
+    window.addEventListener("touchmove", block, options);
+    window.addEventListener("keydown", blockKeys, options);
+
+    return () => {
+      root.classList.remove("overflow-hidden");
+      for (const element of inerted) element.removeAttribute("inert");
+      window.removeEventListener("wheel", block, options);
+      window.removeEventListener("touchmove", block, options);
+      window.removeEventListener("keydown", blockKeys, options);
+    };
   }, [active]);
 
   const curtain = { duration: MORPH_S, ease: EASE_IN_OUT };
@@ -282,9 +328,10 @@ export function LandingIntro() {
         {active ? (
           <motion.div
             key="landing-intro"
+            ref={overlayRef}
             role="status"
             aria-live="polite"
-            className="fixed inset-0 z-[100] overflow-hidden"
+            className="fixed inset-0 z-[100] touch-none overflow-hidden select-none"
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           >

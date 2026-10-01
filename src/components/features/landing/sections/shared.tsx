@@ -143,35 +143,42 @@ export function ScrollRevealText({
 
 export const STATUS_STYLES: Record<
   RedListStatus,
-  { badge: string; ring: string }
+  { badge: string; ring: string; glow: string }
 > = {
   EX: {
     badge: "bg-zinc-500 text-white",
-    ring: "border-zinc-400/50 hover:shadow-zinc-400/30",
+    ring: "border-zinc-400/50",
+    glow: "from-zinc-400/30",
   },
   EW: {
     badge: "bg-zinc-600 text-white",
-    ring: "border-zinc-400/50 hover:shadow-zinc-400/30",
+    ring: "border-zinc-400/50",
+    glow: "from-zinc-400/30",
   },
   CR: {
     badge: "bg-red-600 text-white",
-    ring: "border-red-500/60 hover:shadow-red-500/40",
+    ring: "border-red-500/60",
+    glow: "from-red-500/40",
   },
   EN: {
     badge: "bg-orange-500 text-white",
-    ring: "border-orange-400/60 hover:shadow-orange-400/40",
+    ring: "border-orange-400/60",
+    glow: "from-orange-400/40",
   },
   VU: {
     badge: "bg-amber-400 text-amber-950",
-    ring: "border-amber-300/60 hover:shadow-amber-300/40",
+    ring: "border-amber-300/60",
+    glow: "from-amber-300/40",
   },
   NT: {
     badge: "bg-lime-400 text-lime-950",
-    ring: "border-lime-300/50 hover:shadow-lime-300/30",
+    ring: "border-lime-300/50",
+    glow: "from-lime-300/30",
   },
   LC: {
     badge: "bg-emerald-500 text-white",
-    ring: "border-emerald-400/50 hover:shadow-emerald-400/30",
+    ring: "border-emerald-400/50",
+    glow: "from-emerald-400/30",
   },
 };
 
