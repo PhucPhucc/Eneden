@@ -47,3 +47,22 @@ export function wavePolygon(
 
   return `polygon(${points.join(", ")})`;
 }
+
+/**
+ * Bob and tilt for a letter floating on water at `time` seconds. Letters
+ * ride one travelling swell, so neighbours lag slightly behind each other.
+ * `strength` (0–1) fades the motion out so the word can settle.
+ */
+export function floatPose(
+  time: number,
+  index: number,
+  strength: number,
+  amplitude = 8,
+) {
+  const phase = time * 1.7 - index * 0.65;
+
+  return {
+    y: strength * amplitude * Math.sin(phase),
+    rotate: strength * 3 * Math.cos(phase),
+  };
+}

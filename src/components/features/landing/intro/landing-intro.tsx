@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
-import { introProgress, wavePolygon } from "./intro-layout";
+import { floatPose, introProgress, wavePolygon } from "./intro-layout";
 import { fitWordToLogo } from "./intro-morph";
 
 const WORD = ["E", "N", "E", "D", "E", "N"] as const;
@@ -50,16 +50,26 @@ const RIPPLES = [
 function Letter({
   index,
   fill,
+  float,
   time,
   calm,
 }: {
   index: number;
   fill: MotionValue<number>;
+  float: MotionValue<number>;
   time: MotionValue<number>;
   calm: boolean;
 }) {
   const clipPath = useTransform([time, fill], ([t, level]: number[]) =>
     wavePolygon(level, t / 1000, index * 0.9, calm ? 0 : 6),
+  );
+  const y = useTransform(
+    [time, float],
+    ([t, strength]: number[]) => floatPose(t / 1000, index, strength).y,
+  );
+  const rotate = useTransform(
+    [time, float],
+    ([t, strength]: number[]) => floatPose(t / 1000, index, strength).rotate,
   );
 
   return (
@@ -75,15 +85,20 @@ function Letter({
         opacity: { duration: 0.8, delay: index * 0.08 },
       }}
     >
-      <span className="text-transparent [-webkit-text-stroke:1.5px_rgba(243,230,196,0.5)]">
-        {WORD[index]}
-      </span>
       <motion.span
-        aria-hidden
-        style={{ clipPath }}
-        className="absolute inset-0 bg-gradient-to-t from-amber-400 via-[#f3e6c4] to-[#fffaf0] bg-clip-text text-transparent"
+        style={{ y, rotate }}
+        className="relative inline-block origin-bottom"
       >
-        {WORD[index]}
+        <span className="text-transparent [-webkit-text-stroke:1.5px_rgba(243,230,196,0.5)]">
+          {WORD[index]}
+        </span>
+        <motion.span
+          aria-hidden
+          style={{ clipPath }}
+          className="absolute inset-0 bg-gradient-to-t from-amber-400 via-[#f3e6c4] to-[#fffaf0] bg-clip-text text-transparent"
+        >
+          {WORD[index]}
+        </motion.span>
       </motion.span>
     </motion.span>
   );
@@ -128,9 +143,11 @@ function findVisibleLogo() {
 }
 
 /**
- * Full-screen loader for the landing page. Flood water rises inside the
- * outlined ENEDEN letters with the real loading progress. Once the page is ready the backdrop parts like a
- * horizon and the word flies into the header logo.
+ * Full-screen loader for the landing page. The outlined ENEDEN letters float
+ * on the horizon like lanterns, mirrored in the water below, while flood water
+ * rises inside them with the real loading progress. Once the page is ready
+ * they come to rest, the backdrop parts like a horizon and the word flies into
+ * the header logo.
  */
 export function LandingIntro() {
   const t = useTranslations("landing.intro");
@@ -143,6 +160,11 @@ export function LandingIntro() {
   const time = useTime();
   const fill = useSpring(0, { stiffness: 40, damping: 18 });
   const percent = useTransform(fill, (value) => `${Math.round(value * 100)}%`);
+  const float = useSpring(0, { stiffness: 30, damping: 14 });
+  const reflectionSkew = useTransform(
+    time,
+    (value) => Math.sin(value / 700) * 4,
+  );
 
   const wordRef = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
@@ -151,6 +173,7 @@ export function LandingIntro() {
   const [timedOut, setTimedOut] = useState(false);
   const [creep, setCreep] = useState(0);
   const [filled, setFilled] = useState(false);
+  const [still, setStill] = useState(true);
   const [morph, setMorph] = useState<{
     x: number;
     y: number;
@@ -184,6 +207,13 @@ export function LandingIntro() {
   useMotionValueEvent(fill, "change", (value) => {
     if (value > 0.985) setFilled(true);
   });
+
+  // Float while loading; ease to rest once everything is ready.
+  useEffect(() => {
+    float.set(ready || opening || reduceMotion ? 0 : 1);
+  }, [float, ready, opening, reduceMotion]);
+
+  useMotionValueEvent(float, "change", (value) => setStill(value < 0.03));
 
   // Track fonts and the window load event; never block longer than
   // MAX_LOADING_MS in case the scene stalls.
@@ -219,9 +249,9 @@ export function LandingIntro() {
     };
   }, []);
 
-  // Letters full of water: part the horizon, fly to the logo.
+  // Letters at rest and full of water: part the horizon, fly to the logo.
   useEffect(() => {
-    if (!ready || !filled || phase !== "loading") return;
+    if (!ready || !filled || !still || phase !== "loading") return;
     const id = window.setTimeout(() => {
       const word = wordRef.current?.getBoundingClientRect();
       const logo = findVisibleLogo();
@@ -234,7 +264,7 @@ export function LandingIntro() {
       }
     }, 250);
     return () => window.clearTimeout(id);
-  }, [ready, filled, phase, reduceMotion, setPhase]);
+  }, [ready, filled, still, phase, reduceMotion, setPhase]);
 
   // Hold the page still until the intro finishes.
   useEffect(() => {
@@ -350,11 +380,12 @@ export function LandingIntro() {
               transition={{ duration: MORPH_S, ease: "easeOut" }}
             />
 
-            <div className="absolute inset-0 flex items-center justify-center">
+            {/* The word sits on the horizon line, its baseline at the water. */}
+            <div className="absolute inset-x-0 bottom-[calc(50%-0.14em)] flex justify-center font-heading text-6xl leading-none sm:text-8xl">
               <motion.div
                 ref={wordRef}
                 aria-hidden
-                className="relative flex font-heading text-6xl leading-none font-medium tracking-[0.06em] drop-shadow-[0_0_28px_rgba(243,200,120,0.3)] sm:text-8xl"
+                className="relative flex font-medium tracking-[0.06em] drop-shadow-[0_0_28px_rgba(243,200,120,0.3)]"
                 initial={false}
                 animate={morph ?? { x: 0, y: 0, scale: 1 }}
                 transition={{ duration: MORPH_S, ease: EASE_IN_OUT }}
@@ -367,10 +398,35 @@ export function LandingIntro() {
                     key={index}
                     index={index}
                     fill={fill}
+                    float={float}
                     time={time}
                     calm={reduceMotion}
                   />
                 ))}
+
+                {/* Rippling reflection in the water below the horizon. */}
+                <motion.div
+                  aria-hidden
+                  style={{ skewX: reflectionSkew }}
+                  className="pointer-events-none absolute inset-x-0 top-[calc(100%-0.28em)] flex -scale-y-100 blur-[1.5px] [mask-image:linear-gradient(to_top,black,transparent_75%)]"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: opening ? 0 : 0.3 }}
+                  transition={{
+                    duration: opening ? 0.3 : 1.2,
+                    ease: "easeOut",
+                  }}
+                >
+                  {WORD.map((_, index) => (
+                    <Letter
+                      key={index}
+                      index={index}
+                      fill={fill}
+                      float={float}
+                      time={time}
+                      calm={reduceMotion}
+                    />
+                  ))}
+                </motion.div>
               </motion.div>
             </div>
           </motion.div>
