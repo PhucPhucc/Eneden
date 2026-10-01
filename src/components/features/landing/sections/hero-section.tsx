@@ -24,7 +24,7 @@ export function HeroSection() {
       ref={ref}
       className="relative flex h-svh min-h-[620px] items-end overflow-hidden px-4 pb-24 sm:px-8 md:pb-28"
     >
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
       <motion.div
         style={{ opacity, y }}

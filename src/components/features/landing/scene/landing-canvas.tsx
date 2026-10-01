@@ -12,7 +12,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Color, Vector3 } from "three";
 
 import { Crane } from "./crane";
-import { Fireflies, Reeds, Sky, TreeLine, Water } from "./environment";
+import { Fireflies, KarstHills, Mist, Reeds, Sky, Water } from "./environment";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
@@ -21,8 +21,8 @@ import { StoryGradeEffect } from "./story-grade-effect";
 export type QualityTier = "high" | "low";
 
 const QUALITY = {
-  high: { particles: 9000, reeds: 1600, fireflies: 220, dpr: 1.75, msaa: 4 },
-  low: { particles: 3500, reeds: 650, fireflies: 110, dpr: 1.25, msaa: 0 },
+  high: { particles: 9000, reeds: 2800, fireflies: 240, dpr: 1.75, msaa: 4 },
+  low: { particles: 3500, reeds: 1200, fireflies: 120, dpr: 1.25, msaa: 0 },
 } as const;
 
 const tmpPosition = new Vector3();
@@ -102,7 +102,7 @@ export default function LandingCanvas({
 }) {
   const quality = QUALITY[tier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
-  const fogColor = useMemo(() => new Color().setRGB(0.62, 0.38, 0.3), []);
+  const fogColor = useMemo(() => new Color().setRGB(0.42, 0.22, 0.28), []);
   const sun = useMemo(
     () => new Vector3(...SUN_DIRECTION).normalize().multiplyScalar(20),
     [],
@@ -116,7 +116,7 @@ export default function LandingCanvas({
       onCreated={() => onReady()}
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} />
-      <fog attach="fog" args={[fogColor, 30, 140]} />
+      <fog attach="fog" args={[fogColor, 40, 150]} />
       <ambientLight intensity={0.35} color="#ffd9b8" />
       <hemisphereLight args={["#f6a76a", "#14202a", 0.6]} />
       <directionalLight position={sun} intensity={2.4} color="#ffb27a" />
@@ -125,7 +125,8 @@ export default function LandingCanvas({
       <CameraRig progress={progress} />
       <Sky />
       <Water />
-      <TreeLine />
+      <KarstHills />
+      <Mist />
       <Reeds count={quality.reeds} />
       <Fireflies count={quality.fireflies} />
 
@@ -158,7 +159,7 @@ export default function LandingCanvas({
           intensity={0.6}
         />
         <Grade progress={progress} />
-        <Vignette offset={0.25} darkness={0.75} />
+        <Vignette offset={0.3} darkness={0.55} />
       </EffectComposer>
     </Canvas>
   );

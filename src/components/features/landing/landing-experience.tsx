@@ -33,9 +33,9 @@ function Backdrop() {
   return (
     <div
       aria-hidden
-      className="fixed inset-0 z-0 bg-gradient-to-b from-[#0b0d1f] via-[#5a2f4a] to-[#e48a52]"
+      className="fixed inset-0 z-0 bg-gradient-to-b from-[#2a2148] via-[#b4566e] to-[#f3a45c]"
     >
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#081014] via-[#0d1a1f]/90 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1a1218] via-[#3a2430]/85 to-transparent" />
     </div>
   );
 }
