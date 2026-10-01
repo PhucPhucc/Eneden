@@ -1,16 +1,17 @@
 "use client";
 
 import {
+  animate,
   AnimatePresence,
   motion,
   MotionConfig,
   type MotionValue,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTime,
   useTransform,
-  type Variants,
 } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,70 +19,38 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import {
-  computeSplitOffsets,
+  computeRingSlots,
   introProgress,
-  type LetterOffset,
+  ringPose,
+  type RingSlot,
   wavePolygon,
 } from "./intro-layout";
 import { fitWordToLogo } from "./intro-morph";
 
 const WORD = ["E", "N", "E", "D", "E", "N"] as const;
-/** Split layout: odd letters on one row, even letters on the other. */
-const ROWS = [
-  [0, 2, 4],
-  [1, 3, 5],
-] as const;
-/** The rows swap sides every split, so the letters weave through each other. */
-const SEQUENCE = ["splitA", "merged", "splitB", "merged"] as const;
 
-const CYCLE_MS = 1500;
-const SETTLE_MS = 900;
+const LINE_HOLD_MS = 900;
+const RING_HOLD_MS = 2000;
+const SETTLE_MS = 1000;
 const MIN_LOADING_MS = 2400;
 const MAX_LOADING_MS = 15000;
 const MORPH_S = 1.2;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** Ring radius relative to the font size. */
+const RING_RADIUS_EM = 1.05;
+/** How far the ring turns during one ring phase, in degrees. */
+const RING_SPIN_DEG = 200;
+/** Each letter joins and leaves the ring slightly after the previous one. */
+const LETTER_STAGGER = 0.06;
+const TO_RING = { type: "spring", stiffness: 55, damping: 13 } as const;
+const TO_LINE = { type: "spring", stiffness: 70, damping: 14 } as const;
 
-interface LetterCustom extends LetterOffset {
-  index: number;
+interface RingLayout {
+  slots: RingSlot[];
+  radius: number;
+  /** Word centre relative to the word box, for the orbit guide. */
+  centreX: number;
 }
-
-function letterTransition(index: number) {
-  return {
-    type: "spring",
-    stiffness: 80,
-    damping: 13,
-    delay: index * 0.06,
-    opacity: { duration: 0.9, delay: index * 0.08 },
-  } as const;
-}
-
-const letterVariants: Variants = {
-  hidden: { opacity: 0, x: 0, y: 70, rotate: 0, scale: 0.85 },
-  splitA: ({ index, dx, dy }: LetterCustom) => ({
-    opacity: 1,
-    x: dx,
-    y: dy,
-    rotate: index % 2 ? 6 : -6,
-    scale: 1,
-    transition: letterTransition(index),
-  }),
-  splitB: ({ index, dx, dy }: LetterCustom) => ({
-    opacity: 1,
-    x: dx,
-    y: -dy,
-    rotate: index % 2 ? -6 : 6,
-    scale: 1,
-    transition: letterTransition(index),
-  }),
-  merged: ({ index }: LetterCustom) => ({
-    opacity: 1,
-    x: 0,
-    y: 0,
-    rotate: 0,
-    scale: 1,
-    transition: letterTransition(index),
-  }),
-};
 
 /** Deterministic pseudo-random in [0, 1) so SSR and client agree. */
 function seeded(index: number, salt: number) {
@@ -106,21 +75,43 @@ const RIPPLES = [
 
 function Letter({
   index,
-  offset,
-  state,
+  slot,
+  radius,
+  ringness,
+  spin,
+  visible,
   fill,
   time,
   calm,
   letterRef,
 }: {
   index: number;
-  offset: LetterOffset;
-  state: string;
+  slot: RingSlot;
+  radius: number;
+  ringness: MotionValue<number>;
+  spin: MotionValue<number>;
+  visible: boolean;
   fill: MotionValue<number>;
   time: MotionValue<number>;
   calm: boolean;
   letterRef: (element: HTMLSpanElement | null) => void;
 }) {
+  const span = 1 - LETTER_STAGGER * (WORD.length - 1);
+  const blend = useTransform(ringness, (value) =>
+    Math.min(Math.max((value - index * LETTER_STAGGER) / span, 0), 1),
+  );
+  const x = useTransform(
+    [blend, spin],
+    ([b, s]: number[]) => ringPose(slot, radius, s, b).x,
+  );
+  const y = useTransform(
+    [blend, spin],
+    ([b, s]: number[]) => ringPose(slot, radius, s, b).y,
+  );
+  const rotate = useTransform(
+    [blend, spin],
+    ([b, s]: number[]) => ringPose(slot, radius, s, b).rotate,
+  );
   const clipPath = useTransform([time, fill], ([t, level]: number[]) =>
     wavePolygon(level, t / 1000, index * 0.9, calm ? 0 : 6),
   );
@@ -128,21 +119,28 @@ function Letter({
   return (
     <motion.span
       ref={letterRef}
-      custom={{ index, ...offset }}
-      variants={letterVariants}
-      initial="hidden"
-      animate={state}
       className="relative inline-block"
+      initial={{ opacity: 0, y: 70, scale: 0.85 }}
+      animate={visible ? { opacity: 1, y: 0, scale: 1 } : undefined}
+      transition={{
+        type: "spring",
+        stiffness: 80,
+        damping: 13,
+        delay: index * 0.07,
+        opacity: { duration: 0.8, delay: index * 0.08 },
+      }}
     >
-      <span className="text-transparent [-webkit-text-stroke:1.5px_rgba(243,230,196,0.5)]">
-        {WORD[index]}
-      </span>
-      <motion.span
-        aria-hidden
-        style={{ clipPath }}
-        className="absolute inset-0 bg-gradient-to-t from-amber-400 via-[#f3e6c4] to-[#fffaf0] bg-clip-text text-transparent"
-      >
-        {WORD[index]}
+      <motion.span style={{ x, y, rotate }} className="relative inline-block">
+        <span className="text-transparent [-webkit-text-stroke:1.5px_rgba(243,230,196,0.5)]">
+          {WORD[index]}
+        </span>
+        <motion.span
+          aria-hidden
+          style={{ clipPath }}
+          className="absolute inset-0 bg-gradient-to-t from-amber-400 via-[#f3e6c4] to-[#fffaf0] bg-clip-text text-transparent"
+        >
+          {WORD[index]}
+        </motion.span>
       </motion.span>
     </motion.span>
   );
@@ -187,9 +185,9 @@ function findVisibleLogo() {
 }
 
 /**
- * Full-screen loader for the landing page. The outlined ENEDEN letters weave
- * between two rows and one line while flood water rises inside them with the
- * real loading progress. Once the page is ready the backdrop parts like a
+ * Full-screen loader for the landing page. The outlined ENEDEN letters swirl
+ * into a spinning ring and back into the word while flood water rises inside
+ * them with the real loading progress. Once the page is ready the backdrop parts like a
  * horizon and the word flies into the header logo.
  */
 export function LandingIntro() {
@@ -203,11 +201,14 @@ export function LandingIntro() {
   const time = useTime();
   const fill = useSpring(0, { stiffness: 40, damping: 18 });
   const percent = useTransform(fill, (value) => `${Math.round(value * 100)}%`);
+  const ringness = useMotionValue(0);
+  const spin = useMotionValue(0);
+  const orbitOpacity = useTransform(ringness, [0, 1], [0, 0.7]);
 
   const wordRef = useRef<HTMLDivElement>(null);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [offsets, setOffsets] = useState<LetterOffset[] | null>(null);
-  const [step, setStep] = useState(0);
+  const [layout, setLayout] = useState<RingLayout | null>(null);
+  const [mode, setMode] = useState<"line" | "ring">("line");
   const [fontsReady, setFontsReady] = useState(false);
   const [windowLoaded, setWindowLoaded] = useState(false);
   const [minElapsed, setMinElapsed] = useState(false);
@@ -240,11 +241,7 @@ export function LandingIntro() {
   const shownProgress = ready
     ? 1
     : Math.max(target, Math.min(creep, target + 0.15, 0.95));
-  const letterState = !offsets
-    ? "hidden"
-    : ready || opening || reduceMotion
-      ? "merged"
-      : SEQUENCE[step % SEQUENCE.length];
+  const shape = ready || opening || reduceMotion ? "line" : mode;
 
   const measure = useCallback(() => {
     const word = wordRef.current;
@@ -254,12 +251,12 @@ export function LandingIntro() {
       left: letter?.offsetLeft ?? 0,
       width: letter?.offsetWidth ?? 0,
     }));
-    setOffsets(
-      computeSplitOffsets(boxes, ROWS, {
-        gap: fontSize * 0.34,
-        rowOffset: fontSize * 0.62,
-      }),
-    );
+    const last = boxes[boxes.length - 1];
+    setLayout({
+      slots: computeRingSlots(boxes),
+      radius: fontSize * RING_RADIUS_EM,
+      centreX: (boxes[0].left + last.left + last.width) / 2,
+    });
   }, []);
 
   useEffect(() => {
@@ -310,12 +307,31 @@ export function LandingIntro() {
     };
   }, [measure]);
 
-  // Weave the rows through each other while loading.
+  // Alternate between the word and the spinning ring while loading.
   useEffect(() => {
-    if (!offsets || ready || opening || reduceMotion) return;
-    const id = window.setInterval(() => setStep((s) => s + 1), CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [offsets, ready, opening, reduceMotion]);
+    if (!layout || ready || opening || reduceMotion) return;
+    const id = window.setTimeout(
+      () => setMode((current) => (current === "ring" ? "line" : "ring")),
+      mode === "ring" ? RING_HOLD_MS : LINE_HOLD_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [layout, mode, ready, opening, reduceMotion]);
+
+  useEffect(() => {
+    if (shape === "line") {
+      const toLine = animate(ringness, 0, TO_LINE);
+      return () => toLine.stop();
+    }
+    // Start each turn from the top so letters join the ring in word order;
+    // the spin keeps easing out while the ring folds back into the word.
+    spin.jump(0);
+    const toRing = animate(ringness, 1, TO_RING);
+    void animate(spin, RING_SPIN_DEG, {
+      duration: (RING_HOLD_MS + 1000) / 1000,
+      ease: [0.3, 0, 0.2, 1],
+    });
+    return () => toRing.stop();
+  }, [shape, ringness, spin]);
 
   // Give the letters time to land on one line once everything is ready.
   useEffect(() => {
@@ -467,12 +483,30 @@ export function LandingIntro() {
                   if (morph) setPhase("done");
                 }}
               >
+                {layout ? (
+                  <motion.div
+                    aria-hidden
+                    style={{
+                      left: layout.centreX - layout.radius,
+                      width: layout.radius * 2,
+                      height: layout.radius * 2,
+                      marginTop: -layout.radius,
+                      opacity: orbitOpacity,
+                      scale: ringness,
+                      rotate: spin,
+                    }}
+                    className="absolute top-1/2 rounded-full border border-dashed border-amber-200/40"
+                  />
+                ) : null}
                 {WORD.map((_, index) => (
                   <Letter
                     key={index}
                     index={index}
-                    offset={offsets?.[index] ?? { dx: 0, dy: 0 }}
-                    state={letterState}
+                    slot={layout?.slots[index] ?? { toCentre: 0, baseAngle: 0 }}
+                    radius={layout?.radius ?? 0}
+                    ringness={ringness}
+                    spin={spin}
+                    visible={!!layout}
                     fill={fill}
                     time={time}
                     calm={reduceMotion}

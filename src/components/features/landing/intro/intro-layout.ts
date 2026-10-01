@@ -3,43 +3,51 @@ export interface LetterBox {
   width: number;
 }
 
-export interface LetterOffset {
-  dx: number;
-  dy: number;
+export interface RingSlot {
+  /** Horizontal distance from the letter's home centre to the word centre. */
+  toCentre: number;
+  /** Where the letter sits on the ring, in degrees (-90 is the top). */
+  baseAngle: number;
 }
 
-/**
- * Offsets that move letters from their single-line positions into stacked,
- * centred rows. `rows[0]` sits above the line and `rows[1]` below it.
- */
-export function computeSplitOffsets(
-  boxes: readonly LetterBox[],
-  rows: readonly (readonly number[])[],
-  { gap, rowOffset }: { gap: number; rowOffset: number },
-): LetterOffset[] {
-  const offsets: LetterOffset[] = boxes.map(() => ({ dx: 0, dy: 0 }));
-  if (boxes.length === 0) return offsets;
+/** Spread the letters evenly around a ring centred on the word. */
+export function computeRingSlots(boxes: readonly LetterBox[]): RingSlot[] {
+  if (boxes.length === 0) return [];
 
   const first = boxes[0];
   const last = boxes[boxes.length - 1];
   const centre = (first.left + last.left + last.width) / 2;
 
-  rows.forEach((row, rowIndex) => {
-    const rowWidth =
-      row.reduce((sum, index) => sum + (boxes[index]?.width ?? 0), 0) +
-      gap * Math.max(row.length - 1, 0);
-    const dy = (rowIndex === 0 ? -1 : 1) * rowOffset;
-    let cursor = centre - rowWidth / 2;
+  return boxes.map((box, index) => ({
+    toCentre: centre - (box.left + box.width / 2),
+    baseAngle: -90 + (index * 360) / boxes.length,
+  }));
+}
 
-    for (const index of row) {
-      const box = boxes[index];
-      if (!box) continue;
-      offsets[index] = { dx: cursor - box.left, dy };
-      cursor += box.width + gap;
-    }
-  });
+/** Wrap an angle into (-180, 180]. */
+function wrapDegrees(angle: number) {
+  const wrapped = ((angle % 360) + 360) % 360;
+  return wrapped > 180 ? wrapped - 360 : wrapped;
+}
 
-  return offsets;
+/**
+ * Letter offset and tilt for a ring of `radius` turned by `spin` degrees.
+ * `blend` eases between the single line (0) and the ring (1); letters face
+ * along the ring like an emblem.
+ */
+export function ringPose(
+  slot: RingSlot,
+  radius: number,
+  spin: number,
+  blend: number,
+) {
+  const angle = ((slot.baseAngle + spin) * Math.PI) / 180;
+
+  return {
+    x: blend * (slot.toCentre + radius * Math.cos(angle)),
+    y: blend * radius * Math.sin(angle),
+    rotate: blend * (wrapDegrees(slot.baseAngle + 90) + spin),
+  };
 }
 
 export interface IntroSignals {

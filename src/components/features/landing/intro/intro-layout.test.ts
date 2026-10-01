@@ -2,35 +2,42 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  computeSplitOffsets,
+  computeRingSlots,
   introProgress,
+  ringPose,
   wavePolygon,
 } from "./intro-layout";
 
 const boxes = [0, 50, 100, 150, 200, 250].map((left) => ({ left, width: 40 }));
-const rows = [
-  [0, 2, 4],
-  [1, 3, 5],
-] as const;
+const centre = (0 + 290) / 2;
 
-test("computeSplitOffsets centres each row under the single line", () => {
-  const offsets = computeSplitOffsets(boxes, rows, { gap: 20, rowOffset: 30 });
-  const centre = (0 + 290) / 2;
-
-  for (const row of rows) {
-    const lefts = row.map((i) => boxes[i].left + offsets[i].dx);
-    const rowCentre = (lefts[0] + lefts[2] + 40) / 2;
-    assert.ok(Math.abs(rowCentre - centre) < 1e-9);
-    assert.equal(lefts[1] - lefts[0], 60);
-  }
+test("computeRingSlots spreads letters evenly from the top", () => {
+  const slots = computeRingSlots(boxes);
   assert.deepEqual(
-    rows.map((row) => offsets[row[0]].dy),
-    [-30, 30],
+    slots.map((slot) => slot.baseAngle),
+    [-90, -30, 30, 90, 150, 210],
   );
+  slots.forEach((slot, index) => {
+    assert.equal(boxes[index].left + 20 + slot.toCentre, centre);
+  });
+  assert.deepEqual(computeRingSlots([]), []);
 });
 
-test("computeSplitOffsets handles an empty word", () => {
-  assert.deepEqual(computeSplitOffsets([], rows, { gap: 0, rowOffset: 0 }), []);
+test("ringPose stays home at blend 0 and sits on the ring at blend 1", () => {
+  const slots = computeRingSlots(boxes);
+  const home = ringPose(slots[2], 80, 123, 0);
+  assert.ok([home.x, home.y, home.rotate].every((value) => value === 0));
+
+  const top = ringPose(slots[0], 80, 0, 1);
+  assert.ok(Math.abs(boxes[0].left + 20 + top.x - centre) < 1e-9);
+  assert.ok(Math.abs(top.y + 80) < 1e-9);
+  assert.ok(Math.abs(top.rotate) < 1e-9);
+
+  for (const [index, slot] of slots.entries()) {
+    const pose = ringPose(slot, 80, 47, 1);
+    const dx = boxes[index].left + 20 + pose.x - centre;
+    assert.ok(Math.abs(Math.hypot(dx, pose.y) - 80) < 1e-9);
+  }
 });
 
 test("introProgress grows with each signal and reaches 1 when ready", () => {
