@@ -1,9 +1,40 @@
 # CLAUDE.md
 
-Hướng dẫn cho Claude Code khi làm việc với repo này.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Nguồn sự thật:** [`AGENTS.md`](./AGENTS.md) — architecture, stack, schema, quy tắc code.
+**Source of truth:** [`AGENTS.md`](./AGENTS.md) holds the coding style, testing, commit, and security rules. Read it first; this file adds only commands and cross-file architecture notes.
 
-**Repo layout:** Single Next.js app tại root. Source: `src/`. Chạy lệnh từ root: `npm install`, `npm run dev`, `npm run typecheck`.
+Eneden is a bilingual (vi/en) educational site about Mekong Delta wildlife: a single Next.js 16 / React 19 app at the repo root, source in `src/`.
 
-**Không dùng:** thư mục `FE/` hay `BE/` (legacy), pnpm/yarn, Express/Prisma backend cũ.
+**Do not use:** the `FE/` and `BE/` directories (legacy, still on disk), pnpm/yarn, or the old Express/Prisma backend.
+
+## Commands
+
+Run everything from the repo root with npm (Node 22+). Keep the `.npmrc` peer-dependency settings.
+
+```bash
+npm run dev            # webpack dev server, http://localhost:3000 (redirects to /vi)
+npm run build          # production build (webpack)
+npm run lint           # ESLint (lint:fix to autofix)
+npm run typecheck      # tsc --noEmit
+npm run format:check   # Prettier
+npm test               # node:test via tsx, explicit file list in package.json
+```
+
+Run a single test file with `node --import tsx --test src/lib/gamification.test.ts`.
+
+`npm test` runs only the files listed in the `test` script. A new `*.test.ts(x)` file must be added to that list.
+
+Before reporting work done, run tests, lint, typecheck, format:check, and build. Say which checks were blocked and why.
+
+Admin scripts: `npm run cms:set-admin` / `cms:set-partner` set FireCMS custom claims. `npm run firebase:deploy:rules` deploys only the Firestore rules.
+
+## Architecture
+
+- **Routing and i18n:** `src/proxy.ts` is the Next 16 replacement for middleware. It runs next-intl locale routing and skips `api` and `cms`. Locales (`vi` default, `en`) are defined in `src/i18n/config.ts`. Translations are TS modules per namespace in `src/messages/{vi,en}/`, aggregated by `index.ts`. Every namespace must exist in both locales. ESLint rejects literal JSX text.
+- **Pages:** `src/app/[locale]/page.tsx` is the scrollytelling landing page. `[locale]/(engagement)/` groups the interactive routes (map, animal/[slug], park/[slug], passport, quiz) under `engagement-providers.tsx`. `details/[slug]` is a legacy redirect to `/animal/[slug]`.
+- **Data flow:** Firestore is the only catalog source; there is no seed data and no fallback. The flow is `src/lib/firebase.ts` (client SDK) → `src/lib/firestore.ts` (raw getters) → `src/lib/catalog.ts` (hydrating animal↔region relations) → `src/lib/queries.ts` (TanStack Query hooks with key factories). UI must handle empty, not-found, and error states (`src/components/ui/catalog-feedback`). Server-only code uses `src/lib/firebase-admin.ts`. Fixtures in `tests/fixtures/` must never be imported into app code.
+- **CMS:** FireCMS v3 is embedded at `src/app/(cms)/cms/admin`. Collection configs live in `src/cms/collections/`, and admin/partner access is based on custom claims. Media goes to Cloudinary, and only URLs are stored in Firestore. `docs/firebase-catalog.md` describes the expected document shapes.
+- **API routes (`src/app/api/`):** `chat` streams the Gemini chatbot, with its system prompt built from Red List animals in `src/lib/ai.ts`. `contact` is rate-limited. `sponsorship` and `webhook/casso` handle payment confirmation. `visitors` serves the visitor counter.
+- **Client state:** Zustand stores live in `src/store/`: `userStore` holds progress and gamification, `discoveryStore` and `mapStore` hold map state. Progress sync to Firestore goes through `src/lib/user-progress-sync.ts` and `progress-save-queue.ts`.
+- **Games:** `src/components/features/games/` (GameRouter, river-runner, photo-safari, ecosystem-arcade, …) keeps pure game logic in matching `src/lib/*.ts` modules, which carry the tests. Static game and story config lives in `src/data/`. See `docs/animal-games.md`.
