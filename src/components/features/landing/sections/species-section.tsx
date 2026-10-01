@@ -38,20 +38,38 @@ export function pickGallerySpecies(animals: Animal[]) {
     .slice(0, MAX_CARDS);
 }
 
-// Rotating a W×H×W box by 90° can only show square-edged side faces of the
-// same footprint horizontally, so the cube turns on Y only. Faces sit
-// ±50cqw from the centre (the link is an inline-size container), so the depth
-// tracks the card width without measuring it in JS.
-const CUBE_SPRING = { stiffness: 140, damping: 20, mass: 0.9 };
+type CubeSide = "left" | "right" | "top" | "bottom";
 
-function CubeSide({
+// Each side face is rotated onto its edge of the box; flipping the box by the
+// matching angle rolls that face to the front.
+const SIDE_PLACEMENT: Record<CubeSide, string> = {
+  left: "rotateY(-90deg)",
+  right: "rotateY(90deg)",
+  top: "rotateX(90deg)",
+  bottom: "rotateX(-90deg)",
+};
+const SIDE_FLIP: Record<CubeSide, { x: number; y: number }> = {
+  left: { x: 0, y: 90 },
+  right: { x: 0, y: -90 },
+  top: { x: -90, y: 0 },
+  bottom: { x: 90, y: 0 },
+};
+const FLIP_SPRING = { stiffness: 140, damping: 20, mass: 0.9 };
+const FOLLOW_SPRING = { stiffness: 180, damping: 22, mass: 0.6 };
+/** Max tilt (deg) and drift (fraction of card size) at the card's edge. */
+const TILT = 14;
+const DRIFT = 0.06;
+
+function CubeFace({
   animal,
   name,
   side,
+  halfDepth,
 }: {
   animal: Animal;
   name: string;
-  side: "left" | "right";
+  side: CubeSide;
+  halfDepth: MotionValue<string>;
 }) {
   const t = useTranslations("landing.species");
   const locale = useLocale();
@@ -62,34 +80,37 @@ function CubeSide({
   return (
     <div
       aria-hidden
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl p-6 backface-hidden ${style.badge}`}
-      style={{
-        transform: `rotateY(${side === "left" ? -90 : 90}deg) translateZ(50cqw)`,
-      }}
+      className="absolute inset-0 transform-3d"
+      style={{ transform: SIDE_PLACEMENT[side] }}
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="font-heading text-6xl leading-none">
-          {animal.redListStatus}
-        </span>
-        <span className="text-right text-xs font-semibold tracking-[0.16em] uppercase opacity-80">
-          {t(`status.${animal.redListStatus}`)}
-        </span>
-      </div>
-      <div>
-        <h3 className="font-heading text-3xl leading-tight">{name}</h3>
-        <p className="mt-1 text-sm italic opacity-70">
-          {animal.scientificName}
-        </p>
-        {description ? (
-          <p className="mt-4 line-clamp-5 text-sm leading-relaxed opacity-90">
-            {description}
+      <motion.div
+        style={{ transform: halfDepth }}
+        className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl p-6 backface-hidden ${style.badge}`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <span className="font-heading text-6xl leading-none">
+            {animal.redListStatus}
+          </span>
+          <span className="text-right text-xs font-semibold tracking-[0.16em] uppercase opacity-80">
+            {t(`status.${animal.redListStatus}`)}
+          </span>
+        </div>
+        <div>
+          <h3 className="font-heading text-3xl leading-tight">{name}</h3>
+          <p className="mt-1 text-sm italic opacity-70">
+            {animal.scientificName}
           </p>
-        ) : null}
-        <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
-          {t("viewDetail")}
-          <ArrowUpRight className="size-4" aria-hidden />
-        </span>
-      </div>
+          {description ? (
+            <p className="mt-4 line-clamp-5 text-sm leading-relaxed opacity-90">
+              {description}
+            </p>
+          ) : null}
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
+            {t("viewDetail")}
+            <ArrowUpRight className="size-4" aria-hidden />
+          </span>
+        </div>
+      </motion.div>
     </div>
   );
 }
@@ -104,38 +125,86 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
   const name = locale === "en" ? animal.nameEn : animal.nameVi;
   const style = STATUS_STYLES[animal.redListStatus];
   const cube = finePointer && !reduceMotion;
+  const [side, setSide] = useState<CubeSide>("right");
 
-  const rotate = useSpring(0, CUBE_SPRING);
-  // Shrink mid-turn so the leading edge stays inside the card footprint.
-  const scale = useTransform(
-    rotate,
-    (value) => 1 - 0.12 * Math.sin((Math.abs(value) * Math.PI) / 90),
+  // The flip turns the box 90° toward the entry edge; tilt and drift then
+  // follow the cursor on top of it, in screen space.
+  const flipX = useSpring(0, FLIP_SPRING);
+  const flipY = useSpring(0, FLIP_SPRING);
+  const tiltX = useSpring(0, FOLLOW_SPRING);
+  const tiltY = useSpring(0, FOLLOW_SPRING);
+  const driftX = useSpring(0, FOLLOW_SPRING);
+  const driftY = useSpring(0, FOLLOW_SPRING);
+  // Box depth equals the card side being rolled over (width for a horizontal
+  // flip, height for a vertical one), so every face matches the footprint.
+  const depth = useMotionValue(0);
+  const halfDepth = useTransform(
+    depth,
+    (value) => `translateZ(${value / 2}px)`,
   );
-  const transform = useMotionTemplate`translateZ(-50cqw) scale(${scale}) rotateY(${rotate}deg)`;
+  const pushBack = useTransform(depth, (value) => -value / 2);
+  // Shrink mid-turn so the leading edge stays inside the card footprint.
+  const scale = useTransform(() => {
+    const turn = Math.abs(flipX.get()) + Math.abs(flipY.get());
+    return 1 - 0.12 * Math.sin((Math.min(turn, 90) * Math.PI) / 90);
+  });
+  const transform = useMotionTemplate`translate3d(${driftX}px, ${driftY}px, ${pushBack}px) scale(${scale}) rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotateX(${flipX}deg) rotateY(${flipY}deg)`;
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const flipTo = (next: CubeSide, rect: DOMRect) => {
+    const horizontal = next === "left" || next === "right";
+    // Settle the other axis first so the face never jumps between edges.
+    if (horizontal) flipX.jump(0);
+    else flipY.jump(0);
+    depth.set(horizontal ? rect.width : rect.height);
+    setSide(next);
+    flipX.set(SIDE_FLIP[next].x);
+    flipY.set(SIDE_FLIP[next].y);
+  };
+
+  const reset = () => {
+    for (const value of [flipX, flipY, tiltX, tiltY, driftX, driftY]) {
+      value.set(0);
+    }
+  };
 
   // Glare follows the cursor through CSS variables written once per frame, so
   // hovering never re-renders React or touches layout.
   const handlePointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
     if (!finePointer) return;
     const { clientX, clientY } = event;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (cube) {
+      const px = (clientX - rect.left) / rect.width - 0.5;
+      const py = (clientY - rect.top) / rect.height - 0.5;
+      tiltX.set(-py * 2 * TILT);
+      tiltY.set(px * 2 * TILT);
+      driftX.set(px * 2 * DRIFT * rect.width);
+      driftY.set(py * 2 * DRIFT * rect.height);
+    }
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      const element = card.current;
-      if (!element) return;
-      const rect = element.getBoundingClientRect();
-      element.style.setProperty("--glare-x", `${clientX - rect.left}px`);
-      element.style.setProperty("--glare-y", `${clientY - rect.top}px`);
+      card.current?.style.setProperty("--glare-x", `${clientX - rect.left}px`);
+      card.current?.style.setProperty("--glare-y", `${clientY - rect.top}px`);
     });
   };
 
-  // The cube rolls away from the edge the cursor came in through.
+  // The face on the edge the cursor came in through rolls to the front.
   const handlePointerEnter = (event: PointerEvent<HTMLAnchorElement>) => {
     if (!cube || event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const fromLeft = event.clientX < rect.left + rect.width / 2;
-    rotate.set(fromLeft ? 90 : -90);
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    const next: CubeSide =
+      Math.abs(px) > Math.abs(py)
+        ? px < 0
+          ? "left"
+          : "right"
+        : py < 0
+          ? "top"
+          : "bottom";
+    flipTo(next, rect);
   };
 
   return (
@@ -144,18 +213,20 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
       href={`/${locale}/animal/${animal.slug}`}
       onPointerMove={handlePointerMove}
       onPointerEnter={handlePointerEnter}
-      onPointerLeave={() => rotate.set(0)}
-      onFocus={() => cube && rotate.set(-90)}
-      onBlur={() => rotate.set(0)}
-      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 rounded-3xl @container perspective-[1200px] sm:w-[300px] lg:w-[340px] ${index % 2 ? "md:translate-y-10" : ""}`}
+      onPointerLeave={reset}
+      onFocus={(event) =>
+        cube && flipTo("right", event.currentTarget.getBoundingClientRect())
+      }
+      onBlur={reset}
+      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 rounded-3xl perspective-[1200px] sm:w-[300px] lg:w-[340px] ${index % 2 ? "md:translate-y-10" : ""}`}
     >
       <motion.div
         style={cube ? { transform } : undefined}
         className="absolute inset-0 transform-3d"
       >
-        <div
+        <motion.div
           className={`absolute inset-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 shadow-2xl backface-hidden ${style.ring}`}
-          style={cube ? { transform: "translateZ(50cqw)" } : undefined}
+          style={cube ? { transform: halfDepth } : undefined}
         >
           <img
             src={animal.heroImage}
@@ -202,12 +273,14 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
               />
             </span>
           </div>
-        </div>
+        </motion.div>
         {cube ? (
-          <>
-            <CubeSide animal={animal} name={name} side="left" />
-            <CubeSide animal={animal} name={name} side="right" />
-          </>
+          <CubeFace
+            animal={animal}
+            name={name}
+            side={side}
+            halfDepth={halfDepth}
+          />
         ) : null}
       </motion.div>
     </Link>
