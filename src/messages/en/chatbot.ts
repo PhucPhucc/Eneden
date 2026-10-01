@@ -6,6 +6,13 @@ export const chatbot = {
   placeholder: "Ask about species, habitats...",
   send: "Send",
   typing: "Replying...",
+  status: "Ready to talk Mekong Delta wildlife",
+  reset: "New conversation",
+  stop: "Stop replying",
+  retry: "Try again",
+  error: "Couldn't reach the assistant. Please try again.",
+  disclaimer: "The AI assistant can make mistakes — double-check key facts.",
+  suggestionsTitle: "Try asking",
   suggestions: {
     crane: "Tell me about Sarus Crane 🦩",
     endangered: "Which species are endangered? ⚠️",

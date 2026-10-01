@@ -6,6 +6,13 @@ export const chatbot = {
   placeholder: "Hỏi về loài, môi trường sống...",
   send: "Gửi",
   typing: "Đang trả lời...",
+  status: "Sẵn sàng trả lời về động vật ĐBSCL",
+  reset: "Cuộc trò chuyện mới",
+  stop: "Dừng trả lời",
+  retry: "Thử lại",
+  error: "Có lỗi khi kết nối trợ lý. Vui lòng thử lại.",
+  disclaimer: "Trợ lý AI có thể nhầm lẫn — hãy kiểm tra thông tin quan trọng.",
+  suggestionsTitle: "Gợi ý câu hỏi",
   suggestions: {
     crane: "Tìm hiểu về Sếu Đầu Đỏ 🦩",
     endangered: "Có những loài nào nguy cấp? ⚠️",

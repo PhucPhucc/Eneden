@@ -24,7 +24,7 @@ export default async function Home({ params }: HomeProps) {
   return (
     <div className="dark bg-[#05070d]">
       <LandingIntro />
-      <Nav showProgress introGate />
+      <Nav showProgress introGate autoHide />
       <LandingExperience />
       <div className="relative z-10">
         <Footer />
