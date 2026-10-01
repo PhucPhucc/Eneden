@@ -39,7 +39,7 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
     "<Geographies geography={neighborGeo}>",
   );
   const countryIndex = mapSource.indexOf(
-    "<Geographies geography={countryOutline}>",
+    "<Geographies geography={countryGeo}>",
   );
   const provincesIndex = mapSource.indexOf(
     "<Geographies geography={provinces}>",

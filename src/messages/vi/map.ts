@@ -28,6 +28,11 @@ export const map = {
     storageWarning:
       "Trình duyệt chưa lưu được tiến độ. Các khám phá hiện chỉ được giữ trong phiên này.",
   },
+  islands: {
+    sea: "Biển Đông",
+    hoangSaAdmin: "TP. Đà Nẵng · Việt Nam",
+    truongSaAdmin: "Tỉnh Khánh Hòa · Việt Nam",
+  },
   legend: {
     title: "Chú giải",
     delta: "Tỉnh ĐBSCL — chạm để khám phá",

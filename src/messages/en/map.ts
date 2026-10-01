@@ -28,6 +28,11 @@ export const map = {
     storageWarning:
       "Your browser could not save progress. These discoveries are only kept for this session.",
   },
+  islands: {
+    sea: "East Sea",
+    hoangSaAdmin: "Da Nang City · Vietnam",
+    truongSaAdmin: "Khanh Hoa Province · Vietnam",
+  },
   legend: {
     title: "Legend",
     delta: "Delta province — tap to explore",

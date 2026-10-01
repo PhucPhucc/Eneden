@@ -13,6 +13,7 @@ import {
 } from "react-simple-maps";
 
 import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
+import { ArchipelagoLayer } from "@/components/features/map/ArchipelagoLayer";
 import { MapDiscoveryPanel } from "@/components/features/map/MapDiscoveryPanel";
 import { MapLegend } from "@/components/features/map/MapLegend";
 import { MapViewport } from "@/components/features/map/MapViewport";
@@ -30,20 +31,17 @@ import {
   computeMapZoomConfig,
   computeProvinceFitZoom,
   getCountryLabelScreenSize,
-  getIslandLabelScreenSize,
   getMapUiScale,
   getProvinceLabelScreenSize,
-  getSubIslandLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
-import { archipelagoes, getIslandName } from "@/data/vietnam-islands";
 import { useMapIntroAnimation } from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
 import { buildDiscoveryPins } from "@/lib/map-discovery";
 import { useMapRegions, useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
-import type { CountryCollection, ProvinceCollection } from "@/types/geo";
+import type { ProvinceCollection } from "@/types/geo";
 
 interface VietnamMapProps {
   locale: Locale;
@@ -95,13 +93,6 @@ const LAND_STROKE = "color-mix(in oklch, var(--background) 80%, transparent)";
 
 const mapSurfaceClassName =
   "relative h-full w-full overflow-hidden bg-linear-to-br from-[oklch(0.93_0.04_200)] via-[oklch(0.88_0.05_195)] to-[oklch(0.8_0.06_210)]";
-
-const countryOutline: CountryCollection = {
-  type: "FeatureCollection",
-  features: (countryGeo as CountryCollection).features.filter(
-    (feature) => feature.geometry.type === "MultiPolygon",
-  ),
-};
 
 export function VietnamMap({ locale }: VietnamMapProps) {
   const t = useTranslations("map.discovery");
@@ -169,12 +160,6 @@ export function VietnamMap({ locale }: VietnamMapProps) {
 
   const visibleZoom = gesture?.zoom ?? position.zoom;
   const uiScale = getMapUiScale(width);
-  const islandLabelScreenSize = getIslandLabelScreenSize(visibleZoom, uiScale);
-  const subIslandLabelScreenSize = getSubIslandLabelScreenSize(
-    visibleZoom,
-    uiScale,
-  );
-
   const filterZoomEvent = useCallback(
     (event: Event) =>
       !isIntroPlaying &&
@@ -370,7 +355,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             )}
           </Geographies>
 
-          <Geographies geography={countryOutline}>
+          <Geographies geography={countryGeo}>
             {({ geographies }) =>
               geographies.map((geo) => (
                 <Geography
@@ -464,68 +449,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             uiScale={uiScale}
           />
 
-          {archipelagoes.map((arch) => {
-            const archTitle = getIslandName(arch, locale);
-
-            return (
-              <g key={arch.id}>
-                {/* Main Archipelago Title Label */}
-                <Marker coordinates={arch.coordinates}>
-                  <g>
-                    <text
-                      textAnchor="middle"
-                      y={arch.id === "hoang-sa" ? -16 : -18}
-                      fontSize={islandLabelScreenSize}
-                      stroke="var(--background)"
-                      strokeWidth={3}
-                      paintOrder="stroke"
-                      className="pointer-events-none fill-amber-800 font-body font-bold tracking-wide uppercase select-none"
-                    >
-                      {archTitle}
-                    </text>
-                  </g>
-                </Marker>
-
-                {/* Sub-Islands */}
-                {arch.subIslands.map((sub) => {
-                  const subName = getIslandName(sub, locale);
-
-                  return (
-                    <Marker key={sub.id} coordinates={sub.coordinates}>
-                      <g>
-                        <circle
-                          r={sub.isMain ? 4.5 : 3}
-                          className={
-                            sub.isMain
-                              ? "fill-red-600 stroke-amber-400"
-                              : "fill-amber-400 stroke-amber-200/80"
-                          }
-                          strokeWidth={sub.isMain ? 1.5 : 1}
-                        />
-                        {sub.isMain && (
-                          <circle
-                            r={1.8}
-                            className="fill-amber-300 pointer-events-none"
-                          />
-                        )}
-                        <text
-                          textAnchor="middle"
-                          y={-7}
-                          fontSize={subIslandLabelScreenSize}
-                          stroke="var(--background)"
-                          strokeWidth={2.5}
-                          paintOrder="stroke"
-                          className="pointer-events-none fill-amber-900/80 font-body font-semibold select-none"
-                        >
-                          {subName}
-                        </text>
-                      </g>
-                    </Marker>
-                  );
-                })}
-              </g>
-            );
-          })}
+          <ArchipelagoLayer
+            locale={locale}
+            zoom={visibleZoom}
+            uiScale={uiScale}
+          />
 
           {parks?.map((park) => (
             <ParkPin

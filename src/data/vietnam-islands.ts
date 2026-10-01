@@ -8,6 +8,8 @@ export interface SubIsland {
   nameVi: string;
   nameEn: string;
   isMain?: boolean;
+  /** The island marked with the national star on the map. */
+  isSeat?: boolean;
 }
 
 export interface ArchipelagoDefinition {
@@ -23,8 +25,8 @@ export const archipelagoes: ArchipelagoDefinition[] = [
   {
     id: "hoang-sa",
     coordinates: [112.0, 16.5],
-    nameVi: "Quần đảo Hoàng Sa (Việt Nam)",
-    nameEn: "Paracel Islands (Vietnam)",
+    nameVi: "Quần đảo Hoàng Sa",
+    nameEn: "Hoang Sa (Paracel) Islands",
     bounds: [
       [111.0, 17.2],
       [112.9, 17.2],
@@ -38,6 +40,7 @@ export const archipelagoes: ArchipelagoDefinition[] = [
         nameVi: "Đảo Hoàng Sa",
         nameEn: "Pattle Island",
         isMain: true,
+        isSeat: true,
       },
       {
         id: "hs-phu-lam",
@@ -87,8 +90,8 @@ export const archipelagoes: ArchipelagoDefinition[] = [
   {
     id: "truong-sa",
     coordinates: [114.0, 9.5],
-    nameVi: "Quần đảo Trường Sa (Việt Nam)",
-    nameEn: "Spratly Islands (Vietnam)",
+    nameVi: "Quần đảo Trường Sa",
+    nameEn: "Truong Sa (Spratly) Islands",
     bounds: [
       [111.4, 11.7],
       [115.2, 11.7],
@@ -102,6 +105,7 @@ export const archipelagoes: ArchipelagoDefinition[] = [
         nameVi: "Đảo Trường Sa",
         nameEn: "Spratly Island",
         isMain: true,
+        isSeat: true,
       },
       {
         id: "ts-sinh-ton",
