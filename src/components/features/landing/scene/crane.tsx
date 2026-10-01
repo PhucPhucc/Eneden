@@ -20,7 +20,7 @@ import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.j
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
 
-export const CRANE_MODEL_URL = "/model3d/landing/sau-dau-do.glb";
+export const CRANE_MODEL_URL = "/model3d/landing/seu-dau-do.glb";
 export const DRACO_DECODER_PATH = "/draco/";
 
 const CRANE_HEIGHT = 2.3;
