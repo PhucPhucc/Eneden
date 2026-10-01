@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   type ChatUiMessage,
   extractMessageText,
+  getChatMascotMood,
   getNextVisibleTextLength,
   shouldShowAssistantLoading,
   sliceTextByVisibleLength,
@@ -68,4 +69,11 @@ test("typewriter helpers reveal response text in configurable visible chunks", (
   assert.equal(sliceTextByVisibleLength(response, 3), "Sar");
   assert.equal(getNextVisibleTextLength(5, response), 5);
   assert.equal(sliceTextByVisibleLength(response, 99), response);
+});
+
+test("mascot thinks while the assistant is busy and is confused on errors", () => {
+  assert.equal(getChatMascotMood("submitted"), "thinking");
+  assert.equal(getChatMascotMood("streaming"), "thinking");
+  assert.equal(getChatMascotMood("error"), "confused");
+  assert.equal(getChatMascotMood("ready"), "idle");
 });

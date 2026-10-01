@@ -11,7 +11,6 @@ import {
   XIcon,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,17 +18,34 @@ import { cn } from "@/lib/utils";
 
 import { type ChatMarkdownInline, parseChatMarkdown } from "./chat-markdown";
 import {
+  type ChatMascotMood,
   extractMessageText,
+  getChatMascotMood,
   getNextVisibleTextLength,
   getVisibleTextLength,
   shouldShowAssistantLoading,
   sliceTextByVisibleLength,
 } from "./chat-ui-state";
-import { CHAT_MASCOT_SRC, ChatLauncher } from "./ChatLauncher";
+import { ChatLauncher } from "./ChatLauncher";
+import {
+  ChatMascot,
+  type ChatMascotHandle,
+  type MascotDirection,
+  type MascotReaction,
+} from "./ChatMascot";
 
 const TYPEWRITER_INTERVAL_MS = 8;
 const TYPEWRITER_VISIBLE_STEP = 6;
 const SUGGESTION_KEYS = ["crane", "endangered", "conserve"] as const;
+
+const MASCOT_MOOD_POSE: Record<
+  ChatMascotMood,
+  { direction?: MascotDirection; reaction?: MascotReaction }
+> = {
+  idle: {},
+  thinking: { direction: "up-right" },
+  confused: { reaction: "dizzy" },
+};
 
 interface AiChatbotProps {
   initialOpen?: boolean;
@@ -58,6 +74,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
   const showAssistantLoading = shouldShowAssistantLoading(status, messages);
   const isBusy = status === "submitted" || status === "streaming";
   const canSend = status === "ready" && input.trim().length > 0;
+  const mascotMood = getChatMascotMood(status);
 
   const scrollToLatestMessage = useCallback(() => {
     window.requestAnimationFrame(() => {
@@ -137,12 +154,9 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
           >
             <header className="flex items-center gap-3 border-b border-border/60 bg-linear-to-br from-primary/25 via-primary/5 to-transparent px-4 py-3">
               <div className="relative size-11 shrink-0 rounded-full bg-primary/15 ring-1 ring-primary/30">
-                <Image
-                  src={CHAT_MASCOT_SRC}
-                  alt=""
-                  fill
-                  sizes="44px"
-                  className="object-contain p-1"
+                <ChatMascot
+                  {...MASCOT_MOOD_POSE[mascotMood]}
+                  className="size-full"
                 />
                 <span
                   aria-hidden="true"
@@ -174,6 +188,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
             >
               {messages.length === 0 ? (
                 <EmptyState
+                  boopLabel={t("boopMascot")}
                   title={t("welcome")}
                   hint={t("suggestionsTitle")}
                   suggestions={SUGGESTION_KEYS.map((key) =>
@@ -225,7 +240,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   })}
                   {showAssistantLoading && (
                     <div className="flex gap-2.5">
-                      <AssistantAvatar />
+                      <AssistantAvatar thinking />
                       <AssistantLoadingBubble label={t("typing")} />
                     </div>
                   )}
@@ -308,21 +323,24 @@ function HeaderButton({ children, label, onClick }: HeaderButtonProps) {
   );
 }
 
-function AssistantAvatar() {
+type AssistantAvatarProps = {
+  thinking?: boolean;
+};
+
+function AssistantAvatar({ thinking = false }: AssistantAvatarProps) {
   return (
-    <div className="relative mt-0.5 size-7 shrink-0 rounded-full bg-primary/15 ring-1 ring-primary/25">
-      <Image
-        src={CHAT_MASCOT_SRC}
-        alt=""
-        fill
-        sizes="28px"
-        className="object-contain p-0.5"
+    <div className="relative mt-0.5 size-7 shrink-0 overflow-hidden rounded-full bg-primary/15 ring-1 ring-primary/25">
+      <ChatMascot
+        {...(thinking ? MASCOT_MOOD_POSE.thinking : MASCOT_MOOD_POSE.idle)}
+        track={false}
+        className="size-full"
       />
     </div>
   );
 }
 
 type EmptyStateProps = {
+  boopLabel: string;
   disabled: boolean;
   hint: string;
   onPick: (text: string) => void;
@@ -331,12 +349,15 @@ type EmptyStateProps = {
 };
 
 function EmptyState({
+  boopLabel,
   disabled,
   hint,
   onPick,
   suggestions,
   title,
 }: EmptyStateProps) {
+  const mascotRef = useRef<ChatMascotHandle>(null);
+
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-5 text-center">
       <motion.div
@@ -348,13 +369,15 @@ function EmptyState({
           aria-hidden="true"
           className="absolute inset-2 rounded-full bg-primary/20 blur-2xl"
         />
-        <Image
-          src={CHAT_MASCOT_SRC}
-          alt=""
-          fill
-          sizes="96px"
-          className="object-contain drop-shadow-lg"
-        />
+        <button
+          type="button"
+          onClick={() => mascotRef.current?.boop()}
+          aria-label={boopLabel}
+          title={boopLabel}
+          className="relative block size-full rounded-full outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+        >
+          <ChatMascot ref={mascotRef} className="size-full drop-shadow-lg" />
+        </button>
       </motion.div>
       <p className="max-w-[18rem] font-heading text-xl leading-snug">{title}</p>
       <div className="w-full space-y-2">

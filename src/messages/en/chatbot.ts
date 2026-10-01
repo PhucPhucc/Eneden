@@ -2,6 +2,10 @@ export const chatbot = {
   title: "Eco Assistant",
   open: "Open chatbot",
   close: "Close",
+  greeting:
+    "Hi there! I'm ENEDEN's little guide. Ask me about Mekong Delta wildlife!",
+  dismissGreeting: "Dismiss greeting",
+  boopMascot: "Boop the deer",
   welcome: "Hi! Ask me anything about Mekong Delta wildlife.",
   placeholder: "Ask about species, habitats...",
   send: "Send",

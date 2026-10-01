@@ -2,6 +2,10 @@ export const chatbot = {
   title: "Trợ lý Sinh thái",
   open: "Mở chatbot",
   close: "Đóng",
+  greeting:
+    "Chào bạn! Mình là hướng dẫn viên nhỏ của ENEDEN. Hỏi mình về động vật miền Tây nhé!",
+  dismissGreeting: "Ẩn lời chào",
+  boopMascot: "Chạm vào chú nai",
   welcome: "Xin chào! Hỏi tôi bất cứ điều gì về động vật ĐBSCL.",
   placeholder: "Hỏi về loài, môi trường sống...",
   send: "Gửi",

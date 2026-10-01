@@ -39,6 +39,22 @@ export function pickGallerySpecies(animals: Animal[]) {
 }
 
 type CubeSide = "left" | "right" | "top" | "bottom";
+type CubeBox = {
+  width: MotionValue<number>;
+  height: MotionValue<number>;
+  depth: MotionValue<number>;
+  /** Corner radius (px): rounded at rest, square once the box turns. */
+  radius: MotionValue<number>;
+  /**
+   * Hides every face but the photo while the box is at rest: before the first
+   * hover it has no depth yet, so the side faces would collapse to their
+   * padding and show as strips across the card.
+   */
+  visibility: MotionValue<"visible" | "hidden">;
+};
+
+const SIDES: CubeSide[] = ["left", "right", "top", "bottom"];
+const isHorizontal = (side: CubeSide) => side === "left" || side === "right";
 
 // Each side face is rotated onto its edge of the box; flipping the box by the
 // matching angle rolls that face to the front.
@@ -54,64 +70,126 @@ const SIDE_FLIP: Record<CubeSide, { x: number; y: number }> = {
   top: { x: -90, y: 0 },
   bottom: { x: 90, y: 0 },
 };
+/** Matches `rounded-3xl`. */
+const CORNER = 24;
+/** Flip angle (deg) by which the corners have squared off. */
+const SQUARE_BY = 12;
 const FLIP_SPRING = { stiffness: 140, damping: 20, mass: 0.9 };
 const FOLLOW_SPRING = { stiffness: 180, damping: 22, mass: 0.6 };
 /** Max tilt (deg) and drift (fraction of card size) at the card's edge. */
 const TILT = 14;
 const DRIFT = 0.06;
 
+/**
+ * One side of the W×H×D box. Left/right faces are D wide and top/bottom faces
+ * are D tall, centred on the card and pushed out to its edge. Only the faces on
+ * the axis being flipped (sized like the card) carry the full detail; the other
+ * pair shows just the status.
+ */
 function CubeFace({
   animal,
   name,
   side,
-  halfDepth,
+  box,
+  compact,
 }: {
   animal: Animal;
   name: string;
   side: CubeSide;
-  halfDepth: MotionValue<string>;
+  box: CubeBox;
+  compact: boolean;
 }) {
   const t = useTranslations("landing.species");
   const locale = useLocale();
   const style = STATUS_STYLES[animal.redListStatus];
   const description =
     locale === "en" ? animal.descriptionEn : animal.descriptionVi;
+  const horizontal = isHorizontal(side);
+  const span = horizontal ? box.width : box.height;
+  const offset = useTransform(() => (span.get() - box.depth.get()) / 2);
+  const transform = useTransform(
+    () => `${SIDE_PLACEMENT[side]} translateZ(${span.get() / 2}px)`,
+  );
 
   return (
-    <div
+    <motion.div
       aria-hidden
-      className="absolute inset-0 transform-3d"
-      style={{ transform: SIDE_PLACEMENT[side] }}
+      style={
+        horizontal
+          ? {
+              width: box.depth,
+              left: offset,
+              transform,
+              borderRadius: box.radius,
+              visibility: box.visibility,
+            }
+          : {
+              height: box.depth,
+              top: offset,
+              transform,
+              borderRadius: box.radius,
+              visibility: box.visibility,
+            }
+      }
+      className={`absolute flex flex-col justify-between overflow-hidden backface-hidden ${horizontal ? "inset-y-0" : "inset-x-0"} ${compact ? "items-center p-4" : "p-6"} ${style.badge}`}
     >
-      <motion.div
-        style={{ transform: halfDepth }}
-        className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl p-6 backface-hidden ${style.badge}`}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <span className="font-heading text-6xl leading-none">
-            {animal.redListStatus}
-          </span>
-          <span className="text-right text-xs font-semibold tracking-[0.16em] uppercase opacity-80">
-            {t(`status.${animal.redListStatus}`)}
-          </span>
-        </div>
-        <div>
-          <h3 className="font-heading text-3xl leading-tight">{name}</h3>
-          <p className="mt-1 text-sm italic opacity-70">
-            {animal.scientificName}
-          </p>
-          {description ? (
-            <p className="mt-4 line-clamp-5 text-sm leading-relaxed opacity-90">
-              {description}
+      {compact ? (
+        <span className="m-auto font-heading text-5xl leading-none">
+          {animal.redListStatus}
+        </span>
+      ) : (
+        <>
+          <div className="flex items-start justify-between gap-3">
+            <span className="font-heading text-6xl leading-none">
+              {animal.redListStatus}
+            </span>
+            <span className="text-right text-xs font-semibold tracking-[0.16em] uppercase opacity-80">
+              {t(`status.${animal.redListStatus}`)}
+            </span>
+          </div>
+          <div>
+            <h3 className="font-heading text-3xl leading-tight">{name}</h3>
+            <p className="mt-1 text-sm italic opacity-70">
+              {animal.scientificName}
             </p>
-          ) : null}
-          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
-            {t("viewDetail")}
-            <ArrowUpRight className="size-4" aria-hidden />
-          </span>
-        </div>
-      </motion.div>
-    </div>
+            {description ? (
+              <p className="mt-4 line-clamp-5 text-sm leading-relaxed opacity-90">
+                {description}
+              </p>
+            ) : null}
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
+              {t("viewDetail")}
+              <ArrowUpRight className="size-4" aria-hidden />
+            </span>
+          </div>
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+/** Closes the box behind the photo face. */
+function CubeBack({ animal, box }: { animal: Animal; box: CubeBox }) {
+  const style = STATUS_STYLES[animal.redListStatus];
+  const transform = useTransform(
+    box.depth,
+    (value) => `rotateY(180deg) translateZ(${value / 2}px)`,
+  );
+
+  return (
+    <motion.div
+      aria-hidden
+      style={{
+        transform,
+        borderRadius: box.radius,
+        visibility: box.visibility,
+      }}
+      className={`absolute inset-0 flex overflow-hidden backface-hidden ${style.badge}`}
+    >
+      <span className="m-auto font-heading text-6xl leading-none">
+        {animal.redListStatus}
+      </span>
+    </motion.div>
   );
 }
 
@@ -138,6 +216,26 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
   // Box depth equals the card side being rolled over (width for a horizontal
   // flip, height for a vertical one), so every face matches the footprint.
   const depth = useMotionValue(0);
+  const boxWidth = useMotionValue(0);
+  const boxHeight = useMotionValue(0);
+  // Rounded faces leave holes where they meet, so the corners square off as
+  // soon as the box starts to turn and round again as it settles back.
+  const radius = useTransform(() => {
+    const turn = Math.abs(flipX.get()) + Math.abs(flipY.get());
+    return CORNER * Math.max(0, 1 - turn / SQUARE_BY);
+  });
+  const visibility = useTransform(() =>
+    depth.get() > 0 && Math.abs(flipX.get()) + Math.abs(flipY.get()) > 0.1
+      ? "visible"
+      : "hidden",
+  );
+  const box: CubeBox = {
+    width: boxWidth,
+    height: boxHeight,
+    depth,
+    radius,
+    visibility,
+  };
   const halfDepth = useTransform(
     depth,
     (value) => `translateZ(${value / 2}px)`,
@@ -153,10 +251,12 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const flipTo = (next: CubeSide, rect: DOMRect) => {
-    const horizontal = next === "left" || next === "right";
+    const horizontal = isHorizontal(next);
     // Settle the other axis first so the face never jumps between edges.
     if (horizontal) flipX.jump(0);
     else flipY.jump(0);
+    boxWidth.set(rect.width);
+    boxHeight.set(rect.height);
     depth.set(horizontal ? rect.width : rect.height);
     setSide(next);
     flipX.set(SIDE_FLIP[next].x);
@@ -226,7 +326,9 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
       >
         <motion.div
           className={`absolute inset-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 shadow-2xl backface-hidden ${style.ring}`}
-          style={cube ? { transform: halfDepth } : undefined}
+          style={
+            cube ? { transform: halfDepth, borderRadius: radius } : undefined
+          }
         >
           <img
             src={animal.heroImage}
@@ -275,12 +377,19 @@ function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
           </div>
         </motion.div>
         {cube ? (
-          <CubeFace
-            animal={animal}
-            name={name}
-            side={side}
-            halfDepth={halfDepth}
-          />
+          <>
+            <CubeBack animal={animal} box={box} />
+            {SIDES.map((face) => (
+              <CubeFace
+                key={face}
+                animal={animal}
+                name={name}
+                side={face}
+                box={box}
+                compact={isHorizontal(face) !== isHorizontal(side)}
+              />
+            ))}
+          </>
         ) : null}
       </motion.div>
     </Link>
