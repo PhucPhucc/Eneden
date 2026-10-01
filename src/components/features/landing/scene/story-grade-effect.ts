@@ -18,8 +18,16 @@ const fragmentShader = /* glsl */ `
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
   }
 
+  // Filmic shoulder: values above the knee roll off smoothly towards 1
+  // instead of clipping, so the sun and its glint keep their gradient.
+  vec3 shoulder(vec3 x) {
+    const float knee = 0.72;
+    vec3 over = max(x - knee, 0.0) / (1.0 - knee);
+    return min(x, vec3(knee)) + (1.0 - knee) * (1.0 - exp(-over));
+  }
+
   void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-    vec3 color = inputColor.rgb;
+    vec3 color = shoulder(max(inputColor.rgb, vec3(0.0)));
 
     // Split-tone: violet shadows, warm amber highlights.
     float tone = dot(color, vec3(0.2126, 0.7152, 0.0722));

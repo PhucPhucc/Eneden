@@ -18,11 +18,39 @@ import {
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
+import { SUN_DIRECTION } from "./shaders";
 
 export const CRANE_MODEL_URL = "/model3d/landing/sau-dau-do.glb";
 export const DRACO_DECODER_PATH = "/draco/";
 
 const CRANE_HEIGHT = 2.3;
+
+const sunDir = new Vector3(...SUN_DIRECTION).normalize();
+
+/** Sun direction in view space, shared by every crane material's rim light. */
+const rimUniforms = { uSunView: { value: new Vector3() } };
+
+/**
+ * Warm backlit rim: the low sun sits behind the crane, so its silhouette
+ * edges catch a thin golden outline that lifts it off the background.
+ */
+function addRimLight(material: MeshStandardMaterial) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunView = rimUniforms.uSunView;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uSunView;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        /* glsl */ `#include <emissivemap_fragment>
+        {
+          vec3 viewDir = normalize(vViewPosition);
+          float edge = pow(1.0 - saturate(dot(normal, viewDir)), 3.0);
+          float towardSun = saturate(dot(normal, uSunView) * 0.8 + 0.45);
+          totalEmissiveRadiance += vec3(1.0, 0.6, 0.28) * edge * towardSun * 0.9;
+        }`,
+      );
+  };
+}
 
 function buildCrane(source: Group, particleCount: number) {
   const model = source.clone(true);
@@ -44,6 +72,9 @@ function buildCrane(source: Group, particleCount: number) {
       // The scan ships metalness=1, which renders black without an env map.
       material.metalness = 0.1;
       material.transparent = true;
+      // Deepen the feather relief so the plumage reads under the backlight.
+      if (material.normalMap) material.normalScale.multiplyScalar(1.6);
+      addRimLight(material);
       object.material = material;
       materials.push(material);
     }
@@ -135,6 +166,9 @@ export function Crane({
   useFrame((state, delta) => {
     const story = deriveSceneState(progress.values);
     const time = state.clock.elapsedTime;
+    rimUniforms.uSunView.value
+      .copy(sunDir)
+      .transformDirection(state.camera.matrixWorldInverse);
 
     if (group.current) {
       group.current.position.x = aspect > 1 ? 1.4 : 0;

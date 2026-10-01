@@ -149,6 +149,71 @@ function Sky({ sky }: { sky: Texture }) {
   );
 }
 
+const SUN_DISTANCE = 86;
+const SUN_RADIUS = 2.4;
+
+/**
+ * The sun disc, kept at a fixed bearing from the camera so it lines up with
+ * the baked halo. As real geometry it sets behind the karst and is the
+ * light source the god rays stream from.
+ */
+export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
+  const mesh = useRef<Mesh | null>(null);
+
+  const setMesh = useCallback(
+    (value: Mesh | null) => {
+      mesh.current = value;
+      onMesh?.(value);
+    },
+    [onMesh],
+  );
+
+  useFrame((state) => {
+    mesh.current?.position
+      .copy(sunDir)
+      .multiplyScalar(SUN_DISTANCE)
+      .add(state.camera.position);
+  });
+
+  return (
+    <mesh ref={setMesh} frustumCulled={false}>
+      <sphereGeometry args={[SUN_RADIUS, 32, 16]} />
+      <shaderMaterial
+        transparent
+        depthWrite={false}
+        vertexShader={
+          /* glsl */ `
+          varying float vFacing;
+          void main() {
+            vec4 world = modelMatrix * vec4(position, 1.0);
+            vec3 n = normalize(mat3(modelMatrix) * normal);
+            vFacing = max(dot(n, normalize(cameraPosition - world.xyz)), 0.0);
+            gl_Position = projectionMatrix * viewMatrix * world;
+          }
+        `
+        }
+        fragmentShader={
+          /* glsl */ `
+          varying float vFacing;
+          void main() {
+            // Limb darkening keeps a readable gradient instead of a flat,
+            // clipped white blob; the edge feathers into the halo. No pow():
+            // pow(0.0, y) yields NaN on some ANGLE backends, which the bloom
+            // then smears across the whole frame.
+            float facing = clamp(vFacing, 0.0, 1.0);
+            float limb = sqrt(facing) * (0.75 + 0.25 * facing);
+            vec3 col = mix(vec3(1.0, 0.5, 0.22), vec3(1.2, 0.95, 0.7), limb);
+            float alpha = smoothstep(0.0, 0.45, facing);
+            gl_FragColor = vec4(col, alpha);
+            #include <colorspace_fragment>
+          }
+        `
+        }
+      />
+    </mesh>
+  );
+}
+
 export function Fireflies({ count }: { count: number }) {
   const material = useRef<ShaderMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
@@ -158,13 +223,14 @@ export function Fireflies({ count }: { count: number }) {
     const positions = new Float32Array(count * 3);
     const seeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      // Most drift over the marsh; one in twenty hangs just in front of the
-      // lens, where it reads as a large out-of-focus bokeh orb.
-      const near = i % 20 === 0;
-      positions[i * 3] = near ? (rand() - 0.5) * 6 : (rand() - 0.5) * 26;
-      positions[i * 3 + 1] = near ? 0.3 + rand() * 1.6 : 0.15 + rand() * 3.4;
-      positions[i * 3 + 2] = near ? 3 + rand() * 2.6 : -16 + rand() * 21;
-      seeds[i] = near ? 0.9 + rand() * 0.1 : rand() * 0.85;
+      // Gathered along the sun's bearing, where they catch the backlight;
+      // one in four strays wider so the rest of the marsh is not empty.
+      const z = -18 + rand() * 18;
+      const spread = i % 4 === 0 ? 9 : 2.5;
+      positions[i * 3] = (6.8 - z) * sunDir.x * 1.08 + (rand() - 0.5) * spread;
+      positions[i * 3 + 1] = 0.2 + rand() * 2.4;
+      positions[i * 3 + 2] = z;
+      seeds[i] = rand() * 0.85;
     }
     const geo = new BufferGeometry();
     geo.setAttribute("position", new BufferAttribute(positions, 3));
@@ -199,7 +265,6 @@ export function Fireflies({ count }: { count: number }) {
           uniform float uPixelRatio;
           attribute float aSeed;
           varying float vAlpha;
-          varying float vBokeh;
           void main() {
             vec3 p = position;
             float t = uTime * (0.25 + aSeed * 0.35) + aSeed * 40.0;
@@ -208,26 +273,19 @@ export function Fireflies({ count }: { count: number }) {
             p.z += cos(t * 0.8) * 0.6;
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * mv;
-            float bokeh = step(0.9, aSeed);
-            gl_PointSize = (40.0 + aSeed * 40.0 + bokeh * 90.0) * uPixelRatio / -mv.z;
-            vBokeh = bokeh;
-            vAlpha = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * (1.5 + aSeed * 2.0) + aSeed * 90.0), 3.0);
+            gl_PointSize = (30.0 + aSeed * 30.0) * uPixelRatio / -mv.z;
+            vAlpha = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uTime * (1.5 + aSeed * 2.0) + aSeed * 90.0), 3.0);
           }
         `
         }
         fragmentShader={
           /* glsl */ `
           varying float vAlpha;
-          varying float vBokeh;
           void main() {
             float d = length(gl_PointCoord - 0.5);
             float glow = smoothstep(0.5, 0.0, d);
             glow *= glow;
-            // Bokeh: a soft disc with a slightly brighter rim.
-            float disc = smoothstep(0.5, 0.42, d) * (0.3 + smoothstep(0.3, 0.46, d) * 0.25);
-            float shape = mix(glow, disc, vBokeh);
-            vec3 tint = mix(vec3(1.0, 0.75, 0.35), vec3(1.0, 0.58, 0.22), vBokeh);
-            gl_FragColor = vec4(tint * shape * vAlpha * mix(1.8, 1.2, vBokeh), 1.0);
+            gl_FragColor = vec4(vec3(1.0, 0.75, 0.38) * glow * vAlpha * 1.1, 1.0);
           }
         `
         }
@@ -246,8 +304,8 @@ const HILL_LAYERS = [
     depth: 4,
     height: 2.2,
     spread: 60,
-    color: "#0d070f",
-    haze: 0.02,
+    color: "#08040a",
+    haze: 0,
   },
   {
     seed: 23,
@@ -256,8 +314,8 @@ const HILL_LAYERS = [
     depth: 6,
     height: 3.4,
     spread: 75,
-    color: "#160c19",
-    haze: 0.07,
+    color: "#1c0f20",
+    haze: 0.3,
   },
   {
     seed: 31,
@@ -266,8 +324,8 @@ const HILL_LAYERS = [
     depth: 10,
     height: 5.2,
     spread: 80,
-    color: "#2a1830",
-    haze: 0.16,
+    color: "#2e1a36",
+    haze: 0.52,
   },
 ] as const;
 
@@ -315,7 +373,7 @@ function KarstLayer({
   const uniforms = useMemo(
     () => ({
       uColor: { value: new Color(color) },
-      uMist: { value: new Color(0.42, 0.2, 0.24) },
+      uMist: { value: new Color(0.42, 0.22, 0.32) },
       uHaze: { value: haze },
       uSunDir: { value: sunDir },
       uSeed: { value: seed },
@@ -362,13 +420,19 @@ function KarstLayer({
           varying vec3 vNormal;
           void main() {
             vec3 col = uColor;
-            // Warm rim where the flank faces the low sun.
+            // Warm rim where the flank faces the low sun; only the nearest
+            // ridges are crisp enough to show it.
             float rim = pow(max(dot(normalize(vNormal), normalize(uSunDir)), 0.0), 3.0);
-            col += vec3(0.5, 0.22, 0.12) * rim * (1.0 - uHaze * 0.5);
-            // Distance haze, and bases dissolving into the low mist.
-            col = mix(col, uMist, uHaze);
+            col += vec3(0.55, 0.24, 0.12) * rim * (1.0 - uHaze);
+            // Haze glows gold towards the sun and mauve away from it.
+            vec3 view = normalize(vWorld - cameraPosition);
+            float sunward = pow(max(dot(view, normalize(uSunDir)), 0.0), 10.0);
+            vec3 mist = mix(uMist, vec3(1.0, 0.6, 0.34), sunward * 0.7);
+            // Distance haze, thicker low down, and bases dissolving into the mist.
+            float low = 1.0 - smoothstep(0.0, 5.0, vWorld.y);
+            col = mix(col, mist, clamp(uHaze * (0.8 + low * 0.35), 0.0, 0.85));
             float base = 1.0 - smoothstep(0.0, 1.6, vWorld.y);
-            col = mix(col, uMist, base * base * 0.45);
+            col = mix(col, mist, base * base * 0.55);
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
           }
@@ -393,8 +457,8 @@ const MIST_BANKS = [
   { z: -52, y: 0.6, height: 1.7, opacity: 0.55 },
   { z: -36, y: 0.45, height: 1.2, opacity: 0.5 },
   { z: -25, y: 0.3, height: 0.9, opacity: 0.4 },
-  { z: -14, y: 0.25, height: 0.9, opacity: 0.35 },
-  { z: -6, y: 0.15, height: 0.55, opacity: 0.22 },
+  { z: -14, y: 0.25, height: 0.9, opacity: 0.24 },
+  { z: -6, y: 0.15, height: 0.55, opacity: 0.12 },
 ] as const;
 
 function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
@@ -450,7 +514,7 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
                 vec3 dir = normalize(vWorld - cameraPosition);
                 float sun = max(dot(dir, normalize(uSunDir)), 0.0);
                 // Sunlit mist glows gold towards the sun, rose elsewhere.
-                vec3 col = mix(vec3(0.6, 0.32, 0.38), vec3(1.05, 0.6, 0.34), pow(sun, 12.0));
+                vec3 col = mix(vec3(0.52, 0.29, 0.4), vec3(1.05, 0.62, 0.34), pow(sun, 10.0));
                 gl_FragColor = vec4(col, alpha);
                 #include <colorspace_fragment>
               }

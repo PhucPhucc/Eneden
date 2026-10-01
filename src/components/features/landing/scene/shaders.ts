@@ -44,50 +44,68 @@ export const SKY_GLSL = /* glsl */ `
     float h = dir.y;
     vec3 sunDir = normalize(uSunDir);
     float sun = max(dot(dir, sunDir), 0.0);
+    // 1 when looking along the sun's azimuth, 0 when facing away from it.
+    float azimuth = 0.5 + 0.5 * dot(normalize(dir.xz + vec2(1e-5)), normalize(sunDir.xz));
+    float sunward = azimuth * azimuth;
 
-    // Golden horizon → peach → rose → violet → deep indigo zenith.
-    vec3 horizon = vec3(1.0, 0.58, 0.24);
-    vec3 peach = vec3(0.9, 0.4, 0.27);
-    vec3 rose = vec3(0.6, 0.24, 0.36);
-    vec3 violet = vec3(0.27, 0.14, 0.34);
-    vec3 zenith = vec3(0.08, 0.06, 0.19);
+    // Golden horizon → coral → pink → mauve → deep violet zenith. Facing
+    // away from the sun the warm bands cool towards rose and mauve.
+    vec3 gold = mix(vec3(0.86, 0.44, 0.4), vec3(1.12, 0.68, 0.3), sunward);
+    vec3 coral = mix(vec3(0.74, 0.34, 0.4), vec3(1.0, 0.45, 0.3), sunward);
+    vec3 pink = vec3(0.76, 0.32, 0.44);
+    vec3 mauve = vec3(0.42, 0.21, 0.4);
+    vec3 violet = vec3(0.19, 0.1, 0.29);
+    vec3 zenith = vec3(0.07, 0.045, 0.16);
 
-    vec3 col = mix(horizon, peach, smoothstep(0.0, 0.07, h));
-    col = mix(col, rose, smoothstep(0.05, 0.18, h));
-    col = mix(col, violet, smoothstep(0.16, 0.4, h));
-    col = mix(col, zenith, smoothstep(0.38, 0.85, h));
-    col = mix(col, horizon * 0.6, smoothstep(0.0, -0.2, h));
+    vec3 col = mix(gold, coral, smoothstep(0.0, 0.06, h));
+    col = mix(col, pink, smoothstep(0.04, 0.12, h));
+    col = mix(col, mauve, smoothstep(0.1, 0.22, h));
+    col = mix(col, violet, smoothstep(0.19, 0.38, h));
+    col = mix(col, zenith, smoothstep(0.36, 0.85, h));
+    col = mix(col, gold * 0.6, smoothstep(0.0, -0.2, h));
 
-    // Broad warm glow around the low sun.
-    col += vec3(1.0, 0.5, 0.2) * pow(sun, 14.0) * 0.3;
-    col += vec3(1.0, 0.72, 0.36) * pow(sun, 120.0) * 0.6;
+    // Layered warm glow around the low sun: wide and faint, then tighter.
+    col += vec3(1.0, 0.6, 0.3) * pow(sun, 6.0) * 0.08;
+    col += vec3(1.0, 0.55, 0.24) * pow(sun, 24.0) * 0.22;
+    col += vec3(1.0, 0.76, 0.42) * pow(sun, 140.0) * 0.4;
 
-    // Altocumulus deck: many small cloudlets, lit gold near the sun and rose
-    // to violet away from it, with bright thin edges (silver lining).
+    // Altocumulus deck: many small cloudlets, lit gold near the sun and coral
+    // to mauve away from it, with bright thin edges (silver lining).
+    float cover = 0.0;
     if (h > -0.02) {
       vec2 uv = dir.xz / (h + 0.1);
       vec2 cuv = uv * vec2(0.85, 1.7);
       float base = fbm(cuv * 0.45 + vec2(3.0, 1.0));
       float puffs = fbm(cuv * 2.3 - vec2(7.0, 2.0));
       float density = base * 0.62 + puffs * 0.55;
-      float cover = smoothstep(0.46, 0.62, density);
+      cover = smoothstep(0.46, 0.62, density);
       cover *= smoothstep(0.004, 0.05, h) * (1.0 - smoothstep(0.75, 1.0, h));
       // Keep the sun disc itself clear.
-      cover *= 1.0 - smoothstep(0.996, 0.9995, sun) * 0.85;
+      cover *= 1.0 - smoothstep(0.99, 0.999, sun) * 0.9;
 
       float lit = pow(sun, 7.0);
       float thin = smoothstep(0.78, 0.5, density);
-      vec3 shade = mix(vec3(0.14, 0.06, 0.17), vec3(0.38, 0.12, 0.2), smoothstep(0.5, 0.04, h));
-      vec3 litCol = mix(vec3(0.95, 0.34, 0.34), vec3(1.25, 0.62, 0.24), lit);
-      float light = clamp(0.1 + lit * 1.1 + thin * 0.55 - h * 0.9, 0.0, 1.15);
+      vec3 shade = mix(vec3(0.13, 0.06, 0.18), vec3(0.36, 0.13, 0.24), smoothstep(0.5, 0.04, h));
+      vec3 litCol = mix(vec3(0.9, 0.36, 0.38), vec3(1.05, 0.56, 0.26), lit);
+      float light = clamp(0.1 + lit * 0.95 + thin * 0.45 - h * 0.9, 0.0, 1.0);
       vec3 cloud = mix(shade, litCol, light);
-      cloud += vec3(1.0, 0.72, 0.38) * pow(sun, 14.0) * thin * 1.3;
+      cloud += vec3(1.0, 0.7, 0.36) * pow(sun, 20.0) * thin * 0.7;
       col = mix(col, cloud, cover);
     }
 
-    // Sun disc with a soft halo, bright enough to bloom.
-    col += vec3(1.0, 0.82, 0.55) * pow(sun, 600.0) * 1.6;
-    col += vec3(1.0, 0.95, 0.82) * smoothstep(0.9992, 0.99955, sun) * 4.0;
+    // Faint crepuscular rays fanning out from the sun through the haze.
+    vec3 right = normalize(cross(sunDir, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, sunDir);
+    // Offset keeps atan defined at the exact sun centre.
+    float angle = atan(dot(dir, up), dot(dir, right) + 1e-4);
+    float rays = noise2(vec2(angle * 9.0, 3.0)) * 0.6 + noise2(vec2(angle * 23.0, 7.0)) * 0.4;
+    rays = smoothstep(0.45, 0.85, rays);
+    float rayFade = smoothstep(0.86, 0.99, sun) * (1.0 - smoothstep(0.9985, 0.9998, sun));
+    col += vec3(1.0, 0.66, 0.34) * rays * rayFade * smoothstep(-0.01, 0.03, h) * (1.0 - cover * 0.6) * 0.16;
+
+    // Soft halo only: the disc itself is the SunDisc mesh, so the karst can
+    // occlude it and the god rays can stream from it.
+    col += vec3(1.0, 0.8, 0.5) * pow(sun, 900.0) * 0.5;
     return col;
   }
 `;

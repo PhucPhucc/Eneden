@@ -8,12 +8,23 @@ import {
   useProgress,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import {
+  Bloom,
+  EffectComposer,
+  GodRays,
+  Vignette,
+} from "@react-three/postprocessing";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Color, Vector3 } from "three";
+import { Color, type Mesh, Vector3 } from "three";
 
 import { Crane } from "./crane";
-import { Fireflies, KarstHills, Mist, SkyAndWater } from "./environment";
+import {
+  Fireflies,
+  KarstHills,
+  Mist,
+  SkyAndWater,
+  SunDisc,
+} from "./environment";
 import { ForegroundBlurEffect } from "./foreground-blur-effect";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
@@ -27,22 +38,24 @@ const QUALITY = {
   high: {
     particles: 9000,
     vegetation: 1,
-    fireflies: 240,
+    fireflies: 70,
     dpr: 1.5,
     msaa: 2,
     sky: 2048,
     reflection: 0.5,
     depthOfField: true,
+    godRays: true,
   },
   low: {
     particles: 3500,
     vegetation: 0.45,
-    fireflies: 120,
+    fireflies: 36,
     dpr: 1.2,
     msaa: 0,
     sky: 1024,
     reflection: 0,
     depthOfField: false,
+    godRays: false,
   },
 } as const;
 
@@ -170,7 +183,8 @@ export default function LandingCanvas({
 }) {
   const quality = QUALITY[tier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
-  const fogColor = useMemo(() => new Color().setRGB(0.42, 0.22, 0.28), []);
+  const [sunMesh, setSunMesh] = useState<Mesh | null>(null);
+  const fogColor = useMemo(() => new Color().setRGB(0.46, 0.25, 0.33), []);
   const sun = useMemo(
     () => new Vector3(...SUN_DIRECTION).normalize().multiplyScalar(20),
     [],
@@ -202,6 +216,7 @@ export default function LandingCanvas({
         skyResolution={quality.sky}
         reflectionScale={quality.reflection}
       />
+      <SunDisc onMesh={setSunMesh} />
       <KarstHills />
       <Mist />
       <Vegetation density={quality.vegetation} progress={progress} />
@@ -229,13 +244,28 @@ export default function LandingCanvas({
 
       <MekongMap progress={progress} pins={pins} onSelectPin={onSelectPin} />
 
-      <EffectComposer multisampling={quality.msaa}>
+      <EffectComposer multisampling={quality.msaa} autoClear={false}>
         {quality.depthOfField ? <ForegroundBlur progress={progress} /> : <></>}
+        {/* Soft shafts of light streaming past the karst and reeds. */}
+        {quality.godRays && sunMesh ? (
+          <GodRays
+            sun={sunMesh}
+            samples={48}
+            density={0.92}
+            decay={0.94}
+            weight={0.32}
+            exposure={0.32}
+            clampMax={0.55}
+            blur
+          />
+        ) : (
+          <></>
+        )}
         <Bloom
           mipmapBlur
           luminanceThreshold={1}
           luminanceSmoothing={0.2}
-          intensity={0.55}
+          intensity={0.4}
         />
         <Grade progress={progress} />
         <Vignette offset={0.3} darkness={0.55} />

@@ -39,58 +39,74 @@ export interface PlantField {
   floating?: boolean;
 }
 
-/** Wetland plant fields, from the far marsh to the blurred foreground. */
+/**
+ * Wetland plant fields in three readable layers: a dense reed bank on the
+ * far shore, sparse clumps around open water in the midground, and a few
+ * blurred blades framing the foreground corners.
+ */
 export function plantFields(scale: number): PlantField[] {
   const n = (count: number) => Math.round(count * scale);
   return [
+    // Background: the far reed bank.
     {
       kind: "reed",
       seed: 11,
-      count: n(1500),
-      x: [-18, 18],
-      z: [-20, 2.5],
-      height: [0.8, 2.3],
-      clump: 0.4,
-      clearings: true,
-    },
-    {
-      kind: "clump",
-      seed: 13,
-      count: n(320),
-      x: [-15, 15],
-      z: [-15, 3.5],
-      height: [0.7, 1.4],
-      clump: 0.42,
+      count: n(950),
+      x: [-20, 20],
+      z: [-22, -10],
+      height: [1.1, 2.4],
+      clump: 0.3,
       clearings: true,
     },
     {
       kind: "plume",
       seed: 17,
-      count: n(170),
+      count: n(150),
       x: [-18, 18],
-      z: [-22, -1],
-      height: [1.6, 2.5],
+      z: [-22, -8],
+      height: [1.7, 2.6],
+      clump: 0.45,
+      clearings: true,
+    },
+    // Midground: islands of reeds with open water between them.
+    {
+      kind: "reed",
+      seed: 12,
+      count: n(420),
+      x: [-14, 14],
+      z: [-9, 2.5],
+      height: [0.8, 2.0],
+      clump: 0.52,
+      clearings: true,
+    },
+    {
+      kind: "clump",
+      seed: 13,
+      count: n(200),
+      x: [-14, 14],
+      z: [-12, 3.5],
+      height: [0.7, 1.4],
       clump: 0.5,
       clearings: true,
     },
     {
       kind: "cattail",
       seed: 19,
-      count: n(90),
+      count: n(36),
       x: [-14, 14],
       z: [-12, 2],
       height: [1.1, 1.7],
-      clump: 0.58,
+      clump: 0.66,
       clearings: true,
     },
     {
       kind: "tuft",
       seed: 23,
-      count: n(260),
+      count: n(150),
       x: [-10, 10],
       z: [-8, 4.8],
       height: [0.8, 1.4],
-      clump: 0.35,
+      clump: 0.48,
       clearings: true,
     },
     {
@@ -236,17 +252,22 @@ const fragmentShader = /* glsl */ `
   varying vec3 vTint;
   varying vec3 vWorld;
   void main() {
-    vec3 col = vTint * mix(0.3, 0.85, smoothstep(0.0, 0.6, vHeight));
+    vec3 col = vTint * mix(0.14, 0.45, smoothstep(0.0, 0.6, vHeight));
+    // Backlit leaves lose their green: pull towards a warm, dusky olive.
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(col, lum * vec3(1.25, 0.95, 0.85), 0.35);
     // Light shining through the leaves only right around the low sun, so
     // most plants stay dark silhouettes with golden tips.
     vec3 view = normalize(vWorld - cameraPosition);
     float back = pow(max(dot(view, normalize(uSunDir)), 0.0), 24.0);
     float tips = smoothstep(0.55, 1.0, vHeight);
-    col += uRim * (back * 0.9 + 0.06) * tips * (0.5 + vShade * 0.9);
-    col *= 0.7 + vShade * 0.45;
-    // Aerial perspective: far plants melt into the warm haze.
+    col += uRim * (back * 0.9 + 0.05) * tips * (0.6 + vShade * 0.6);
+    col *= 0.82 + vShade * 0.24;
     float dist = length(vWorld - cameraPosition);
-    col = mix(col, uHaze, smoothstep(12.0, 45.0, dist) * 0.75);
+    // Plants near the lens read as darker silhouettes against the water.
+    col *= mix(0.55, 1.0, smoothstep(2.5, 9.0, dist));
+    // Aerial perspective: the far bank melts into the haze.
+    col = mix(col, uHaze, smoothstep(9.0, 40.0, dist) * 0.8);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -272,7 +293,7 @@ function PlantFieldMesh({
       uTime: { value: 0 },
       uSunDir: { value: sunDir },
       uRim: { value: new Color(1.0, 0.62, 0.26) },
-      uHaze: { value: new Color(0.5, 0.27, 0.3) },
+      uHaze: { value: new Color(0.5, 0.28, 0.36) },
       uMapReveal: { value: 0 },
       uMapBox: { value: mapBox },
     }),

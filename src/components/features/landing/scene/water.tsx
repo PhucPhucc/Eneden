@@ -119,15 +119,26 @@ const fragmentShader = /* glsl */ `
     return s;
   }
 
+  // Wind-driven catspaw ripples: a finer, irregular layer on the swell.
+  vec2 rippleSlope(vec2 p) {
+    vec2 q = p * vec2(2.2, 4.4) + vec2(uTime * 0.35, uTime * 0.8);
+    float e = 0.08;
+    float c = noise2(q);
+    return vec2(noise2(q + vec2(e, 0.0)) - c, noise2(q + vec2(0.0, e)) - c) / e * 0.012;
+  }
+
   void main() {
-    vec2 slope = waveSlope(vWorld.xz);
+    float dist = length(vWorld.xz - cameraPosition.xz);
+    // Ripples fade with distance so the far water reads as a clean mirror.
+    float near = 1.0 - smoothstep(6.0, 28.0, dist);
+    vec2 slope = waveSlope(vWorld.xz) + rippleSlope(vWorld.xz) * (0.35 + near * 0.65);
     vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
     vec3 v = normalize(cameraPosition - vWorld);
     vec3 r = reflect(-v, n);
     r.y = abs(r.y);
 
     // Mirror image of the marsh, rippled by the wave normal.
-    vec2 uv = vReflect.xy / vReflect.w + slope * vec2(0.22, 0.12);
+    vec2 uv = vReflect.xy / vReflect.w + slope * vec2(0.2, 0.1) * (0.4 + near * 0.6);
     vec3 mirror = texture2D(uReflection, uv).rgb;
     vec3 reflection = mix(skyColor(r), mirror, uUseReflection);
 
@@ -137,22 +148,31 @@ const fragmentShader = /* glsl */ `
     vec3 deep = mix(vec3(0.05, 0.035, 0.05), vec3(0.09, 0.055, 0.035), mud);
 
     float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-    float mirrorAmount = clamp(fresnel * 1.2 + 0.3, 0.0, 0.92) * (1.0 - mud * 0.55);
-    vec3 col = mix(deep, reflection * 0.85, mirrorAmount);
+    // Looking down near the lens the water turns dark and clear; towards
+    // the horizon it becomes a bright mirror.
+    float mirrorAmount = clamp(fresnel * 1.3 + 0.2, 0.0, 0.94) * (1.0 - mud * 0.55);
+    vec3 col = mix(deep, reflection * 0.9, mirrorAmount);
 
+    // Sun glint off the wave facets: a soft golden sheen plus a tight
+    // specular that breaks into glitter on the ripples.
     float sun = max(dot(r, normalize(uSunDir)), 0.0);
-    col += vec3(1.0, 0.75, 0.45) * pow(sun, 260.0) * 3.0;
+    col += vec3(1.0, 0.62, 0.28) * pow(sun, 40.0) * 0.35;
+    col += vec3(1.0, 0.8, 0.52) * pow(sun, 700.0) * 2.2;
 
-    // Glittering column of sunlight running from the sun to the viewer.
+    // Golden path of reflected light running from the sun to the viewer:
+    // a wide glow that narrows with distance, with glitter in its core.
     vec2 toSun = normalize(uSunDir.xz);
     vec2 toFrag = normalize(vWorld.xz - cameraPosition.xz);
     float align = dot(toFrag, toSun);
-    float column = smoothstep(0.994, 0.9998, align);
-    float sparkle = noise2(vWorld.xz * vec2(6.0, 28.0) + vec2(uTime * 0.6, uTime * 1.7));
-    sparkle = pow(sparkle, 6.0);
-    col += vec3(1.0, 0.68, 0.3) * column * (0.25 + sparkle * 7.0) * (1.0 - mud * 0.7);
+    float width = mix(0.975, 0.9985, smoothstep(2.0, 40.0, dist));
+    float path = smoothstep(width, 1.0, align);
+    float core = smoothstep(mix(width, 1.0, 0.6), 1.0, align);
+    float sparkle = noise2(vWorld.xz * vec2(7.0, 30.0) + vec2(uTime * 0.6, uTime * 1.7));
+    sparkle = pow(sparkle, 7.0);
+    float wet = 1.0 - mud * 0.75;
+    col += vec3(1.0, 0.58, 0.24) * path * 0.32 * wet;
+    col += vec3(1.0, 0.76, 0.4) * core * (0.15 + sparkle * 5.0) * wet;
 
-    float dist = length(vWorld.xz - cameraPosition.xz);
     col = mix(col, skyColor(normalize(vec3(-v.x, 0.001, -v.z))), smoothstep(30.0, 80.0, dist));
 
     gl_FragColor = vec4(col, 1.0);
