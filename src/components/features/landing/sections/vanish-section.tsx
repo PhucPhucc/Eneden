@@ -64,10 +64,15 @@ function VanishContent({ progress }: { progress: MotionValue<number> }) {
   const eyebrowOpacity = useTransform(progress, [0, 0.08], [0, 1]);
   const bodyOpacity = useTransform(progress, [0.4, 0.52], [0, 1]);
   const exit = useTransform(progress, [0.9, 1], [1, 0]);
+  // A static overlay would slide in with the sticky panel as a hard band.
+  const dimOpacity = useTransform(progress, [0, 0.1], [0, 1]);
 
   return (
     <motion.div style={{ opacity: exit }} className="relative h-full">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent md:bg-gradient-to-r md:from-black/60 md:via-black/20" />
+      <motion.div
+        style={{ opacity: dimOpacity }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent md:bg-gradient-to-r md:from-black/60 md:via-black/20"
+      />
       <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 sm:px-8 md:justify-center md:pb-0">
         <div className="max-w-2xl">
           <motion.div style={{ opacity: eyebrowOpacity }}>

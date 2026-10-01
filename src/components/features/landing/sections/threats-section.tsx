@@ -69,10 +69,16 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
   const threats = t.raw("items") as Threat[];
   const headOpacity = useTransform(progress, [0, 0.08, 0.92, 1], [0, 1, 1, 0]);
   const signalOpacity = useTransform(progress, [0.72, 0.82], [0, 1]);
+  // Fade the dimming in and out with the chapter: a static overlay slides in
+  // with the sticky panel and reads as a hard black band between chapters.
+  const dimOpacity = useTransform(progress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
 
   return (
     <div className="relative h-full">
-      <div className="pointer-events-none absolute inset-0 bg-black/45" />
+      <motion.div
+        style={{ opacity: dimOpacity }}
+        className="pointer-events-none absolute inset-0 bg-black/45"
+      />
       <div className="relative mx-auto grid h-full max-w-7xl content-center gap-8 px-4 sm:px-8 md:grid-cols-2 md:gap-16">
         <motion.div style={{ opacity: headOpacity }} className="self-center">
           <Eyebrow>{t("eyebrow")}</Eyebrow>

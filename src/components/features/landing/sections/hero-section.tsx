@@ -28,7 +28,11 @@ export function HeroSection() {
       ref={ref}
       className="relative flex h-svh min-h-[620px] items-end overflow-hidden px-4 pb-24 sm:px-8 md:pb-28"
     >
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+      {/* Fades with the copy so its edge never scrolls up as a dark band. */}
+      <motion.div
+        style={{ opacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent"
+      />
 
       <motion.div
         style={{ opacity, y }}
