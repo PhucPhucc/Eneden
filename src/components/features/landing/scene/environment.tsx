@@ -1,22 +1,42 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useMemo, useRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import {
   AdditiveBlending,
   BackSide,
   BufferAttribute,
   BufferGeometry,
+  ClampToEdgeWrapping,
   Color,
   DoubleSide,
+  HalfFloatType,
   type InstancedMesh,
+  LinearFilter,
+  Mesh,
   Object3D,
+  OrthographicCamera,
   PlaneGeometry,
-  type ShaderMaterial,
+  RepeatWrapping,
+  Scene,
+  ShaderMaterial,
+  type Texture,
   Vector3,
+  WebGLRenderTarget,
 } from "three";
 
-import { NOISE_GLSL, SKY_GLSL, SUN_DIRECTION } from "./shaders";
+import {
+  NOISE_GLSL,
+  SKY_BAKE_GLSL,
+  SKY_SAMPLE_GLSL,
+  SUN_DIRECTION,
+} from "./shaders";
 
 const sunDir = new Vector3(...SUN_DIRECTION).normalize();
 
@@ -47,8 +67,75 @@ function noise(x: number, y: number) {
   return top + (bottom - top) * uy;
 }
 
-export function Sky() {
-  const uniforms = useMemo(() => ({ uSunDir: { value: sunDir } }), []);
+/**
+ * Renders the static procedural sky once into an HDR panorama, so the dome
+ * and the water reflection cost one texture fetch per pixel instead of
+ * evaluating cloud noise every frame.
+ */
+function useBakedSky(width: number) {
+  const gl = useThree((state) => state.gl);
+
+  const target = useMemo(() => {
+    const rt = new WebGLRenderTarget(width, width / 2, {
+      type: HalfFloatType,
+      minFilter: LinearFilter,
+      magFilter: LinearFilter,
+      depthBuffer: false,
+      generateMipmaps: false,
+    });
+    rt.texture.wrapS = RepeatWrapping;
+    rt.texture.wrapT = ClampToEdgeWrapping;
+    return rt;
+  }, [width]);
+
+  useLayoutEffect(() => {
+    const material = new ShaderMaterial({
+      uniforms: { uSunDir: { value: sunDir } },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: SKY_BAKE_GLSL,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const quad = new Mesh(new PlaneGeometry(2, 2), material);
+    quad.frustumCulled = false;
+    const scene = new Scene();
+    scene.add(quad);
+    const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(target);
+    gl.render(scene, camera);
+    gl.setRenderTarget(previous);
+
+    quad.geometry.dispose();
+    material.dispose();
+  }, [gl, target]);
+
+  useEffect(() => () => target.dispose(), [target]);
+
+  return target.texture;
+}
+
+/** Sky dome and water, both reading the same baked sky panorama. */
+export function SkyAndWater({ skyResolution }: { skyResolution: number }) {
+  const sky = useBakedSky(skyResolution);
+
+  return (
+    <>
+      <Sky sky={sky} />
+      <Water sky={sky} />
+    </>
+  );
+}
+
+function Sky({ sky }: { sky: Texture }) {
+  const uniforms = useMemo(() => ({ uSky: { value: sky } }), [sky]);
 
   return (
     <mesh renderOrder={-1}>
@@ -70,7 +157,7 @@ export function Sky() {
         fragmentShader={
           /* glsl */ `
           varying vec3 vDir;
-          ${SKY_GLSL}
+          ${SKY_SAMPLE_GLSL}
           void main() {
             gl_FragColor = vec4(skyColor(normalize(vDir)), 1.0);
             #include <colorspace_fragment>
@@ -82,11 +169,15 @@ export function Sky() {
   );
 }
 
-export function Water() {
+function Water({ sky }: { sky: Texture }) {
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
-    () => ({ uSunDir: { value: sunDir }, uTime: { value: 0 } }),
-    [],
+    () => ({
+      uSunDir: { value: sunDir },
+      uTime: { value: 0 },
+      uSky: { value: sky },
+    }),
+    [sky],
   );
 
   useFrame((_, delta) => {
@@ -112,8 +203,10 @@ export function Water() {
         fragmentShader={
           /* glsl */ `
           uniform float uTime;
+          uniform vec3 uSunDir;
           varying vec3 vWorld;
-          ${SKY_GLSL}
+          ${SKY_SAMPLE_GLSL}
+          ${NOISE_GLSL}
 
           vec2 waveSlope(vec2 p) {
             vec2 s = vec2(0.0);
@@ -468,7 +561,9 @@ function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
               varying vec3 vWorld;
               ${NOISE_GLSL}
               void main() {
-                float n = fbm(vec2(vWorld.x * 0.08 + uTime * 0.02, vUv.y * 1.5));
+                // Two octaves are plenty for soft, low-contrast mist.
+                vec2 q = vec2(vWorld.x * 0.08 + uTime * 0.02, vUv.y * 1.5);
+                float n = noise2(q) * 0.65 + noise2(q * 2.3 + 5.0) * 0.35;
                 float band = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
                 float alpha = band * smoothstep(0.25, 0.75, n) * uOpacity;
                 vec3 dir = normalize(vWorld - cameraPosition);

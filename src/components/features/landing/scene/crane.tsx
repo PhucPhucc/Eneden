@@ -48,6 +48,7 @@ function buildCrane(source: Group, particleCount: number) {
       materials.push(material);
     }
   });
+  model.userData.fadeMaterials = materials;
 
   const positions = new Float32Array(particleCount * 3);
   const directions = new Float32Array(particleCount * 3);
@@ -144,12 +145,15 @@ export function Crane({
     const crane = modelRef.current;
     if (crane) {
       crane.visible = story.craneOpacity > 0.01;
-      crane.traverse((object) => {
-        if (!(object instanceof Mesh)) return;
-        const material = object.material as MeshStandardMaterial;
+      const opaque = story.craneOpacity > 0.999;
+      // Cached in buildCrane so fading skips a scene-graph traverse.
+      for (const material of crane.userData
+        .fadeMaterials as MeshStandardMaterial[]) {
         material.opacity = story.craneOpacity;
+        // Fully visible: draw in the opaque pass, skipping transparent sorting.
+        material.transparent = !opaque;
         material.depthWrite = story.craneOpacity > 0.95;
-      });
+      }
     }
 
     if (pointsMaterial.current) {

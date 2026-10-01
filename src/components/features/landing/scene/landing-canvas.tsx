@@ -12,7 +12,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Color, Vector3 } from "three";
 
 import { Crane } from "./crane";
-import { Fireflies, KarstHills, Mist, Reeds, Sky, Water } from "./environment";
+import { Fireflies, KarstHills, Mist, Reeds, SkyAndWater } from "./environment";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
@@ -21,12 +21,28 @@ import { StoryGradeEffect } from "./story-grade-effect";
 export type QualityTier = "high" | "low";
 
 const QUALITY = {
-  high: { particles: 9000, reeds: 2800, fireflies: 240, dpr: 1.75, msaa: 4 },
-  low: { particles: 3500, reeds: 1200, fireflies: 120, dpr: 1.25, msaa: 0 },
+  high: {
+    particles: 9000,
+    reeds: 2400,
+    fireflies: 220,
+    dpr: 1.5,
+    msaa: 2,
+    sky: 2048,
+  },
+  low: {
+    particles: 3500,
+    reeds: 1100,
+    fireflies: 110,
+    dpr: 1.2,
+    msaa: 0,
+    sky: 1024,
+  },
 } as const;
 
 const tmpPosition = new Vector3();
 const tmpTarget = new Vector3();
+const tmpMapPosition = new Vector3();
+const tmpMapTarget = new Vector3();
 
 function CameraRig({ progress }: { progress: SectionProgressStore }) {
   const camera = useThree((state) => state.camera);
@@ -43,12 +59,12 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
     const heroTarget = tmpTarget.set(wide ? 0.75 : 0, 1.05, 0);
 
     const blend = story.mapReveal * story.mapReveal * (3 - 2 * story.mapReveal);
-    const mapPos = new Vector3(
+    const mapPos = tmpMapPosition.set(
       wide ? -0.6 : 0,
       wide ? 8.4 : 16,
       wide ? 5.6 : 8,
     );
-    const mapTarget = new Vector3(
+    const mapTarget = tmpMapTarget.set(
       MAP_ORIGIN[0] + (wide ? -2 : 0),
       0,
       MAP_ORIGIN[2] + (wide ? 0 : 2.8),
@@ -115,7 +131,14 @@ export default function LandingCanvas({
       gl={{ antialias: false, powerPreference: "high-performance" }}
       onCreated={() => onReady()}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      {/* Drop to 1x when frames suffer, restore when they recover; after
+          repeated flip-flops settle on 1x for good. */}
+      <PerformanceMonitor
+        onIncline={() => setDpr(quality.dpr)}
+        onDecline={() => setDpr(1)}
+        flipflops={3}
+        onFallback={() => setDpr(1)}
+      />
       <fog attach="fog" args={[fogColor, 40, 150]} />
       <ambientLight intensity={0.35} color="#ffd9b8" />
       <hemisphereLight args={["#f6a76a", "#14202a", 0.6]} />
@@ -123,8 +146,7 @@ export default function LandingCanvas({
       <directionalLight position={[4, 3, 6]} intensity={0.5} color="#9fb6ff" />
 
       <CameraRig progress={progress} />
-      <Sky />
-      <Water />
+      <SkyAndWater skyResolution={quality.sky} />
       <KarstHills />
       <Mist />
       <Reeds count={quality.reeds} />

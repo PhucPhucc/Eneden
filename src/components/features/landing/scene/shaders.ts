@@ -32,6 +32,10 @@ export const NOISE_GLSL = /* glsl */ `
   }
 `;
 
+/**
+ * Procedural sunset sky. It is static, so it is only evaluated once to bake
+ * the panorama that the sky dome and the water sample (see SKY_SAMPLE_GLSL).
+ */
 export const SKY_GLSL = /* glsl */ `
   uniform vec3 uSunDir;
   ${NOISE_GLSL}
@@ -80,5 +84,35 @@ export const SKY_GLSL = /* glsl */ `
     col += vec3(1.0, 0.86, 0.6) * pow(sun, 900.0) * 1.2;
     col += vec3(1.0, 0.96, 0.85) * smoothstep(0.99935, 0.99965, sun) * 1.6;
     return col;
+  }
+`;
+
+/** Vertical range of the baked sky panorama, as the direction's y. */
+export const SKY_BAKE_MIN_Y = -0.3;
+
+/**
+ * Looks up the baked sky panorama: u is the azimuth, v is linear in dir.y
+ * over [SKY_BAKE_MIN_Y, 1] so the horizon keeps most of the resolution.
+ */
+export const SKY_SAMPLE_GLSL = /* glsl */ `
+  uniform sampler2D uSky;
+
+  vec3 skyColor(vec3 dir) {
+    float u = atan(dir.x, -dir.z) * 0.15915494 + 0.5;
+    float v = (dir.y - (${SKY_BAKE_MIN_Y.toFixed(2)})) / (1.0 - (${SKY_BAKE_MIN_Y.toFixed(2)}));
+    return texture2D(uSky, vec2(u, clamp(v, 0.0, 1.0))).rgb;
+  }
+`;
+
+/** Inverse of SKY_SAMPLE_GLSL: panorama uv → view direction, for the bake. */
+export const SKY_BAKE_GLSL = /* glsl */ `
+  ${SKY_GLSL}
+  varying vec2 vUv;
+  void main() {
+    float theta = (vUv.x - 0.5) * 6.28318530718;
+    float y = mix(${SKY_BAKE_MIN_Y.toFixed(2)}, 1.0, vUv.y);
+    float r = sqrt(max(1.0 - y * y, 0.0));
+    vec3 dir = vec3(sin(theta) * r, y, -cos(theta) * r);
+    gl_FragColor = vec4(skyColor(dir), 1.0);
   }
 `;
