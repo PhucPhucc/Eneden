@@ -1,0 +1,190 @@
+"use client";
+
+import {
+  animate,
+  motion,
+  type MotionValue,
+  useInView,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+import type { RedListStatus } from "@/types/region";
+
+export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/90 backdrop-blur">
+      <span className="size-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]" />
+      {children}
+    </p>
+  );
+}
+
+/** Pulls its child toward the cursor, springing back on leave. */
+export function Magnetic({
+  children,
+  strength = 0.3,
+  className = "",
+}: {
+  children: ReactNode;
+  strength?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const spring = { stiffness: 220, damping: 16, mass: 0.4 };
+  const x = useSpring(0, spring);
+  const y = useSpring(0, spring);
+
+  function handleMove(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((event.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((event.clientY - (rect.top + rect.height / 2)) * strength);
+  }
+
+  function reset() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ x, y }}
+      onPointerMove={handleMove}
+      onPointerLeave={reset}
+      className={`inline-block ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Counts up from 0 the first time it scrolls into view. */
+export function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, value, {
+      duration: 1.8,
+      ease: EASE_OUT_EXPO,
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [inView, value]);
+
+  return <span ref={ref}>{display.toLocaleString()}</span>;
+}
+
+/** One word whose opacity follows scroll progress. */
+function ScrollWord({
+  word,
+  progress,
+  range,
+}: {
+  word: string;
+  progress: MotionValue<number>;
+  range: [number, number];
+}) {
+  const opacity = useTransform(progress, range, [0.12, 1]);
+  const blur = useTransform(progress, range, [6, 0]);
+  const filter = useTransform(blur, (value) => `blur(${value}px)`);
+
+  return (
+    <motion.span
+      style={{ opacity, filter }}
+      className="mr-[0.25em] inline-block"
+    >
+      {word}
+    </motion.span>
+  );
+}
+
+export function ScrollRevealText({
+  text,
+  progress,
+  from,
+  to,
+}: {
+  text: string;
+  progress: MotionValue<number>;
+  from: number;
+  to: number;
+}) {
+  const words = text.split(" ");
+  const step = (to - from) / words.length;
+
+  return (
+    <>
+      {words.map((word, index) => (
+        <ScrollWord
+          key={`${word}-${index}`}
+          word={word}
+          progress={progress}
+          range={[from + step * index, from + step * (index + 1.5)]}
+        />
+      ))}
+    </>
+  );
+}
+
+export const STATUS_STYLES: Record<
+  RedListStatus,
+  { badge: string; ring: string }
+> = {
+  EX: {
+    badge: "bg-zinc-500 text-white",
+    ring: "border-zinc-400/50 hover:shadow-zinc-400/30",
+  },
+  EW: {
+    badge: "bg-zinc-600 text-white",
+    ring: "border-zinc-400/50 hover:shadow-zinc-400/30",
+  },
+  CR: {
+    badge: "bg-red-600 text-white",
+    ring: "border-red-500/60 hover:shadow-red-500/40",
+  },
+  EN: {
+    badge: "bg-orange-500 text-white",
+    ring: "border-orange-400/60 hover:shadow-orange-400/40",
+  },
+  VU: {
+    badge: "bg-amber-400 text-amber-950",
+    ring: "border-amber-300/60 hover:shadow-amber-300/40",
+  },
+  NT: {
+    badge: "bg-lime-400 text-lime-950",
+    ring: "border-lime-300/50 hover:shadow-lime-300/30",
+  },
+  LC: {
+    badge: "bg-emerald-500 text-white",
+    ring: "border-emerald-400/50 hover:shadow-emerald-400/30",
+  },
+};
+
+function subscribeToHoverMedia(callback: () => void) {
+  const media = window.matchMedia("(hover: hover) and (pointer: fine)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+export function useFinePointer() {
+  return useSyncExternalStore(
+    subscribeToHoverMedia,
+    () => window.matchMedia("(hover: hover) and (pointer: fine)").matches,
+    () => false,
+  );
+}

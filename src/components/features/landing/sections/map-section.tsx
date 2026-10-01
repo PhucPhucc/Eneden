@@ -1,0 +1,84 @@
+"use client";
+
+import { ArrowUpRight, MousePointerClick } from "lucide-react";
+import { motion, type MotionValue, useTransform } from "motion/react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import { useMapRegions } from "@/lib/queries";
+
+import { useImmersive } from "../landing-progress";
+import { PinnedSection } from "./pinned-section";
+import { Eyebrow, Magnetic } from "./shared";
+
+function MapContent({ progress }: { progress: MotionValue<number> }) {
+  const t = useTranslations("landing.map");
+  const locale = useLocale();
+  const immersive = useImmersive();
+  const { data: regions, error, isLoading, refetch } = useMapRegions();
+  const opacity = useTransform(
+    progress,
+    [0.08, 0.22, 0.82, 0.95],
+    [0, 1, 1, 0],
+  );
+  const x = useTransform(progress, [0.08, 0.22], [-40, 0]);
+
+  return (
+    <div className="pointer-events-none mx-auto flex h-full max-w-7xl items-end px-4 pb-10 sm:px-8 md:items-center md:pb-0">
+      <motion.div
+        style={{ opacity, x }}
+        className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-6 backdrop-blur-xl sm:p-8"
+      >
+        <Eyebrow>{t("eyebrow")}</Eyebrow>
+        <h2 className="font-heading text-3xl leading-tight text-white sm:text-4xl">
+          {t("title")}
+        </h2>
+        <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
+          {t("body")}
+        </p>
+
+        {isLoading || error || !regions?.length ? (
+          <CatalogFeedback
+            loading={isLoading}
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : (
+          <p className="mt-6 flex items-center gap-3 text-sm text-teal-200">
+            <span className="relative flex size-2.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-300 opacity-75" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-amber-300" />
+            </span>
+            {t("regionCount", { count: regions.length })}
+          </p>
+        )}
+
+        {immersive ? (
+          <p className="mt-2 hidden items-center gap-2 text-xs text-white/45 md:flex">
+            <MousePointerClick className="size-3.5" aria-hidden />
+            {t("hint")}
+          </p>
+        ) : null}
+
+        <Magnetic className="mt-7">
+          <Link
+            href={`/${locale}/map`}
+            className="inline-flex items-center gap-2 rounded-full bg-teal-300 px-5 py-3 text-sm font-semibold text-teal-950 transition-colors hover:bg-teal-200"
+          >
+            {t("cta")}
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+        </Magnetic>
+      </motion.div>
+    </div>
+  );
+}
+
+export function MapSection() {
+  return (
+    <PinnedSection id="habitat" section="map" className="h-[260vh]" passThrough>
+      {(progress) => <MapContent progress={progress} />}
+    </PinnedSection>
+  );
+}

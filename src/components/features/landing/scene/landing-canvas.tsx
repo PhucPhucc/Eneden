@@ -1,0 +1,165 @@
+"use client";
+
+import {
+  Environment,
+  Lightformer,
+  PerformanceMonitor,
+  Preload,
+} from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Color, Vector3 } from "three";
+
+import { Crane } from "./crane";
+import { Fireflies, Reeds, Sky, TreeLine, Water } from "./environment";
+import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
+import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
+import { SUN_DIRECTION } from "./shaders";
+import { StoryGradeEffect } from "./story-grade-effect";
+
+export type QualityTier = "high" | "low";
+
+const QUALITY = {
+  high: { particles: 9000, reeds: 1600, fireflies: 220, dpr: 1.75, msaa: 4 },
+  low: { particles: 3500, reeds: 650, fireflies: 110, dpr: 1.25, msaa: 0 },
+} as const;
+
+const tmpPosition = new Vector3();
+const tmpTarget = new Vector3();
+
+function CameraRig({ progress }: { progress: SectionProgressStore }) {
+  const camera = useThree((state) => state.camera);
+  const lookAt = useRef(new Vector3(0, 1.1, 0));
+
+  useFrame((state, delta) => {
+    const story = deriveSceneState(progress.values);
+    const wide = state.size.width / state.size.height > 1;
+    const vanish = progress.values.vanish;
+
+    const heroPos = wide
+      ? tmpPosition.set(0, 1.45, 6.8 - vanish * 1.4)
+      : tmpPosition.set(0, 1.7, 9 - vanish * 1.6);
+    const heroTarget = tmpTarget.set(wide ? 0.75 : 0, 1.05, 0);
+
+    const blend = story.mapReveal * story.mapReveal * (3 - 2 * story.mapReveal);
+    const mapPos = new Vector3(
+      wide ? -0.6 : 0,
+      wide ? 8.4 : 16,
+      wide ? 5.6 : 8,
+    );
+    const mapTarget = new Vector3(
+      MAP_ORIGIN[0] + (wide ? -2 : 0),
+      0,
+      MAP_ORIGIN[2] + (wide ? 0 : 2.8),
+    );
+
+    heroPos.lerp(mapPos, blend);
+    heroTarget.lerp(mapTarget, blend);
+
+    heroPos.x += state.pointer.x * 0.35;
+    heroPos.y += state.pointer.y * 0.15;
+
+    const k = 1 - Math.exp(-delta * 2.6);
+    camera.position.lerp(heroPos, k);
+    lookAt.current.lerp(heroTarget, k);
+    camera.lookAt(lookAt.current);
+  });
+
+  return null;
+}
+
+function Grade({ progress }: { progress: SectionProgressStore }) {
+  const effect = useMemo(() => new StoryGradeEffect(), []);
+
+  useEffect(() => () => effect.dispose(), [effect]);
+
+  useFrame((state) => {
+    const story = deriveSceneState(progress.values);
+    effect.setGrade({
+      saturation: story.saturation,
+      revealRadius: story.revealRadius,
+      grain: story.grain,
+      aspect: state.size.width / state.size.height,
+    });
+  });
+
+  return <primitive object={effect} />;
+}
+
+export default function LandingCanvas({
+  progress,
+  pins,
+  onSelectPin,
+  tier,
+  onReady,
+}: {
+  progress: SectionProgressStore;
+  pins: MapPin[];
+  onSelectPin: (slug: string) => void;
+  tier: QualityTier;
+  onReady: () => void;
+}) {
+  const quality = QUALITY[tier];
+  const [dpr, setDpr] = useState<number>(quality.dpr);
+  const fogColor = useMemo(() => new Color().setRGB(0.62, 0.38, 0.3), []);
+  const sun = useMemo(
+    () => new Vector3(...SUN_DIRECTION).normalize().multiplyScalar(20),
+    [],
+  );
+
+  return (
+    <Canvas
+      dpr={[1, dpr]}
+      camera={{ position: [0, 1.45, 6.8], fov: 42, near: 0.1, far: 200 }}
+      gl={{ antialias: false, powerPreference: "high-performance" }}
+      onCreated={() => onReady()}
+    >
+      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      <fog attach="fog" args={[fogColor, 30, 140]} />
+      <ambientLight intensity={0.35} color="#ffd9b8" />
+      <hemisphereLight args={["#f6a76a", "#14202a", 0.6]} />
+      <directionalLight position={sun} intensity={2.4} color="#ffb27a" />
+      <directionalLight position={[4, 3, 6]} intensity={0.5} color="#9fb6ff" />
+
+      <CameraRig progress={progress} />
+      <Sky />
+      <Water />
+      <TreeLine />
+      <Reeds count={quality.reeds} />
+      <Fireflies count={quality.fireflies} />
+
+      <Suspense fallback={null}>
+        <Environment resolution={64} frames={1}>
+          <Lightformer
+            intensity={2.2}
+            color="#ffb070"
+            position={[-6, 2, -10]}
+            scale={[14, 5, 1]}
+          />
+          <Lightformer
+            intensity={0.8}
+            color="#6a5aa8"
+            position={[6, 6, 6]}
+            scale={[10, 10, 1]}
+          />
+        </Environment>
+        <Crane progress={progress} particleCount={quality.particles} />
+        <Preload all />
+      </Suspense>
+
+      <MekongMap progress={progress} pins={pins} onSelectPin={onSelectPin} />
+
+      <EffectComposer multisampling={quality.msaa}>
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={0.9}
+          luminanceSmoothing={0.2}
+          intensity={0.6}
+        />
+        <Grade progress={progress} />
+        <Vignette offset={0.25} darkness={0.75} />
+      </EffectComposer>
+    </Canvas>
+  );
+}
