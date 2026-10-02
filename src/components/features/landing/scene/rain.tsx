@@ -7,6 +7,7 @@ import {
   BufferGeometry,
   DoubleSide,
   type Mesh,
+  type PerspectiveCamera,
   type Points,
   type ShaderMaterial,
 } from "three";
@@ -56,13 +57,22 @@ export function Rain({
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uRain: atmosphere.uniforms.rain }),
+    () => ({
+      uTime: { value: 0 },
+      uPx: { value: 0 },
+      uRain: atmosphere.uniforms.rain,
+    }),
     [atmosphere],
   );
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!material.current || !mesh.current) return;
     material.current.uniforms.uTime.value += delta;
+    // View-space size of one device pixel at depth 1.
+    const fov = (state.camera as PerspectiveCamera).fov;
+    material.current.uniforms.uPx.value =
+      (2 * Math.tan((fov * Math.PI) / 360)) /
+      (state.size.height * state.viewport.dpr);
     mesh.current.visible = atmosphere.uniforms.rain.value > 0.01;
   });
 
@@ -88,6 +98,7 @@ export function Rain({
             /* glsl */ `
           uniform float uTime;
           uniform float uRain;
+          uniform float uPx;
           attribute vec2 aCorner;
           varying float vAlpha;
           varying float vAcross;
@@ -109,8 +120,10 @@ export function Rain({
             // Widen the ribbon across its own screen direction.
             vec2 along = tailView.xy - headView.xy;
             vec2 side = normalize(vec2(-along.y, along.x) + vec2(1e-5, 0.0));
-            // Grows with distance so every streak stays about 2px wide.
-            float width = 0.0025 + 0.0011 * -view.z;
+            // Grows with distance, clamped to 2-6 device px in total so
+            // streaks neither vanish on low-res screens nor bloat on high-DPI.
+            float d = -view.z;
+            float width = clamp(0.0019 + 0.0008 * d, 1.0 * uPx * d, 3.0 * uPx * d);
             view.xy += side * aCorner.x * width;
             gl_Position = projectionMatrix * view;
 
