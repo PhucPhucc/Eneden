@@ -110,7 +110,7 @@ export function Rain({
             vec2 along = tailView.xy - headView.xy;
             vec2 side = normalize(vec2(-along.y, along.x) + vec2(1e-5, 0.0));
             // Grows with distance so every streak stays about 2px wide.
-            float width = 0.0025 + 0.0008 * -view.z;
+            float width = 0.0025 + 0.001 * -view.z;
             view.xy += side * aCorner.x * width;
             gl_Position = projectionMatrix * view;
 
