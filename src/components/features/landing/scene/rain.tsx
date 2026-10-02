@@ -122,10 +122,10 @@ export function Rain({
             // Widen the ribbon across its own screen direction.
             vec2 along = tailView.xy - headView.xy;
             vec2 side = normalize(vec2(-along.y, along.x) + vec2(1e-5, 0.0));
-            // Grows with distance, clamped to 2-6 device px in total so
+            // Grows with distance, clamped to 1.2-4 device px in total so
             // streaks neither vanish on low-res screens nor bloat on high-DPI.
             float d = -view.z;
-            float width = clamp(0.0019 + 0.0008 * d, 1.0 * uPx * d, 3.0 * uPx * d);
+            float width = clamp(0.0012 + 0.0005 * d, 0.6 * uPx * d, 2.0 * uPx * d);
             view.xy += side * aCorner.x * width;
             gl_Position = projectionMatrix * view;
 
