@@ -55,8 +55,10 @@ export const nav = {
       label: "Passport",
     },
   ],
-  learn: "Learn More",
   protect: "Protect Now",
   openMenu: "Open nav menu",
   closeMenu: "Close nav menu",
+  mainLabel: "Main navigation",
+  musicOn: "Play background music",
+  musicOff: "Mute background music",
 } as const;

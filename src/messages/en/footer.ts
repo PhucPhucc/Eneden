@@ -1,7 +1,12 @@
 export const footer = {
-  copyright:
-    "© 2026 Eneden. Raising awareness of native wildlife in the Mekong Delta.",
+  tagline:
+    "A journey to discover and protect the native wildlife of the Mekong Delta.",
+  copyright: "© 2026 Eneden. All rights reserved.",
+  madeWith: "Made for the nature of the Mekong Delta",
   visitorCount: "Visitors so far",
   visitorCountLoading: "—",
-  links: ["Scientific Data", "Privacy Policy", "Contact Agency"],
+  exploreTitle: "Explore",
+  aboutTitle: "About Eneden",
+  connectTitle: "Connect",
+  backToTop: "Back to top",
 } as const;

@@ -124,7 +124,10 @@ export function PassportContent() {
 
         <section className="px-6 pb-16 md:px-8 md:pb-20">
           <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-            <Reveal className="rounded-3xl border border-border bg-card/70 p-7 ring-1 ring-white/5 backdrop-blur-xl md:p-10">
+            <Reveal
+              instant
+              className="rounded-3xl border border-border bg-card/70 p-7 ring-1 ring-white/5 backdrop-blur-xl md:p-10"
+            >
               <div className="flex max-w-3xl flex-col items-start">
                 <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 font-body text-xs font-medium uppercase tracking-[0.16em] text-accent">
                   <SparklesIcon
@@ -151,7 +154,7 @@ export function PassportContent() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.08}>
+            <Reveal instant>
               <aside className="h-full rounded-3xl border border-border bg-card/85 p-6 ring-1 ring-white/5 backdrop-blur-xl">
                 <div className="flex items-start gap-4">
                   <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">

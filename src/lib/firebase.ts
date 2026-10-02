@@ -1,5 +1,4 @@
 import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
-import { type Auth, getAuth } from "firebase/auth";
 import { type Firestore, getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -17,9 +16,10 @@ export function isFirebaseConfigured(): boolean {
 
 let app: FirebaseApp | null = null;
 let db: Firestore | null = null;
-let auth: Auth | null = null;
 
-function initFirebase(): FirebaseApp | null {
+/** Shared app instance; auth lives in `firebase-auth.ts` to keep it out of
+ * bundles that only read Firestore. */
+export function initFirebase(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
   if (app) return app;
   app =
@@ -32,12 +32,6 @@ export function getDb(): Firestore | null {
   if (!initFirebase()) return null;
   if (!db) db = getFirestore(app!);
   return db;
-}
-
-export function getFirebaseAuth(): Auth | null {
-  if (!initFirebase()) return null;
-  if (!auth) auth = getAuth(app!);
-  return auth;
 }
 
 export { firebaseConfig };

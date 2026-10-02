@@ -55,8 +55,10 @@ export const nav = {
       label: "Passport",
     },
   ],
-  learn: "Tìm hiểu",
   protect: "Hành động",
   openMenu: "Mở menu điều hướng",
   closeMenu: "Đóng menu điều hướng",
+  mainLabel: "Điều hướng chính",
+  musicOn: "Bật nhạc nền",
+  musicOff: "Tắt nhạc nền",
 } as const;

@@ -1,9 +1,9 @@
-import { Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect } from "react";
 
-import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -13,50 +13,70 @@ import { getNavHref } from "./types";
 
 interface MobileMenuProps {
   currentLocale: Locale;
+  navLabel: string;
   logoAlt: string;
+  logoVisible: boolean;
   navLinks: NavLink[];
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
   isLinkActive: (link: NavLink) => boolean;
+  handleChildClick: (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    hash: string,
+    parentHref: string,
+  ) => void;
   isPlaying: boolean;
   toggleAudio: () => void;
+  musicLabel: string;
+  ctaLabel: string;
   languageLabel: string;
   languageOptions: LanguageOption[];
   handleLocaleChange: (locale: Locale) => void;
-  tNavLearn: string;
-  tNavProtect: string;
-  tNavCloseMenu: string;
-  tNavOpenMenu: string;
+  openMenuLabel: string;
+  closeMenuLabel: string;
 }
+
+const iconButtonClass =
+  "flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors duration-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+
+const PANEL_ID = "mobile-nav-panel";
 
 export function MobileMenu({
   currentLocale,
+  navLabel,
   logoAlt,
+  logoVisible,
   navLinks,
   mobileOpen,
   setMobileOpen,
   isLinkActive,
+  handleChildClick,
   isPlaying,
   toggleAudio,
+  musicLabel,
+  ctaLabel,
   languageLabel,
   languageOptions,
   handleLocaleChange,
-  tNavLearn,
-  tNavProtect,
-  tNavCloseMenu,
-  tNavOpenMenu,
+  openMenuLabel,
+  closeMenuLabel,
 }: MobileMenuProps) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen, setMobileOpen]);
+
   return (
-    <>
-      {/* Mobile Nav Header */}
-      <nav
-        aria-label="Main"
-        data-orientation="vertical"
-        className="lg:hidden flex items-center justify-between px-5 h-16"
-      >
+    <div className="lg:hidden">
+      <div className="flex h-14 items-center justify-between pl-4 pr-2">
         <Link
           href={`/${currentLocale}`}
-          className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
+          onClick={() => setMobileOpen(false)}
+          className="flex shrink-0 items-center"
         >
           <Image
             src="/eneden_logo_for_darkBG.avif"
@@ -64,108 +84,132 @@ export function MobileMenu({
             width={175}
             height={52}
             priority
-            className="block h-11 w-auto object-contain"
+            data-intro-logo
+            className={cn(
+              "block h-9 w-auto object-contain transition-opacity duration-500",
+              !logoVisible && "opacity-0",
+            )}
           />
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="relative size-8 flex items-center justify-center text-muted-foreground"
-          aria-label={mobileOpen ? tNavCloseMenu : tNavOpenMenu}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? (
-            <svg
-              fill="none"
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              aria-hidden="true"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                d="M3.5 3.5l9 9M12.5 3.5l-9 9"
-              />
-            </svg>
-          ) : (
-            <svg
-              id="hamburger"
-              fill="none"
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              aria-hidden="true"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                d="M1.5 3.5h13M1.5 8h13M1.5 12.5h13"
-              />
-            </svg>
-          )}
-        </button>
-      </nav>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-music-toggle
+            onClick={toggleAudio}
+            aria-label={musicLabel}
+            aria-pressed={isPlaying}
+            className={iconButtonClass}
+          >
+            {isPlaying ? (
+              <Volume2 size={16} strokeWidth={1.8} aria-hidden="true" />
+            ) : (
+              <VolumeX size={16} strokeWidth={1.8} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? closeMenuLabel : openMenuLabel}
+            aria-expanded={mobileOpen}
+            aria-controls={PANEL_ID}
+            className={cn(iconButtonClass, mobileOpen && "text-accent")}
+          >
+            <span aria-hidden="true" className="relative block h-3 w-4">
+              {[0, 1, 2].map((line) => (
+                <motion.span
+                  key={line}
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? {
+                          top: "50%",
+                          rotate: line === 1 ? 0 : line === 0 ? 45 : -45,
+                          opacity: line === 1 ? 0 : 1,
+                        }
+                      : {
+                          top: `${line * 50}%`,
+                          rotate: 0,
+                          opacity: 1,
+                        }
+                  }
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="absolute left-0 h-[1.5px] w-full -translate-y-1/2 rounded-full bg-current"
+                />
+              ))}
+            </span>
+          </button>
+        </div>
+      </div>
 
-      {/* Mobile Menu Panel */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {mobileOpen && (
           <motion.div
+            id={PANEL_ID}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-border max-h-[calc(85vh-4rem)] overflow-y-auto"
+            className="overflow-hidden"
           >
-            <div className="px-4 py-6 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href || "home"}
-                  href={getNavHref(link.href, currentLocale)}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-300 font-body hover:bg-muted/80 hover:text-accent",
-                    isLinkActive(link)
-                      ? "bg-muted text-accent font-medium"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="mt-4 pt-5 border-t border-border space-y-4">
-                <Button
-                  variant="outline"
-                  onClick={toggleAudio}
-                  className="flex w-full items-center justify-center gap-2 h-10 rounded-full border border-accent/20 bg-card/80 font-body text-sm font-medium text-muted-foreground shadow-lg shadow-black/20 outline-none ring-1 ring-border backdrop-blur-xl transition-all duration-300 hover:border-accent/45 hover:bg-muted/90 hover:text-accent focus:border-accent/70 focus:ring-accent/25"
-                >
-                  {isPlaying ? (
-                    <>
-                      <Volume2 size={16} strokeWidth={1.8} />{" "}
-                      {currentLocale === "vi" ? "Tắt nhạc" : "Mute Music"}
-                    </>
-                  ) : (
-                    <>
-                      <VolumeX size={16} strokeWidth={1.8} />{" "}
-                      {currentLocale === "vi" ? "Bật nhạc" : "Play Music"}
-                    </>
-                  )}
-                </Button>
-                <a
-                  href="#action"
-                  onClick={() => setMobileOpen(false)}
-                  className="block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-300 font-body"
-                >
-                  {tNavLearn}
-                </a>
-                <a
-                  href="#action"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-block text-sm font-medium tracking-wide text-accent-foreground bg-accent hover:bg-accent/80 px-6 py-2.5 rounded-full transition-all duration-300 font-body"
-                >
-                  {tNavProtect}
-                </a>
+            <nav
+              aria-label={navLabel}
+              data-orientation="vertical"
+              className="max-h-[calc(85dvh-3.5rem)] overflow-y-auto border-t border-white/10 px-3 pb-4 pt-3"
+            >
+              <ul className="space-y-1">
+                {navLinks.map((link, index) => {
+                  const active = isLinkActive(link);
+                  const href = getNavHref(link.href, currentLocale);
+
+                  return (
+                    <motion.li
+                      key={link.href || "home"}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 * index, duration: 0.25 }}
+                    >
+                      <Link
+                        href={href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium transition-colors duration-300 hover:bg-white/[0.06] hover:text-foreground",
+                          active
+                            ? "bg-accent/10 text-accent ring-1 ring-accent/25"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {link.label}
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(232,184,74,0.8)]"
+                          />
+                        )}
+                      </Link>
+                      {link.children?.length ? (
+                        <ul className="ml-6 mt-1 mb-2 space-y-0.5 border-l border-white/10 pl-3">
+                          {link.children.map((child) => (
+                            <li key={child.href}>
+                              <Link
+                                href={href + child.href}
+                                onClick={(e) =>
+                                  handleChildClick(e, child.href, link.href)
+                                }
+                                className="block rounded-lg px-3 py-2 font-body text-sm text-muted-foreground/80 transition-colors duration-200 hover:bg-white/[0.04] hover:text-accent"
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </motion.li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
                 <LanguageSwitcher
                   label={languageLabel}
                   value={currentLocale}
@@ -173,11 +217,19 @@ export function MobileMenu({
                   onChange={handleLocaleChange}
                   fullWidth
                 />
+                <Link
+                  href={`/${currentLocale}#action`}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-accent font-body text-sm font-semibold text-accent-foreground shadow-[0_0_20px_rgba(232,184,74,0.25)] transition-all duration-300 hover:brightness-105"
+                >
+                  {ctaLabel}
+                  <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
+                </Link>
               </div>
-            </div>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

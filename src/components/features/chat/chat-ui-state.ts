@@ -59,3 +59,11 @@ export function sliceTextByVisibleLength(
 ): string {
   return Array.from(text).slice(0, Math.max(0, visibleLength)).join("");
 }
+
+export type ChatMascotMood = "idle" | "thinking" | "confused";
+
+export function getChatMascotMood(status: ChatStatus): ChatMascotMood {
+  if (status === "submitted" || status === "streaming") return "thinking";
+  if (status === "error") return "confused";
+  return "idle";
+}

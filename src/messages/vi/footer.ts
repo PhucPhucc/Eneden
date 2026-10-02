@@ -1,7 +1,12 @@
 export const footer = {
-  copyright:
-    "© 2026 Eneden. Nâng cao nhận thức về động vật bản địa Đồng bằng sông Cửu Long.",
+  tagline:
+    "Hành trình khám phá và gìn giữ thế giới hoang dã bản địa của Đồng bằng sông Cửu Long.",
+  copyright: "© 2026 Eneden. Mọi quyền được bảo lưu.",
+  madeWith: "Thực hiện vì thiên nhiên miền Tây",
   visitorCount: "Lượt khách đã ghé thăm",
   visitorCountLoading: "—",
-  links: ["Dữ liệu khoa học", "Quyền riêng tư", "Liên hệ"],
+  exploreTitle: "Khám phá",
+  aboutTitle: "Về Eneden",
+  connectTitle: "Kết nối",
+  backToTop: "Lên đầu trang",
 } as const;

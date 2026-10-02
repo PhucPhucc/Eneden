@@ -51,11 +51,13 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   overlayClassName,
+  closeButtonClassName,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
   overlayClassName?: string;
+  closeButtonClassName?: string;
 }) {
   return (
     <SheetPortal>
@@ -74,7 +76,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-3 right-3"
+              className={cn("absolute top-3 right-3", closeButtonClassName)}
               size="icon-sm"
             >
               <XIcon />

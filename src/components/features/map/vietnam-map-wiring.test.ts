@@ -28,7 +28,7 @@ function getGeographiesBlock(geography: string): string {
 test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   assert.match(
     mapSource,
-    /import \{ countryGeo, neighborGeo, provinceGeo \} from "@\/data\/map-geo";/,
+    /import \{\s*coastHaloGeo,\s*countryGeo,\s*neighborGeo,\s*provinceGeo,\s*\} from "@\/data\/map-geo";/,
   );
   assert.match(
     mapSource,
@@ -38,44 +38,62 @@ test("wires regional neighbors into map fitting and beneath Vietnam", () => {
   const neighborsIndex = mapSource.indexOf(
     "<Geographies geography={neighborGeo}>",
   );
+  const haloIndex = mapSource.indexOf("<Geographies geography={coastHaloGeo}>");
   const countryIndex = mapSource.indexOf(
-    "<Geographies geography={countryOutline}>",
+    "<Geographies geography={countryGeo}>",
   );
   const provincesIndex = mapSource.indexOf(
     "<Geographies geography={provinces}>",
   );
 
-  assert.ok(neighborsIndex < countryIndex);
+  assert.ok(neighborsIndex < haloIndex);
+  assert.ok(haloIndex < countryIndex);
   assert.ok(countryIndex < provincesIndex);
 });
 
-test("renders neighbors as a neutral non-interactive background layer with a dark fill", () => {
+test("draws the sticker coastline with filled bands, not wide strokes", () => {
+  const haloBlock = getGeographiesBlock("coastHaloGeo");
+  const countryBlock = getGeographiesBlock("countryGeo");
+
+  // Wide strokes on the long coastline made every panning frame re-raster slowly.
+  assert.match(haloBlock, /fill=\{geo\.properties\.band === "rim"/);
+  assert.doesNotMatch(haloBlock, /strokeWidth=/);
+  assert.doesNotMatch(countryBlock, /strokeWidth=/);
+});
+
+test("renders neighbors as a neutral non-interactive background layer", () => {
   const neighborsBlock = getGeographiesBlock("neighborGeo");
 
+  assert.match(mapSource, /const NEIGHBOR_FILL = "oklch\(0\.94 0\.05 80\)";/);
   assert.match(neighborsBlock, /key=\{geo\.rsmKey\}/);
-  assert.match(
-    neighborsBlock,
-    /fill="color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"/,
-  );
-  assert.match(neighborsBlock, /stroke="var\(--border\)"/);
-  assert.match(neighborsBlock, /strokeWidth=\{0\.6\}/);
+  assert.match(neighborsBlock, /fill=\{NEIGHBOR_FILL\}/);
   assert.match(neighborsBlock, /pointerEvents="none"/);
   assert.match(neighborsBlock, /tabIndex=\{-1\}/);
   assert.match(neighborsBlock, /aria-hidden="true"/);
   assert.match(neighborsBlock, /focusable="false"/);
   assert.doesNotMatch(neighborsBlock, /onClick=/);
+  for (const state of ["default", "hover", "pressed"]) {
+    assert.match(
+      neighborsBlock,
+      new RegExp(
+        String.raw`${state}: \{[\s\S]*?fill: NEIGHBOR_FILL,[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}`,
+      ),
+    );
+  }
+});
+
+test("only highlights a province whose region slug is selected", () => {
+  const provincesBlock = getGeographiesBlock("provinces");
+
+  // Non-Delta provinces map to a null slug and must not match a null selection.
   assert.match(
-    neighborsBlock,
-    /default: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
+    provincesBlock,
+    /const isSelected =\s*slug !== null && slug === selectedRegionSlug;/,
   );
-  assert.match(
-    neighborsBlock,
-    /hover: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
-  );
-  assert.match(
-    neighborsBlock,
-    /pressed: \{[\s\S]*?fill: "color-mix\(in oklch, var\(--muted\) 30%, #161c18\)"[\s\S]*?outline: "none"[\s\S]*?opacity: 0\.9[\s\S]*?\}/,
-  );
+});
+
+test("remounts the zoom viewport when the map is resized", () => {
+  assert.match(mapSource, /key=\{`\$\{width\}x\$\{height\}`\}/);
 });
 
 test("preserves the Delta province interaction path", () => {
@@ -91,48 +109,86 @@ test("preserves the Delta province interaction path", () => {
   );
   assert.match(
     provincesBlock,
-    /onClick=\{[\s\S]*?isDelta[\s\S]*?handleProvinceClick\(geo\.properties\.name\)/,
+    /onClick=\{[\s\S]*?isDelta[\s\S]*?provinceTap\.click\(geo\.properties\.name, event\)/,
   );
   assert.doesNotMatch(provincesBlock, /tabIndex=\{-1\}/);
   assert.doesNotMatch(provincesBlock, /aria-hidden=/);
   assert.doesNotMatch(provincesBlock, /focusable="false"/);
 });
 
-test("reprojects map vectors and labels without scaling their SVG layer", () => {
+test("moves the drawn layer with a transform, then reprojects once settled", () => {
   const viewportSource = readFileSync(
     join(dirname(import.meta.filename), "MapViewport.tsx"),
     "utf8",
   );
-  assert.match(viewportSource, /scale: projectionScale \* position\.k/);
-  assert.doesNotMatch(viewportSource, /transform=/);
+  // Gestures only update a transform; vectors are redrawn at the rendered zoom.
+  assert.match(viewportSource, /scale: projectionScale \* rendered\.k/);
+  assert.match(viewportSource, /SETTLE_DELAY_MS/);
+  assert.match(viewportSource, /MAX_SCALE_DRIFT/);
+  assert.match(
+    viewportSource,
+    /`translate\(\$\{offsetX\} \$\{offsetY\}\) scale\(\$\{scale\}\)`/,
+  );
   assert.doesNotMatch(mapSource, /ZoomableGroup|transform=|getStrokeWidth/);
+
+  // Layers are memoized so per-frame position updates skip them.
+  assert.match(mapSource, /const mapLayers = useMemo\(/);
+  assert.match(mapSource, /\{mapLayers\}/);
   const labelsIndex = mapSource.indexOf("<ProvinceLabels");
-  assert.ok(labelsIndex > mapSource.indexOf("<MapViewport"));
-  assert.ok(labelsIndex < mapSource.indexOf("</MapViewport>"));
+  assert.ok(labelsIndex > mapSource.indexOf("const mapLayers = useMemo("));
   assert.ok(labelsIndex < mapSource.indexOf("<AnimalDiscoveryLayer"));
-  assert.match(mapSource, /onMove=\{handleMove\}/);
   assert.match(mapSource, /zoom=\{visibleZoom\}/);
-  assert.match(mapSource, /setGesture\(nextGesture\)/);
-  assert.match(mapSource, /setGesture\(null\)/);
+  assert.match(mapSource, /onRenderedZoomChange=\{setVisibleZoom\}/);
+  assert.doesNotMatch(mapSource, /onMove=\{/);
 });
 
-test("keeps react-simple-maps callbacks stable during the intro animation", () => {
+test("keeps react-simple-maps callbacks stable and never blocks input during animations", () => {
   assert.match(
     mapSource,
     /import \{[\s\S]*?useCallback[\s\S]*?\} from "react";/,
   );
+  // Gestures stay enabled mid-animation; starting one stops the animation instead.
   assert.match(
     mapSource,
-    /const filterZoomEvent = useCallback\([\s\S]*?!isIntroPlaying[\s\S]*?isProgrammaticAnimating/,
+    /const filterZoomEvent = useCallback\([\s\S]*?closest\("button"\)[\s\S]*?\[\],\s*\);/,
   );
   assert.match(
     mapSource,
-    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?mapZoomConfig[\s\S]*?\[[\s\S]*?isIntroPlaying[\s\S]*?isProgrammaticAnimating[\s\S]*?\][\s\S]*?\);/,
+    /const handleMoveStart = useCallback\([\s\S]*?stopAnimation\(\)/,
+  );
+  assert.match(
+    mapSource,
+    /const handleMoveEnd = useCallback\([\s\S]*?setMapPosition\([\s\S]*?\[mapZoomConfig, setMapPosition\],\s*\);/,
   );
   assert.match(mapSource, /filterZoomEvent=\{filterZoomEvent\}/);
+  assert.match(mapSource, /onMoveStart=\{handleMoveStart\}/);
   assert.match(mapSource, /onMoveEnd=\{handleMoveEnd\}/);
   assert.doesNotMatch(mapSource, /filterZoomEvent=\{\(\) =>/);
   assert.doesNotMatch(mapSource, /onMoveEnd=\{\(nextPosition\) =>/);
+
+  // Province clicks and discovery pins are never gated on animation state.
+  const clickHandler = mapSource.slice(
+    mapSource.indexOf("const handleProvinceClick"),
+    mapSource.indexOf("const provinceClickRef"),
+  );
+  assert.doesNotMatch(clickHandler, /isIntroPlaying|isProgrammaticAnimating/);
+  assert.match(
+    mapSource,
+    /<AnimalDiscoveryLayer pins=\{pins\} locale=\{locale\} \/>/,
+  );
+  assert.match(_introHookSource, /const stopAnimation = useCallback\(/);
+  assert.doesNotMatch(
+    _introHookSource,
+    /if \(isProgrammaticAnimatingRef\.current\) return;/,
+  );
+});
+
+test("treats a nearly still press on a province as a tap", () => {
+  const provincesBlock = getGeographiesBlock("provinces");
+  assert.match(mapSource, /const TAP_SLOP_PX = 8;/);
+  assert.match(provincesBlock, /onPointerDown=\{[\s\S]*?provinceTap\.down\(/);
+  assert.match(provincesBlock, /onPointerUp=\{[\s\S]*?provinceTap\.up\(/);
+  assert.match(provincesBlock, /onClick=\{[\s\S]*?provinceTap\.click\(/);
 });
 
 test("guards controlled map callbacks from writing an unchanged position", () => {

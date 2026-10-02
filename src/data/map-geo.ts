@@ -1,7 +1,8 @@
 import type { CountryCollection, ProvinceCollection } from "@/types/geo";
 
 import neighborRaw from "./mekong-neighbors.json";
-import countryRaw from "./vietnam.json";
+import coastHaloRaw from "./vietnam-coast-halo.json";
+import outlineRaw from "./vietnam-outline.json";
 import provincesRaw from "./vietnam-provinces.json";
 
 interface NeighborFeature {
@@ -21,7 +22,16 @@ interface NeighborCollection {
   features: NeighborFeature[];
 }
 
-export const countryGeo = countryRaw as unknown as CountryCollection;
+/**
+ * Vietnam's outline is dissolved from the provinces, and neighbors are snapped to
+ * the same topology, so every border and coastline lines up exactly.
+ */
+export const countryGeo = outlineRaw as unknown as CountryCollection;
+/**
+ * Sticker-style coastline bands (teal rim, white seam) buffered around the outline.
+ * Filled bands raster far cheaper than wide strokes on the long coastline.
+ */
+export const coastHaloGeo = coastHaloRaw as unknown as CountryCollection;
 export const provinceGeo = provincesRaw as unknown as ProvinceCollection;
 export const neighborGeo = {
   type: "FeatureCollection",

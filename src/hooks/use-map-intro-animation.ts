@@ -183,24 +183,33 @@ export function useMapIntroAnimation(
     positionRef.current = position;
   }, [position]);
 
-  const setMapPosition = useCallback((nextPosition: MapPosition | null) => {
-    if (isProgrammaticAnimatingRef.current) return;
-
-    if (arePositionsEqual(positionRef.current, nextPosition)) return;
-
+  /** Halts any intro or fly-to animation, leaving the map where it is. */
+  const stopAnimation = useCallback(() => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
     }
     animationRef.current?.stop();
-    setAnimatedPosition(null);
+    isProgrammaticAnimatingRef.current = false;
+    setIsProgrammaticAnimating(false);
     setIntroComplete(true);
     setFrozenIntroConfig(null);
-    setUserPosition((currentPosition) =>
-      arePositionsEqual(currentPosition, nextPosition)
-        ? currentPosition
-        : nextPosition,
-    );
   }, []);
+
+  const setMapPosition = useCallback(
+    (nextPosition: MapPosition | null) => {
+      if (arePositionsEqual(positionRef.current, nextPosition)) return;
+
+      // User input always wins over a running animation.
+      stopAnimation();
+      setAnimatedPosition(null);
+      setUserPosition((currentPosition) =>
+        arePositionsEqual(currentPosition, nextPosition)
+          ? currentPosition
+          : nextPosition,
+      );
+    },
+    [stopAnimation],
+  );
 
   const animateToPosition = useCallback(
     (targetPosition: MapPosition | null, duration = 0.9) => {
@@ -263,6 +272,7 @@ export function useMapIntroAnimation(
     mapZoomConfig,
     setMapPosition,
     animateToPosition,
+    stopAnimation,
   };
 }
 

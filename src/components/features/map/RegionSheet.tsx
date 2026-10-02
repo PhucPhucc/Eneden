@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { RedListBadge } from "@/components/ui/RedListBadge";
-import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -41,7 +40,7 @@ function AnimalThumbnail({
       onClick={() => onNavigate(animal.slug)}
       className="flex flex-col gap-2 text-left group cursor-pointer"
     >
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted ring-1 ring-border transition-all group-hover:ring-primary group-hover:shadow-md">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-muted ring-1 ring-border transition-all group-hover:shadow-lg group-hover:ring-2 group-hover:ring-primary">
         <Image
           src={animal.heroImage}
           alt={name}
@@ -128,26 +127,27 @@ export function RegionSheet({ locale }: RegionSheetProps) {
       <SheetContent
         side="right"
         overlayClassName="bg-transparent pointer-events-none"
-        className="w-full overflow-y-auto sm:max-w-md p-4"
+        className="w-full gap-0 overflow-y-auto border-l-0 p-0 sm:max-w-md"
+        closeButtonClassName="z-10 rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 hover:text-white"
       >
         {isLoading ? (
           <>
-            <SheetHeader>
+            <SheetHeader className="p-5">
               <SheetTitle>{t("loading")}</SheetTitle>
             </SheetHeader>
             <RegionSheetSkeleton />
           </>
         ) : isError ? (
           <>
-            <SheetHeader>
+            <SheetHeader className="p-5">
               <SheetTitle>{t("errorTitle")}</SheetTitle>
               <CatalogFeedback error={error} onRetry={() => void refetch()} />
             </SheetHeader>
           </>
         ) : region ? (
           <>
-            <SheetHeader className="px-0">
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+            <SheetHeader className="gap-0 p-0">
+              <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-video">
                 <Image
                   src={region.heroImage}
                   alt={regionName ?? region.slug}
@@ -156,21 +156,22 @@ export function RegionSheet({ locale }: RegionSheetProps) {
                   sizes="(max-width: 640px) 100vw, 448px"
                   priority
                 />
+                <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-accent uppercase">
+                    {t("speciesCount", { count: region.totalAnimals })}
+                  </p>
+                  <SheetTitle className="mt-1 font-display text-3xl leading-tight font-semibold text-white">
+                    {regionName}
+                  </SheetTitle>
+                </div>
               </div>
-              <SheetTitle className="mt-4 text-xl font-bold sm:text-2xl">
-                {regionName}
-              </SheetTitle>
-              <Separator className="mt-1 mb-3" />
-              <SheetDescription className="text-pretty text-justify text-muted-foregroundleading-relaxed bg-primary/40 px-2 py-3 rounded-md">
+              <SheetDescription className="mx-5 mt-5 border-l-2 border-primary pl-4 text-pretty leading-relaxed text-muted-foreground italic">
                 {regionDescription}
               </SheetDescription>
             </SheetHeader>
 
-            <div className="flex flex-col gap-4 px-4 pb-6">
-              <p className="text-sm text-muted-foreground">
-                {t("speciesCount", { count: region.totalAnimals })}
-              </p>
-
+            <div className="flex flex-col gap-4 px-5 pt-2 pb-6">
               {region.animals.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3">
                   {region.animals.slice(0, 5).map((animal) => (
@@ -224,7 +225,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
             </div>
           </>
         ) : (
-          <SheetHeader>
+          <SheetHeader className="p-5">
             <SheetTitle className="flex items-center gap-2">
               <Loader2Icon className="size-4 animate-spin" />
               {t("loading")}

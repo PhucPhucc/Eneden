@@ -1,9 +1,14 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type FocusEvent, useEffect, useRef, useState } from "react";
 
 import {
   getLocalizedPath,
@@ -11,17 +16,37 @@ import {
   type Locale,
   locales,
 } from "@/i18n/config";
+import { cn } from "@/lib/utils";
+import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { DesktopMenu } from "./nav/DesktopMenu";
+import {
+  initialHeaderAutoHideState,
+  nextHeaderAutoHideState,
+} from "./nav/header-autohide";
 import { MobileMenu } from "./nav/MobileMenu";
 import type { LanguageOption, NavLink } from "./nav/types";
 import { getNavHref } from "./nav/types";
 
 interface NavProps {
   showProgress?: boolean;
+  /** Hide the header until the landing intro hands its wordmark over. */
+  introGate?: boolean;
+  /**
+   * Slide the header away while scrolling down and bring it back on scroll up
+   * or near the end of the page. The progress bar then pins to the viewport.
+   */
+  autoHide?: boolean;
 }
 
-export function Nav({ showProgress = false }: NavProps) {
+/** Fraction of the viewport height above the page end where the header stays. */
+const END_ZONE_RATIO = 0.6;
+
+export function Nav({
+  showProgress = false,
+  introGate = false,
+  autoHide = false,
+}: NavProps) {
   const tNav = useTranslations("nav");
   const tLang = useTranslations("language");
   const { scrollY, scrollYProgress } = useScroll();
@@ -33,41 +58,114 @@ export function Nav({ showProgress = false }: NavProps) {
   const currentLocale = hasLocale(pathnameLocale) ? pathnameLocale : "vi";
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const introPhase = useLandingIntroStore((state) => state.phase);
+  const headerVisible = !introGate || introPhase !== "loading";
+  const logoVisible = !introGate || introPhase === "done";
+  const reduceMotion = !!useReducedMotion();
+  const autoHideRef = useRef(initialHeaderAutoHideState);
+  const [scrollHidden, setScrollHidden] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const autoHidden = autoHide && scrollHidden && !mobileOpen && !focusWithin;
+
+  // Music is on by default, but the track is only requested after the page has
+  // finished loading so it never competes with page assets. Browsers that block
+  // autoplay start it on the visitor's first interaction instead.
+  const userPausedRef = useRef(false);
 
   useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio("/Balance.mp3");
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.3;
-    }
+    let cancelled = false;
+    const gestureEvents = ["pointerdown", "keydown", "touchstart"] as const;
 
-    const playPromise = audioRef.current.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+    const startOnGesture = (event: Event) => {
+      // The music button handles its own click; starting here as well would
+      // make that click immediately pause the track again.
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-music-toggle]")
+      ) {
+        return;
+      }
+      removeGestureListeners();
+      if (!cancelled && !userPausedRef.current) void playAudio();
+    };
+    const removeGestureListeners = () => {
+      for (const event of gestureEvents) {
+        window.removeEventListener(event, startOnGesture);
+      }
+    };
+
+    const tryAutoplay = async () => {
+      if (cancelled || userPausedRef.current) return;
+      const started = await playAudio();
+      if (!started && !cancelled) {
+        for (const event of gestureEvents) {
+          window.addEventListener(event, startOnGesture);
+        }
+      }
+    };
+
+    let idleHandle: number | undefined;
+    const scheduleAutoplay = () => {
+      idleHandle = window.setTimeout(() => void tryAutoplay(), 0);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleAutoplay();
+    } else {
+      window.addEventListener("load", scheduleAutoplay, { once: true });
     }
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("load", scheduleAutoplay);
+      window.clearTimeout(idleHandle);
+      removeGestureListeners();
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute("src");
         audioRef.current = null;
       }
     };
+    // playAudio only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        audioRef.current
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(console.error);
-      }
+  function getAudio() {
+    if (!audioRef.current) {
+      const audio = new Audio();
+      audio.preload = "none";
+      audio.loop = true;
+      audio.volume = 0.3;
+      // Opus is ~600 KB; MP3 is the fallback for browsers without Opus.
+      audio.src = audio.canPlayType('audio/webm; codecs="opus"')
+        ? "/Balance.webm"
+        : "/Balance.mp3";
+      audioRef.current = audio;
     }
+    return audioRef.current;
+  }
+
+  async function playAudio() {
+    try {
+      await getAudio().play();
+      setIsPlaying(true);
+      return true;
+    } catch {
+      setIsPlaying(false);
+      return false;
+    }
+  }
+
+  const toggleAudio = () => {
+    if (isPlaying && audioRef.current) {
+      userPausedRef.current = true;
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+
+    userPausedRef.current = false;
+    void playAudio();
   };
 
   const languageOptions: LanguageOption[] = locales.map((locale) => ({
@@ -76,6 +174,7 @@ export function Nav({ showProgress = false }: NavProps) {
   }));
 
   const navLinks = tNav.raw("links") as NavLink[];
+  const musicLabel = isPlaying ? tNav("musicOff") : tNav("musicOn");
 
   function isLinkActive(link: NavLink) {
     const href = getNavHref(link.href, currentLocale);
@@ -112,76 +211,123 @@ export function Nav({ showProgress = false }: NavProps) {
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 50);
+    if (!autoHide) return;
+
+    const viewport = window.innerHeight;
+    const maxScroll = document.documentElement.scrollHeight - viewport;
+    autoHideRef.current = nextHeaderAutoHideState(autoHideRef.current, {
+      scrollY: latest,
+      distanceToEnd: maxScroll - latest,
+      endZone: viewport * END_ZONE_RATIO,
+    });
+    setScrollHidden(autoHideRef.current.hidden);
   });
 
+  function handleBlurCapture(e: FocusEvent<HTMLElement>) {
+    const next = e.relatedTarget;
+    if (!(next instanceof Node) || !e.currentTarget.contains(next)) {
+      setFocusWithin(false);
+    }
+  }
+
+  const progressFill = (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX: scrollYProgress }}
+      className="relative h-full w-full origin-left rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-accent shadow-[0_0_10px_rgba(232,184,74,0.6)]"
+    />
+  );
+
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className={`fixed left-1/2 -translate-x-1/2 z-50
-        w-[calc(100%-2rem)] max-w-7xl
-        rounded-2xl border border-border
-        transition-all duration-500
-        ${
-          scrolled
-            ? "top-3 bg-card/85 backdrop-blur-2xl shadow-lg shadow-black/20"
-            : "top-4 bg-card/60 backdrop-blur-xl"
-        }`}
-    >
-      {showProgress && (
-        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none z-20">
-          <div className="absolute inset-x-0 bottom-0 h-[3.5px]">
-            {/* Track background line */}
-            <div className="absolute inset-0 bg-muted-foreground/10 dark:bg-emerald-500/10" />
-
-            {/* Animated progress fill */}
-            <motion.div
-              aria-hidden="true"
-              style={{ scaleX: scrollYProgress }}
-              className="relative h-full w-full origin-left bg-gradient-to-r from-emerald-500 via-teal-400 via-amber-400 to-accent shadow-[0_0_10px_rgba(232,184,74,0.8),0_0_18px_rgba(16,185,129,0.5)]"
-            >
-              {/* Shimmer light overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
-
-              {/* Glowing lead tip bead */}
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 size-2 rounded-full bg-amber-300 shadow-[0_0_6px_#E8B84A,0_0_12px_#10B981] ring-1 ring-amber-200/60" />
-            </motion.div>
-          </div>
-        </div>
+    <>
+      {showProgress && autoHide && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: headerVisible ? 1 : 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-white/[0.04]"
+        >
+          {progressFill}
+        </motion.div>
       )}
+      <motion.header
+        initial={introGate ? { opacity: 0 } : { y: -20, opacity: 0 }}
+        animate={
+          !headerVisible
+            ? { opacity: 0 }
+            : autoHidden
+              ? { y: "-150%", opacity: 1 }
+              : { y: 0, opacity: 1 }
+        }
+        transition={{
+          duration: 0.8,
+          ease: "easeOut",
+          // The scroll-driven slide is snappier than the entrance fade.
+          ...(autoHide && {
+            y: {
+              duration: reduceMotion ? 0 : autoHidden ? 0.35 : 0.45,
+              ease: "easeOut",
+            },
+          }),
+        }}
+        onFocusCapture={() => setFocusWithin(true)}
+        onBlurCapture={handleBlurCapture}
+        className={cn(
+          "fixed left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl -translate-x-1/2 rounded-3xl border transition-[top,background-color,border-color,box-shadow] duration-500 lg:w-[calc(100%-2rem)] lg:rounded-full",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150",
+          scrolled || mobileOpen
+            ? "top-3 border-white/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)]"
+            : "top-4 border-white/[0.07] bg-background/45",
+        )}
+      >
+        {showProgress && !autoHide && (
+          <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]">
+            <div className="absolute inset-x-6 bottom-0 h-[2px] lg:inset-x-10">
+              <div className="absolute inset-0 rounded-full bg-white/[0.06]" />
+              {progressFill}
+            </div>
+          </div>
+        )}
 
-      <DesktopMenu
-        currentLocale={currentLocale as Locale}
-        logoAlt={tNav("logoAlt")}
-        navLinks={navLinks}
-        pathname={pathname}
-        isLinkActive={isLinkActive}
-        handleChildClick={handleChildClick}
-        isPlaying={isPlaying}
-        toggleAudio={toggleAudio}
-        languageLabel={tLang("label")}
-        languageOptions={languageOptions}
-        handleLocaleChange={handleLocaleChange}
-      />
+        <DesktopMenu
+          currentLocale={currentLocale as Locale}
+          navLabel={tNav("mainLabel")}
+          logoAlt={tNav("logoAlt")}
+          logoVisible={logoVisible}
+          navLinks={navLinks}
+          pathname={pathname}
+          isLinkActive={isLinkActive}
+          handleChildClick={handleChildClick}
+          isPlaying={isPlaying}
+          toggleAudio={toggleAudio}
+          musicLabel={musicLabel}
+          ctaLabel={tNav("protect")}
+          languageLabel={tLang("label")}
+          languageOptions={languageOptions}
+          handleLocaleChange={handleLocaleChange}
+        />
 
-      <MobileMenu
-        currentLocale={currentLocale as Locale}
-        logoAlt={tNav("logoAlt")}
-        navLinks={navLinks}
-        mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-        isLinkActive={isLinkActive}
-        isPlaying={isPlaying}
-        toggleAudio={toggleAudio}
-        languageLabel={tLang("label")}
-        languageOptions={languageOptions}
-        handleLocaleChange={handleLocaleChange}
-        tNavLearn={tNav("learn")}
-        tNavProtect={tNav("protect")}
-        tNavCloseMenu={tNav("closeMenu")}
-        tNavOpenMenu={tNav("openMenu")}
-      />
-    </motion.header>
+        <MobileMenu
+          currentLocale={currentLocale as Locale}
+          navLabel={tNav("mainLabel")}
+          logoAlt={tNav("logoAlt")}
+          logoVisible={logoVisible}
+          navLinks={navLinks}
+          mobileOpen={mobileOpen}
+          setMobileOpen={setMobileOpen}
+          isLinkActive={isLinkActive}
+          handleChildClick={handleChildClick}
+          isPlaying={isPlaying}
+          toggleAudio={toggleAudio}
+          musicLabel={musicLabel}
+          ctaLabel={tNav("protect")}
+          languageLabel={tLang("label")}
+          languageOptions={languageOptions}
+          handleLocaleChange={handleLocaleChange}
+          openMenuLabel={tNav("openMenu")}
+          closeMenuLabel={tNav("closeMenu")}
+        />
+      </motion.header>
+    </>
   );
 }
