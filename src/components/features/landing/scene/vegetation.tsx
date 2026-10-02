@@ -329,7 +329,9 @@ function PlantFieldMesh({
     >
       <shaderMaterial
         ref={material}
-        uniforms={uniforms}
+        // Passed to the constructor: R3F copies a `uniforms` prop, which would
+        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        args={[{ uniforms }]}
         side={DoubleSide}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}

@@ -170,7 +170,9 @@ function Sky({ sky }: { sky: Texture }) {
       <shaderMaterial
         side={BackSide}
         depthWrite={false}
-        uniforms={uniforms}
+        // Passed to the constructor: R3F copies a `uniforms` prop, which would
+        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        args={[{ uniforms }]}
         vertexShader={
           /* glsl */ `
           varying vec3 vDir;
@@ -242,7 +244,7 @@ export function SunDisc({
       <shaderMaterial
         transparent
         depthWrite={false}
-        uniforms={uniforms}
+        args={[{ uniforms }]}
         vertexShader={
           /* glsl */ `
           varying float vFacing;
@@ -336,7 +338,7 @@ export function Fireflies({
     <points ref={points} geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
-        uniforms={uniforms}
+        args={[{ uniforms }]}
         transparent
         depthWrite={false}
         blending={AdditiveBlending}
@@ -472,7 +474,7 @@ function KarstLayer({
     <instancedMesh ref={placeHills} args={[undefined, undefined, count]}>
       <sphereGeometry args={[1, 28, 18]} />
       <shaderMaterial
-        uniforms={uniforms}
+        args={[{ uniforms }]}
         vertexShader={
           /* glsl */ `
           uniform float uSeed;
@@ -582,7 +584,7 @@ function MistBank({
       <planeGeometry args={[180, height]} />
       <shaderMaterial
         ref={material}
-        uniforms={uniforms}
+        args={[{ uniforms }]}
         transparent
         depthWrite={false}
         fog={false}

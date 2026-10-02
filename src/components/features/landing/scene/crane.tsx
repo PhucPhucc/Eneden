@@ -223,7 +223,9 @@ export function Crane({
       <points geometry={particles} frustumCulled={false}>
         <shaderMaterial
           ref={pointsMaterial}
-          uniforms={uniforms}
+          // Passed to the constructor: R3F copies a `uniforms` prop, which would
+          // detach the shared atmosphere scalars (e.g. rain) from their updates.
+          args={[{ uniforms }]}
           transparent
           depthWrite={false}
           blending={AdditiveBlending}

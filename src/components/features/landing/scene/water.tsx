@@ -295,7 +295,9 @@ export function Water({
       <planeGeometry args={[160, 160, 1, 1]} />
       <shaderMaterial
         ref={material}
-        uniforms={uniforms}
+        // Passed to the constructor: R3F copies a `uniforms` prop, which would
+        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        args={[{ uniforms }]}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
       />
