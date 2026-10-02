@@ -78,7 +78,7 @@ function VanishContent({ progress }: { progress: MotionValue<number> }) {
           <motion.div style={{ opacity: eyebrowOpacity }}>
             <Eyebrow>{t("eyebrow")}</Eyebrow>
           </motion.div>
-          <blockquote className="font-heading text-3xl leading-tight text-white sm:text-5xl">
+          <blockquote className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl">
             <ScrollRevealText
               text={t("quote")}
               progress={progress}
@@ -88,7 +88,7 @@ function VanishContent({ progress }: { progress: MotionValue<number> }) {
           </blockquote>
           <motion.p
             style={{ opacity: bodyOpacity }}
-            className="mt-6 max-w-lg text-base leading-relaxed text-white/70"
+            className="mt-6 max-w-lg text-base leading-relaxed text-pretty text-white/70"
           >
             {t("body")}
           </motion.p>

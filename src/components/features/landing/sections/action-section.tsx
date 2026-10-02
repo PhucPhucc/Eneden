@@ -70,7 +70,7 @@ function ActionCard({
             aria-hidden
           />
         </span>
-        <span className="mt-1 hidden text-sm leading-relaxed text-white/65 sm:block">
+        <span className="mt-1 hidden text-sm leading-relaxed text-pretty text-white/65 sm:block">
           {t(`${action.key}.body`)}
         </span>
       </span>
@@ -117,11 +117,14 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
             style={{ opacity: headOpacity, y: headY }}
             className="max-w-3xl"
           >
-            <h2 className="font-heading text-3xl leading-tight text-white sm:text-5xl lg:text-6xl">
+            <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl lg:text-6xl">
               {t("title")}
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-pretty text-white/70 sm:text-base">
               {t("body")}
+            </p>
+            <p className="mt-3 max-w-xl font-heading text-lg leading-snug text-balance text-amber-200 sm:text-xl">
+              {t("closing")}
             </p>
           </motion.div>
 

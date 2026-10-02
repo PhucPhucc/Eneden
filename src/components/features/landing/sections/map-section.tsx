@@ -31,10 +31,10 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
         className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-6 backdrop-blur-xl sm:p-8"
       >
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 className="font-heading text-3xl leading-tight text-white sm:text-4xl">
+        <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-4xl">
           {t("title")}
         </h2>
-        <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
+        <p className="mt-4 text-sm leading-relaxed text-pretty text-white/70 sm:text-base">
           {t("body")}
         </p>
 

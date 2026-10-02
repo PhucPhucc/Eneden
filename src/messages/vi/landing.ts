@@ -5,9 +5,9 @@ export const landing = {
   },
   hero: {
     eyebrow: "Đồng bằng sông Cửu Long",
-    title: "Đừng để tiếng gọi cuối cùng của đầm lầy tắt lịm.",
+    title: "Có những người con vật đang dần vắng bóng",
     subtitle:
-      "Sếu đầu đỏ, rái cá, cá sấu Xiêm… những loài từng gắn với mùa nước nay chỉ còn lại rất ít. ENEDEN kể câu chuyện của chúng, để thế hệ trẻ biết, thương và cùng giữ lại.",
+      "Sếu đầu đỏ, rái cá, cá sấu Xiêm… từng là những cái tên quen thuộc của vùng sông nước. ENEDEN muốn cùng bạn tìm hiểu về chúng, nơi chúng sống và những điều đang khiến chúng ngày càng khó gặp hơn.",
     ctaMap: "Khám phá bản đồ",
     ctaStory: "Bắt đầu câu chuyện",
     scrollHint: "Cuộn để bắt đầu",
@@ -15,8 +15,8 @@ export const landing = {
   },
   vanish: {
     eyebrow: "Chương 01 · Đang biến mất",
-    quote: "Mỗi loài biến mất là một câu chuyện không bao giờ được kể tiếp.",
-    body: "Sự tuyệt chủng không ồn ào. Nó diễn ra từng cá thể, từng mùa nước, cho đến khi không ai còn nhớ tiếng kêu của chúng.",
+    quote: "Có những loài, lâu rồi chúng ta không còn dễ dàng bắt gặp.",
+    body: "Chúng không biến mất trong một ngày. Có khi chỉ là ít đi một chút, khó gặp hơn một chút… cho đến khi ta chợt nhận ra chúng đã trở nên rất hiếm.",
     statsTitle: "Trong danh mục loài của ENEDEN",
     stats: {
       CR: "Cực kỳ nguy cấp",
@@ -27,8 +27,8 @@ export const landing = {
   },
   map: {
     eyebrow: "Chương 02 · Bản đồ sự sống",
-    title: "Nơi nước gặp đất, sự sống bắt đầu.",
-    body: "Rừng tràm, đồng cỏ năng, bãi bồi và rừng ngập mặn tạo nên mạng lưới sinh cảnh cuối cùng của nhiều loài bản địa.",
+    title: "Vậy những người bạn ấy đang sống ở đâu?",
+    body: "Từ rừng tràm, đồng cỏ đến vùng đất ngập nước, mỗi loài đều có một nơi phù hợp để sinh sống.",
     regionCount: "{count} sinh cảnh đang được theo dõi",
     hint: "Chạm vào điểm sáng để mở bản đồ",
     cta: "Mở bản đồ tương tác",
@@ -40,26 +40,26 @@ export const landing = {
     items: [
       {
         title: "Săn bắt và buôn bán trái phép",
-        body: "Bẫy, lưới và nhu cầu thịt rừng, thú cưng lạ đang lấy đi những cá thể cuối cùng.",
+        body: "Một chiếc bẫy hay một lần săn bắt cũng có thể lấy đi những cá thể vốn đã không còn nhiều.",
       },
       {
         title: "Mất sinh cảnh",
-        body: "Đầm lầy bị san lấp, rừng tràm bị chia nhỏ — nơi kiếm ăn và sinh sản biến mất dần.",
+        body: "Khi rừng, đồng cỏ hay vùng đất ngập nước thu hẹp, các loài cũng mất dần nơi kiếm ăn và sinh sống.",
       },
       {
         title: "Biến đổi khí hậu và xâm nhập mặn",
-        body: "Mùa nước thất thường, mặn lấn sâu làm đảo lộn nhịp sống đã ổn định hàng nghìn năm.",
+        body: "Mùa nước, lượng mưa và độ mặn thay đổi khiến môi trường sống quen thuộc của nhiều loài không còn như trước.",
       },
       {
         title: "Ô nhiễm và hóa chất",
-        body: "Thuốc trừ sâu và rác thải tích tụ trong chuỗi thức ăn, âm thầm làm suy yếu cả quần thể.",
+        body: "Nguồn nước và thức ăn bị ô nhiễm có thể ảnh hưởng trực tiếp đến sức khỏe và khả năng sinh tồn của động vật.",
       },
     ],
   },
   species: {
     eyebrow: "Chương 04 · Những gương mặt cần được nhớ",
-    title: "Họ hàng hoang dã của chúng ta.",
-    body: "Mỗi loài là một mắt xích. Hãy gặp từng cá thể, nghe câu chuyện của chúng và chọn một loài để đồng hành.",
+    title: "Làm quen với những người bạn hoang dã.",
+    body: "Mỗi loài đều có một câu chuyện riêng: chúng sống ở đâu, ăn gì, có gì đặc biệt và đang gặp những nguy cơ nào. Chọn một người bạn và cùng ENEDEN tìm hiểu nhé.",
     count: "{count} loài trong Sách Đỏ",
     viewDetail: "Xem câu chuyện",
     status: {
@@ -74,15 +74,16 @@ export const landing = {
   },
   action: {
     eyebrow: "Chương 05 · Màu sắc trở lại",
-    title: "Màu sắc có thể trở lại — nếu chúng ta cùng hành động.",
-    body: "Bảo tồn bắt đầu từ một ánh nhìn đúng, một lựa chọn có trách nhiệm và một câu chuyện được kể tiếp.",
+    title: "Mọi chuyện vẫn có thể thay đổi.",
+    body: "Chỉ cần chúng ta hiểu thêm một chút, quan tâm thêm một chút và biết cách hành động đúng, những loài này vẫn còn cơ hội tiếp tục sống trong tự nhiên.",
+    closing: "Cùng ENEDEN giữ lại những sắc màu của miền Tây.",
     sponsor: {
-      title: "Bảo trợ một loài",
-      body: "Chọn một loài và đồng hành cùng hành trình hồi sinh của chúng.",
+      title: "Đồng hành cùng một loài",
+      body: "Chọn một người bạn và tìm hiểu hành trình của chúng.",
     },
     passport: {
       title: "Nhận Passport",
-      body: "Thu thập huy hiệu sau mỗi lần khám phá và học hỏi.",
+      body: "Lưu lại những nơi bạn đã khám phá cùng ENEDEN.",
     },
     play: {
       title: "Bạn là loài nào?",

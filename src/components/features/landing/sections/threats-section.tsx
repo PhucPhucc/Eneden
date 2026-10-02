@@ -53,10 +53,10 @@ function ThreatCard({
         <Icon className="size-5" aria-hidden />
       </span>
       <div>
-        <h3 className="text-sm font-semibold text-white sm:text-base">
+        <h3 className="text-sm font-semibold text-balance text-white sm:text-base">
           {threat.title}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-white/60 sm:text-sm">
+        <p className="mt-1 text-xs leading-relaxed text-pretty text-white/60 sm:text-sm">
           {threat.body}
         </p>
       </div>
@@ -82,12 +82,12 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
       <div className="relative mx-auto grid h-full max-w-7xl content-center gap-8 px-4 sm:px-8 md:grid-cols-2 md:gap-16">
         <motion.div style={{ opacity: headOpacity }} className="self-center">
           <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <h2 className="font-heading text-3xl leading-tight text-white sm:text-5xl">
+          <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl">
             {t("title")}
           </h2>
           <motion.p
             style={{ opacity: signalOpacity }}
-            className="mt-6 font-heading text-xl text-white/55 italic sm:text-2xl"
+            className="mt-6 font-heading text-xl text-balance text-white/55 italic sm:text-2xl"
           >
             {t("signal")}
           </motion.p>

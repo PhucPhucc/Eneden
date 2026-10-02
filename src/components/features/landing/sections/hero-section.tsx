@@ -9,7 +9,7 @@ import { useRef } from "react";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { useTrackSection } from "../landing-progress";
-import { EASE_OUT_EXPO, Eyebrow, Magnetic } from "./shared";
+import { EASE_OUT_EXPO, Eyebrow, Magnetic, splitWords } from "./shared";
 
 export function HeroSection() {
   const t = useTranslations("landing.hero");
@@ -18,7 +18,7 @@ export function HeroSection() {
   const progress = useTrackSection("hero", ref, ["start start", "end start"]);
   const opacity = useTransform(progress, [0, 0.55], [1, 0]);
   const y = useTransform(progress, [0, 1], [0, -140]);
-  const words = t("title").split(" ");
+  const words = splitWords(t("title"));
   // Hold the entrance until the intro starts handing over to the page.
   const revealed = useLandingIntroStore((state) => state.phase !== "loading");
 
@@ -47,7 +47,7 @@ export function HeroSection() {
             <Eyebrow>{t("eyebrow")}</Eyebrow>
           </motion.div>
 
-          <h1 className="font-heading text-[2.6rem] leading-[1.02] font-medium text-white sm:text-6xl lg:text-7xl">
+          <h1 className="font-heading text-[2.6rem] leading-[1.02] font-medium text-balance text-white sm:text-6xl lg:text-7xl">
             {words.map((word, index) => (
               <motion.span
                 key={`${word}-${index}`}
@@ -73,7 +73,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 1, delay: 1.1, ease: EASE_OUT_EXPO }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
+            className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/75 sm:text-lg"
           >
             {t("subtitle")}
           </motion.p>

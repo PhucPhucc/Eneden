@@ -153,7 +153,7 @@ function CubeFace({
               {animal.scientificName}
             </p>
             {description ? (
-              <p className="mt-4 line-clamp-5 text-sm leading-relaxed opacity-90">
+              <p className="mt-4 line-clamp-5 text-sm leading-relaxed text-pretty opacity-90">
                 {description}
               </p>
             ) : null}
@@ -402,10 +402,10 @@ function Intro({ count }: { count?: number }) {
   return (
     <div className="w-[80vw] shrink-0 sm:w-[420px]">
       <Eyebrow>{t("eyebrow")}</Eyebrow>
-      <h2 className="font-heading text-4xl leading-tight text-white sm:text-5xl">
+      <h2 className="font-heading text-4xl leading-tight text-balance text-white sm:text-5xl">
         {t("title")}
       </h2>
-      <p className="mt-5 text-base leading-relaxed text-white/70">
+      <p className="mt-5 text-base leading-relaxed text-pretty text-white/70">
         {t("body")}
       </p>
       {count ? (

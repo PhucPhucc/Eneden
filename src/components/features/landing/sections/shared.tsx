@@ -21,6 +21,18 @@ import type { RedListStatus } from "@/types/region";
 
 export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
+/**
+ * Splits text into words for per-word animation, gluing the last two words
+ * with a non-breaking space so the final line never holds a lone word.
+ */
+export function splitWords(text: string) {
+  const words = text.split(" ");
+  if (words.length < 3) return words;
+  const last = words.pop();
+  words[words.length - 1] += `\u00A0${last}`;
+  return words;
+}
+
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/90 backdrop-blur">
@@ -124,7 +136,7 @@ export function ScrollRevealText({
   from: number;
   to: number;
 }) {
-  const words = text.split(" ");
+  const words = splitWords(text);
   const step = (to - from) / words.length;
 
   return (

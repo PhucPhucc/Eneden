@@ -5,9 +5,9 @@ export const landing = {
   },
   hero: {
     eyebrow: "Mekong Delta, Vietnam",
-    title: "Don't let the wetland's last call fall silent.",
+    title: "Some of our animal friends are slowly disappearing",
     subtitle:
-      "Sarus cranes, otters, Siamese crocodiles… species once woven into the flood season now survive in tiny numbers. ENEDEN tells their stories so young people can know them, care for them and help keep them.",
+      "Sarus cranes, otters, Siamese crocodiles… once familiar names across the river country. ENEDEN invites you to learn about them, where they live and what is making them harder and harder to find.",
     ctaMap: "Explore the map",
     ctaStory: "Begin the story",
     scrollHint: "Scroll to begin",
@@ -15,8 +15,8 @@ export const landing = {
   },
   vanish: {
     eyebrow: "Chapter 01 · Vanishing",
-    quote: "Every species lost is a story that will never be told again.",
-    body: "Extinction is quiet. It happens one animal, one flood season at a time, until no one remembers how they sounded.",
+    quote: "Some species have long stopped being easy to come across.",
+    body: "They don't vanish in a single day. Sometimes there are just a few fewer, a little harder to find… until we suddenly realise they have become very rare.",
     statsTitle: "In the ENEDEN species catalog",
     stats: {
       CR: "Critically endangered",
@@ -27,8 +27,8 @@ export const landing = {
   },
   map: {
     eyebrow: "Chapter 02 · A map of life",
-    title: "Where water meets land, life begins.",
-    body: "Melaleuca forests, sedge grasslands, mudflats and mangroves form the last web of habitat for many native species.",
+    title: "So where do these friends live?",
+    body: "From melaleuca forests and grasslands to wetlands, every species has a place that suits it.",
     regionCount: "{count} habitats being followed",
     hint: "Tap a light to open the map",
     cta: "Open the interactive map",
@@ -40,26 +40,26 @@ export const landing = {
     items: [
       {
         title: "Poaching and illegal trade",
-        body: "Snares, nets and demand for bushmeat and exotic pets are taking the very last individuals.",
+        body: "A single snare or a single hunt can take individuals that were already few in number.",
       },
       {
         title: "Habitat loss",
-        body: "Wetlands are filled in and melaleuca forests broken apart — places to feed and breed slowly vanish.",
+        body: "As forests, grasslands and wetlands shrink, species gradually lose the places where they feed and live.",
       },
       {
         title: "Climate change and saltwater intrusion",
-        body: "Erratic floods and creeping salinity upset rhythms that held steady for thousands of years.",
+        body: "Shifting flood seasons, rainfall and salinity mean the habitats many species rely on are no longer what they were.",
       },
       {
         title: "Pollution and chemicals",
-        body: "Pesticides and waste build up in the food chain, quietly weakening entire populations.",
+        body: "Polluted water and food can directly harm the health and survival of wild animals.",
       },
     ],
   },
   species: {
     eyebrow: "Chapter 04 · Faces worth remembering",
-    title: "Our wild relatives.",
-    body: "Every species is a link in the chain. Meet them one by one, hear their stories and choose one to stand beside.",
+    title: "Meet our wild friends.",
+    body: "Every species has its own story: where it lives, what it eats, what makes it special and what dangers it faces. Pick a friend and explore with ENEDEN.",
     count: "{count} Red List species",
     viewDetail: "Read their story",
     status: {
@@ -74,15 +74,16 @@ export const landing = {
   },
   action: {
     eyebrow: "Chapter 05 · Colour returns",
-    title: "Colour can come back — if we act together.",
-    body: "Conservation starts with seeing clearly, choosing responsibly and passing the story on.",
+    title: "Things can still change.",
+    body: "If we understand a little more, care a little more and learn how to act the right way, these species still have a chance to keep living in the wild.",
+    closing: "Let's keep the colours of the Mekong Delta alive with ENEDEN.",
     sponsor: {
-      title: "Sponsor a species",
-      body: "Pick a species and walk alongside its recovery.",
+      title: "Walk with a species",
+      body: "Pick a friend and follow its journey.",
     },
     passport: {
       title: "Get your Passport",
-      body: "Collect badges every time you explore and learn.",
+      body: "Keep a record of the places you have explored with ENEDEN.",
     },
     play: {
       title: "Which species are you?",
