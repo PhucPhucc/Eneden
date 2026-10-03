@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Baloo_2 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { MapView } from "@/components/features/map/MapView";
 import { hasLocale } from "@/i18n/config";
-
-const baloo = Baloo_2({
-  subsets: ["latin", "vietnamese"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-baloo",
-});
 
 interface MapPageProps {
   params: Promise<{ locale: string }>;
@@ -39,7 +32,7 @@ export default async function MapPage({ params }: MapPageProps) {
   setRequestLocale(locale);
 
   return (
-    <main className={`${baloo.variable} relative h-dvh w-full overflow-hidden`}>
+    <main className="relative h-dvh w-full overflow-hidden">
       <MapView locale={locale} />
     </main>
   );

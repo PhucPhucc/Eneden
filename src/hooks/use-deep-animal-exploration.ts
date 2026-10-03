@@ -2,16 +2,24 @@
 
 import { useEffect, useRef } from "react";
 
+import { hasProgressEvent, progressKeys } from "@/lib/gamification";
 import { useUserStore } from "@/store/userStore";
+import type { Animal } from "@/types/animal";
 
-export function useDeepAnimalExploration(animalSlug: string, enabled = true) {
+/** Earns the species "explored" stamp once the reader scrolls 65% down. */
+export function useDeepAnimalExploration(
+  animal: Pick<Animal, "slug" | "nameVi" | "nameEn">,
+  enabled = true,
+) {
   const trackedRef = useRef(false);
-  const trackAnimalExplored = useUserStore(
-    (state) => state.trackAnimalExplored,
+  const exploreAnimal = useUserStore((state) => state.exploreAnimal);
+  const explored = useUserStore((state) =>
+    hasProgressEvent(state.events, () => progressKeys.explore(animal.slug)),
   );
+  const { slug, nameVi, nameEn } = animal;
 
   useEffect(() => {
-    if (!enabled || trackedRef.current) {
+    if (!enabled || explored || trackedRef.current) {
       return undefined;
     }
 
@@ -30,7 +38,7 @@ export function useDeepAnimalExploration(animalSlug: string, enabled = true) {
       }
 
       trackedRef.current = true;
-      trackAnimalExplored(animalSlug);
+      exploreAnimal({ animalSlug: slug, name: { vi: nameVi, en: nameEn } });
       window.removeEventListener("scroll", onScroll);
     };
 
@@ -38,5 +46,5 @@ export function useDeepAnimalExploration(animalSlug: string, enabled = true) {
     onScroll();
 
     return () => window.removeEventListener("scroll", onScroll);
-  }, [animalSlug, enabled, trackAnimalExplored]);
+  }, [slug, nameVi, nameEn, enabled, explored, exploreAnimal]);
 }

@@ -15,6 +15,14 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import {
+  chip,
+  JournalHeading,
+  PaperCard,
+  rubberStamp,
+  StickerButton,
+  stickerButton,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import type { AnimalQuickQuestion } from "@/types/animal";
@@ -140,7 +148,7 @@ export function QuickQuizSection({
         hint={t("hint")}
       />
 
-      <div className="relative mx-auto max-w-3xl rounded-3xl border-2 border-ink bg-paper-card p-5 shadow-[6px_6px_0_0_var(--ink)] sm:p-8">
+      <PaperCard className="mx-auto max-w-3xl p-5 sm:p-8">
         <AnimatePresence mode="wait">
           {finished ? (
             <motion.div
@@ -156,28 +164,24 @@ export function QuickQuizSection({
                 initial={{ rotate: -20, scale: 0.4 }}
                 animate={{ rotate: -6, scale: 1 }}
                 transition={{ type: "spring", stiffness: 240, damping: 12 }}
-                className="flex size-20 items-center justify-center rounded-full border-4 border-double border-stamp text-stamp"
+                className={rubberStamp({ size: "lg" })}
               >
                 <TrophyIcon className="size-9" aria-hidden />
               </motion.span>
-              <p className="font-display text-3xl font-bold text-ink">
+              <JournalHeading level={3} size="section">
                 {t("result", { score, total: questions.length })}
-              </p>
+              </JournalHeading>
               <p className="font-cute max-w-md text-lg text-ink/80">
                 {resultMessage}
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={restart}
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper-card px-4 py-2 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
-                >
+                <StickerButton type="button" onClick={restart} raised={false}>
                   <RotateCcwIcon className="size-4" aria-hidden />
                   {t("retry")}
-                </button>
+                </StickerButton>
                 <Link
                   href={gameHref}
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[3px_3px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5"
+                  className={stickerButton({ tone: "primary", size: "lg" })}
                 >
                   <Gamepad2Icon className="size-4" aria-hidden />
                   {t("playFull")}
@@ -193,7 +197,7 @@ export function QuickQuizSection({
               transition={{ duration: 0.25 }}
             >
               <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="font-cute rounded-full bg-accent px-3 py-0.5 text-sm font-bold text-ink">
+                <span className={chip({ variant: "solid" })}>
                   {t("progress", {
                     index: current + 1,
                     total: questions.length,
@@ -296,21 +300,23 @@ export function QuickQuizSection({
                         </p>
                       ) : null}
                     </div>
-                    <button
+                    <StickerButton
                       type="button"
+                      tone="accent"
+                      size="lg"
                       onClick={next}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-2 border-ink bg-accent px-5 py-2 text-sm font-bold text-ink shadow-[3px_3px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5"
+                      className="shrink-0"
                     >
                       {isLast ? t("finish") : t("next")}
                       <ArrowRightIcon className="size-4" aria-hidden />
-                    </button>
+                    </StickerButton>
                   </motion.div>
                 ) : null}
               </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </PaperCard>
     </JournalSection>
   );
 }

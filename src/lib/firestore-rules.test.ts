@@ -40,49 +40,61 @@ test("Firestore user progress writes are owner-scoped and schema-validated", () 
   );
 });
 
-test("Firestore user progress rules enumerate Passport tracked action fields", () => {
-  const rules = rulesSource();
-
-  for (const field of [
-    "completedGameIds",
-    "exploredAnimalSlugs",
-    "exploredRegionSlugs",
-    "visitedParkSlugs",
-    "sharedAnimalSlugs",
-    "sponsoredAnimalSlugs",
-    "completedPersonalityQuiz",
-    "syncedPassport",
-  ]) {
-    assert.match(rules, new RegExp(`"${field}"`));
-  }
-
-  assert.match(rules, /request\.resource\.data\.trackedActions\.keys\(\)/);
-  assert.match(
-    rules,
-    /request\.resource\.data\.trackedActions\.completedPersonalityQuiz is bool/,
-  );
-  assert.match(
-    rules,
-    /request\.resource\.data\.trackedActions\.syncedPassport is bool/,
-  );
-});
-
-test("Contact submissions are server-created and admin-only in Firestore", () => {
-  const rules = rulesSource();
-  const marker = "match /contactSubmissions/{id} {";
-  const start = rules.indexOf(marker);
+const getUserProgressFunction = (rules: string): string => {
+  const start = rules.indexOf("function isUserProgressDoc(uid) {");
 
   assert.notEqual(start, -1);
 
-  const afterMarker = start + marker.length;
-  const end = rules.indexOf("\n    }", afterMarker);
-  assert.notEqual(end, -1);
+  return rules.slice(start, rules.indexOf("\n    }", start));
+};
 
-  const contactBlock = rules.slice(afterMarker, end);
-  assert.match(contactBlock, /allow read, delete: if isAdmin\(\);/);
-  assert.match(contactBlock, /allow update: if isAdmin\(\) &&/);
-  assert.match(contactBlock, /affectedKeys\(\)\.hasOnly\(\["status"\]\)/);
-  assert.match(contactBlock, /status in \["new", "in_progress", "resolved"\]/);
-  assert.match(contactBlock, /allow create: if false;/);
-  assert.doesNotMatch(contactBlock, /allow (read|write|create): if true;/);
+const V3_USER_KEYS = [
+  "uid",
+  "email",
+  "displayName",
+  "photoURL",
+  "schemaVersion",
+  "events",
+  "createdAt",
+  "updatedAt",
+];
+
+test("Firestore user progress rules accept exactly the v3 passport doc", () => {
+  const body = getUserProgressFunction(rulesSource());
+
+  for (const clause of ["hasAll", "hasOnly"]) {
+    const keys = body.match(
+      new RegExp(`keys\\(\\)\\.${clause}\\(\\[([\\s\\S]*?)\\]\\)`),
+    );
+    assert.ok(keys, clause);
+    assert.deepEqual(
+      [...keys[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+      V3_USER_KEYS,
+    );
+  }
+
+  assert.match(body, /request\.resource\.data\.schemaVersion == 3/);
+  assert.match(body, /request\.resource\.data\.events is list/);
+  assert.match(body, /request\.resource\.data\.events\.size\(\) <= 5000/);
+  assert.match(body, /request\.resource\.data\.createdAt is timestamp &&/);
+  assert.match(body, /request\.resource\.data\.updatedAt is timestamp;/);
+});
+
+test("Firestore rules drop pre-v3 progress fields and sponsorship data", () => {
+  const rules = rulesSource();
+
+  for (const retired of [
+    "trackedActions",
+    "stamps",
+    "achievements",
+    "achievementIds",
+    "discountCodes",
+    "sponsoredAnimalSlugs",
+  ]) {
+    assert.doesNotMatch(rules, new RegExp(`"${retired}"`));
+  }
+
+  assert.doesNotMatch(rules, /isTrackedActionsMap/);
+  assert.doesNotMatch(rules, /match \/sponsorships\//);
+  assert.doesNotMatch(rules, /match \/cassoWebhookLogs\//);
 });

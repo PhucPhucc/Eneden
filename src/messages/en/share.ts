@@ -1,0 +1,33 @@
+export const share = {
+  title: "Share",
+  hint: "Spread this species' story with your friends.",
+  networks: "Social networks",
+  more: "Zalo, Messenger & more apps",
+  moreHint:
+    "Sending via Zalo or Messenger? Copy the link and paste it into a message.",
+  channels: {
+    facebook: "Facebook",
+    x: "X",
+    threads: "Threads",
+    telegram: "Telegram",
+    linkedin: "LinkedIn",
+    email: "Email",
+  },
+  copyLink: "Copy link",
+  linkCopied: "Link copied!",
+  copyCaption: "Copy caption",
+  captionCopied: "Caption copied!",
+  copyFailed: "Could not copy, please try again.",
+  download: "Download card (Instagram, TikTok)",
+  downloading: "Creating image...",
+  downloaded: "Card downloaded!",
+  downloadFailed: "Could not create the image, please try again.",
+  close: "Close",
+  animal: {
+    text: "Explore the {name} with me — a {status} species of the Mekong Delta in the ENEDEN explorer's journal!",
+    metaTitle: "{name} · ENEDEN explorer's journal",
+    stampLabel: "Red List",
+    cardBrand: "ENEDEN · Explorer's journal",
+    cardCta: "Open the journal at",
+  },
+} as const;

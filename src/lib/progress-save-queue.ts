@@ -1,32 +1,28 @@
 import { normalizeUserProgress } from "@/lib/gamification";
-import type { UserGamificationProgress } from "@/types/gamification";
+import type { UserProgress } from "@/types/gamification";
 
 interface ProgressSaveQueueOptions {
-  save: (
-    progress: UserGamificationProgress,
-  ) => Promise<UserGamificationProgress>;
-  onSaved: (progress: UserGamificationProgress) => void;
+  save: (progress: UserProgress) => Promise<UserProgress>;
+  onSaved: (progress: UserProgress) => void;
   onError: (error: unknown) => void;
   isCancelled?: () => boolean;
 }
 
 interface QueuedProgressSnapshot {
-  progress: UserGamificationProgress;
+  progress: UserProgress;
   serialized: string;
 }
 
 export interface ProgressSaveQueue {
-  enqueue: (progress: UserGamificationProgress) => void;
-  markSaved: (progress: UserGamificationProgress) => void;
+  enqueue: (progress: UserProgress) => void;
+  markSaved: (progress: UserProgress) => void;
   reset: () => void;
 }
 
-const serializeProgress = (progress: UserGamificationProgress): string =>
+const serializeProgress = (progress: UserProgress): string =>
   JSON.stringify(normalizeUserProgress(progress));
 
-const toQueuedSnapshot = (
-  progress: UserGamificationProgress,
-): QueuedProgressSnapshot => {
+const toQueuedSnapshot = (progress: UserProgress): QueuedProgressSnapshot => {
   const normalized = normalizeUserProgress(progress);
 
   return {
@@ -110,7 +106,7 @@ export const createProgressSaveQueue = ({
     }
   };
 
-  const markSaved = (progress: UserGamificationProgress) => {
+  const markSaved = (progress: UserProgress) => {
     const snapshot = toQueuedSnapshot(progress);
 
     lastSavedSnapshot = snapshot.serialized;
@@ -121,7 +117,7 @@ export const createProgressSaveQueue = ({
     }
   };
 
-  const enqueue = (progress: UserGamificationProgress) => {
+  const enqueue = (progress: UserProgress) => {
     const snapshot = toQueuedSnapshot(progress);
 
     if (

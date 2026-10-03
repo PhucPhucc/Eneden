@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 
 import { PassportContent } from "@/components/features/passport/PassportContent";
 import { hasLocale } from "@/i18n/config";
@@ -35,5 +36,10 @@ export default async function PassportPage({ params }: PageProps) {
 
   setRequestLocale(locale);
 
-  return <PassportContent />;
+  // PassportContent reads `?tab=`, which needs a Suspense boundary.
+  return (
+    <Suspense>
+      <PassportContent />
+    </Suspense>
+  );
 }

@@ -391,7 +391,6 @@ export function parseGames(value: unknown): AnimalGame[] {
       !isRecord(g.config)
     )
       throw new Error("Invalid game definition");
-    // Never accept a legacy flag from CMS: completion identity belongs to the adapter.
     return {
       id: g.id,
       type: g.type as GameType,
@@ -413,7 +412,7 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
   if (animal.games !== undefined && animal.games !== null) {
     return parseGames(animal.games).map((game) => {
       // Reserved adapter IDs allow a legacy quiz to remain accessible alongside
-      // newly published games, without trusting a CMS-supplied legacy flag.
+      // newly published games.
       if (
         old &&
         (old.type === "quiz" || old.type === "matching") &&
@@ -422,7 +421,7 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
         isRecord(old.config) &&
         Object.keys(old.config).length
       ) {
-        return { ...game, config: old.config, legacy: true };
+        return { ...game, config: old.config };
       }
       return game;
     });
@@ -445,7 +444,6 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
       descriptionVi: "",
       descriptionEn: "",
       config: old.config,
-      legacy: true,
     },
   ];
 }

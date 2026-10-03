@@ -77,10 +77,6 @@ export const landing = {
     title: "Things can still change.",
     body: "If we understand a little more, care a little more and learn how to act the right way, these species still have a chance to keep living in the wild.",
     closing: "Let's keep the colours of the Mekong Delta alive with ENEDEN.",
-    sponsor: {
-      title: "Walk with a species",
-      body: "Pick a friend and follow its journey.",
-    },
     passport: {
       title: "Get your Passport",
       body: "Keep a record of the places you have explored with ENEDEN.",

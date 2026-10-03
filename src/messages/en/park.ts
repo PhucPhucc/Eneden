@@ -74,6 +74,7 @@ export const park = {
     ecoAchievement: "Eco Achievement",
     stampUnlocked: "Tram Chim Stamp Unlocked",
     playgroundCompleted: "Playground Completed",
+    stampPending: "Reach a story-mode ending to earn the stamp",
     ecoStamp: "Eco Stamp",
     reset20cm: "Reset 20cm",
     downloadEcoCard: "Download Eco Card",

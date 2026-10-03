@@ -16,7 +16,7 @@ import { news } from "./news";
 import { park } from "./park";
 import { passport } from "./passport";
 import { personalityQuiz } from "./personalityQuiz";
-import { sponsorship } from "./sponsorship";
+import { share } from "./share";
 
 const messages = {
   metadata,
@@ -33,11 +33,11 @@ const messages = {
   chatbot,
   gamification,
   passport,
-  sponsorship,
   personalityQuiz,
   map,
   park,
   about,
+  share,
 } as const;
 
 export default messages;

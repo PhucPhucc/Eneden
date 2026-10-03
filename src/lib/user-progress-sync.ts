@@ -1,17 +1,20 @@
 import type { User } from "firebase/auth";
 import {
   doc,
-  type DocumentData,
   type Firestore,
   runTransaction,
   serverTimestamp,
+  Timestamp,
 } from "firebase/firestore";
 
 import { getDb } from "@/lib/firebase";
 import { mergeUserProgress, normalizeUserProgress } from "@/lib/gamification";
-import type { UserGamificationProgress } from "@/types/gamification";
+import type { UserProgress } from "@/types/gamification";
 
 const USERS_COLLECTION = "users";
+
+/** Docs without this version (every pre-redesign passport) are ignored. */
+export const USER_PROGRESS_SCHEMA_VERSION = 3;
 
 export type FirestoreTimestampValue = ReturnType<typeof serverTimestamp>;
 
@@ -23,28 +26,37 @@ interface UserProgressIdentity {
 }
 
 interface BuildUserProgressWritePayloadOptions {
-  isNewUser: boolean;
   serverTimestamp: FirestoreTimestampValue;
-  createdAt?: unknown;
+  /** The stored doc, used to carry `createdAt` forward from a v3 doc. */
+  remote?: unknown;
 }
 
-interface UserProgressWritePayload {
+export interface UserProgressWritePayload {
   uid: string;
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
-  stamps: string[];
-  achievements: string[];
-  discountCodes: string[];
-  trackedActions: UserGamificationProgress["trackedActions"];
+  schemaVersion: typeof USER_PROGRESS_SCHEMA_VERSION;
+  events: string[];
+  createdAt: unknown;
   updatedAt: FirestoreTimestampValue;
-  createdAt?: FirestoreTimestampValue;
 }
 
 export interface SyncedUserProgress {
-  progress: UserGamificationProgress;
+  progress: UserProgress;
   existed: boolean;
 }
+
+const isCurrentSchema = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" &&
+  value !== null &&
+  "schemaVersion" in value &&
+  value.schemaVersion === USER_PROGRESS_SCHEMA_VERSION;
+
+export const readRemoteUserProgress = (value: unknown): UserProgress =>
+  isCurrentSchema(value)
+    ? normalizeUserProgress(value)
+    : normalizeUserProgress({});
 
 const toUserDocIdentity = (user: User): UserProgressIdentity => ({
   uid: user.uid,
@@ -53,29 +65,31 @@ const toUserDocIdentity = (user: User): UserProgressIdentity => ({
   photoURL: user.photoURL,
 });
 
+/**
+ * The complete user doc. It is written with a plain `set` (no merge) so that
+ * fields from older progress shapes are removed, which the rules require.
+ */
 export const buildUserProgressWritePayload = (
   user: UserProgressIdentity,
-  progress: UserGamificationProgress,
+  progress: UserProgress,
   options: BuildUserProgressWritePayloadOptions,
 ): UserProgressWritePayload => {
-  const normalized = normalizeUserProgress(progress);
-  const payload: UserProgressWritePayload = {
+  const createdAt =
+    isCurrentSchema(options.remote) &&
+    options.remote.createdAt instanceof Timestamp
+      ? options.remote.createdAt
+      : options.serverTimestamp;
+
+  return {
     uid: user.uid,
     email: user.email,
     displayName: user.displayName,
     photoURL: user.photoURL,
-    stamps: normalized.stamps,
-    achievements: normalized.achievements,
-    discountCodes: normalized.discountCodes,
-    trackedActions: normalized.trackedActions,
+    schemaVersion: USER_PROGRESS_SCHEMA_VERSION,
+    events: normalizeUserProgress(progress).events,
+    createdAt,
     updatedAt: options.serverTimestamp,
   };
-
-  if (options.isNewUser) {
-    payload.createdAt = options.serverTimestamp;
-  }
-
-  return payload;
 };
 
 const getDbOrThrow = (): Firestore => {
@@ -91,66 +105,38 @@ const getDbOrThrow = (): Firestore => {
 const getUserProgressDocRef = (db: Firestore, uid: string) =>
   doc(db, USERS_COLLECTION, uid);
 
-const normalizeUserProgressDoc = (value: DocumentData | undefined) =>
-  normalizeUserProgress(value ?? {});
-
-export const mergeRemoteUserProgressForSave = (
-  localProgress: UserGamificationProgress,
-  remoteProgress: unknown,
-): UserGamificationProgress =>
-  mergeUserProgress(localProgress, normalizeUserProgress(remoteProgress));
-
 export async function mergeAndSaveUserProgress(
   user: User,
-  localProgress: UserGamificationProgress,
+  localProgress: UserProgress,
 ): Promise<SyncedUserProgress> {
   const db = getDbOrThrow();
   const userRef = getUserProgressDocRef(db, user.uid);
 
   return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(userRef);
-    const existed = snapshot.exists();
-    const remoteProgress = existed
-      ? normalizeUserProgressDoc(snapshot.data())
-      : normalizeUserProgress({});
-    const mergedProgress = mergeUserProgress(localProgress, remoteProgress);
+    const remote = snapshot.data();
+    const progress = mergeUserProgress(
+      normalizeUserProgress(localProgress),
+      readRemoteUserProgress(remote),
+    );
 
     transaction.set(
       userRef,
-      buildUserProgressWritePayload(toUserDocIdentity(user), mergedProgress, {
-        isNewUser: !existed,
+      buildUserProgressWritePayload(toUserDocIdentity(user), progress, {
         serverTimestamp: serverTimestamp(),
-        createdAt: snapshot.data()?.createdAt,
+        remote,
       }),
-      { merge: true },
     );
 
-    return { progress: mergedProgress, existed };
+    return { progress, existed: snapshot.exists() };
   });
 }
 
 export async function saveUserProgress(
   user: User,
-  progress: UserGamificationProgress,
-): Promise<UserGamificationProgress> {
-  const db = getDbOrThrow();
-  const userRef = getUserProgressDocRef(db, user.uid);
+  localProgress: UserProgress,
+): Promise<UserProgress> {
+  const { progress } = await mergeAndSaveUserProgress(user, localProgress);
 
-  return runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(userRef);
-    const progressToSave = snapshot.exists()
-      ? mergeRemoteUserProgressForSave(progress, snapshot.data())
-      : normalizeUserProgress(progress);
-
-    transaction.set(
-      userRef,
-      buildUserProgressWritePayload(toUserDocIdentity(user), progressToSave, {
-        isNewUser: false,
-        serverTimestamp: serverTimestamp(),
-      }),
-      { merge: true },
-    );
-
-    return progressToSave;
-  });
+  return progress;
 }

@@ -24,6 +24,7 @@ import {
   type EcosystemMood,
 } from "@/data/ecosystem-playground";
 import type { Locale } from "@/i18n/config";
+import { progressKeys } from "@/lib/gamification";
 import { useUserStore } from "@/store/userStore";
 import type { MetricState } from "@/types/park-simulator";
 
@@ -144,10 +145,9 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const noiseNodeRef = useRef<AudioNode | null>(null);
 
-  const completeEcosystemPlayground = useUserStore(
-    (state) => state.completeEcosystemPlayground,
+  const stampEarned = useUserStore((state) =>
+    state.events.includes(progressKeys.ecosystem),
   );
-  const hasStamp = useUserStore((state) => state.hasStamp);
 
   const calculatedMetrics = calculateEcosystemMetrics(waterLevelCm);
   const activeMetrics =
@@ -246,14 +246,12 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
   function handleSelectPreset(choice: EcosystemChoice) {
     setSelectedChoice(choice);
     setWaterLevelCm(choice.targetWaterLevelCm);
-    completeEcosystemPlayground();
   }
 
   // Handle manual slider change
   function handleSliderChange(val: number) {
     setWaterLevelCm(val);
     setSelectedChoice(null);
-    completeEcosystemPlayground();
   }
 
   // Handle Certificate Image Download
@@ -425,9 +423,8 @@ export function EcosystemPlayground({ locale }: EcosystemPlaygroundProps) {
                           {t("ecoAchievement")}
                         </span>
                         <h3 className="font-display text-lg font-bold text-white">
-                          {hasStamp("ecosystem_tram_chim")
-                            ? t("stampUnlocked")
-                            : t("playgroundCompleted")}
+                          {/* Exploring freely is practice; the stamp comes from a story ending. */}
+                          {stampEarned ? t("stampUnlocked") : t("stampPending")}
                         </h3>
                       </div>
                       <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-200">

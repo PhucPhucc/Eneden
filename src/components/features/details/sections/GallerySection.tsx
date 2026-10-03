@@ -6,10 +6,18 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import {
+  polaroid,
+  POLAROID_WINDOW,
+  revealUp,
+  Tape,
+  tiltAt,
+  TILTS,
+} from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
 
 import { GalleryLightbox } from "./GalleryLightbox";
-import { ChapterHeading, JournalSection, Tape } from "./JournalChrome";
+import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface GallerySectionProps {
   galleryImages: string[];
@@ -17,8 +25,6 @@ interface GallerySectionProps {
   index: number;
   onOpened: () => void;
 }
-
-const TILTS = ["-rotate-3", "rotate-2", "-rotate-1", "rotate-3", "rotate-1"];
 
 export function GallerySection({
   galleryImages,
@@ -44,13 +50,10 @@ export function GallerySection({
         {galleryImages.map((src, imageIndex) => (
           <motion.li
             key={`${src}-${imageIndex}`}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: (imageIndex % 4) * 0.06 }}
+            {...revealUp({ index: imageIndex % 4, y: 24, amount: 0.2 })}
             className={cn(
               "transition-transform duration-300 hover:z-10 hover:scale-105 hover:rotate-0",
-              TILTS[imageIndex % TILTS.length],
+              tiltAt(imageIndex, TILTS.scattered),
             )}
           >
             <button
@@ -60,12 +63,15 @@ export function GallerySection({
                 onOpened();
               }}
               aria-label={t("open", { index: imageIndex + 1 })}
-              className="relative block w-full bg-paper-card p-2 pb-3 text-left shadow-[0_10px_24px_-12px_oklch(0.3_0.05_60/0.6)] focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
+              className={cn(
+                polaroid({ size: "sm" }),
+                "block w-full text-left focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none",
+              )}
             >
               {imageIndex % 3 === 0 ? (
                 <Tape className="-top-3 left-1/2 w-16 -translate-x-1/2 rotate-3" />
               ) : null}
-              <span className="relative block aspect-square overflow-hidden bg-muted">
+              <span className={cn(POLAROID_WINDOW, "aspect-square")}>
                 <Image
                   src={src}
                   alt={`${name} ${imageIndex + 1}`}

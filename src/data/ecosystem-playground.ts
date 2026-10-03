@@ -123,5 +123,3 @@ export const TRAM_CHIM_PLAYGROUND_SCENARIO: EcosystemScenario = {
     },
   ],
 };
-
-export const TRAM_CHIM_PLAYGROUND_STAMP_ID = "ecosystem_tram_chim";

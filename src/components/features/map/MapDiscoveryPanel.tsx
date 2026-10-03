@@ -7,8 +7,9 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/i18n/config";
+import { hasProgressEvent, progressKeys } from "@/lib/gamification";
 import type { DiscoveryPin } from "@/lib/map-discovery";
-import { useDiscoveryStore } from "@/store/discoveryStore";
+import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
 
 interface MapDiscoveryPanelProps {
   locale: Locale;
@@ -28,11 +29,15 @@ export function MapDiscoveryPanel({
   onOpenRegion,
 }: MapDiscoveryPanelProps) {
   const t = useTranslations("map");
-  const hydrated = useDiscoveryStore((state) => state.hydrated);
-  const discoveredIds = useDiscoveryStore((state) => state.discoveredIds);
+  const hydrated = useUserStoreHydrated();
+  const events = useUserStore((state) => state.events);
   const total = pins.length;
   const found = hydrated
-    ? pins.filter((pin) => discoveredIds.includes(pin.id)).length
+    ? pins.filter((pin) =>
+        hasProgressEvent(events, () =>
+          progressKeys.discover(pin.animal.slug, pin.regionSlug),
+        ),
+      ).length
     : 0;
   const percent = total ? Math.round((found / total) * 100) : 0;
 

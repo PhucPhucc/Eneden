@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
+import { getEarnedStampKeys } from "@/lib/gamification";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 
@@ -26,7 +27,8 @@ interface QuizQuestion {
 interface QuizGameProps {
   animal: Animal;
   locale: Locale;
-  onComplete?: () => void;
+  /** Records the win; GameRouter owns Passport progress. */
+  onComplete: () => void;
 }
 
 function parseQuestions(config: Record<string, unknown>): QuizQuestion[] {
@@ -63,8 +65,12 @@ type GamePhase = "question" | "reveal" | "result";
 export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
   const t = useTranslations("game");
   const shouldReduce = useReducedMotion();
-  const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
-  const hasStamp = useUserStore((s) => s.hasStamp);
+  // Read once on mount so the "stamp added" note still shows after this win.
+  const [alreadyHasStamp] = useState(() =>
+    getEarnedStampKeys(useUserStore.getState().events).has(
+      `game:${animal.slug}`,
+    ),
+  );
 
   const questions = useMemo(
     () => parseQuestions(animal.miniGame.config),
@@ -78,8 +84,6 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
 
   const current = questions[index];
   const total = questions.length;
-  const stampId = `quiz_${animal.slug.replace(/-/g, "_")}`;
-  const alreadyHasStamp = hasStamp(stampId);
 
   if (total === 0) {
     return <p className="text-sm text-muted-foreground">{t("noQuestions")}</p>;
@@ -104,8 +108,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
     if (isLastQuestion) {
       const passed = finalScore >= Math.ceil(total * 0.6);
       if (passed) {
-        if (onComplete) onComplete();
-        else completeAnimalGame({ animalSlug: animal.slug, gameType: "quiz" });
+        onComplete();
       }
       setPhase("result");
     } else {

@@ -76,6 +76,7 @@ export const park = {
     ecoAchievement: "Thành tích sinh thái",
     stampUnlocked: "Đã Mở Khóa Tem Tràm Chim",
     playgroundCompleted: "Hoàn Thành Trải Nghiệm",
+    stampPending: "Đi hết một kết thúc trong chế độ câu chuyện để nhận tem",
     ecoStamp: "Tem Bảo Tồn",
     reset20cm: "Đặt lại 20cm",
     downloadEcoCard: "Tải Thẻ Chứng Nhận",

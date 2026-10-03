@@ -1,16 +1,34 @@
 export const passport = {
   meta: {
     title: "Explorer Passport",
-    description: "Track your Eneden stamps and conservation achievements.",
+    description:
+      "Collect stamps for every species and visas for Mekong Delta parks and provinces on Eneden.",
   },
   eyebrow: "Eneden Passport",
   title: "Explorer Passport",
   subtitle:
-    "Track field stamps, achievements, and sync status from every Eneden interaction.",
+    "Every species is a passport page. Find it on the map, read, keep a journal, play and share to fill its stamps.",
+  hero: {
+    rankLabel: "Rank",
+    completion: "{percent}% complete",
+    completionLabel: "Passport progress",
+    explorerFallback: "Explorer",
+    share: "Share passport",
+  },
+  ranks: {
+    seedling: "Seedling",
+    apprentice: "Apprentice Explorer",
+    ranger: "Junior Ranger",
+    guardian: "Ecosystem Guardian",
+    ambassador: "Delta Ambassador",
+    legend: "Mekong Legend",
+  },
   stats: {
-    stamps: "Stamps",
+    species: "Species met",
+    stamps: "Species stamps",
+    visas: "Visas",
     achievements: "Achievements",
-    actions: "Tracked actions",
+    value: "{value}/{total}",
   },
   sync: {
     signedIn: "Passport sync is active",
@@ -31,20 +49,89 @@ export const passport = {
       localOnly: "Local-only mode",
     },
   },
-  stamps: {
-    title: "Stamp collection",
+  tabs: {
+    label: "Passport sections",
+    species: "Species",
+    visas: "Parks & provinces",
+    achievements: "Achievements",
+  },
+  species: {
+    title: "Species pages",
     description:
-      "Stamps mark the activities you have completed across species pages, quizzes, sharing, and sponsorship.",
-    empty:
-      "Complete a quiz, share a species, or explore deeply to earn your first stamp.",
+      "Each slot is something you can do on Eneden. Fill every stamp to complete that species' page.",
+    filtersLabel: "Filter species",
+    filters: {
+      all: "All",
+      inProgress: "In progress",
+      complete: "Complete",
+      mystery: "Not met yet",
+    },
+    progress: "{earned}/{total} stamps",
+    complete: "Page complete",
+    next: "Next: {step}",
+    empty: "No species match this filter.",
+    mystery: {
+      title: "Mystery species",
+      hint: "Hiding somewhere in {region}",
+      hintUnknown: "Find this one among the species pages",
+      ctaMap: "Search the map",
+      ctaPage: "Open species page",
+    },
+  },
+  slots: {
+    discover: {
+      label: "Map",
+      earned: "Found on the map",
+      pending: "Not found on the map yet",
+      cta: "Search the map",
+    },
+    explore: {
+      label: "Read",
+      earned: "Species page read",
+      pending: "Species page not read yet",
+      cta: "Read the species page",
+    },
+    journal: {
+      label: "Journal",
+      earned: "Journal completed",
+      pending: "Journal not completed yet",
+      cta: "Complete the journal",
+    },
+    game: {
+      label: "Game",
+      earned: "Won a game",
+      pending: "No game won yet",
+      cta: "Play a game",
+    },
+    share: {
+      label: "Share",
+      earned: "Shared this species",
+      pending: "Not shared yet",
+      cta: "Share this species",
+    },
+  },
+  visas: {
+    parksTitle: "Park visas",
+    parksDescription: "Open a partner park's page to stamp its visa.",
+    regionsTitle: "Province visas",
+    regionsDescription:
+      "Open a province on the map, or find a species there, to stamp its visa.",
+    visited: "Visited",
+    notVisited: "Not visited",
+    comingSoon: "Coming soon",
+    ctaPark: "Visit this park",
+    ctaMap: "Open the map",
+    empty: "No places yet.",
   },
   achievements: {
     title: "Achievements",
     description:
-      "Milestones combine your stamps and actions into larger conservation progress.",
+      "Milestones that turn your stamps and visas into a bigger conservation journey.",
     unlocked: "Unlocked",
+    locked: "Locked",
     progressLabel: "{title} progress",
     progressCount: "{current}/{target}",
+    share: "Share achievement",
   },
   categories: {
     learning: "Learning",
@@ -57,23 +144,26 @@ export const passport = {
     rare: "Rare",
     epic: "Epic",
   },
-  discountCode: "Your 15% shop discount code:",
-  discountEarned:
-    "Congratulations! You have received a 15% discount code for the Eneden Shop for earning 5+ stamps.",
-  rank: {
-    apprentice: "Apprentice Explorer",
-    ranger: "Eco Ranger",
-    champion: "Forest Ambassador",
-  },
-  share: "Share",
-  sharePassport: "Share Passport",
-  shareModal: {
-    title: "Share Your Achievements",
-    download: "Download Image",
-    webShare: "Share on phone",
-    copyLink: "Copy link",
-    copied: "Link copied successfully!",
-    caption:
-      "I just earned {count} stamps in ENEDEN's Explorer Passport! Join me in conserving the Mekong Delta nature. 💚",
+  share: {
+    title: "Share your passport",
+    hint: "Show off your conservation progress.",
+    text: "My Eneden passport is {percent}% complete, rank {rank}! Come explore Mekong Delta wildlife. 💚",
+    achievementTitle: "Share achievement",
+    achievementHint: "Show off the milestone you just reached.",
+    achievementText: 'I just unlocked "{title}" on Eneden! 💚',
+    card: {
+      brand: "Eneden Passport",
+      heading: "Explorer Passport",
+      explorer: "Explorer",
+      completion: "Complete",
+      species: "Species",
+      stamps: "Stamps",
+      visas: "Visas",
+      highlights: "Highlights",
+      noHighlights: "Your first achievement awaits",
+      tagline: "Mekong Delta conservation",
+      badgeType: "New achievement",
+      earnedBy: "Earned by",
+    },
   },
 } as const;

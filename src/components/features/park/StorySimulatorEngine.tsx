@@ -18,6 +18,7 @@ import {
   STORY_NODES,
 } from "@/data/tram-chim-story-tree";
 import type { Locale } from "@/i18n/config";
+import { progressKeys } from "@/lib/gamification";
 import { useUserStore } from "@/store/userStore";
 import type {
   MetricState,
@@ -55,7 +56,9 @@ export function StorySimulatorEngine({
   const completeEcosystemPlayground = useUserStore(
     (state) => state.completeEcosystemPlayground,
   );
-  const hasStamp = useUserStore((state) => state.hasStamp);
+  const stampEarned = useUserStore((state) =>
+    state.events.includes(progressKeys.ecosystem),
+  );
 
   const currentNode: SimulatorNode | undefined = STORY_NODES[currentNodeId];
   const currentEnding: SimulatorEnding | undefined = endingId
@@ -336,9 +339,7 @@ export function StorySimulatorEngine({
               <div className="flex items-center gap-2.5">
                 <CheckCircle2Icon className="size-5 shrink-0 text-emerald-300" />
                 <span>
-                  {hasStamp("ecosystem_tram_chim")
-                    ? t("stampUnlocked")
-                    : t("playgroundCompleted")}
+                  {stampEarned ? t("stampUnlocked") : t("playgroundCompleted")}
                 </span>
               </div>
 

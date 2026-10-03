@@ -22,10 +22,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "firebasestorage.googleapis.com",
       },
-      {
-        protocol: "https",
-        hostname: "img.vietqr.io",
-      },
       // Existing catalog image hosts; new CMS media should use Cloudinary.
       {
         protocol: "https",

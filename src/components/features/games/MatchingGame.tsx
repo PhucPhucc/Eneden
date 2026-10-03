@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
+import { getEarnedStampKeys } from "@/lib/gamification";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 
@@ -119,7 +120,8 @@ function MatchCard({
 interface MatchingGameProps {
   animal: Animal;
   locale: Locale;
-  onComplete?: () => void;
+  /** Records the win; GameRouter owns Passport progress. */
+  onComplete: () => void;
 }
 
 export function MatchingGame({
@@ -129,8 +131,12 @@ export function MatchingGame({
 }: MatchingGameProps) {
   const t = useTranslations("matching");
   const shouldReduce = useReducedMotion();
-  const completeAnimalGame = useUserStore((s) => s.completeAnimalGame);
-  const hasStamp = useUserStore((s) => s.hasStamp);
+  // Read once on mount so the "stamp added" note still shows after this win.
+  const [alreadyHasStamp] = useState(() =>
+    getEarnedStampKeys(useUserStore.getState().events).has(
+      `game:${animal.slug}`,
+    ),
+  );
 
   const pairs = useMemo(
     () => parsePairs(animal.miniGame.config),
@@ -145,8 +151,6 @@ export function MatchingGame({
   const [finished, setFinished] = useState(false);
   const [mistakes, setMistakes] = useState(0);
 
-  const stampId = `matching_${animal.slug.replace(/-/g, "_")}`;
-  const alreadyHasStamp = hasStamp(stampId);
   const total = pairs.length;
 
   if (total === 0) {
@@ -172,13 +176,7 @@ export function MatchingGame({
 
       if (next.size === total) {
         setTimeout(() => {
-          if (onComplete) onComplete();
-          else {
-            completeAnimalGame({
-              animalSlug: animal.slug,
-              gameType: "matching",
-            });
-          }
+          onComplete();
           setFinished(true);
         }, 500);
       }

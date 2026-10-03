@@ -244,8 +244,17 @@ export type JournalChapterId =
   | "gallery"
   | "checklist";
 
-export type JournalTaskId =
-  "story" | "profile" | "facts" | "quiz" | "threats" | "sound" | "gallery";
+export const JOURNAL_TASK_IDS = [
+  "story",
+  "profile",
+  "facts",
+  "quiz",
+  "threats",
+  "sound",
+  "gallery",
+] as const;
+
+export type JournalTaskId = (typeof JOURNAL_TASK_IDS)[number];
 
 export interface JournalOutline {
   chapters: JournalChapterId[];

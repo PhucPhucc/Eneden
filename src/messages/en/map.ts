@@ -25,8 +25,6 @@ export const map = {
     basicInfo: "Basic information",
     later: "Later",
     provinceInfo: "Province information: {region}",
-    storageWarning:
-      "Your browser could not save progress. These discoveries are only kept for this session.",
   },
   islands: {
     sea: "East Sea",

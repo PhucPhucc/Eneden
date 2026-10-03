@@ -1,313 +1,169 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createEmptyTrackedActions } from "@/lib/gamification";
-import { useUserStore } from "@/store/userStore";
+import {
+  migrateUserStore,
+  USER_STORE_VERSION,
+  useUserStore,
+} from "@/store/userStore";
 
-const resetUserStore = () => {
+const name = { vi: "Sếu đầu đỏ", en: "Sarus crane" };
+
+test.beforeEach(() => {
   useUserStore.setState({
-    stamps: [],
-    achievements: [],
-    trackedActions: createEmptyTrackedActions(),
-    discountCodes: [],
+    events: [],
     syncStatus: "idle",
     syncError: null,
     unlockQueue: [],
   });
-};
-
-test.beforeEach(() => {
-  resetUserStore();
 });
 
-test("strategy games record each game once without inventing a quiz stamp", () => {
+const queueIds = () =>
+  useUserStore.getState().unlockQueue.map((unlock) => unlock.id);
+
+test("discovering a pin records the pin and its province without a stamp toast", () => {
+  useUserStore.getState().discoverAnimal({
+    animalSlug: "seu-dau-do",
+    regionSlug: "dong-thap",
+    name,
+  });
+
+  assert.deepEqual(useUserStore.getState().events, [
+    "discover:seu-dau-do:dong-thap",
+    "region:dong-thap",
+  ]);
+  assert.deepEqual(queueIds(), ["achievement:first-discovery"]);
+});
+
+test("games record each game once and toast one game stamp per animal", () => {
   const store = useUserStore.getState();
-  for (let i = 0; i < 2; i++)
-    store.completeAnimalGame({
-      animalSlug: "seu-dau-do",
-      gameType: "migration-journey",
-      gameId: "sarus-migration",
-    });
   store.completeAnimalGame({
     animalSlug: "seu-dau-do",
-    gameType: "migration-journey",
-    gameId: "second-route",
+    gameId: "sarus-migration",
+    name,
   });
-  const state = useUserStore.getState();
-  assert.equal(state.trackedActions.completedGameIds.length, 2);
-  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
-  assert.ok(state.achievements.includes("first_lesson"));
-});
-
-test("completeAnimalGame puzzle tracks progress without inventing a quiz stamp", () => {
-  useUserStore.getState().completeAnimalGame({
-    animalSlug: "seu-dau-do",
-    gameType: "puzzle",
-  });
-
-  const state = useUserStore.getState();
-
-  assert.deepEqual(state.trackedActions.completedGameIds, [
-    "puzzle_seu-dau-do",
-  ]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
-  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
-});
-
-test("completeAnimalGame sort tracks progress without inventing a quiz stamp", () => {
-  useUserStore.getState().completeAnimalGame({
-    animalSlug: "seu-dau-do",
-    gameType: "sort",
-  });
-
-  const state = useUserStore.getState();
-
-  assert.deepEqual(state.trackedActions.completedGameIds, ["sort_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
-  assert.equal(state.stamps.includes("quiz_seu-dau-do"), false);
-});
-
-test("completeAnimalGame quiz adds the stamp and bilingual notification copy", () => {
-  useUserStore.getState().completeAnimalGame({
-    animalSlug: "seu-dau-do",
-    gameType: "quiz",
-  });
-
-  const state = useUserStore.getState();
-  const stampUnlock = state.unlockQueue.find(
-    (unlock) => unlock.id === "quiz_seu-dau-do",
-  );
-
-  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
-  assert.equal(state.stamps.includes("quiz_seu-dau-do"), true);
-  assert.ok(stampUnlock);
-  assert.equal(stampUnlock.type, "stamp");
-  assert.equal(stampUnlock.titleVi, "Tem Quiz");
-  assert.equal(stampUnlock.titleEn, "Quiz Stamp");
-  assert.match(stampUnlock.descriptionVi, /seu dau do/i);
-  assert.match(stampUnlock.descriptionEn, /seu dau do/i);
-});
-
-test("addStamp quiz compatibility infers tracked actions and unlocks achievements", () => {
-  useUserStore.getState().addStamp("quiz_seu-dau-do");
-
-  const state = useUserStore.getState();
-  const queuedIds = state.unlockQueue.map((unlock) => unlock.id);
-
-  assert.deepEqual(state.stamps, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
-  assert.deepEqual(state.achievements, [
-    "first_deep_observation",
-    "first_lesson",
-  ]);
-  assert.deepEqual(queuedIds, [
-    "quiz_seu-dau-do",
-    "first_deep_observation",
-    "first_lesson",
-  ]);
-
-  const firstLessonUnlock = state.unlockQueue.find(
-    (unlock) => unlock.id === "first_lesson",
-  );
-
-  assert.ok(firstLessonUnlock);
-  assert.equal(firstLessonUnlock.titleVi, "Bài Học Đầu Tiên");
-  assert.equal(
-    firstLessonUnlock.descriptionVi,
-    "Hoàn thành trò chơi động vật đầu tiên.",
-  );
-});
-
-test("addStamp tarot_done compatibility stores the canonical personality quiz stamp", () => {
-  const store = useUserStore.getState();
-
-  store.addStamp("tarot_done");
-
-  const state = useUserStore.getState();
-  const queuedIds = state.unlockQueue.map((unlock) => unlock.id);
-  const personalityUnlock = state.unlockQueue.find(
-    (unlock) => unlock.id === "personality_quiz" && unlock.type === "stamp",
-  );
-
-  assert.deepEqual(state.stamps, ["personality_quiz"]);
-  assert.equal(state.trackedActions.completedPersonalityQuiz, true);
-  assert.deepEqual(state.achievements, ["spirit_animal"]);
-  assert.equal(store.hasStamp("tarot_done"), true);
-  assert.equal(store.hasStamp("personality_quiz"), true);
-  assert.deepEqual(queuedIds, ["personality_quiz", "spirit_animal"]);
-  assert.ok(personalityUnlock);
-  assert.equal(personalityUnlock.titleVi, "Linh Vật Bản Mệnh");
-  assert.equal(personalityUnlock.titleEn, "Spirit Animal");
-  assert.match(personalityUnlock.descriptionVi, /quiz tính cách/i);
-  assert.match(personalityUnlock.descriptionEn, /personality quiz/i);
-});
-
-test("addStamp legacy underscore animal stamps store canonical ids and match both forms", () => {
-  const store = useUserStore.getState();
-
-  store.addStamp("quiz_seu_dau_do");
-
-  const state = useUserStore.getState();
-
-  assert.deepEqual(state.stamps, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, ["seu-dau-do"]);
-  assert.equal(store.hasStamp("quiz_seu_dau_do"), true);
-  assert.equal(store.hasStamp("quiz_seu-dau-do"), true);
-});
-
-test("duplicate animal progress actions do not enqueue duplicate unlock notifications", () => {
-  const store = useUserStore.getState();
-
-  store.addStamp("quiz_seu-dau-do");
-  store.addStamp("quiz_seu-dau-do");
-
-  let state = useUserStore.getState();
-
-  assert.deepEqual(
-    state.unlockQueue.map((unlock) => unlock.id),
-    ["quiz_seu-dau-do", "first_deep_observation", "first_lesson"],
-  );
-
   store.completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameId: "sarus-migration",
+    name,
+  });
+  store.completeAnimalGame({
+    animalSlug: "seu-dau-do",
+    gameId: "legacy-quiz",
+    name,
+  });
+
+  assert.deepEqual(useUserStore.getState().events, [
+    "game:seu-dau-do:legacy-quiz",
+    "game:seu-dau-do:sarus-migration",
+  ]);
+  assert.deepEqual(queueIds(), ["game:seu-dau-do", "achievement:first-game"]);
+  const [stamp] = useUserStore.getState().unlockQueue;
+  assert.deepEqual(stamp, {
+    id: "game:seu-dau-do",
+    type: "stamp",
+    kind: "game",
+    name,
+  });
+});
+
+test("the journal stamp arrives with the last task", () => {
+  const store = useUserStore.getState();
+  const tasks = ["story" as const, "facts" as const];
+  store.completeJournalTask({
     animalSlug: "ca-cat",
-    gameType: "quiz",
+    task: "story",
+    tasks,
+    name,
   });
-  store.completeAnimalGame({
+  assert.deepEqual(queueIds(), []);
+
+  store.completeJournalTask({
     animalSlug: "ca-cat",
-    gameType: "quiz",
+    task: "facts",
+    tasks,
+    name,
   });
-
-  state = useUserStore.getState();
-
-  assert.deepEqual(
-    state.unlockQueue.map((unlock) => unlock.id),
-    [
-      "quiz_seu-dau-do",
-      "first_deep_observation",
-      "first_lesson",
-      "quiz_ca-cat",
-    ],
-  );
+  assert.ok(useUserStore.getState().events.includes("journal:ca-cat"));
+  assert.deepEqual(queueIds(), ["journal:ca-cat", "achievement:first-journal"]);
 });
 
-test("unknown stamps stay preserved but do not unlock stamp collector", () => {
+test("syncJournal completes a journal whose task list shrank", () => {
   const store = useUserStore.getState();
+  store.completeJournalTask({
+    animalSlug: "ca-cat",
+    task: "story",
+    tasks: ["story", "sound"],
+  });
+  store.syncJournal({ animalSlug: "ca-cat", tasks: ["story"] });
 
-  store.addStamp("event_badge_alpha");
-  store.addStamp("event_badge_beta");
-  store.addStamp("quiz_special_event_2026");
-  store.addStamp("matching_event_badge_1");
-  store.addStamp("share_campaign_2026");
-
-  const state = useUserStore.getState();
-
-  assert.deepEqual(state.stamps, [
-    "event_badge_alpha",
-    "event_badge_beta",
-    "matching_event_badge_1",
-    "quiz_special_event_2026",
-    "share_campaign_2026",
-  ]);
-  assert.deepEqual(state.achievements, []);
-  assert.equal(
-    state.unlockQueue.some((unlock) => unlock.id === "stamp_collector"),
-    false,
-  );
+  assert.ok(useUserStore.getState().events.includes("journal:ca-cat"));
 });
 
-test("unknown prefixed stamps stay inert without unlock notifications", () => {
+test("visas, explore, share and one-off activities each record their event", () => {
   const store = useUserStore.getState();
+  store.visitPark({ parkSlug: "tram-chim" });
+  store.visitRegion({ regionSlug: "dong-thap" });
+  store.exploreAnimal({ animalSlug: "ca-cat" });
+  store.shareAnimal({ animalSlug: "ca-cat" });
+  store.completePersonalityQuiz();
+  store.completeEcosystemPlayground();
+  store.markPassportSynced();
 
-  store.addStamp("quiz_special_event_2026");
-  store.addStamp("matching_event_badge_1");
-  store.addStamp("share_campaign_2026");
+  assert.deepEqual(useUserStore.getState().events, [
+    "ecosystem:tram-chim",
+    "explore:ca-cat",
+    "park:tram-chim",
+    "quiz:personality",
+    "region:dong-thap",
+    "share:ca-cat",
+    "sync:passport",
+  ]);
+  assert.ok(queueIds().includes("achievement:wetland-rhythm-keeper"));
+  assert.ok(queueIds().includes("achievement:spirit-animal"));
+});
+
+test("repeating an action queues nothing new", () => {
+  const store = useUserStore.getState();
+  store.exploreAnimal({ animalSlug: "ca-cat" });
+  const before = useUserStore.getState();
+  store.exploreAnimal({ animalSlug: "ca-cat" });
+
+  assert.equal(useUserStore.getState().events, before.events);
+  assert.equal(useUserStore.getState().unlockQueue, before.unlockQueue);
+});
+
+test("claimMilestones toasts a catalog achievement exactly once", () => {
+  const store = useUserStore.getState();
+  store.claimMilestones(["delta-atlas"]);
+  store.claimMilestones(["delta-atlas"]);
+
+  assert.deepEqual(queueIds(), ["achievement:delta-atlas"]);
+  assert.equal(useUserStore.getState().unlockQueue[0].type, "achievement");
+});
+
+test("replaceProgress merges remote progress without toasts", () => {
+  useUserStore.getState().exploreAnimal({ animalSlug: "ca-cat" });
+  useUserStore.setState({ unlockQueue: [], syncStatus: "syncing" });
+  useUserStore
+    .getState()
+    .replaceProgress({ events: ["share:ca-cat", "quiz_seu-dau-do"] });
 
   const state = useUserStore.getState();
-
-  assert.deepEqual(state.stamps, [
-    "matching_event_badge_1",
-    "quiz_special_event_2026",
-    "share_campaign_2026",
-  ]);
-  assert.deepEqual(state.achievements, []);
+  assert.deepEqual(state.events, ["explore:ca-cat", "share:ca-cat"]);
   assert.deepEqual(state.unlockQueue, []);
+  assert.equal(state.syncStatus, "syncing");
 });
 
-test("replaceProgress merges incoming progress with local unsynced passport progress", () => {
-  useUserStore.setState({
-    stamps: ["share_ca-cat"],
-    achievements: [],
-    trackedActions: {
-      ...createEmptyTrackedActions(),
-      exploredAnimalSlugs: ["ca-cat"],
-      sharedAnimalSlugs: ["ca-cat"],
-    },
-    discountCodes: ["LOCAL10"],
-  });
-
-  useUserStore.getState().replaceProgress({
-    stamps: ["quiz_seu-dau-do"],
-    achievements: [],
-    discountCodes: ["REMOTE10"],
-    trackedActions: {
-      ...createEmptyTrackedActions(),
-      completedGameIds: ["quiz_seu-dau-do"],
-      exploredAnimalSlugs: ["seu-dau-do"],
-    },
-  });
-
-  const state = useUserStore.getState();
-
-  assert.deepEqual(state.stamps, ["quiz_seu-dau-do", "share_ca-cat"]);
-  assert.deepEqual(state.discountCodes, ["LOCAL10", "REMOTE10"]);
-  assert.deepEqual(state.trackedActions.completedGameIds, ["quiz_seu-dau-do"]);
-  assert.deepEqual(state.trackedActions.exploredAnimalSlugs, [
-    "ca-cat",
-    "seu-dau-do",
-  ]);
-  assert.deepEqual(state.trackedActions.sharedAnimalSlugs, ["ca-cat"]);
+test("persisted pre-v3 progress is discarded", () => {
+  assert.deepEqual(migrateUserStore(), { events: [] });
+  assert.equal(USER_STORE_VERSION, 3);
 });
 
-test("replaceProgress preserves runtime sync state and unlock queue", () => {
-  useUserStore.setState({
-    syncStatus: "error",
-    syncError: "network down",
-    unlockQueue: [
-      {
-        type: "stamp",
-        id: "share_ca-cat",
-        titleVi: "Tem Lan Tỏa",
-        titleEn: "Signal Boost Stamp",
-        descriptionVi: "Existing queue item",
-        descriptionEn: "Existing queue item",
-      },
-    ],
-  });
-
-  useUserStore.getState().replaceProgress({
-    stamps: ["quiz_seu-dau-do"],
-    achievements: [],
-    discountCodes: [],
-    trackedActions: {
-      ...createEmptyTrackedActions(),
-      completedGameIds: ["quiz_seu-dau-do"],
-    },
-  });
-
-  const state = useUserStore.getState();
-
-  assert.equal(state.syncStatus, "error");
-  assert.equal(state.syncError, "network down");
-  assert.deepEqual(state.unlockQueue, [
-    {
-      type: "stamp",
-      id: "share_ca-cat",
-      titleVi: "Tem Lan Tỏa",
-      titleEn: "Signal Boost Stamp",
-      descriptionVi: "Existing queue item",
-      descriptionEn: "Existing queue item",
-    },
-  ]);
+test("malformed catalog slugs are ignored instead of throwing", () => {
+  const before = useUserStore.getState();
+  assert.doesNotThrow(() =>
+    useUserStore.getState().exploreAnimal({ animalSlug: "Bad Slug" }),
+  );
+  assert.equal(useUserStore.getState(), before);
 });

@@ -3,7 +3,6 @@
 import {
   CameraIcon,
   Gamepad2Icon,
-  HeartIcon,
   Share2Icon,
   Volume2Icon,
 } from "lucide-react";
@@ -11,6 +10,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { StickerButton, stickerButton } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import type { Animal } from "@/types/animal";
 
@@ -18,15 +18,10 @@ interface ActionSectionProps {
   animal: Animal;
   locale: Locale;
   soundPlaying: boolean;
-  onSponsor: () => void;
-  onShare: () => Promise<void>;
+  onShare: () => void;
   onToggleSoundscape: () => void;
   hasModel3d?: boolean;
 }
-
-const stickerClass =
-  "inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none";
-const secondaryClass = `${stickerClass} bg-paper-card text-ink`;
 
 const SOUND_BARS = [0.5, 1, 0.7, 0.9];
 
@@ -63,7 +58,6 @@ export function ActionSection({
   animal,
   locale,
   soundPlaying,
-  onSponsor,
   onShare,
   onToggleSoundscape,
   hasModel3d,
@@ -74,17 +68,17 @@ export function ActionSection({
     <div className="flex flex-wrap gap-2.5">
       <Link
         href={`/${locale}/animal/${animal.slug}/game`}
-        className={`${stickerClass} bg-primary px-5 text-primary-foreground`}
+        className={stickerButton({ tone: "primary", size: "lg" })}
       >
         <Gamepad2Icon className="size-4" aria-hidden />
         {t("playGame")}
       </Link>
       {animal.soundscapeUrl && (
-        <button
+        <StickerButton
           type="button"
+          tone="accent"
           onClick={onToggleSoundscape}
           aria-pressed={soundPlaying}
-          className={`${stickerClass} bg-accent text-ink`}
         >
           {soundPlaying ? (
             <SoundBars playing />
@@ -94,10 +88,10 @@ export function ActionSection({
           {soundPlaying
             ? t("journal.cover.stopListening")
             : t("journal.cover.listen")}
-        </button>
+        </StickerButton>
       )}
       {hasModel3d && (
-        <button
+        <StickerButton
           type="button"
           onClick={() => {
             const viewer = document.querySelector(
@@ -116,24 +110,15 @@ export function ActionSection({
               }
             }
           }}
-          className={secondaryClass}
         >
           <CameraIcon className="size-4" aria-hidden />
           {t("viewInAR")}
-        </button>
+        </StickerButton>
       )}
-      <button type="button" onClick={onSponsor} className={secondaryClass}>
-        <HeartIcon className="size-4 text-stamp" aria-hidden />
-        {t("sponsor")}
-      </button>
-      <button
-        type="button"
-        onClick={() => void onShare()}
-        className={secondaryClass}
-      >
+      <StickerButton type="button" onClick={onShare}>
         <Share2Icon className="size-4" aria-hidden />
         {t("share")}
-      </button>
+      </StickerButton>
     </div>
   );
 }

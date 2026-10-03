@@ -25,8 +25,6 @@ export const map = {
     basicInfo: "Thông tin cơ bản",
     later: "Để sau",
     provinceInfo: "Thông tin tỉnh: {region}",
-    storageWarning:
-      "Trình duyệt chưa lưu được tiến độ. Các khám phá hiện chỉ được giữ trong phiên này.",
   },
   islands: {
     sea: "Biển Đông",

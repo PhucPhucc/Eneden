@@ -1,0 +1,33 @@
+export const share = {
+  title: "Chia sẻ",
+  hint: "Lan tỏa câu chuyện của loài này tới bạn bè.",
+  networks: "Mạng xã hội",
+  more: "Zalo, Messenger & ứng dụng khác",
+  moreHint:
+    "Muốn gửi qua Zalo hay Messenger? Sao chép liên kết rồi dán vào tin nhắn nhé.",
+  channels: {
+    facebook: "Facebook",
+    x: "X",
+    threads: "Threads",
+    telegram: "Telegram",
+    linkedin: "LinkedIn",
+    email: "Email",
+  },
+  copyLink: "Sao chép liên kết",
+  linkCopied: "Đã sao chép liên kết!",
+  copyCaption: "Sao chép lời nhắn",
+  captionCopied: "Đã sao chép lời nhắn!",
+  copyFailed: "Chưa sao chép được, hãy thử lại.",
+  download: "Tải ảnh thẻ (Instagram, TikTok)",
+  downloading: "Đang tạo ảnh...",
+  downloaded: "Đã tải ảnh thẻ!",
+  downloadFailed: "Chưa tạo được ảnh, hãy thử lại.",
+  close: "Đóng",
+  animal: {
+    text: "Cùng mình khám phá {name} — một loài {status} của miền Tây trong sổ tay thám hiểm ENEDEN!",
+    metaTitle: "{name} · Sổ tay thám hiểm ENEDEN",
+    stampLabel: "Sách Đỏ",
+    cardBrand: "ENEDEN · Sổ tay thám hiểm",
+    cardCta: "Mở sổ tay tại",
+  },
+} as const;

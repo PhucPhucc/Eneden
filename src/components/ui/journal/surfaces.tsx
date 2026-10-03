@@ -1,0 +1,73 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
+
+import { cn } from "@/lib/utils";
+
+import { INK_SHADOW } from "./tokens";
+
+export const paperCard = cva("relative border-2", {
+  variants: {
+    variant: {
+      /** Inked outline on white paper: the default card. */
+      solid: "border-ink bg-paper-card text-ink",
+      /** Pencilled outline: secondary panels, wells, empty states. */
+      dashed: "border-dashed border-paper-edge bg-paper-card text-ink",
+    },
+    radius: { xl: "rounded-xl", "2xl": "rounded-2xl", "3xl": "rounded-3xl" },
+    shadow: INK_SHADOW,
+  },
+  defaultVariants: { variant: "solid", radius: "3xl", shadow: "lg" },
+});
+
+/** Sheet of paper with an inked border and a hard offset shadow. */
+export function PaperCard({
+  variant,
+  radius,
+  shadow,
+  className,
+  ...props
+}: ComponentProps<"div"> & VariantProps<typeof paperCard>) {
+  return (
+    <div
+      className={cn(
+        paperCard({
+          variant,
+          radius,
+          // Pencilled cards never cast an ink shadow.
+          shadow: variant === "dashed" ? "none" : shadow,
+        }),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Line height that sits text on the notebook rules (32px period). */
+export const NOTEBOOK_TEXT = "text-lg leading-8";
+
+/** Ruled notebook page with a red margin line, for long reading. */
+export function NotebookPage({
+  className,
+  children,
+  ...props
+}: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "relative rounded-2xl border-2 border-paper-edge bg-paper-card bg-(image:--gradient-notebook) bg-local py-6 pr-5 pl-10 shadow-sm sm:pl-14",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-6 border-l-2 border-stamp/40 sm:left-10"
+      />
+      {children}
+    </div>
+  );
+}
+
+/** Yellow sticky note for asides; use on a motion element if it animates. */
+export const STICKY_NOTE = "relative bg-tape p-5 text-ink shadow-md";

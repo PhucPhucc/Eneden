@@ -11,6 +11,13 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  JOURNAL_OVERLAY,
+  polaroid,
+  POLAROID_WINDOW,
+  stickerIconButton,
+} from "@/components/ui/journal";
+import { cn } from "@/lib/utils";
 
 interface GalleryLightboxProps {
   images: string[];
@@ -19,8 +26,7 @@ interface GalleryLightboxProps {
   onIndexChange: (index: number | null) => void;
 }
 
-const navClass =
-  "flex size-11 items-center justify-center rounded-full border-2 border-ink bg-paper-card text-ink shadow-[3px_3px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5";
+const navClass = stickerIconButton();
 
 export function GalleryLightbox({
   images,
@@ -47,13 +53,13 @@ export function GalleryLightbox({
         showCloseButton={false}
         onKeyDown={onKeyDown}
         className="max-w-4xl gap-0 border-0 bg-transparent p-0 shadow-none sm:max-w-4xl"
-        overlayClassName="bg-ink/70 backdrop-blur-sm"
+        overlayClassName={JOURNAL_OVERLAY}
       >
         <DialogTitle className="sr-only">
           {t("lightboxLabel", { index: current + 1, name })}
         </DialogTitle>
-        <figure className="rotate-1 bg-paper-card p-3 pb-4 shadow-2xl">
-          <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
+        <figure className={cn(polaroid(), "rotate-1 shadow-2xl")}>
+          <div className={cn(POLAROID_WINDOW, "aspect-4/3 w-full")}>
             {open ? (
               <Image
                 key={images[current]}

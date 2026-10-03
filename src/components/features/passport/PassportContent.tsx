@@ -1,116 +1,118 @@
 "use client";
 
-import {
-  BadgeCheckIcon,
-  LogOutIcon,
-  Share2Icon,
-  SparklesIcon,
-} from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { Tabs } from "radix-ui";
+import { useEffect, useMemo, useState } from "react";
 
 import { Footer } from "@/components/features/landing/footer";
 import { Nav } from "@/components/features/landing/nav";
+import { ShareDialog } from "@/components/features/share/ShareDialog";
 import { useAuth } from "@/components/providers/auth-provider";
+import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import type { Locale } from "@/i18n/config";
 import {
-  getPassportAchievementGroups,
-  getPassportStats,
-  PASSPORT_ACHIEVEMENT_CATEGORIES,
+  buildPassportDashboard,
+  buildPassportShareSummary,
+  parsePassportTab,
+  PASSPORT_TABS,
+  toPassportCatalog,
 } from "@/lib/passport-dashboard";
-import { useUserStore } from "@/store/userStore";
-import type {
-  AchievementProgress,
-  UnlockNotification,
-  UserGamificationProgress,
-} from "@/types/gamification";
+import { usePassportCatalog } from "@/lib/queries";
+import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
+import type { AchievementDefinition } from "@/types/gamification";
 
-import { AchievementList } from "./components/AchievementList";
+import { AchievementShareDialog } from "./AchievementShareDialog";
+import { AchievementsTab } from "./components/AchievementsTab";
+import { PassportHero } from "./components/PassportHero";
+import { PassportSyncCard } from "./components/PassportSyncCard";
 import { Reveal } from "./components/Reveal";
-import { StampGrid } from "./components/StampGrid";
+import { SpeciesTab } from "./components/SpeciesTab";
 import { StatCard } from "./components/StatCard";
-import { ShareAchievementModal } from "./ShareAchievementModal";
-import { SharePassportModal } from "./SharePassportModal";
+import { VisasTab } from "./components/VisasTab";
+import { PassportCard } from "./PassportCard";
 
 export function PassportContent() {
   const t = useTranslations("passport");
-  const locale = useLocale();
-  const isVietnamese = locale === "vi";
-  const { user, isLoading, isConfigured, signInWithGoogle, signOut } =
-    useAuth();
-  const [authError, setAuthError] = useState<string | null>(null);
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tab = parsePassportTab(searchParams.get("tab"));
+  const { user } = useAuth();
+  const catalogQuery = usePassportCatalog();
+  // Progress is read from localStorage; render it only once that has loaded.
+  const hydrated = useUserStoreHydrated();
+  const events = useUserStore((state) => state.events);
+  const claimMilestones = useUserStore((state) => state.claimMilestones);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
-    null,
+  const [shareDefinition, setShareDefinition] =
+    useState<AchievementDefinition | null>(null);
+
+  const catalog = useMemo(
+    () =>
+      catalogQuery.data &&
+      toPassportCatalog(
+        catalogQuery.data.animals,
+        catalogQuery.data.regions,
+        catalogQuery.data.parks,
+      ),
+    [catalogQuery.data],
   );
+  const dashboard = useMemo(
+    () =>
+      catalog && hydrated ? buildPassportDashboard(events, catalog) : undefined,
+    [catalog, events, hydrated],
+  );
+  const pendingMilestones = dashboard?.pendingMilestones;
 
-  const handleShareAchievement = (item: AchievementProgress) => {
-    setShareUnlock({
-      type: "achievement",
-      id: item.definition.id,
-      rarity: item.definition.rarity,
-      titleVi: item.definition.titleVi,
-      titleEn: item.definition.titleEn,
-      descriptionVi: item.definition.descriptionVi,
-      descriptionEn: item.definition.descriptionEn,
-    });
-  };
+  // Catalog milestones can only be checked here; record them so they toast
+  // once and stay unlocked if the catalog later grows.
+  useEffect(() => {
+    if (pendingMilestones?.length) claimMilestones(pendingMilestones);
+  }, [pendingMilestones, claimMilestones]);
 
-  const stamps = useUserStore((state) => state.stamps);
-  const achievements = useUserStore((state) => state.achievements);
-  const discountCodes = useUserStore((state) => state.discountCodes);
-  const trackedActions = useUserStore((state) => state.trackedActions);
-  const syncStatus = useUserStore((state) => state.syncStatus);
-  const syncError = useUserStore((state) => state.syncError);
-
-  const progress: UserGamificationProgress = {
-    stamps,
-    achievements,
-    discountCodes,
-    trackedActions,
-  };
-  const stats = getPassportStats(progress);
-
-  let rankTitle = t("rank.apprentice");
-  if (stamps.length >= 5) {
-    rankTitle = t("rank.champion");
-  } else if (stamps.length >= 2) {
-    rankTitle = t("rank.ranger");
-  }
-
-  const achievementGroups = getPassportAchievementGroups(progress);
-  const visibleError = authError ?? syncError;
-  const syncStatusKey = isLoading ? "syncing" : syncStatus;
-  const syncTitle = !isConfigured
-    ? t("sync.unavailable")
-    : user
-      ? t("sync.signedIn")
-      : t("sync.signedOut");
-
-  const syncDescription = !isConfigured
-    ? t("sync.unavailableDescription")
-    : user
-      ? t("sync.savedAs", {
-          email: user.email ?? user.displayName ?? t("sync.accountFallback"),
-        })
-      : t("sync.prompt");
-  const isAuthDisabled = isLoading || (!isConfigured && !user);
-
-  const handleAuthAction = async () => {
-    setAuthError(null);
-
-    try {
-      if (user) {
-        await signOut();
-      } else {
-        await signInWithGoogle();
-      }
-    } catch (error) {
-      setAuthError(
-        error instanceof Error ? error.message : t("sync.authError"),
-      );
+  // Unlock toasts link to #passport-tabs, which only renders once the
+  // catalog has loaded, so the browser cannot scroll there by itself.
+  const tabsReady = !!dashboard;
+  useEffect(() => {
+    if (tabsReady && window.location.hash === "#passport-tabs") {
+      document.getElementById("passport-tabs")?.scrollIntoView();
     }
+  }, [tabsReady]);
+
+  const userName = user?.displayName || t("hero.explorerFallback");
+
+  const selectTab = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", parsePassportTab(value));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
+
+  const stats = dashboard
+    ? [
+        {
+          label: t("stats.species"),
+          value: dashboard.stats.speciesRevealed,
+          total: dashboard.stats.speciesTotal,
+        },
+        {
+          label: t("stats.stamps"),
+          value: dashboard.stats.stamps,
+          total: dashboard.stats.stampsTotal,
+        },
+        {
+          label: t("stats.visas"),
+          value: dashboard.stats.visas,
+          total: dashboard.stats.visasTotal,
+        },
+        {
+          label: t("stats.achievements"),
+          value: dashboard.stats.achievements,
+          total: dashboard.stats.achievementsTotal,
+        },
+      ]
+    : [];
 
   return (
     <div className="dark min-h-[100dvh] bg-background text-foreground">
@@ -122,178 +124,134 @@ export function PassportContent() {
       <main className="relative z-10 overflow-hidden pt-28 md:pt-32">
         <div className="absolute inset-x-0 top-0 -z-10 h-96 bg-[var(--gradient-hero)] opacity-30 blur-3xl" />
 
-        <section className="px-6 pb-16 md:px-8 md:pb-20">
+        <section className="px-4 pb-12 sm:px-6 md:px-8 md:pb-16">
           <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1.35fr_0.65fr]">
             <Reveal
               instant
               className="rounded-3xl border border-border bg-card/70 p-7 ring-1 ring-white/5 backdrop-blur-xl md:p-10"
             >
-              <div className="flex max-w-3xl flex-col items-start">
-                <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 font-body text-xs font-medium uppercase tracking-[0.16em] text-accent">
-                  <SparklesIcon
-                    size={14}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  {t("eyebrow")}
-                </span>
-                <h1 className="mt-6 font-display text-4xl leading-tight tracking-tight text-foreground md:text-6xl">
-                  {t("title")}
-                </h1>
-                <p className="mt-5 max-w-2xl font-body text-base font-light leading-relaxed text-muted-foreground md:text-lg">
-                  {t("subtitle")}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsShareOpen(true)}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-body text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/85 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background cursor-pointer"
-                >
-                  <Share2Icon size={16} strokeWidth={1.8} />
-                  {t("sharePassport")}
-                </button>
-              </div>
-            </Reveal>
-
-            <Reveal instant>
-              <aside className="h-full rounded-3xl border border-border bg-card/85 p-6 ring-1 ring-white/5 backdrop-blur-xl">
-                <div className="flex items-start gap-4">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <BadgeCheckIcon
-                      size={20}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div>
-                    <h2 className="font-display text-2xl leading-tight text-foreground">
-                      {syncTitle}
-                    </h2>
-                    <p className="mt-2 font-body text-sm font-light leading-relaxed text-muted-foreground">
-                      {syncDescription}
-                    </p>
-                  </div>
-                </div>
-
-                {visibleError ? (
-                  <p className="mt-4 rounded-xl border border-destructive/25 bg-destructive/10 p-3 font-body text-sm text-destructive">
-                    {visibleError}
-                  </p>
-                ) : null}
-
-                <button
-                  type="button"
-                  disabled={isAuthDisabled}
-                  onClick={() => void handleAuthAction()}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-body text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {user ? (
-                    <LogOutIcon
-                      size={16}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <SparklesIcon
-                      size={16}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {user ? t("sync.signOut") : t("sync.signIn")}
-                </button>
-
-                <p className="mt-4 font-body text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  {isConfigured
-                    ? t(`sync.status.${syncStatusKey}`)
-                    : t("sync.status.localOnly")}
-                </p>
-              </aside>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="px-6 pb-14 md:px-8">
-          <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-3">
-            <Reveal>
-              <StatCard label={t("stats.stamps")} value={stats.stamps} />
-            </Reveal>
-            <Reveal delay={0.05}>
-              <StatCard
-                label={t("stats.achievements")}
-                value={stats.achievements}
+              <PassportHero
+                dashboard={dashboard}
+                onShare={() => setIsShareOpen(true)}
               />
             </Reveal>
-            <Reveal delay={0.1}>
-              <StatCard label={t("stats.actions")} value={stats.actions} />
+            <Reveal instant>
+              <PassportSyncCard />
             </Reveal>
           </div>
         </section>
 
-        <section
-          id="achievements"
-          className="scroll-mt-28 border-t border-border px-6 py-14 md:px-8 md:py-16"
-        >
-          <div className="mx-auto max-w-6xl">
-            <Reveal>
-              <div className="max-w-3xl">
-                <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground md:text-4xl">
-                  {t("stamps.title")}
-                </h2>
-                <p className="mt-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:text-base">
-                  {t("stamps.description")}
-                </p>
+        {!dashboard ? (
+          <section className="px-4 pb-16 sm:px-6 md:px-8">
+            <div className="mx-auto max-w-6xl rounded-3xl border border-border bg-card/60">
+              <CatalogFeedback
+                loading={catalogQuery.isLoading || !hydrated}
+                error={catalogQuery.error}
+                onRetry={catalogQuery.error ? catalogQuery.refetch : undefined}
+              />
+            </div>
+          </section>
+        ) : dashboard.species.length === 0 ? (
+          <section className="px-4 pb-16 sm:px-6 md:px-8">
+            <div className="mx-auto max-w-6xl rounded-3xl border border-border bg-card/60">
+              <CatalogFeedback />
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="px-4 pb-12 sm:px-6 md:px-8">
+              <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-4">
+                {stats.map((stat, index) => (
+                  <li key={stat.label}>
+                    <Reveal delay={index * 0.05}>
+                      <StatCard
+                        label={stat.label}
+                        value={t("stats.value", {
+                          value: stat.value,
+                          total: stat.total,
+                        })}
+                      />
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <Tabs.Root
+              id="passport-tabs"
+              value={tab}
+              onValueChange={selectTab}
+              className="scroll-mt-28 border-t border-border px-4 py-12 sm:px-6 md:px-8 md:py-16"
+            >
+              <div className="mx-auto max-w-6xl">
+                <Tabs.List
+                  aria-label={t("tabs.label")}
+                  className="flex gap-1 overflow-x-auto rounded-full border border-border bg-card/70 p-1 sm:inline-flex"
+                >
+                  {PASSPORT_TABS.map((value) => (
+                    <Tabs.Trigger
+                      key={value}
+                      value={value}
+                      className="min-h-10 flex-1 cursor-pointer whitespace-nowrap rounded-full px-4 font-body text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-accent data-[state=active]:text-accent-foreground sm:flex-none"
+                    >
+                      {t(`tabs.${value}`)}
+                    </Tabs.Trigger>
+                  ))}
+                </Tabs.List>
+
+                <Tabs.Content value="species" className="mt-10 outline-none">
+                  <SpeciesTab dashboard={dashboard} locale={locale} />
+                </Tabs.Content>
+                <Tabs.Content value="visas" className="mt-10 outline-none">
+                  <VisasTab dashboard={dashboard} locale={locale} />
+                </Tabs.Content>
+                <Tabs.Content
+                  value="achievements"
+                  className="mt-10 outline-none"
+                >
+                  <AchievementsTab
+                    dashboard={dashboard}
+                    onShare={setShareDefinition}
+                  />
+                </Tabs.Content>
               </div>
-            </Reveal>
-
-            <StampGrid stamps={stamps} isVietnamese={isVietnamese} />
-          </div>
-        </section>
-
-        <section className="border-t border-border px-6 py-14 md:px-8 md:py-16">
-          <div className="mx-auto max-w-6xl">
-            <Reveal>
-              <div className="max-w-3xl">
-                <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground md:text-4xl">
-                  {t("achievements.title")}
-                </h2>
-                <p className="mt-3 font-body text-sm font-light leading-relaxed text-muted-foreground md:text-base">
-                  {t("achievements.description")}
-                </p>
-              </div>
-            </Reveal>
-
-            <AchievementList
-              categories={PASSPORT_ACHIEVEMENT_CATEGORIES}
-              achievementGroups={achievementGroups}
-              isVietnamese={isVietnamese}
-              onShareAchievement={handleShareAchievement}
-            />
-          </div>
-        </section>
+            </Tabs.Root>
+          </>
+        )}
       </main>
 
       <Footer />
 
-      <SharePassportModal
-        isOpen={isShareOpen}
-        onClose={() => setIsShareOpen(false)}
-        stamps={stamps}
-        locale={locale as Locale}
-        userName={
-          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
-        }
-        rankTitle={rankTitle}
-      />
+      {isShareOpen && dashboard ? (
+        <ShareDialog
+          open
+          onOpenChange={setIsShareOpen}
+          title={t("share.title")}
+          hint={t("share.hint")}
+          payload={{
+            url: `${window.location.origin}/${locale}/passport`,
+            title: t("meta.title"),
+            text: t("share.text", {
+              percent: dashboard.totals.percent,
+              rank: t(`ranks.${dashboard.rank}`),
+            }),
+          }}
+          downloadName="eneden-passport"
+          card={
+            <PassportCard
+              summary={buildPassportShareSummary(dashboard)}
+              userName={userName}
+            />
+          }
+        />
+      ) : null}
 
-      <ShareAchievementModal
-        isOpen={shareUnlock !== null}
-        onClose={() => setShareUnlock(null)}
-        unlock={shareUnlock}
-        locale={locale as Locale}
-        userName={
-          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
-        }
-      />
+      {shareDefinition ? (
+        <AchievementShareDialog
+          definition={shareDefinition}
+          onClose={() => setShareDefinition(null)}
+        />
+      ) : null}
     </div>
   );
 }

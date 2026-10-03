@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Tooltip } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Marker } from "react-simple-maps";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Locale } from "@/i18n/config";
+import { hasProgressEvent, progressKeys } from "@/lib/gamification";
 import type { DiscoveryPin } from "@/lib/map-discovery";
-import { useDiscoveryStore } from "@/store/discoveryStore";
 import { useMapStore } from "@/store/mapStore";
+import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
 
 /** Staggers the idle bob so the clues don't move in lockstep. */
 const BOB_DELAYS = [
@@ -69,11 +70,10 @@ export function AnimalDiscoveryLayer({
 }) {
   const t = useTranslations("map.discovery");
   const reducedMotion = useReducedMotion();
-  const hydrated = useDiscoveryStore((state) => state.hydrated);
-  const ids = useDiscoveryStore((state) => state.discoveredIds);
-  const hydrate = useDiscoveryStore((state) => state.hydrate);
-  const discover = useDiscoveryStore((state) => state.discover);
-  const storageAvailable = useDiscoveryStore((state) => state.storageAvailable);
+  const hydrated = useUserStoreHydrated();
+  const events = useUserStore((state) => state.events);
+  const discoverAnimal = useUserStore((state) => state.discoverAnimal);
+  const found = useMemo(() => new Set(events), [events]);
   const closePanels = useMapStore((state) => state.setRegionSheetOpen);
   const [selection, setSelection] = useState<{
     id: string;
@@ -84,16 +84,14 @@ export function AnimalDiscoveryLayer({
   const animalName =
     active && (locale === "vi" ? active.animal.nameVi : active.animal.nameEn);
 
-  useEffect(() => {
-    hydrate();
-  }, [hydrate]);
-
   if (!hydrated) return null;
 
   return (
     <Tooltip.Provider delayDuration={250}>
       {pins.map((pin, index) => {
-        const unlocked = ids.includes(pin.id);
+        const unlocked = hasProgressEvent(found, () =>
+          progressKeys.discover(pin.animal.slug, pin.regionSlug),
+        );
         const name = locale === "vi" ? pin.animal.nameVi : pin.animal.nameEn;
         const region = locale === "vi" ? pin.regionNameVi : pin.regionNameEn;
         const label = unlocked
@@ -129,7 +127,11 @@ export function AnimalDiscoveryLayer({
                       event.stopPropagation();
                       triggerRef.current = event.currentTarget;
                       closePanels(false);
-                      discover(pin.id);
+                      discoverAnimal({
+                        animalSlug: pin.animal.slug,
+                        regionSlug: pin.regionSlug,
+                        name: { vi: pin.animal.nameVi, en: pin.animal.nameEn },
+                      });
                       setSelection({ id: pin.id, first: !unlocked });
                     }}
                   >
@@ -269,11 +271,6 @@ export function AnimalDiscoveryLayer({
                   {t("later")}
                 </Button>
               </div>
-              {!storageAvailable && (
-                <p role="status" className="text-xs text-muted-foreground">
-                  {t("storageWarning")}
-                </p>
-              )}
             </>
           ) : null}
         </DialogContent>

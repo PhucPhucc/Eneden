@@ -34,8 +34,11 @@ test("wires the localized 3D section into the live animal detail flow", () => {
     detailSource,
     /<section[^>]*aria-labelledby="animal-model-3d-heading"/,
   );
-  assert.match(detailSource, /<h2[^>]*id="animal-model-3d-heading"/);
-  assert.match(detailSource, /text-base/);
+  // The heading comes from the design system's ChapterHeading (an h2).
+  assert.match(
+    detailSource,
+    /<ChapterHeading[\s\S]*?id="animal-model-3d-heading"/,
+  );
   assert.doesNotMatch(detailSource, /text-md/);
 
   const liveViewer = detailSource.match(/<ModelViewer3D[\s\S]*?\/>/)?.[0];

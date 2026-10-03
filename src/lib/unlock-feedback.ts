@@ -1,8 +1,12 @@
+import type { PassportTab } from "@/lib/passport-dashboard";
 import type { UnlockNotification } from "@/types/gamification";
 
-export interface UnlockFeedbackCopy {
-  title: string;
-  description: string;
+/** Message keys (under `gamification`) and values for one unlock. */
+export interface UnlockFeedbackMessage {
+  titleKey: string;
+  descriptionKey: string;
+  /** Localized catalog name; null when the action carried none. */
+  name: string | null;
 }
 
 export const MAX_UNLOCK_FEEDBACK_LAYERS = 3;
@@ -32,10 +36,40 @@ export const shouldUseMajorUnlockOverlay = (
   unlock.type === "achievement" &&
   (unlock.rarity === "rare" || unlock.rarity === "epic");
 
-export const getUnlockFeedbackCopy = (
+export const getUnlockFeedbackMessage = (
   unlock: UnlockNotification,
   locale: string,
-): UnlockFeedbackCopy => ({
-  title: locale === "vi" ? unlock.titleVi : unlock.titleEn,
-  description: locale === "vi" ? unlock.descriptionVi : unlock.descriptionEn,
-});
+): UnlockFeedbackMessage => {
+  if (unlock.type === "achievement") {
+    return {
+      titleKey: `achievements.${unlock.achievementId}.title`,
+      descriptionKey: `achievements.${unlock.achievementId}.description`,
+      name: null,
+    };
+  }
+
+  return {
+    titleKey: `stamps.${unlock.kind}.title`,
+    descriptionKey: `stamps.${unlock.kind}.description`,
+    name: unlock.name
+      ? locale === "vi"
+        ? unlock.name.vi
+        : unlock.name.en
+      : null,
+  };
+};
+
+const unlockTab = (unlock: UnlockNotification): PassportTab =>
+  unlock.type === "achievement"
+    ? "achievements"
+    : unlock.kind === "park" || unlock.kind === "region"
+      ? "visas"
+      : unlock.kind === "personality" || unlock.kind === "ecosystem"
+        ? "achievements"
+        : "species";
+
+/** Opens the passport on the tab that shows this unlock. */
+export const getUnlockFeedbackHref = (
+  unlock: UnlockNotification,
+  locale: string,
+): string => `/${locale}/passport?tab=${unlockTab(unlock)}#passport-tabs`;

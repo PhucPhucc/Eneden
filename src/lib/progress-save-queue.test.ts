@@ -1,24 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createEmptyTrackedActions } from "@/lib/gamification";
 import { createProgressSaveQueue } from "@/lib/progress-save-queue";
-import type { UserGamificationProgress } from "@/types/gamification";
+import type { UserProgress } from "@/types/gamification";
 
 const flushMicrotasks = async (): Promise<void> => {
   await Promise.resolve();
   await Promise.resolve();
 };
 
-const makeProgress = (stampId: string): UserGamificationProgress => ({
-  stamps: [stampId],
-  achievements: [],
-  discountCodes: [],
-  trackedActions: createEmptyTrackedActions(),
-});
+const makeProgress = (event: string): UserProgress => ({ events: [event] });
 
 test("progress save queue does not retry a failed snapshot after status-only updates", async () => {
-  const progress = makeProgress("quiz_seu-dau-do");
+  const progress = makeProgress("game:seu-dau-do:legacy-quiz");
   let saveCalls = 0;
   let queue: ReturnType<typeof createProgressSaveQueue> | null = null;
 
@@ -40,16 +34,16 @@ test("progress save queue does not retry a failed snapshot after status-only upd
 });
 
 test("progress save queue serializes writes and keeps only the latest queued snapshot", async () => {
-  const first = makeProgress("quiz_seu-dau-do");
-  const second = makeProgress("share_ca-cat");
-  const latest = makeProgress("sponsor_ca-cat");
+  const first = makeProgress("game:seu-dau-do:legacy-quiz");
+  const second = makeProgress("share:ca-cat");
+  const latest = makeProgress("explore:ca-cat");
   const saveCalls: string[][] = [];
-  const resolvers: Array<(progress: UserGamificationProgress) => void> = [];
-  const savedSnapshots: UserGamificationProgress[] = [];
+  const resolvers: Array<(progress: UserProgress) => void> = [];
+  const savedSnapshots: UserProgress[] = [];
   const queue = createProgressSaveQueue({
     save: (progress) =>
-      new Promise<UserGamificationProgress>((resolve) => {
-        saveCalls.push(progress.stamps);
+      new Promise<UserProgress>((resolve) => {
+        saveCalls.push(progress.events);
         resolvers.push(resolve);
       }),
     onSaved: (progress) => {
@@ -62,18 +56,21 @@ test("progress save queue serializes writes and keeps only the latest queued sna
   queue.enqueue(second);
   queue.enqueue(latest);
 
-  assert.deepEqual(saveCalls, [["quiz_seu-dau-do"]]);
+  assert.deepEqual(saveCalls, [["game:seu-dau-do:legacy-quiz"]]);
 
   resolvers[0]?.(first);
   await flushMicrotasks();
 
-  assert.deepEqual(saveCalls, [["quiz_seu-dau-do"], ["sponsor_ca-cat"]]);
+  assert.deepEqual(saveCalls, [
+    ["game:seu-dau-do:legacy-quiz"],
+    ["explore:ca-cat"],
+  ]);
 
   resolvers[1]?.(latest);
   await flushMicrotasks();
 
   assert.deepEqual(
-    savedSnapshots.map((progress) => progress.stamps),
-    [["quiz_seu-dau-do"], ["sponsor_ca-cat"]],
+    savedSnapshots.map((progress) => progress.events),
+    [["game:seu-dau-do:legacy-quiz"], ["explore:ca-cat"]],
   );
 });

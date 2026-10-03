@@ -13,7 +13,7 @@ Firestore là nguồn nội dung duy nhất. `Animal.games` được kiểm tra 
 
 Chưa có `games` (hoặc null) thì dùng `miniGame` cũ; `games: []` nghĩa là không có game. Không xóa `miniGame` khi triển khai.
 
-`photo-safari` (Sếu) và `river-runner` (Rái cá) đã bị gỡ. Entry cũ còn trong Firestore được bỏ qua thay vì làm hỏng cả danh sách; script phát hành xoá chúng. Thành tích `animal-game:...` người chơi đã đạt vẫn được giữ.
+`photo-safari` (Sếu) và `river-runner` (Rái cá) đã bị gỡ. Entry cũ còn trong Firestore được bỏ qua thay vì làm hỏng cả danh sách; script phát hành xoá chúng.
 
 ## Game nhập vai: học qua trải nghiệm
 
@@ -70,7 +70,7 @@ Upload tài nguyên mới lên Cloudinary rồi dán URL HTTPS vào CMS. Đườ
 4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Cập nhật danh sách loại hỗ trợ trong `hasPlayableGames` để catalog/bản đồ nhận biết game mới.
 5. Thêm bản dịch VI/EN và test hành vi; đăng ký test mới trong `package.json`.
 
-Game mới dùng ID thành tích `animal-game:<animalSlug>:<gameId>`, nên hai game cùng loại vẫn độc lập. Chơi lại không cộng trùng. Adapter cũ giữ `quiz_<slug>` và `matching_<slug>` cùng các stamp đã có. Loại mới tự tham gia thành tích `completed_games`; thêm huy hiệu riêng là thay đổi độc lập.
+Khi thắng, `GameRouter` ghi sự kiện Passport `game:<animalSlug>:<gameId>` (adapter cũ dùng `gameId` là `legacy-quiz`/`legacy-matching`), nên hai game cùng loại vẫn độc lập và chơi lại không cộng trùng. Mọi game của một loài cùng đóng một tem Game trên trang hộ chiếu của loài đó, và đều được tính vào thành tựu `first-game`/`game-ranger`.
 
 ## Thêm một loại game mới
 
@@ -80,11 +80,11 @@ Game mới dùng ID thành tích `animal-game:<animalSlug>:<gameId>`, nên hai g
 4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Cập nhật danh sách loại hỗ trợ trong `hasPlayableGames` để catalog/bản đồ nhận biết game mới.
 5. Thêm bản dịch VI/EN và test hành vi; đăng ký test mới trong `package.json`.
 
-Game mới dùng ID thành tích `animal-game:<animalSlug>:<gameId>`, nên hai game cùng loại vẫn độc lập. Chơi lại không cộng trùng. Adapter cũ giữ `quiz_<slug>` và `matching_<slug>` cùng các stamp đã có. Loại mới tự tham gia thành tích `completed_games`; thêm huy hiệu riêng là thay đổi độc lập.
+Khi thắng, `GameRouter` ghi sự kiện Passport `game:<animalSlug>:<gameId>` (adapter cũ dùng `gameId` là `legacy-quiz`/`legacy-matching`), nên hai game cùng loại vẫn độc lập và chơi lại không cộng trùng. Mọi game của một loài cùng đóng một tem Game trên trang hộ chiếu của loài đó, và đều được tính vào thành tựu `first-game`/`game-ranger`.
 
 ## Xác nhận trước phát hành
 
-Chạy `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`. Chơi thử cả thắng và thua ở VI/EN, bằng chuột, bàn phím (focus vào canvas) và trên điện thoại dọc. Xác nhận Passport ghi `animal-game:<slug>:<gameId>` một lần khi về đích, và chơi lại không cộng trùng.
+Chạy `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`. Chơi thử cả thắng và thua ở VI/EN, bằng chuột, bàn phím (focus vào canvas) và trên điện thoại dọc. Xác nhận Passport ghi `game:<slug>:<gameId>` một lần khi về đích, và chơi lại không cộng trùng.
 
 ## Kiểm tra với giới hạn tài nguyên
 

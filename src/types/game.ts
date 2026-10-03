@@ -20,8 +20,6 @@ export interface AnimalGame {
   descriptionVi: string;
   descriptionEn: string;
   config: Record<string, unknown>;
-  /** Only the adapter may set this: preserves pre-registry Passport IDs. */
-  legacy?: boolean;
 }
 
 export interface GameModuleProps {

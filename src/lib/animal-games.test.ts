@@ -12,7 +12,6 @@ import {
   parseGames,
   validateGameConfig,
 } from "./animal-games";
-import { buildGameId, normalizeUserProgress } from "./gamification";
 
 const migration = () => buildSarusMigrationGame();
 const legacy: Animal = {
@@ -48,18 +47,17 @@ const legacy: Animal = {
   },
 };
 
-test("legacy adapter preserves IDs; explicit empty games does not invent a quiz", () => {
-  assert.equal(getAnimalGames(legacy)[0].legacy, true);
+test("legacy adapter keeps its reserved ID; explicit empty games does not invent a quiz", () => {
+  assert.equal(getAnimalGames(legacy)[0].id, "legacy-quiz");
   assert.equal(hasPlayableGames(legacy), true);
   assert.deepEqual(getAnimalGames({ ...legacy, games: [] }), []);
   assert.deepEqual(
     getAnimalGames({ ...legacy, miniGame: { type: "quiz", config: {} } }),
     [],
   );
-  assert.equal(getAnimalGames({ ...legacy, games: null })[0].legacy, true);
+  assert.equal(getAnimalGames({ ...legacy, games: null })[0].id, "legacy-quiz");
   const selected = getAnimalGames({ ...legacy, games: [migration()] });
   assert.equal(selected[0].type, "migration-journey");
-  assert.equal(selected[0].legacy, undefined);
 });
 test("saltwater crocodile only has the arcade when Firestore publishes it", () => {
   const crocodile: Animal = {
@@ -99,11 +97,11 @@ test("ecosystem arcade validates local assets, educational species and atlas bou
     }),
   );
 });
-test("game parsing rejects duplicate IDs and strips untrusted legacy flags", () => {
+test("game parsing rejects duplicate IDs and strips unknown fields", () => {
   assert.throws(() => parseGames([migration(), migration()]));
   assert.equal(
-    parseGames([{ ...migration(), legacy: true }])[0].legacy,
-    undefined,
+    "legacy" in parseGames([{ ...migration(), legacy: true }])[0],
+    false,
   );
   assert.throws(() => parseGames([{ ...migration(), id: "bad:id" }]));
   assert.equal(
@@ -137,24 +135,7 @@ test("published adventure games validate and are playable", () => {
     assert.equal(hasPlayableGames({ ...legacy, games: [game] }), true);
   }
 });
-test("multiple same-type games count individually; replay and sync deduplicate them", () => {
-  const first = buildGameId(
-    "migration-journey",
-    "seu-dau-do",
-    "sarus-migration",
-  );
-  const second = buildGameId("migration-journey", "seu-dau-do", "other-route");
-  assert.notEqual(first, second);
-  assert.equal(buildGameId("quiz", "seu-dau-do"), "quiz_seu-dau-do");
-  const state = normalizeUserProgress({
-    trackedActions: { completedGameIds: [first, second, first] },
-  });
-  assert.equal(state.trackedActions.completedGameIds.length, 2);
-  assert.ok(state.achievements.includes("first_lesson"));
-  assert.deepEqual(normalizeUserProgress(state), state);
-});
-
-test("reserved legacy entry preserves quiz access and Passport identity alongside new games", () => {
+test("reserved legacy entry preserves quiz access alongside new games", () => {
   const old = getAnimalGames(legacy)[0];
   const animal = {
     ...legacy,
@@ -171,7 +152,7 @@ test("reserved legacy entry preserves quiz access and Passport identity alongsid
   };
   const games = getAnimalGames(animal);
   assert.equal(games.length, 2);
-  assert.equal(games[0].legacy, true);
+  assert.equal(games[0].id, "legacy-quiz");
   assert.deepEqual(games[0].config, legacy.miniGame?.config);
-  assert.equal(games[1].legacy, undefined);
+  assert.equal(games[1].id, migration().id);
 });

@@ -16,16 +16,21 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import {
+  Eyebrow,
+  IconBadge,
+  JournalHeading,
+  paperCard,
+  revealUp,
+  stickerButton,
+  Tape,
+  tiltAt,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import type { AnimalThreatCard, AnimalThreatKind } from "@/types/animal";
 
-import {
-  ChapterHeading,
-  JournalSection,
-  localized,
-  Tape,
-} from "./JournalChrome";
+import { ChapterHeading, JournalSection, localized } from "./JournalChrome";
 
 interface ThreatsSectionProps {
   threats: string[];
@@ -43,8 +48,6 @@ const KIND_ICON: Record<AnimalThreatKind, LucideIcon> = {
   trade: PackageOpenIcon,
   other: TriangleAlertIcon,
 };
-
-const TILTS = ["rotate-1", "-rotate-1", "rotate-0", "-rotate-2"];
 
 export function ThreatsSection({
   threats,
@@ -74,7 +77,7 @@ export function ThreatsSection({
               key={`${card.titleEn}-${cardIndex}`}
               card={card}
               locale={locale}
-              tilt={TILTS[cardIndex % TILTS.length]}
+              tilt={tiltAt(cardIndex)}
               onHelpOpened={onHelpOpened}
             />
           ))}
@@ -90,7 +93,7 @@ export function ThreatsSection({
               transition={{ type: "spring", delay: threatIndex * 0.06 }}
               className={cn(
                 "flex items-center gap-2 rounded-xl border-2 border-dashed border-(--badge-cr-text) bg-paper-card px-4 py-3 text-base font-semibold text-ink",
-                TILTS[threatIndex % TILTS.length],
+                tiltAt(threatIndex),
               )}
             >
               <TriangleAlertIcon
@@ -128,27 +131,23 @@ function ThreatCard({ card, locale, tilt, onHelpOpened }: ThreatCardProps) {
 
   return (
     <motion.li
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.4 }}
+      {...revealUp()}
       className={cn(
-        "relative flex flex-col rounded-2xl border-2 border-ink bg-paper-card p-5 text-ink shadow-[4px_4px_0_0_var(--ink)]",
+        paperCard({ radius: "2xl", shadow: "md" }),
+        "flex flex-col p-5",
         tilt,
       )}
     >
       <Tape className="-top-3 left-8 -rotate-6" />
       <div className="flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-(--badge-cr-text) bg-(--badge-cr-bg) text-(--badge-cr-text)">
-          <Icon className="size-6" aria-hidden />
-        </span>
+        <IconBadge icon={Icon} shape="circle" tone="danger" />
         <div className="min-w-0">
-          <p className="text-xs font-bold tracking-wide text-(--badge-cr-text) uppercase">
+          <Eyebrow tone="danger" className="text-xs">
             {t(`kinds.${card.kind}`)}
-          </p>
-          <h3 className="font-display text-2xl leading-tight font-bold">
+          </Eyebrow>
+          <JournalHeading level={3} size="card">
             {localized(locale, card.titleVi, card.titleEn)}
-          </h3>
+          </JournalHeading>
         </div>
       </div>
       {description ? (
@@ -164,7 +163,11 @@ function ThreatCard({ card, locale, tilt, onHelpOpened }: ThreatCardProps) {
             onClick={toggle}
             aria-expanded={open}
             aria-controls={panelId}
-            className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-accent px-4 py-1.5 text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
+            className={stickerButton({
+              tone: "accent",
+              size: "sm",
+              raised: false,
+            })}
           >
             <HandHeartIcon className="size-4" aria-hidden />
             {open ? t("hideHelp") : t("help")}

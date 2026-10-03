@@ -2,14 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-import { normalizeUserProgress } from "@/lib/gamification";
 import { createProgressSaveQueue } from "@/lib/progress-save-queue";
 import {
   mergeAndSaveUserProgress,
   saveUserProgress,
 } from "@/lib/user-progress-sync";
 import { useUserStore } from "@/store/userStore";
-import type { UserGamificationProgress } from "@/types/gamification";
+import type { UserProgress } from "@/types/gamification";
 
 import { useAuth } from "./auth-provider";
 
@@ -17,16 +16,12 @@ interface GamificationProviderProps {
   children: React.ReactNode;
 }
 
-const getProgressSnapshot = (): UserGamificationProgress => {
-  const state = useUserStore.getState();
+const getProgressSnapshot = (): UserProgress => ({
+  events: useUserStore.getState().events,
+});
 
-  return normalizeUserProgress({
-    stamps: state.stamps,
-    achievements: state.achievements,
-    discountCodes: state.discountCodes,
-    trackedActions: state.trackedActions,
-  });
-};
+// Map discoveries now live in the passport; drop the pre-v3 store once.
+const LEGACY_DISCOVERY_STORAGE_KEY = "eneden-map-discovery-v1";
 
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : "Failed to sync Passport progress";
@@ -36,6 +31,14 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
   const saveQueueRef = useRef<ReturnType<
     typeof createProgressSaveQueue
   > | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem(LEGACY_DISCOVERY_STORAGE_KEY);
+    } catch {
+      /* Storage unavailable: nothing to clean up. */
+    }
+  }, []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -78,14 +81,11 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
     saveQueueRef.current = saveQueue;
 
     const subscribeToLocalChanges = () =>
-      useUserStore.subscribe((state) => {
-        const progress = normalizeUserProgress({
-          stamps: state.stamps,
-          achievements: state.achievements,
-          discountCodes: state.discountCodes,
-          trackedActions: state.trackedActions,
-        });
-        saveQueue.enqueue(progress);
+      useUserStore.subscribe((state, previous) => {
+        // Unlock toasts and sync status changes are not progress.
+        if (state.events !== previous.events) {
+          saveQueue.enqueue({ events: state.events });
+        }
       });
 
     const syncOnLogin = async () => {
@@ -102,7 +102,7 @@ export function GamificationProvider({ children }: GamificationProviderProps) {
         }
 
         useUserStore.getState().replaceProgress(progress);
-        useUserStore.getState().trackPassportSynced();
+        useUserStore.getState().markPassportSynced();
 
         const postSyncProgress = getProgressSnapshot();
         const savedPostSyncProgress = await saveUserProgress(

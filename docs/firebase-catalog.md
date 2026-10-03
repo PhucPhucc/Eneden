@@ -35,7 +35,8 @@ Trang `/[locale]/animal/[slug]` hiển thị theo chương. Mọi trường dư�
 
 ## Passport và kiểm tra sau cập nhật
 
-- Không cần migration `users`. Tem, mã giảm giá và thành tích cũ được giữ; ID tem cũ dùng dấu gạch dưới vẫn có chuyển đổi tương thích.
+- Passport dùng schema v3: `users/{uid}` chỉ gồm `uid`, `email`, `displayName`, `photoURL`, `schemaVersion: 3`, `events` (danh sách chuỗi sự kiện, ví dụ `discover:<loài>:<tỉnh>`, `journal:<loài>`, `game:<loài>:<gameId>`, `park:<vườn>`), `createdAt`, `updatedAt`. Client ghi đè cả document; tiến độ trước v3 (tem, thành tích, mã giảm giá, `trackedActions`) bị bỏ, người dùng bắt đầu lại từ đầu. Deploy `firestore.rules` (`npm run firebase:deploy:rules`) cùng lúc với bản web mới, vì rules cũ từ chối document v3 và ngược lại.
+- Trang Passport đọc `animals`, `regions` và `parks` để dựng trang theo loài và visa. Tỉnh chỉ tính nếu có trên bản đồ; vườn `coming_soon` hiển thị nhưng không tính vào phần trăm hoàn thành.
 - Loài mới dùng slug chữ thường, số và dấu gạch ngang, ví dụ `loai-moi`. Không cần thêm loài vào whitelist trong source. Đây là định dạng ID, không phải cơ chế xác thực phần thưởng phía server.
 - Kiểm tra `/vi/map`, một trang loài và một trang vườn; lặp lại với `/en`. Collection rỗng phải hiển thị trạng thái rỗng; document không tồn tại phải hiển thị không tìm thấy; lỗi quyền hoặc mạng phải có thông báo thử lại.
 - `src/data/` chỉ giữ hình học/bố cục bản đồ, cấu hình huy hiệu và kịch bản mô phỏng. Kịch bản trò chơi là nội dung biên soạn cố định, không phải số liệu vận hành từ Firestore.

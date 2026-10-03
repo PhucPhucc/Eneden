@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
-  getUnlockFeedbackCopy,
+  getUnlockFeedbackHref,
+  getUnlockFeedbackMessage,
   getUnlockFeedbackStack,
   shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
@@ -16,20 +17,22 @@ const readSource = (relativePath: string): string =>
 const buildUnlock = (id: string): UnlockNotification => ({
   type: "achievement",
   id,
-  titleVi: id,
-  titleEn: id,
-  descriptionVi: id,
-  descriptionEn: id,
+  achievementId: id,
+  rarity: "common",
 });
 
 const rareAchievement: UnlockNotification = {
   type: "achievement",
-  id: "field_scholar",
+  id: "achievement:field-scholar",
+  achievementId: "field-scholar",
   rarity: "rare",
-  titleVi: "Học giả thực địa",
-  titleEn: "Field scholar",
-  descriptionVi: "Hoàn thành 3 mini game.",
-  descriptionEn: "Complete 3 mini games.",
+};
+
+const journalStamp: UnlockNotification = {
+  type: "stamp",
+  id: "journal:seu-dau-do",
+  kind: "journal",
+  name: { vi: "Sếu đầu đỏ", en: "Sarus crane" },
 };
 
 test("major unlock overlay is reserved for rare and epic achievements", () => {
@@ -42,21 +45,46 @@ test("major unlock overlay is reserved for rare and epic achievements", () => {
     shouldUseMajorUnlockOverlay({ ...rareAchievement, rarity: "common" }),
     false,
   );
+  assert.equal(shouldUseMajorUnlockOverlay(journalStamp), false);
+});
+
+test("unlock feedback resolves message keys and the localized catalog name", () => {
+  assert.deepEqual(getUnlockFeedbackMessage(rareAchievement, "vi"), {
+    titleKey: "achievements.field-scholar.title",
+    descriptionKey: "achievements.field-scholar.description",
+    name: null,
+  });
+  assert.deepEqual(getUnlockFeedbackMessage(journalStamp, "vi"), {
+    titleKey: "stamps.journal.title",
+    descriptionKey: "stamps.journal.description",
+    name: "Sếu đầu đỏ",
+  });
   assert.equal(
-    shouldUseMajorUnlockOverlay({ ...rareAchievement, type: "stamp" }),
-    false,
+    getUnlockFeedbackMessage(journalStamp, "en").name,
+    "Sarus crane",
+  );
+  assert.equal(
+    getUnlockFeedbackMessage({ ...journalStamp, name: undefined }, "en").name,
+    null,
   );
 });
 
-test("unlock feedback copy follows the active locale", () => {
-  assert.deepEqual(getUnlockFeedbackCopy(rareAchievement, "vi"), {
-    title: "Học giả thực địa",
-    description: "Hoàn thành 3 mini game.",
-  });
-  assert.deepEqual(getUnlockFeedbackCopy(rareAchievement, "en"), {
-    title: "Field scholar",
-    description: "Complete 3 mini games.",
-  });
+test("unlock feedback links to the passport tab that shows the unlock", () => {
+  assert.equal(
+    getUnlockFeedbackHref(rareAchievement, "vi"),
+    "/vi/passport?tab=achievements#passport-tabs",
+  );
+  assert.equal(
+    getUnlockFeedbackHref(journalStamp, "en"),
+    "/en/passport?tab=species#passport-tabs",
+  );
+  assert.equal(
+    getUnlockFeedbackHref(
+      { id: "park:tram-chim", type: "stamp", kind: "park" },
+      "en",
+    ),
+    "/en/passport?tab=visas#passport-tabs",
+  );
 });
 
 test("unlock feedback stack selects notifications from newest to oldest", () => {
@@ -194,11 +222,11 @@ test("unlock feedback renders one active notification above inert queued layers"
     /<ol(?=[^>]*aria-hidden="true")(?=[^>]*className="[^"]*\bpointer-events-none\b)[^>]*>/,
   );
   assert.doesNotMatch(unlockFeedback, /visibleUnlocks\.map/);
-  assert.match(unlockFeedback, /href=\{achievementHref\}/);
-  assert.match(unlockFeedback, /\/passport#achievements/);
+  assert.match(unlockFeedback, /href=\{href\}/);
   assert.match(unlockFeedback, /group-hover\/card:max-h/);
   assert.match(unlockFeedback, /group-focus-within\/card:max-h/);
-  assert.match(passportContent, /id="achievements"/);
+  // The toast links target this anchor on the passport page.
+  assert.match(passportContent, /id="passport-tabs"/);
 });
 
 test("unlock feedback restarts auto-dismiss when the active notification changes", () => {
@@ -261,10 +289,7 @@ test("unlock feedback resets ephemeral state after the queue becomes empty", () 
 
   const panelSource = unlockFeedback.slice(panelStart, rootStart);
   const rootSource = unlockFeedback.slice(rootStart);
-  const emptyGuardIndex = rootSource.indexOf("if (!activeUnlock) return null;");
-  const panelMountIndex = rootSource.indexOf("<UnlockFeedbackPanel");
 
-  assert.match(panelSource, /const \[shareUnlock, setShareUnlock\] = useState/);
   assert.match(panelSource, /const \[isHovered, setIsHovered\] = useState/);
   assert.match(
     panelSource,
@@ -274,12 +299,14 @@ test("unlock feedback resets ephemeral state after the queue becomes empty", () 
 
   assert.match(rootSource, /const queue = useUserStore/);
   assert.match(rootSource, /getUnlockFeedbackStack\(queue\)/);
-  assert.ok(emptyGuardIndex >= 0);
-  assert.ok(emptyGuardIndex < panelMountIndex);
+  // The panel (hover/focus/timer state) unmounts once the queue is empty.
+  assert.match(rootSource, /\{activeUnlock \? \(\s*<UnlockFeedbackPanel/);
   assert.match(
     rootSource,
     /<UnlockFeedbackPanel(?=[^>]*activeUnlock=\{activeUnlock\})(?=[^>]*backgroundUnlocks=\{backgroundUnlocks\})[^>]*\/>/,
   );
-  assert.doesNotMatch(rootSource, /\b(?:useState|useEffect)\(/);
+  // Only the share dialog outlives the toast that opened it.
+  assert.match(rootSource, /const \[shareDefinition, setShareDefinition\]/);
+  assert.doesNotMatch(rootSource, /\buseEffect\(/);
   assert.doesNotMatch(rootSource, /<UnlockFeedbackPanel[^>]*\bkey=/);
 });

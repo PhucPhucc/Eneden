@@ -12,18 +12,21 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import { useAuth } from "@/components/providers/auth-provider";
-import type { Locale } from "@/i18n/config";
+import { getAchievementDefinition } from "@/data/gamification";
 import {
-  getUnlockFeedbackCopy,
+  getUnlockFeedbackHref,
+  getUnlockFeedbackMessage,
   getUnlockFeedbackStack,
   shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
 import { useUserStore } from "@/store/userStore";
-import type { UnlockNotification } from "@/types/gamification";
+import type {
+  AchievementDefinition,
+  UnlockNotification,
+} from "@/types/gamification";
 
-import { ShareAchievementModal } from "../passport/ShareAchievementModal";
+import { AchievementShareDialog } from "../passport/AchievementShareDialog";
 
 const AUTO_DISMISS_MS = 8000;
 
@@ -33,27 +36,30 @@ const backgroundLayerClasses = [
 ] as const;
 
 interface UnlockToastProps {
-  achievementHref: string;
-  closeLabel: string;
-  label: string;
   locale: string;
   onDismiss: (id: string) => void;
-  onShare: (unlock: UnlockNotification) => void;
+  onShare: (definition: AchievementDefinition) => void;
   unlock: UnlockNotification;
-  viewAchievementsLabel: string;
 }
 
-function UnlockToast({
-  achievementHref,
-  closeLabel,
-  label,
-  locale,
-  onDismiss,
-  onShare,
-  unlock,
-  viewAchievementsLabel,
-}: UnlockToastProps) {
-  const copy = getUnlockFeedbackCopy(unlock, locale);
+function UnlockToast({ locale, onDismiss, onShare, unlock }: UnlockToastProps) {
+  const t = useTranslations("gamification");
+  const message = getUnlockFeedbackMessage(unlock, locale);
+  const copy = {
+    title: t(message.titleKey, {
+      name: message.name ?? t("stamps.fallbackName"),
+    }),
+    description: t(message.descriptionKey),
+  };
+  const href = getUnlockFeedbackHref(unlock, locale);
+  const definition =
+    unlock.type === "achievement"
+      ? getAchievementDefinition(unlock.achievementId)
+      : undefined;
+  const label =
+    unlock.type === "stamp"
+      ? t("feedback.stampUnlocked")
+      : t("feedback.achievementUnlocked");
   const isAchievement = unlock.type === "achievement";
   const isFeatured = shouldUseMajorUnlockOverlay(unlock);
   const Icon = isAchievement ? AwardIcon : BadgeCheckIcon;
@@ -84,16 +90,16 @@ function UnlockToast({
           <p className="font-body text-sm font-light leading-relaxed text-muted-foreground">
             {copy.description}
           </p>
-          {isAchievement ? (
-            <span className="mt-3 inline-flex items-center gap-1.5 font-body text-xs font-semibold text-primary">
-              {viewAchievementsLabel}
-              <ArrowRightIcon
-                className="size-3.5"
-                aria-hidden="true"
-                strokeWidth={1.8}
-              />
-            </span>
-          ) : null}
+          <span className="mt-3 inline-flex items-center gap-1.5 font-body text-xs font-semibold text-primary">
+            {isAchievement
+              ? t("feedback.viewAchievements")
+              : t("feedback.viewPassport")}
+            <ArrowRightIcon
+              className="size-3.5"
+              aria-hidden="true"
+              strokeWidth={1.8}
+            />
+          </span>
         </div>
       </div>
     </div>
@@ -107,35 +113,31 @@ function UnlockToast({
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
     >
-      {isAchievement ? (
-        <Link
-          className="block rounded-2xl p-4 outline-none transition-colors hover:bg-muted/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          href={achievementHref}
-          onClick={() => onDismiss(unlock.id)}
-        >
-          {content}
-        </Link>
-      ) : (
-        <div className="rounded-2xl p-4">{content}</div>
-      )}
-
-      {/* Share Button */}
-      <button
-        aria-label="Share achievement"
-        className="absolute right-9 top-3 z-10 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-        onClick={(e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          onShare(unlock);
-        }}
-        type="button"
+      <Link
+        className="block rounded-2xl p-4 outline-none transition-colors hover:bg-muted/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        href={href}
+        onClick={() => onDismiss(unlock.id)}
       >
-        <Share2Icon className="size-4 text-emerald-400" aria-hidden="true" />
-      </button>
+        {content}
+      </Link>
 
-      {/* Close Button */}
+      {definition ? (
+        <button
+          aria-label={t("feedback.share")}
+          className="absolute right-9 top-3 z-10 cursor-pointer rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onShare(definition);
+          }}
+          type="button"
+        >
+          <Share2Icon className="size-4 text-emerald-400" aria-hidden="true" />
+        </button>
+      ) : null}
+
       <button
-        aria-label={closeLabel}
+        aria-label={t("feedback.close")}
         className="absolute right-3 top-3 z-10 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => onDismiss(unlock.id)}
         type="button"
@@ -149,18 +151,15 @@ function UnlockToast({
 interface UnlockFeedbackPanelProps {
   activeUnlock: UnlockNotification;
   backgroundUnlocks: UnlockNotification[];
+  onShare: (definition: AchievementDefinition) => void;
 }
 
 function UnlockFeedbackPanel({
   activeUnlock,
   backgroundUnlocks,
+  onShare,
 }: UnlockFeedbackPanelProps) {
   const locale = useLocale();
-  const t = useTranslations("gamification.feedback");
-  const { user } = useAuth();
-  const [shareUnlock, setShareUnlock] = useState<UnlockNotification | null>(
-    null,
-  );
   const dismissUnlock = useUserStore((state) => state.dismissUnlock);
   const activeUnlockId = activeUnlock.id;
   const [isHovered, setIsHovered] = useState(false);
@@ -170,7 +169,6 @@ function UnlockFeedbackPanel({
     focusedUnlockId,
     isHovered,
   });
-  const achievementHref = `/${locale}/passport#achievements`;
 
   useEffect(() => {
     if (!activeUnlockId || isPaused) return;
@@ -183,85 +181,77 @@ function UnlockFeedbackPanel({
   }, [activeUnlockId, dismissUnlock, isPaused]);
 
   return (
-    <>
-      <aside
-        aria-live="polite"
-        className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) {
-            setFocusedUnlockId(null);
-          }
-        }}
-        onFocus={() => setFocusedUnlockId(activeUnlockId)}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        role="status"
-      >
-        <div className="relative pt-4">
-          <ol
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 top-4"
-          >
-            {backgroundUnlocks.map((unlock, index) => {
-              const layerClass = backgroundLayerClasses[index];
-              const layerTone = shouldUseMajorUnlockOverlay(unlock)
-                ? "border-accent/25 shadow-accent/10"
-                : "border-border shadow-black/20";
-
-              return (
-                <li
-                  className={`absolute inset-0 rounded-2xl border bg-background/95 shadow-xl ring-1 ring-white/5 backdrop-blur-xl ${layerTone} ${layerClass}`}
-                  key={unlock.id}
-                />
-              );
-            })}
-          </ol>
-
-          <ol className="relative z-30">
-            <UnlockToast
-              achievementHref={achievementHref}
-              closeLabel={t("close")}
-              key={activeUnlock.id}
-              label={
-                activeUnlock.type === "stamp"
-                  ? t("stampUnlocked")
-                  : t("achievementUnlocked")
-              }
-              locale={locale}
-              onDismiss={dismissUnlock}
-              onShare={setShareUnlock}
-              unlock={activeUnlock}
-              viewAchievementsLabel={t("viewAchievements")}
-            />
-          </ol>
-        </div>
-      </aside>
-
-      <ShareAchievementModal
-        isOpen={shareUnlock !== null}
-        onClose={() => setShareUnlock(null)}
-        unlock={shareUnlock}
-        locale={locale as Locale}
-        userName={
-          user?.displayName || (locale === "vi" ? "Nhà thám hiểm" : "Explorer")
+    <aside
+      aria-live="polite"
+      className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocusedUnlockId(null);
         }
-      />
-    </>
+      }}
+      onFocus={() => setFocusedUnlockId(activeUnlockId)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      role="status"
+    >
+      <div className="relative pt-4">
+        <ol
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-4"
+        >
+          {backgroundUnlocks.map((unlock, index) => {
+            const layerClass = backgroundLayerClasses[index];
+            const layerTone = shouldUseMajorUnlockOverlay(unlock)
+              ? "border-accent/25 shadow-accent/10"
+              : "border-border shadow-black/20";
+
+            return (
+              <li
+                className={`absolute inset-0 rounded-2xl border bg-background/95 shadow-xl ring-1 ring-white/5 backdrop-blur-xl ${layerTone} ${layerClass}`}
+                key={unlock.id}
+              />
+            );
+          })}
+        </ol>
+
+        <ol className="relative z-30">
+          <UnlockToast
+            key={activeUnlock.id}
+            locale={locale}
+            onDismiss={dismissUnlock}
+            onShare={onShare}
+            unlock={activeUnlock}
+          />
+        </ol>
+      </div>
+    </aside>
   );
 }
 
 export function UnlockFeedback() {
   const queue = useUserStore((state) => state.unlockQueue);
+  // Lives above the panel so sharing outlasts the toast that opened it.
+  const [shareDefinition, setShareDefinition] =
+    useState<AchievementDefinition | null>(null);
   const unlockStack = getUnlockFeedbackStack(queue);
   const activeUnlock = unlockStack[0];
   const backgroundUnlocks = unlockStack.slice(1);
 
-  if (!activeUnlock) return null;
-
   return (
-    <UnlockFeedbackPanel
-      activeUnlock={activeUnlock}
-      backgroundUnlocks={backgroundUnlocks}
-    />
+    <>
+      {activeUnlock ? (
+        <UnlockFeedbackPanel
+          activeUnlock={activeUnlock}
+          backgroundUnlocks={backgroundUnlocks}
+          onShare={setShareDefinition}
+        />
+      ) : null}
+      {shareDefinition ? (
+        <AchievementShareDialog
+          definition={shareDefinition}
+          onClose={() => setShareDefinition(null)}
+        />
+      ) : null}
+    </>
   );
 }

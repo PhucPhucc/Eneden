@@ -1,75 +1,62 @@
-export type StampCategory =
-  "learning" | "exploration" | "conservation" | "community";
+import type { JournalTaskId } from "@/lib/animal-journal";
 
-export type StampSourceType =
-  "quiz" | "matching" | "explore" | "share" | "sponsor" | "personality_quiz";
+/** Per-species passport slots, in display order. */
+export type StampSlot = "discover" | "explore" | "journal" | "game" | "share";
+
+export type VisaKind = "park" | "region";
+
+/** Everything that can surface an unlock toast as a stamp. */
+export type StampKind = StampSlot | VisaKind | "personality" | "ecosystem";
 
 export type AchievementCategory =
   "learning" | "exploration" | "conservation" | "community";
 
 export type AchievementRarity = "common" | "rare" | "epic";
 
-export type AchievementMetric =
-  | "completed_games"
-  | "completed_personality_quiz"
-  | "explored_animals"
-  | "explored_regions"
-  | "shared_animals"
-  | "sponsored_animals"
-  | "stamps_collected"
-  | "synced_passport"
-  | "visited_partner_parks";
-
-export interface StampDefinition {
-  id: string;
-  category: StampCategory;
-  sourceType: StampSourceType;
-  titleVi: string;
-  titleEn: string;
-  descriptionVi: string;
-  descriptionEn: string;
-  featured?: boolean;
-  animalSlug?: string;
+export interface LocalizedName {
+  vi: string;
+  en: string;
 }
 
-export interface StampTemplate {
-  category: StampCategory;
-  sourceType: Exclude<StampSourceType, "personality_quiz">;
-  titleVi: string;
-  titleEn: string;
-  descriptionVi: string;
-  descriptionEn: string;
+/**
+ * Passport progress is one set of event strings (see `progressKeys` in
+ * `src/lib/gamification.ts`). Sorted, unique and validated.
+ */
+export interface UserProgress {
+  events: string[];
 }
+
+/** Metrics computable from events alone, so they can unlock anywhere. */
+export type CountMetric =
+  | "discoveredAnimals"
+  | "exploredAnimals"
+  | "completedJournals"
+  | "playedGames"
+  | "sharedAnimals"
+  | "visitedParks"
+  | "visitedRegions"
+  | "personality"
+  | "ecosystem"
+  | "synced";
+
+/** Metrics that need the Firestore catalog; claimed on the passport page. */
+export type CatalogMetric =
+  | "completeSpeciesPages"
+  | "visitedAllRegions"
+  | "visitedAllParks"
+  | "completionPercent";
+
+export type AchievementRule =
+  | { kind: "count"; metric: CountMetric; target: number }
+  | { kind: "catalog"; metric: CatalogMetric; target: number };
 
 export interface AchievementDefinition {
   id: string;
   category: AchievementCategory;
   rarity: AchievementRarity;
-  metric: AchievementMetric;
-  target: number;
-  titleVi: string;
-  titleEn: string;
-  descriptionVi: string;
-  descriptionEn: string;
+  emoji: string;
   featured?: boolean;
-}
-
-export interface TrackedActions {
-  completedGameIds: string[];
-  exploredAnimalSlugs: string[];
-  exploredRegionSlugs: string[];
-  visitedParkSlugs: string[];
-  sharedAnimalSlugs: string[];
-  sponsoredAnimalSlugs: string[];
-  completedPersonalityQuiz: boolean;
-  syncedPassport: boolean;
-}
-
-export interface UserGamificationProgress {
-  stamps: string[];
-  achievements: string[];
-  discountCodes: string[];
-  trackedActions: TrackedActions;
+  rule: AchievementRule;
 }
 
 export interface AchievementProgress {
@@ -79,14 +66,30 @@ export interface AchievementProgress {
   unlocked: boolean;
 }
 
-export type UnlockNotificationType = "stamp" | "achievement";
+export type ProgressEvent =
+  | { kind: "discover"; animal: string; region: string }
+  | { kind: "explore"; animal: string }
+  | { kind: "journal-task"; animal: string; task: JournalTaskId }
+  | { kind: "journal"; animal: string }
+  | { kind: "game"; animal: string; gameId: string }
+  | { kind: "share"; animal: string }
+  | { kind: "park"; park: string }
+  | { kind: "region"; region: string }
+  | { kind: "personality" }
+  | { kind: "ecosystem" }
+  | { kind: "synced" }
+  | { kind: "milestone"; achievementId: string };
 
-export interface UnlockNotification {
-  type: UnlockNotificationType;
-  id: string;
-  rarity?: AchievementRarity;
-  titleVi: string;
-  titleEn: string;
-  descriptionVi: string;
-  descriptionEn: string;
-}
+export type UnlockNotification =
+  | {
+      id: string;
+      type: "stamp";
+      kind: StampKind;
+      name?: LocalizedName;
+    }
+  | {
+      id: string;
+      type: "achievement";
+      achievementId: string;
+      rarity: AchievementRarity;
+    };

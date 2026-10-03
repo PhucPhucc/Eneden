@@ -11,7 +11,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import { ParkInteractiveMapLazy } from "@/components/features/park/ParkInteractiveMapLazy";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
@@ -21,6 +21,7 @@ import {
   useParkAnimalRecords,
   useParkBySlug,
 } from "@/lib/queries";
+import { useUserStore } from "@/store/userStore";
 
 interface ParkDetailViewProps {
   slug: string;
@@ -52,6 +53,16 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
   const animalsQuery = useAllAnimals();
   const { data: records } = recordsQuery;
   const { data: animals } = animalsQuery;
+  const visitPark = useUserStore((state) => state.visitPark);
+
+  // Opening a park page stamps its passport visa, however the visitor got here.
+  useEffect(() => {
+    if (!park) return;
+    visitPark({
+      parkSlug: park.slug,
+      name: { vi: park.nameVi, en: park.nameEn },
+    });
+  }, [park, visitPark]);
 
   const parkAnimals = useMemo(() => {
     if (!park || !animals) return [];

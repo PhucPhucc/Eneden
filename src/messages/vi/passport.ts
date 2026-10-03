@@ -1,16 +1,34 @@
 export const passport = {
   meta: {
     title: "Hộ chiếu Nhà thám hiểm",
-    description: "Theo dõi tem và thành tựu bảo tồn Eneden.",
+    description:
+      "Sưu tầm tem cho từng loài, visa các khu bảo tồn và tỉnh ĐBSCL trên Eneden.",
   },
   eyebrow: "Eneden Passport",
   title: "Hộ chiếu Nhà thám hiểm",
   subtitle:
-    "Theo dõi tem, thành tựu và trạng thái đồng bộ từ mọi tương tác trên Eneden.",
+    "Mỗi loài là một trang hộ chiếu. Tìm chúng trên bản đồ, đọc, viết nhật ký, chơi game và chia sẻ để đóng đủ tem.",
+  hero: {
+    rankLabel: "Cấp bậc",
+    completion: "{percent}% hoàn thành",
+    completionLabel: "Tiến độ hộ chiếu",
+    explorerFallback: "Nhà thám hiểm",
+    share: "Chia sẻ hộ chiếu",
+  },
+  ranks: {
+    seedling: "Mầm Xanh",
+    apprentice: "Nhà Khám Phá Tập Sự",
+    ranger: "Kiểm Lâm Trẻ",
+    guardian: "Hộ Vệ Sinh Thái",
+    ambassador: "Đại Sứ Đồng Bằng",
+    legend: "Huyền Thoại Mekong",
+  },
   stats: {
-    stamps: "Tem",
+    species: "Loài đã gặp",
+    stamps: "Tem loài",
+    visas: "Visa",
     achievements: "Thành tựu",
-    actions: "Hoạt động",
+    value: "{value}/{total}",
   },
   sync: {
     signedIn: "Hộ chiếu đang đồng bộ",
@@ -32,20 +50,89 @@ export const passport = {
       localOnly: "Chế độ local",
     },
   },
-  stamps: {
-    title: "Bộ sưu tập tem",
+  tabs: {
+    label: "Các phần của hộ chiếu",
+    species: "Loài",
+    visas: "Khu & tỉnh",
+    achievements: "Thành tựu",
+  },
+  species: {
+    title: "Trang hộ chiếu theo loài",
     description:
-      "Tem đánh dấu các hoạt động bạn đã hoàn thành ở trang loài, quiz, chia sẻ và sponsorship.",
-    empty:
-      "Hoàn thành quiz, chia sẻ một loài hoặc khám phá sâu để nhận tem đầu tiên.",
+      "Mỗi ô là một hoạt động trên Eneden. Đóng đủ tem để hoàn thành trang của loài đó.",
+    filtersLabel: "Lọc loài",
+    filters: {
+      all: "Tất cả",
+      inProgress: "Đang làm",
+      complete: "Hoàn thành",
+      mystery: "Chưa gặp",
+    },
+    progress: "{earned}/{total} tem",
+    complete: "Trang hoàn thành",
+    next: "Bước tiếp: {step}",
+    empty: "Không có loài nào trong bộ lọc này.",
+    mystery: {
+      title: "Loài bí ẩn",
+      hint: "Đang ẩn mình ở {region}",
+      hintUnknown: "Tìm loài này trong các trang loài",
+      ctaMap: "Tìm trên bản đồ",
+      ctaPage: "Mở trang loài",
+    },
+  },
+  slots: {
+    discover: {
+      label: "Bản đồ",
+      earned: "Đã tìm thấy trên bản đồ",
+      pending: "Chưa tìm thấy trên bản đồ",
+      cta: "Tìm trên bản đồ",
+    },
+    explore: {
+      label: "Đọc",
+      earned: "Đã đọc hết trang loài",
+      pending: "Chưa đọc hết trang loài",
+      cta: "Đọc trang loài",
+    },
+    journal: {
+      label: "Nhật ký",
+      earned: "Đã hoàn thành nhật ký",
+      pending: "Nhật ký chưa hoàn thành",
+      cta: "Hoàn thành nhật ký",
+    },
+    game: {
+      label: "Game",
+      earned: "Đã thắng một game",
+      pending: "Chưa thắng game nào",
+      cta: "Chơi game",
+    },
+    share: {
+      label: "Chia sẻ",
+      earned: "Đã chia sẻ loài này",
+      pending: "Chưa chia sẻ loài này",
+      cta: "Chia sẻ loài này",
+    },
+  },
+  visas: {
+    parksTitle: "Visa khu bảo tồn",
+    parksDescription: "Mở trang một khu bảo tồn đối tác để đóng dấu visa.",
+    regionsTitle: "Visa tỉnh",
+    regionsDescription:
+      "Mở thông tin một tỉnh trên bản đồ hoặc tìm một loài ở đó để đóng dấu.",
+    visited: "Đã đến",
+    notVisited: "Chưa đến",
+    comingSoon: "Sắp mở",
+    ctaPark: "Ghé khu này",
+    ctaMap: "Mở bản đồ",
+    empty: "Chưa có địa điểm nào.",
   },
   achievements: {
     title: "Thành tựu",
     description:
-      "Các mốc thành tựu gộp tem và hoạt động thành tiến trình bảo tồn lớn hơn.",
+      "Các cột mốc gộp tem và visa thành hành trình bảo tồn lớn hơn.",
     unlocked: "Đã mở",
+    locked: "Chưa mở",
     progressLabel: "Tiến trình {title}",
     progressCount: "{current}/{target}",
+    share: "Chia sẻ thành tựu",
   },
   categories: {
     learning: "Học hỏi",
@@ -58,23 +145,26 @@ export const passport = {
     rare: "Hiếm",
     epic: "Sử thi",
   },
-  discountCode: "Mã giảm giá cửa hàng 15% của bạn:",
-  discountEarned:
-    "Chúc mừng! Bạn đã nhận được mã giảm giá 15% tại Cửa hàng Eneden khi đạt từ 5 tem.",
-  rank: {
-    apprentice: "Nhà Khám Phá Tập Sự",
-    ranger: "Hộ Vệ Sinh Thái",
-    champion: "Đại Sứ Đại Ngàn",
-  },
-  share: "Chia sẻ",
-  sharePassport: "Chia sẻ Sổ tay",
-  shareModal: {
-    title: "Chia sẻ thành tựu của bạn",
-    download: "Tải xuống hình ảnh",
-    webShare: "Chia sẻ lên điện thoại",
-    copyLink: "Sao chép liên kết",
-    copied: "Đã sao chép liên kết thành công!",
-    caption:
-      "Tôi vừa nhận được {count} tem trong Sổ tay Khám phá của ENEDEN! Hãy cùng tôi bảo tồn thiên nhiên ĐBSCL nhé. 💚",
+  share: {
+    title: "Chia sẻ hộ chiếu",
+    hint: "Khoe tiến độ bảo tồn của bạn.",
+    text: "Hộ chiếu Eneden của tôi đã hoàn thành {percent}%, cấp {rank}! Cùng khám phá động vật hoang dã ĐBSCL nhé. 💚",
+    achievementTitle: "Chia sẻ thành tựu",
+    achievementHint: "Khoe cột mốc bạn vừa đạt được.",
+    achievementText: 'Tôi vừa mở thành tựu "{title}" trên Eneden! 💚',
+    card: {
+      brand: "Eneden Passport",
+      heading: "Hộ chiếu Nhà thám hiểm",
+      explorer: "Nhà thám hiểm",
+      completion: "Hoàn thành",
+      species: "Loài",
+      stamps: "Tem",
+      visas: "Visa",
+      highlights: "Thành tựu nổi bật",
+      noHighlights: "Thành tựu đầu tiên đang chờ bạn",
+      tagline: "Bảo tồn thiên nhiên ĐBSCL",
+      badgeType: "Thành tựu mới",
+      earnedBy: "Đạt được bởi",
+    },
   },
 } as const;

@@ -1,6 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+  useQueries,
+  useQuery,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 
+import type { Animal } from "@/types/animal";
 import type { Park } from "@/types/park";
+import type { Region } from "@/types/region";
 
 /**
  * The Firestore SDK is large, so it is loaded on the first query instead of
@@ -84,5 +90,52 @@ export function useParkAnimalRecords(park: Park | undefined) {
     queryFn: async () =>
       (await loadFirestore()).getParkAnimalRecordsForPark(park!),
     enabled: !!park,
+  });
+}
+
+export interface PassportCatalogQuery {
+  data: { animals: Animal[]; regions: Region[]; parks: Park[] } | undefined;
+  isLoading: boolean;
+  error: unknown;
+  refetch: () => void;
+}
+
+// Module-level so TanStack only recombines when one of the queries changes.
+const combinePassportCatalog = ([animals, regions, parks]: [
+  UseQueryResult<Animal[]>,
+  UseQueryResult<Region[]>,
+  UseQueryResult<Park[]>,
+]): PassportCatalogQuery => ({
+  data:
+    animals.data && regions.data && parks.data
+      ? { animals: animals.data, regions: regions.data, parks: parks.data }
+      : undefined,
+  isLoading: animals.isLoading || regions.isLoading || parks.isLoading,
+  error: animals.error ?? regions.error ?? parks.error,
+  refetch: () => {
+    for (const query of [animals, regions, parks]) {
+      if (query.isError) void query.refetch();
+    }
+  },
+});
+
+/** Everything the passport needs; shares its cache with the map and parks. */
+export function usePassportCatalog(): PassportCatalogQuery {
+  return useQueries({
+    queries: [
+      {
+        queryKey: animalKeys.all,
+        queryFn: async () => (await loadFirestore()).getAllAnimals(),
+      },
+      {
+        queryKey: regionKeys.map,
+        queryFn: async () => (await loadFirestore()).getMapRegions(),
+      },
+      {
+        queryKey: parkKeys.all,
+        queryFn: async () => (await loadFirestore()).getParks(),
+      },
+    ],
+    combine: combinePassportCatalog,
   });
 }

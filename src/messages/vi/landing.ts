@@ -77,10 +77,6 @@ export const landing = {
     title: "Mọi chuyện vẫn có thể thay đổi.",
     body: "Chỉ cần chúng ta hiểu thêm một chút, quan tâm thêm một chút và biết cách hành động đúng, những loài này vẫn còn cơ hội tiếp tục sống trong tự nhiên.",
     closing: "Cùng ENEDEN giữ lại những sắc màu của miền Tây.",
-    sponsor: {
-      title: "Đồng hành cùng một loài",
-      body: "Chọn một người bạn và tìm hiểu hành trình của chúng.",
-    },
     passport: {
       title: "Nhận Passport",
       body: "Lưu lại những nơi bạn đã khám phá cùng ENEDEN.",

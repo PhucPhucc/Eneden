@@ -12,29 +12,30 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import {
+  Chip,
+  Eyebrow,
+  Handwritten,
+  inkStamp,
+  JournalHeading,
+  polaroid,
+  POLAROID_WINDOW,
+  RED_LIST_STAMP_TONE,
+  STAMP_SPRING,
+  Tape,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { journalChapterAnchor } from "@/lib/animal-journal";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-import type { RedListStatus } from "@/types/region";
 
-import { localized, Tape } from "./JournalChrome";
+import { localized } from "./JournalChrome";
 
 interface HeroSectionProps {
   animal: Animal;
   locale: Locale;
   actionSlot?: ReactNode;
 }
-
-const STAMP_TONE: Record<RedListStatus, string> = {
-  EX: "border-muted-foreground text-muted-foreground",
-  EW: "border-muted-foreground text-muted-foreground",
-  CR: "border-(--badge-cr-text) text-(--badge-cr-text)",
-  EN: "border-(--badge-en-text) text-(--badge-en-text)",
-  VU: "border-(--badge-vu-text) text-(--badge-vu-text)",
-  NT: "border-(--badge-nt-text) text-(--badge-nt-text)",
-  LC: "border-(--badge-lc-text) text-(--badge-lc-text)",
-};
 
 const TRENDS = ["increasing", "decreasing", "stable", "unknown"] as const;
 type Trend = (typeof TRENDS)[number];
@@ -50,9 +51,6 @@ function asTrend(value: string): Trend | null {
   const normalized = value.trim().toLowerCase();
   return TRENDS.includes(normalized as Trend) ? (normalized as Trend) : null;
 }
-
-const chipClass =
-  "inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-paper-edge bg-paper-card px-3 py-1 text-sm text-ink";
 
 export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
   const t = useTranslations("details");
@@ -74,11 +72,11 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
           initial={{ opacity: 0, rotate: -8, y: 30 }}
           animate={{ opacity: 1, rotate: -3, y: 0 }}
           transition={{ type: "spring", stiffness: 90, damping: 14 }}
-          className="relative mx-auto w-full max-w-sm bg-paper-card p-3 pb-4 shadow-[0_18px_40px_-18px_oklch(0.3_0.05_60/0.55)] md:max-w-none"
+          className={cn(polaroid(), "mx-auto w-full max-w-sm md:max-w-none")}
         >
           <Tape className="-top-3 left-6 -rotate-12" />
           <Tape className="-top-3 right-6 rotate-12" />
-          <div className="relative aspect-4/5 overflow-hidden bg-muted">
+          <div className={cn(POLAROID_WINDOW, "aspect-4/5")}>
             <Image
               src={animal.heroImage}
               alt={name}
@@ -102,35 +100,28 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
           transition={{ duration: 0.55, delay: 0.15, ease: "easeOut" }}
           className="relative"
         >
-          <p className="font-cute text-sm font-semibold tracking-wide text-primary uppercase">
-            {t("journal.cover.eyebrow")}
-          </p>
-          <h1 className="mt-2 font-display text-5xl leading-[1.05] font-bold text-ink md:text-7xl">
+          <Eyebrow tone="primary">{t("journal.cover.eyebrow")}</Eyebrow>
+          <JournalHeading level={1} size="hero" className="mt-2">
             {name}
-          </h1>
+          </JournalHeading>
           <p className="mt-2 text-lg text-ink/70 italic">
             <span className="sr-only">{t("scientificName")}: </span>
             {animal.scientificName}
           </p>
           {tagline ? (
-            <p className="font-cute mt-4 max-w-xl text-xl leading-snug text-primary md:text-2xl">
+            <Handwritten size="lg" tone="primary" className="mt-4 max-w-xl">
               {tagline}
-            </p>
+            </Handwritten>
           ) : null}
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <motion.div
               initial={{ opacity: 0, scale: 1.6, rotate: -20 }}
               animate={{ opacity: 1, scale: 1, rotate: -8 }}
-              transition={{
-                delay: 0.55,
-                type: "spring",
-                stiffness: 260,
-                damping: 14,
-              }}
+              transition={{ ...STAMP_SPRING, delay: 0.55 }}
               className={cn(
-                "flex flex-col items-center rounded-lg border-4 border-double px-4 py-1.5 text-center uppercase",
-                STAMP_TONE[animal.redListStatus],
+                inkStamp({ size: "lg" }),
+                RED_LIST_STAMP_TONE[animal.redListStatus],
               )}
             >
               <span className="text-[0.65rem] font-semibold tracking-[0.2em]">
@@ -146,23 +137,23 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
 
             <div className="flex flex-wrap gap-2">
               {animal.population ? (
-                <span className={chipClass}>
+                <Chip>
                   <UsersIcon className="size-4 text-primary" aria-hidden />
                   {t("population")}: {animal.population}
-                </span>
+                </Chip>
               ) : null}
               {animal.conservationTrend ? (
-                <span className={chipClass}>
+                <Chip>
                   <TrendIcon className="size-4 text-primary" aria-hidden />
                   {t("conservationTrend")}:{" "}
                   {trend ? t(`trend.${trend}`) : animal.conservationTrend}
-                </span>
+                </Chip>
               ) : null}
               {typeof animal.greenEnergyScore === "number" ? (
-                <span className={chipClass}>
+                <Chip>
                   <LeafIcon className="size-4 text-primary" aria-hidden />
                   {t("greenEnergy", { score: animal.greenEnergyScore })}
-                </span>
+                </Chip>
               ) : null}
             </div>
           </div>

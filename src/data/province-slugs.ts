@@ -12,3 +12,12 @@ const PROVINCE_TO_REGION_SLUG: Record<MekongDeltaProvinceName, string> = {
 export function getRegionSlugFromProvinceName(name: string): string | null {
   return (PROVINCE_TO_REGION_SLUG as Record<string, string>)[name] ?? null;
 }
+
+const MAP_PROVINCE_SLUGS: ReadonlySet<string> = new Set(
+  Object.values(PROVINCE_TO_REGION_SLUG),
+);
+
+/** Regions drawn on the map (the post-merger Mekong Delta provinces). */
+export function isMapProvinceSlug(slug: string): boolean {
+  return MAP_PROVINCE_SLUGS.has(slug);
+}

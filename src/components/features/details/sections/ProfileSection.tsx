@@ -23,6 +23,13 @@ import { motion, useInView } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import {
+  chip,
+  INK_SHADOW,
+  PaperCard,
+  revealUp,
+  tiltAt,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import {
   compareSize,
@@ -58,7 +65,6 @@ const REFERENCE_ICON: Record<SizeReferenceId, LucideIcon> = {
   boat: SailboatIcon,
 };
 
-const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 const TINTS = ["bg-secondary", "bg-muted", "bg-paper-card", "bg-accent/30"];
 
 interface Stat {
@@ -156,14 +162,17 @@ export function ProfileSection({
           {stats.map((stat, statIndex) => (
             <motion.li
               key={stat.key}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              {...revealUp({
+                index: statIndex,
+                y: 16,
+                amount: 0.4,
+                duration: 0.35,
+              })}
               whileHover={{ scale: 1.04 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.35, delay: statIndex * 0.06 }}
               className={cn(
-                "flex flex-col gap-2 rounded-2xl border-2 border-ink p-4 text-ink shadow-[3px_3px_0_0_var(--ink)]",
-                TILTS[statIndex % TILTS.length],
+                "flex flex-col gap-2 rounded-2xl border-2 border-ink p-4 text-ink",
+                INK_SHADOW.sm,
+                tiltAt(statIndex),
                 TINTS[statIndex % TINTS.length],
               )}
             >
@@ -229,7 +238,7 @@ function SizeComparison({ lengthCm, name, locale }: SizeComparisonProps) {
         : t("sizeSimilar", { name, reference: referenceName });
 
   return (
-    <div className="relative rounded-3xl border-2 border-dashed border-paper-edge bg-paper-card p-5">
+    <PaperCard variant="dashed" className="p-5">
       <h3 className="font-cute text-xl font-bold text-ink">{t("sizeTitle")}</h3>
       <p className="mt-1 text-sm text-ink/70">{t("sizeHint", { name })}</p>
 
@@ -269,12 +278,7 @@ function SizeComparison({ lengthCm, name, locale }: SizeComparisonProps) {
               type="button"
               aria-pressed={selected}
               onClick={() => setReferenceId(entry.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors",
-                selected
-                  ? "border-ink bg-accent text-ink"
-                  : "border-paper-edge text-ink/70 hover:border-ink",
-              )}
+              className={chip({ variant: "toggle", selected })}
             >
               <Icon className="size-3.5" aria-hidden />
               {t(`referenceChips.${entry.id}`)}
@@ -282,7 +286,7 @@ function SizeComparison({ lengthCm, name, locale }: SizeComparisonProps) {
           );
         })}
       </div>
-    </div>
+    </PaperCard>
   );
 }
 

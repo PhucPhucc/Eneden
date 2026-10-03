@@ -4,6 +4,7 @@ import { Loader2Icon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import { RedListBadge } from "@/components/ui/RedListBadge";
@@ -87,9 +88,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
   const clearSelection = useMapStore((s) => s.clearSelection);
   const isOpen = useMapStore((s) => s.isRegionSheetOpen);
   const setOpen = useMapStore((s) => s.setRegionSheetOpen);
-  const trackRegionExplored = useUserStore(
-    (state) => state.trackRegionExplored,
-  );
+  const visitRegion = useUserStore((state) => state.visitRegion);
 
   const {
     data: region,
@@ -99,14 +98,20 @@ export function RegionSheet({ locale }: RegionSheetProps) {
     refetch,
   } = useRegionBySlug(isOpen ? selectedRegionSlug : null);
 
+  // Opening a province's sheet stamps its passport visa.
+  useEffect(() => {
+    if (!isOpen || !region) return;
+    visitRegion({
+      regionSlug: region.slug,
+      name: { vi: region.nameVi, en: region.nameEn },
+    });
+  }, [isOpen, region, visitRegion]);
+
   const handleOpenChange = (open: boolean) => {
     setOpen(open);
   };
 
   const handleAnimalNavigate = (slug: string) => {
-    if (selectedRegionSlug) {
-      trackRegionExplored(selectedRegionSlug);
-    }
     clearSelection();
     router.push(`/${locale}/animal/${slug}`);
   };

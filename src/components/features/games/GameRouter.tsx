@@ -157,11 +157,12 @@ export function GameRouter({
     return <p role="alert">{t("invalidConfig")}</p>;
   }
   const Player = entry.Component;
+  // The only place games record Passport progress: one event per game id.
   const onComplete = () =>
     completeAnimalGame({
       animalSlug: animal.slug,
-      gameType: selected.type,
-      gameId: selected.legacy ? undefined : selected.id,
+      gameId: selected.id,
+      name: { vi: animal.nameVi, en: animal.nameEn },
     });
   return (
     <GameBoundary

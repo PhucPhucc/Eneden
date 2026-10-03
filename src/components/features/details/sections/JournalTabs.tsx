@@ -6,6 +6,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import {
+  DASHED_RULE,
+  INK_SHADOW,
+  stickerButton,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import {
   journalChapterAnchor,
@@ -65,13 +70,16 @@ export function JournalTabs({ chapters, locale }: JournalTabsProps) {
   return (
     <nav
       aria-label={t("journal.tabsLabel")}
-      className="sticky top-0 z-40 border-b-2 border-dashed border-paper-edge bg-paper/90 backdrop-blur-md"
+      className={cn(
+        "sticky top-0 z-40 border-b-2 bg-paper/90 backdrop-blur-md",
+        DASHED_RULE,
+      )}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 sm:px-6">
         <Link
           href={`/${locale}/map`}
           aria-label={t("backToMap")}
-          className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink bg-paper-card px-3 py-1.5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
+          className={stickerButton({ size: "sm", raised: false })}
         >
           <ArrowLeftIcon className="size-4" aria-hidden />
           <span className="hidden md:inline">{t("backToMap")}</span>
@@ -91,7 +99,10 @@ export function JournalTabs({ chapters, locale }: JournalTabsProps) {
                   className={cn(
                     "font-cute block rounded-t-xl rounded-b-md border-2 px-3 py-1 text-sm font-semibold whitespace-nowrap transition-all",
                     isActive
-                      ? "-rotate-2 border-ink bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--ink)]"
+                      ? cn(
+                          "-rotate-2 border-ink bg-primary text-primary-foreground",
+                          INK_SHADOW.xs,
+                        )
                       : "border-transparent text-ink/70 hover:border-paper-edge hover:bg-paper-card",
                   )}
                 >

@@ -13,48 +13,18 @@ service cloud.firestore {
       return value == null || value is string;
     }
 
-    function isTrackedActionsMap() {
-      return request.resource.data.trackedActions is map &&
-        request.resource.data.trackedActions.keys().hasAll([
-          "completedGameIds",
-          "exploredAnimalSlugs",
-          "exploredRegionSlugs",
-          "visitedParkSlugs",
-          "sharedAnimalSlugs",
-          "sponsoredAnimalSlugs",
-          "completedPersonalityQuiz",
-          "syncedPassport"
-        ]) &&
-        request.resource.data.trackedActions.keys().hasOnly([
-          "completedGameIds",
-          "exploredAnimalSlugs",
-          "exploredRegionSlugs",
-          "visitedParkSlugs",
-          "sharedAnimalSlugs",
-          "sponsoredAnimalSlugs",
-          "completedPersonalityQuiz",
-          "syncedPassport"
-        ]) &&
-        request.resource.data.trackedActions.completedGameIds is list &&
-        request.resource.data.trackedActions.exploredAnimalSlugs is list &&
-        request.resource.data.trackedActions.exploredRegionSlugs is list &&
-        request.resource.data.trackedActions.visitedParkSlugs is list &&
-        request.resource.data.trackedActions.sharedAnimalSlugs is list &&
-        request.resource.data.trackedActions.sponsoredAnimalSlugs is list &&
-        request.resource.data.trackedActions.completedPersonalityQuiz is bool &&
-        request.resource.data.trackedActions.syncedPassport is bool;
-    }
-
+    // Passport progress, schema v3 (see src/lib/user-progress-sync.ts). The
+    // client writes the whole doc with a plain set, so keys from older
+    // progress shapes are removed rather than merged back in.
     function isUserProgressDoc(uid) {
       return request.resource.data.keys().hasAll([
           "uid",
           "email",
           "displayName",
           "photoURL",
-          "stamps",
-          "achievements",
-          "discountCodes",
-          "trackedActions",
+          "schemaVersion",
+          "events",
+          "createdAt",
           "updatedAt"
         ]) &&
         request.resource.data.keys().hasOnly([
@@ -62,11 +32,8 @@ service cloud.firestore {
           "email",
           "displayName",
           "photoURL",
-          "stamps",
-          "achievements",
-          "achievementIds",
-          "discountCodes",
-          "trackedActions",
+          "schemaVersion",
+          "events",
           "createdAt",
           "updatedAt"
         ]) &&
@@ -74,15 +41,10 @@ service cloud.firestore {
         isNullableString(request.resource.data.email) &&
         isNullableString(request.resource.data.displayName) &&
         isNullableString(request.resource.data.photoURL) &&
-        request.resource.data.stamps is list &&
-        request.resource.data.achievements is list &&
-        (!("achievementIds" in request.resource.data) ||
-          request.resource.data.achievementIds is list) &&
-        request.resource.data.discountCodes is list &&
-        isTrackedActionsMap() &&
-        (!("createdAt" in request.resource.data) ||
-          request.resource.data.createdAt is timestamp ||
-          request.resource.data.createdAt is string) &&
+        request.resource.data.schemaVersion == 3 &&
+        request.resource.data.events is list &&
+        request.resource.data.events.size() <= 5000 &&
+        request.resource.data.createdAt is timestamp &&
         request.resource.data.updatedAt is timestamp;
     }
 
@@ -161,17 +123,6 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isUserProgressDoc(uid);
       allow delete: if isOwner(uid) || isAdmin();
       allow write: if isAdmin();
-    }
-
-    match /sponsorships/{id} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if isAdmin();
-    }
-
-    match /cassoWebhookLogs/{id} {
-      allow read: if isAdmin();
-      allow write: if false;
     }
 
     // Form Liên hệ được ghi qua Admin SDK ở /api/contact (bypass rules).

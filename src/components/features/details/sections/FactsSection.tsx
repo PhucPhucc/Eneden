@@ -11,6 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { INK_SHADOW, stampSlam, Tape, tiltAt } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import type { AnimalFact } from "@/types/animal";
@@ -20,7 +21,6 @@ import {
   JournalMarkdown,
   JournalSection,
   localized,
-  Tape,
 } from "./JournalChrome";
 
 interface FactsSectionProps {
@@ -36,7 +36,6 @@ const FRONT_TINTS = [
   "bg-secondary",
   "bg-(--badge-en-bg)",
 ];
-const TILTS = ["-rotate-1", "rotate-1", "rotate-0", "-rotate-2", "rotate-2"];
 
 export function FactsSection({
   facts,
@@ -98,7 +97,7 @@ export function FactsSection({
 
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {facts.map((fact, factIndex) => (
-          <li key={factIndex} className={TILTS[factIndex % TILTS.length]}>
+          <li key={factIndex} className={tiltAt(factIndex)}>
             <FlipCard
               number={factIndex + 1}
               title={localized(locale, fact.titleVi, fact.titleEn)}
@@ -115,11 +114,12 @@ export function FactsSection({
         {allSeen ? (
           <motion.p
             role="status"
-            initial={{ opacity: 0, scale: 0.6, rotate: -6 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
+            {...stampSlam(-2)}
             exit={{ opacity: 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 14 }}
-            className="font-cute mx-auto mt-10 flex w-fit items-center gap-2 rounded-full border-2 border-ink bg-accent px-5 py-2 text-lg font-bold text-ink shadow-[3px_3px_0_0_var(--ink)]"
+            className={cn(
+              "font-cute mx-auto mt-10 flex w-fit items-center gap-2 rounded-full border-2 border-ink bg-accent px-5 py-2 text-lg font-bold text-ink",
+              INK_SHADOW.sm,
+            )}
           >
             <BadgeCheckIcon className="size-5" aria-hidden />
             {t("journal.facts.complete")}
@@ -149,8 +149,10 @@ function FlipCard({
 }: FlipCardProps) {
   const t = useTranslations("details");
   const reduceMotion = useReducedMotion();
-  const face =
-    "col-start-1 row-start-1 flex h-72 flex-col rounded-2xl border-2 border-ink p-5 shadow-[4px_4px_0_0_var(--ink)] backface-hidden";
+  const face = cn(
+    "col-start-1 row-start-1 flex h-72 flex-col rounded-2xl border-2 border-ink p-5 backface-hidden",
+    INK_SHADOW.md,
+  );
 
   return (
     <div className="relative perspective-distant">
