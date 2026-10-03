@@ -33,6 +33,8 @@ function repeatX(
 /** Melaleuca: pale papery trunk with drooping, airy foliage. */
 function melaleuca(
   ctx: CanvasRenderingContext2D,
+  /** Stable per-tree seed, so foliage never reshuffles while scrolling. */
+  seed: number,
   x: number,
   base: number,
   h: number,
@@ -52,8 +54,8 @@ function melaleuca(
   for (let i = 0; i < 6; i++) {
     ctx.beginPath();
     ctx.ellipse(
-      x + (hash(x + i) - 0.5) * 6,
-      base - h + (hash(i + x * 2) - 0.3) * 4,
+      x + (hash(seed * 7 + i) - 0.5) * 6,
+      base - h + (hash(seed * 13 + i * 3) - 0.3) * 4,
       2.6,
       3.4,
       0,
@@ -308,6 +310,7 @@ export function drawOtterScene(
   repeatX(state.scroll, 0.25, 9, viewW, (x, i) =>
     melaleuca(
       ctx,
+      i,
       x + hash(i) * 5,
       surface,
       14 + hash(i + 2) * 8,
@@ -319,6 +322,7 @@ export function drawOtterScene(
   repeatX(state.scroll, 0.55, 13, viewW, (x, i) =>
     melaleuca(
       ctx,
+      i + 1000,
       x + hash(i + 9) * 6,
       surface,
       20 + hash(i + 4) * 10,
