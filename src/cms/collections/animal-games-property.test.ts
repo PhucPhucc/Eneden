@@ -45,7 +45,7 @@ test("arcade configuration accepts Cloudinary media and preserves deployed local
   );
 });
 
-test("CMS exposes every field of the strategy game configurations", () => {
+test("CMS exposes every field of the adventure game configurations", () => {
   const fields = animalGamesProperty.of.properties;
   assert.ok("migration-journey" in fields.type.enumValues);
   assert.ok("forest-guardian" in fields.type.enumValues);
@@ -56,5 +56,5 @@ test("CMS exposes every field of the strategy game configurations", () => {
     parseForestGuardianConfig(buildOtterGuardianGame().config),
   ])
     for (const key of Object.keys(config))
-      assert.ok(key in configFields, `Missing strategy field: ${key}`);
+      assert.ok(key in configFields, `Missing adventure field: ${key}`);
 });

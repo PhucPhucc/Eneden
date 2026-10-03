@@ -22,19 +22,13 @@ const Matching = dynamic(
   () => import("./MatchingGame").then((m) => m.MatchingGame),
   { loading: Loading },
 );
-const MigrationJourney = dynamic(
-  () =>
-    import("./migration-journey/MigrationJourneyGame").then(
-      (m) => m.MigrationJourneyGame,
-    ),
-  { loading: Loading },
+const CraneFlight = dynamic(
+  () => import("./crane-flight/CraneFlightGame").then((m) => m.CraneFlightGame),
+  { ssr: false, loading: Loading },
 );
-const ForestGuardian = dynamic(
-  () =>
-    import("./forest-guardian/ForestGuardianGame").then(
-      (m) => m.ForestGuardianGame,
-    ),
-  { loading: Loading },
+const OtterRiver = dynamic(
+  () => import("./otter-river/OtterRiverGame").then((m) => m.OtterRiverGame),
+  { ssr: false, loading: Loading },
 );
 const EcosystemArcade = dynamic(
   () =>
@@ -82,12 +76,12 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
   "migration-journey": {
     layout: "immersive",
     validate: validateGameConfig,
-    Component: MigrationJourney,
+    Component: CraneFlight,
   },
   "forest-guardian": {
     layout: "immersive",
     validate: validateGameConfig,
-    Component: ForestGuardian,
+    Component: OtterRiver,
   },
   "ecosystem-arcade": {
     layout: "immersive",

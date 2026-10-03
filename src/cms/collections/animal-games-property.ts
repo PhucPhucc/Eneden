@@ -2,10 +2,6 @@ import type { Property } from "@firecms/core";
 
 const string = (name: string): Property => ({ dataType: "string", name });
 const numeric = (name: string): Property => ({ dataType: "number", name });
-const pointProperties = {
-  x: numeric("X trên bản đồ (0–100, trái → phải)"),
-  y: numeric("Y trên bản đồ (0–100, trên → dưới)"),
-};
 const array = (
   name: string,
   properties: Record<string, Property>,
@@ -19,7 +15,7 @@ export const animalGamesProperty = {
   dataType: "array",
   name: "Games — danh sách trò chơi",
   description:
-    "Chưa có trường này: dùng miniGame cũ. Danh sách rỗng: không có game. ID phải ổn định; đổi ID tạo thành tích mới. Tọa độ bản đồ chiến lược dùng thang 0–100.",
+    "Chưa có trường này: dùng miniGame cũ. Danh sách rỗng: không có game. ID phải ổn định; đổi ID tạo thành tích mới.",
   of: {
     dataType: "map",
     properties: {
@@ -28,8 +24,8 @@ export const animalGamesProperty = {
         dataType: "string",
         name: "Game type",
         enumValues: {
-          "migration-journey": "Migration journey — hành trình di cư theo lượt",
-          "forest-guardian": "Forest guardian — bảo vệ rừng theo mùa",
+          "migration-journey": "Migration journey — sếu bay di cư",
+          "forest-guardian": "Forest guardian — rái cá bơi kênh rạch U Minh",
           "ecosystem-arcade": "Ecosystem arcade — cân bằng sinh thái",
           quiz: "Quiz",
           matching: "Matching",
@@ -51,7 +47,7 @@ export const animalGamesProperty = {
         dataType: "map",
         name: "Cấu hình theo loại trò chơi",
         description:
-          "Migration journey dùng điểm dừng, tuyến bay, mối nguy. Forest guardian dùng khu rừng, hành động, mùa. Cả hai dùng facts, questions (kiểm tra kiến thức) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs.",
+          "Migration journey và forest guardian dùng stages, cards (thẻ kiến thức 1 câu) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs.",
         properties: {
           durationSeconds: numeric("Arcade — thời gian lượt chơi (1–300 giây)"),
           worldWidth: numeric("Arcade — chiều rộng thế giới"),
@@ -109,83 +105,63 @@ export const animalGamesProperty = {
             factEn: string("Fact EN"),
             sourceUrl: { dataType: "string", name: "Nguồn HTTPS", url: true },
           }),
-          startId: string("Di cư — ID điểm xuất phát"),
-          goalId: string("Di cư — ID điểm đích"),
-          flockSize: numeric("Di cư — số sếu ban đầu (2–50)"),
-          minSurvivors: numeric("Di cư — số sếu tối thiểu khi về đích"),
-          days: numeric("Di cư — số ngày của mùa (1–60)"),
-          stops: array("Di cư — điểm dừng", {
-            id: string("Stop ID"),
+          flockSize: numeric("Sếu — số sếu trong đàn (2–20)"),
+          minSurvivors: numeric("Sếu — số sếu tối thiểu khi về đích"),
+          hearts: numeric("Rái cá — số mạng (1–9)"),
+          stages: array("Các chặng (theo thứ tự chơi)", {
+            id: string("Stage ID"),
             nameVi: string("Tên VI"),
             nameEn: string("Name EN"),
-            ...pointProperties,
-            food: numeric("Thức ăn (0–3)"),
-            water: numeric("Nước (0–3)"),
-            threatIds: {
-              dataType: "array",
-              name: "ID các mối nguy tại điểm này",
-              of: { dataType: "string" },
-            },
-            factId: string("Fact ID về nơi này"),
-          }),
-          routes: array("Di cư — tuyến bay (hai chiều)", {
-            from: string("Từ stop ID"),
-            to: string("Đến stop ID"),
-            days: numeric("Số ngày bay (1–20)"),
-          }),
-          threats: array("Di cư — mối nguy", {
-            id: string("Threat ID"),
-            nameVi: string("Tên VI"),
-            nameEn: string("Name EN"),
-            risk: numeric("Xác suất xảy ra khi kiếm ăn (0–1)"),
-            loss: numeric("Số sếu mất tối đa"),
-            factId: string("Fact ID giải thích"),
-          }),
-          turns: numeric("Rừng — số mùa (2–20)"),
-          actionPoints: numeric("Rừng — điểm hành động mỗi mùa (1–10)"),
-          seasons: {
-            dataType: "array",
-            name: "Rừng — chu kỳ mùa, lặp lại theo thứ tự",
-            of: {
+            seconds: numeric("Độ dài chặng (15–120 giây)"),
+            cardId: string("Card ID hiện khi bắt đầu chặng (tuỳ chọn)"),
+            scenery: {
               dataType: "string",
-              enumValues: { dry: "Mùa khô", wet: "Mùa mưa" },
-            },
-          },
-          targetOtters: numeric("Rừng — số rái cá tối thiểu khi kết thúc"),
-          targetHabitat: numeric(
-            "Rừng — sinh cảnh trung bình tối thiểu (0–100)",
-          ),
-          zones: array("Rừng — các khu", {
-            id: string("Zone ID"),
-            nameVi: string("Tên VI"),
-            nameEn: string("Name EN"),
-            ...pointProperties,
-            habitat: numeric("Sinh cảnh ban đầu (0–100)"),
-            fireRisk: numeric("Nguy cơ cháy ban đầu (0–100)"),
-            pressure: numeric("Áp lực săn bắt ban đầu (0–100)"),
-            snares: numeric("Số bẫy ban đầu (0–5)"),
-            otters: numeric("Số rái cá ban đầu (0–20)"),
-            factId: string("Fact ID về khu này"),
-          }),
-          actions: array("Rừng — hành động (mỗi loại đúng một lần)", {
-            id: {
-              dataType: "string",
-              name: "Hành động",
+              name: "Sếu — cảnh vật",
               enumValues: {
-                patrol: "Tuần tra gỡ bẫy",
-                water: "Giữ nước chống cháy",
-                outreach: "Vận động cộng đồng",
-                camera: "Đặt bẫy ảnh",
-                restore: "Trồng phục hồi",
+                forest: "Rừng khộp, cây thốt nốt",
+                floodplain: "Vùng ngập",
+                river: "Sông Mekong",
+                grassland: "Đồng cỏ, núi đá vôi",
               },
             },
-            cost: numeric("Chi phí (điểm)"),
-            factId: string("Fact ID giải thích"),
+            powerLines: numeric("Sếu — mật độ dây điện (0–1)"),
+            poisonFields: numeric("Sếu — mật độ ruộng phun thuốc (0–1)"),
+            dryWetlands: numeric("Sếu — mật độ đất khô nứt (0–1)"),
+            sedgeFields: numeric("Sếu — mật độ đồng cỏ năng (0.1–1)"),
+            season: {
+              dataType: "string",
+              name: "Rái cá — mùa",
+              enumValues: { wet: "Mùa mưa", dry: "Mùa khô (nước thấp)" },
+            },
+            fishGoal: numeric("Rái cá — số cá cần bắt (1–30)"),
+            traps: numeric("Rái cá — mật độ bẫy kẹp (0–1)"),
+            poachers: numeric("Rái cá — mật độ ghe săn (0–1)"),
+            smoke: numeric("Rái cá — mật độ khói cháy (0–1)"),
           }),
-          facts: array("Kiến thức (có nguồn HTTPS)", {
-            id: string("Fact ID"),
-            textVi: string("Nội dung VI"),
-            textEn: string("Content EN"),
+          cards: array("Thẻ kiến thức (1 câu ngắn, tối đa 200 ký tự)", {
+            id: string("Card ID"),
+            trigger: {
+              dataType: "string",
+              name: "Hiện khi (để trống nếu là thẻ của chặng)",
+              enumValues: {
+                intro: "Bắt đầu game",
+                sedge: "Sếu — đáp xuống đồng cỏ năng",
+                "power-line": "Sếu — va dây điện",
+                poison: "Sếu — đáp xuống ruộng phun thuốc",
+                "dry-wetland": "Sếu — đáp xuống đất khô",
+                arrival: "Sếu — về đích",
+                fish: "Rái cá — bắt cá đầu tiên",
+                trap: "Rái cá — mắc bẫy",
+                poacher: "Rái cá — bị đèn ghe săn rọi",
+                fire: "Rái cá — ngạt khói cháy",
+                camera: "Rái cá — đi qua bẫy ảnh",
+                den: "Rái cá — về tới hang",
+              },
+            },
+            titleVi: string("Tiêu đề VI"),
+            titleEn: string("Title EN"),
+            textVi: string("Nội dung VI (1 câu)"),
+            textEn: string("Content EN (1 sentence)"),
             sourceUrl: { dataType: "string", name: "Nguồn HTTPS", url: true },
           }),
           takeaways: array("Hành động thực tế cho người chơi", {
@@ -193,7 +169,7 @@ export const animalGamesProperty = {
             textVi: string("Nội dung VI"),
             textEn: string("Content EN"),
           }),
-          questions: array("Quiz questions / câu hỏi kiểm tra kiến thức", {
+          questions: array("Quiz questions", {
             questionVi: string("Câu hỏi VI"),
             questionEn: string("Question EN"),
             factRevealVi: string("Fact VI"),

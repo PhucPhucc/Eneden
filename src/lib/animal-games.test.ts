@@ -131,7 +131,7 @@ test("retired mechanics left in Firestore are skipped, not fatal", () => {
   assert.equal(hasPlayableGames({ ...legacy, games: retired }), false);
   assert.throws(() => parseGames([{ ...migration(), type: "unknown" }]));
 });
-test("published strategy games validate and are playable", () => {
+test("published adventure games validate and are playable", () => {
   for (const game of [buildSarusMigrationGame(), buildOtterGuardianGame()]) {
     validateGameConfig(game);
     assert.equal(hasPlayableGames({ ...legacy, games: [game] }), true);

@@ -16,8 +16,10 @@ import { getAdminDb } from "../src/lib/firebase-admin";
 import type { AnimalGame } from "../src/types/game";
 
 /**
- * Replaces the retired photo-safari / river-runner entries with the strategy
- * games. Other games (including legacy-quiz) and miniGame are preserved.
+ * Publishes the crane and otter adventure games: removes retired
+ * photo-safari / river-runner entries and adds the game, or replaces an
+ * existing entry with the same ID (keeping its `enabled` flag). Other games
+ * (including legacy-quiz) and miniGame are preserved.
  */
 const targets: {
   slug: string;
@@ -36,7 +38,7 @@ const targets: {
   },
 ];
 const fields = ["games", "gameDrafts"] as const;
-const directory = resolve(".cache/strategy-games");
+const directory = resolve(".cache/adventure-games");
 const mode = process.argv[2] ?? "--inspect";
 
 const withoutRetired = (value: unknown) =>
@@ -71,13 +73,14 @@ async function main() {
     }
     const current = withoutRetired(snapshot.get("games"));
     const games = current == null ? [] : parseGames(current);
-    if (games.some((entry) => entry.id === game.id)) {
-      console.log(
-        `${ref.path}: ${game.id} already exists; edit it in FireCMS.`,
-      );
-      continue;
-    }
-    const update: Record<string, unknown> = { games: [...games, game] };
+    const existing = games.find((entry) => entry.id === game.id);
+    const update: Record<string, unknown> = {
+      games: existing
+        ? games.map((entry) =>
+            entry.id === game.id ? { ...game, enabled: entry.enabled } : entry,
+          )
+        : [...games, game],
+    };
     if (Array.isArray(snapshot.get("gameDrafts")))
       update.gameDrafts = withoutRetired(snapshot.get("gameDrafts"));
     await mkdir(directory, { recursive: true });
@@ -108,14 +111,16 @@ async function main() {
     const verified = await ref.get();
     if (!isDeepStrictEqual(verified.get("games"), update.games))
       throw new Error(`${ref.path}: read-back verification failed`);
-    console.log(`Published ${game.id} to ${ref.path}. Backup: ${backupPath}`);
+    console.log(
+      `${existing ? "Updated" : "Published"} ${game.id} in ${ref.path}. Backup: ${backupPath}`,
+    );
   }
 }
 
 async function restore(file: string | undefined) {
   const backupPath = resolve(file ?? "");
   if (dirname(backupPath) !== directory)
-    throw new Error("Supply an exact backup file under .cache/strategy-games");
+    throw new Error("Supply an exact backup file under .cache/adventure-games");
   const backup = JSON.parse(await readFile(backupPath, "utf8")) as {
     path: string;
     before: Record<string, unknown>;

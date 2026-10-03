@@ -65,25 +65,19 @@ export interface EcosystemArcadeConfig {
   species: EcosystemSpecies[];
 }
 
-/** Educational content shared by the strategy games; every fact cites a source. */
-export interface GameFact {
+/**
+ * A short field-notebook card: one sentence shown the moment its trigger
+ * happens in play, collected for the end-of-game notebook with its source.
+ */
+export interface GameCard {
   id: string;
+  /** Gameplay moment that unlocks the card; stage cards use `cardId` instead. */
+  trigger?: string;
+  titleVi: string;
+  titleEn: string;
   textVi: string;
   textEn: string;
   sourceUrl: string;
-}
-export interface KnowledgeOption {
-  textVi: string;
-  textEn: string;
-  correct: boolean;
-}
-/** Same shape as quiz questions so CMS editors reuse one form. */
-export interface KnowledgeQuestion {
-  questionVi: string;
-  questionEn: string;
-  factRevealVi: string;
-  factRevealEn: string;
-  options: KnowledgeOption[];
 }
 export interface Takeaway {
   id: string;
@@ -91,80 +85,66 @@ export interface Takeaway {
   textEn: string;
 }
 
-export interface MigrationThreat {
+export const CRANE_TRIGGERS = [
+  "intro",
+  "sedge",
+  "power-line",
+  "poison",
+  "dry-wetland",
+  "arrival",
+] as const;
+export type CraneTrigger = (typeof CRANE_TRIGGERS)[number];
+export type CraneScenery = "forest" | "floodplain" | "river" | "grassland";
+export interface CraneStage {
   id: string;
   nameVi: string;
   nameEn: string;
-  /** Chance (0–1) the threat strikes while the flock feeds at a stop. */
-  risk: number;
-  /** Maximum birds lost when it strikes. */
-  loss: number;
-  factId: string;
+  scenery: CraneScenery;
+  /** Stage length in seconds of flight. */
+  seconds: number;
+  /** Relative frequency (0–1) of each obstacle type along the stage. */
+  powerLines: number;
+  poisonFields: number;
+  dryWetlands: number;
+  sedgeFields: number;
+  cardId?: string;
 }
-export interface MigrationStop {
-  id: string;
-  nameVi: string;
-  nameEn: string;
-  /** Position in a 0–100 map viewBox. */
-  x: number;
-  y: number;
-  /** Habitat quality, 0–3. */
-  food: number;
-  water: number;
-  threatIds: string[];
-  factId: string;
-}
-export interface MigrationRoute {
-  from: string;
-  to: string;
-  days: number;
-}
+/** Side-scrolling flight: the player leads a crane flock between stopovers. */
 export interface MigrationJourneyConfig {
-  startId: string;
-  goalId: string;
   flockSize: number;
   minSurvivors: number;
-  days: number;
-  stops: MigrationStop[];
-  routes: MigrationRoute[];
-  threats: MigrationThreat[];
-  facts: GameFact[];
-  questions: KnowledgeQuestion[];
+  stages: CraneStage[];
+  cards: GameCard[];
   takeaways: Takeaway[];
 }
 
-export type GuardianActionId =
-  "patrol" | "water" | "outreach" | "camera" | "restore";
-export interface GuardianZone {
+export const OTTER_TRIGGERS = [
+  "intro",
+  "fish",
+  "trap",
+  "poacher",
+  "fire",
+  "camera",
+  "den",
+] as const;
+export type OtterTrigger = (typeof OTTER_TRIGGERS)[number];
+export interface OtterStage {
   id: string;
   nameVi: string;
   nameEn: string;
-  /** Position in a 0–100 map viewBox. */
-  x: number;
-  y: number;
-  /** Starting values, 0–100. */
-  habitat: number;
-  fireRisk: number;
-  pressure: number;
-  snares: number;
-  otters: number;
-  factId: string;
+  season: "wet" | "dry";
+  seconds: number;
+  fishGoal: number;
+  /** Relative frequency (0–1) of hazards along the stage. */
+  traps: number;
+  poachers: number;
+  smoke: number;
+  cardId?: string;
 }
-export interface GuardianAction {
-  id: GuardianActionId;
-  cost: number;
-  factId: string;
-}
+/** Side-view swim through U Minh canals: feed the cubs, dodge human threats. */
 export interface ForestGuardianConfig {
-  turns: number;
-  actionPoints: number;
-  /** Seasons cycle through this list, one per turn. */
-  seasons: ("dry" | "wet")[];
-  targetOtters: number;
-  targetHabitat: number;
-  zones: GuardianZone[];
-  actions: GuardianAction[];
-  facts: GameFact[];
-  questions: KnowledgeQuestion[];
+  hearts: number;
+  stages: OtterStage[];
+  cards: GameCard[];
   takeaways: Takeaway[];
 }

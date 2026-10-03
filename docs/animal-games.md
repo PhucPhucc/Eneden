@@ -4,52 +4,52 @@
 
 Firestore là nguồn nội dung duy nhất. `Animal.games` được kiểm tra lúc đọc và khi lưu trong FireCMS. Không import `scripts/` hoặc dữ liệu test vào ứng dụng.
 
-- `/vi/animal/seu-dau-do/game/sarus-migration` và `/vi/animal/rai-ca-long-mui/game/otter-forest-guardian`: đường dẫn ổn định của hai game chiến lược. Thay `/vi/` bằng `/en/` để đổi ngôn ngữ. Một game bật thì `/game` mở trực tiếp, nhiều game thì hiện danh sách.
+- `/vi/animal/seu-dau-do/game/sarus-migration` và `/vi/animal/rai-ca-long-mui/game/otter-forest-guardian`: đường dẫn ổn định của hai game nhập vai. Thay `/vi/` bằng `/en/` để đổi ngôn ngữ. Một game bật thì `/game` mở trực tiếp, nhiều game thì hiện danh sách.
 - `GameRouter.tsx`: registry tải module khi cần; giao diện nhận `animal`, `game`, `locale`, `onComplete`.
 - `animal-games.ts`: kiểm tra dữ liệu/CMS, chuyển đổi `miniGame` cũ, bỏ qua loại game đã ngừng (`RETIRED_GAME_TYPES`).
-- `migration-journey.ts`, `forest-guardian.ts`: luật chơi thuần, có seed, không phụ thuộc DOM hoặc tài khoản. `game-knowledge-check.ts` chấm phần kiểm tra kiến thức.
-- `src/components/features/games/strategy/`: khung game, bản đồ SVG truy cập được bằng bàn phím, hộp kiến thức có nguồn, kiểm tra kiến thức, báo cáo cuối.
-- `src/data/sarus-migration-game.ts`, `src/data/otter-guardian-game.ts`: nội dung phát hành (fact có nguồn, câu hỏi, hành động thực tế). Chỉ script phát hành và test đọc các file này.
+- `crane-flight.ts`, `otter-river.ts`: luật chơi thuần, có seed (sinh chặng, va chạm, sự kiện), không phụ thuộc DOM hoặc tài khoản.
+- `src/components/features/games/crane-flight/`, `otter-river/`: vẽ cảnh bằng Canvas 2D (parallax, hoạt ảnh con vật) và điều khiển chuột, phím, cảm ứng. `adventure/` chứa phần dùng chung: vòng lặp canvas, thẻ kiến thức, sổ tay cuối màn, nút giữ.
+- `src/data/sarus-migration-game.ts`, `src/data/otter-guardian-game.ts`: nội dung phát hành (chặng, thẻ kiến thức có nguồn, hành động thực tế). Chỉ script phát hành và test đọc các file này.
 
 Chưa có `games` (hoặc null) thì dùng `miniGame` cũ; `games: []` nghĩa là không có game. Không xóa `miniGame` khi triển khai.
 
 `photo-safari` (Sếu) và `river-runner` (Rái cá) đã bị gỡ. Entry cũ còn trong Firestore được bỏ qua thay vì làm hỏng cả danh sách; script phát hành xoá chúng. Thành tích `animal-game:...` người chơi đã đạt vẫn được giữ.
 
-## Game chiến lược: mục tiêu giáo dục
+## Game nhập vai: học qua trải nghiệm
 
-Cả hai game theo cùng vòng lặp: **ra quyết định → thấy hệ quả → đọc kiến thức có nguồn**. Kết thúc thắng thì có kiểm tra kiến thức (câu hỏi dạng quiz, mỗi câu có giải thích), sau đó gọi `onComplete()` một lần. Báo cáo cuối liệt kê kiến thức đã gặp và các hành động người chơi có thể làm ngoài đời. Thua thì xem lại nhật ký và chơi lại; không ghi Passport.
+Người chơi điều khiển trực tiếp con vật. Kiến thức hiện ra **đúng lúc chuyện xảy ra**, dưới dạng một thẻ ngắn (một câu, tối đa 200 ký tự) không làm dừng game; game chạy chậm lại khoảng 1,4 giây để kịp đọc, các thẻ đến cùng lúc thì hiện lần lượt. Cuối game, "Sổ tay thiên nhiên" gom các thẻ đã mở kèm nguồn, các thẻ chưa mở bị khoá để khuyến khích chơi lại, và có danh sách việc người chơi có thể làm ngoài đời. Về đích thì gọi `onComplete()` một lần.
 
-Mọi fact phải có nguồn HTTPS và chỉ nêu điều nguồn ghi. Không bịa số liệu; khi chưa xác minh thì viết định tính. Không dùng tên tỉnh dễ lỗi thời sau sáp nhập; dùng tên địa danh, vườn quốc gia.
+Mọi thẻ phải có nguồn HTTPS và chỉ nêu điều nguồn ghi. Không bịa số liệu. Không dùng tên tỉnh dễ lỗi thời sau sáp nhập.
 
-### `migration-journey` — Hành trình di cư (Sếu đầu đỏ)
+Mỗi thẻ gắn với một `trigger` (khoảnh khắc trong game) hoặc được một chặng tham chiếu qua `cardId` (hiện khi bắt đầu chặng). Mỗi trigger chỉ có một thẻ.
 
-- Bản đồ gồm điểm dừng (`stops`, toạ độ 0–100) và tuyến bay hai chiều (`routes`, số ngày). Đàn (`flockSize`) đi từ `startId` tới `goalId` trong `days` ngày và phải còn ít nhất `minSurvivors` con.
-- Mỗi điểm dừng có `food`, `water` (0–3), `threatIds`, `factId`. Mối nguy (`threats`) có `risk` (0–1) và `loss` (số chim mất tối đa), mỗi mối nguy trỏ tới một fact.
-- Người chơi khảo sát điểm kề (tốn 1 ngày) để thấy mối nguy, rồi chọn cách nghỉ: kiếm ăn (hồi nhiều, rủi ro ×1), canh gác (rủi ro ×0,45, thêm 1 ngày), ghé nhanh (không hồi, rủi ro ×0,3). Bay tốn 15 năng lượng/ngày; tới nơi khi cạn năng lượng mất 2 con.
-- Validator chặn: điểm không tới được đích, đích ngoài tầm số ngày, tham chiếu sai, fact thiếu nguồn.
+### `migration-journey` — Sếu bay di cư
 
-### `forest-guardian` — Người giữ rừng U Minh (Rái cá lông mũi)
+- Game cuộn ngang. Đàn `flockSize` con bay qua các `stages` (cảnh vật: `forest`, `floodplain`, `river`, `grassland`) và phải về đích với ít nhất `minSurvivors` con. Người chơi chỉnh độ cao bằng chuột, kéo cảm ứng, phím ↑ ↓ hoặc nút trên điện thoại.
+- Mật độ chướng ngại mỗi chặng (0–1): `powerLines` (va chạm mất một con), `poisonFields` (đáp xuống mất một con), `dryWetlands` (đáp xuống không có thức ăn), `sedgeFields` (đáp xuống đào củ năng, hồi năng lượng). Engine luôn đặt đồng cỏ năng đủ dày để có thể hồi sức. Hết năng lượng thì mất một con.
+- Trigger: `intro`, `sedge`, `power-line`, `poison`, `dry-wetland`, `arrival`.
 
-- Các khu (`zones`) có sinh cảnh, nguy cơ cháy, áp lực săn bắt (0–100), số bẫy (0–5), số rái cá. `turns` mùa theo chu kỳ `seasons` (`dry`/`wet`), mỗi mùa `actionPoints` điểm.
-- `actions` phải có đúng năm hành động: `patrol` (gỡ 2 bẫy), `water` (giảm 30 nguy cơ cháy), `outreach` (giảm 20 áp lực), `camera` (lộ số rái cá trong khu), `restore` (tăng 15 sinh cảnh); mỗi hành động có chi phí và fact hiện ở lần dùng đầu.
-- Cuối mùa: mùa khô có thể cháy than bùn, bẫy mới xuất hiện theo áp lực, rái cá có thể mắc bẫy hoặc bị bắt buôn bán, sinh cảnh tốt và không bẫy thì rái cá sinh sản.
-- Thắng khi sau mùa cuối còn ít nhất `targetOtters` cá thể và sinh cảnh trung bình ≥ `targetHabitat`.
+### `forest-guardian` — Rái cá bơi kênh rạch U Minh
 
-Độ khó được kiểm tra bằng mô phỏng trong test: chơi cẩn thận thường thắng, bỏ mặc luôn thua. Khi đổi thông số trong CMS, chạy lại `npm test` với nội dung tương ứng trong `src/data/` hoặc tự chơi thử trước khi bật.
+- Game cuộn ngang dưới nước. Mỗi chặng có `season` (`dry` thì mực nước thấp), `fishGoal`, mật độ `traps` (bẫy kẹp ở vùng nước nông), `poachers` (ghe săn có đèn rọi: ở trong vùng sáng quá lâu thì mất mạng) và `smoke` (khói cháy than bùn: ngoi lên thở trong khói thì mất mạng). Có `hearts` mạng.
+- Rái cá phải ngoi lên thở. Tới hang mà chưa đủ cá thì mất một mạng và chơi lại chặng đó. Mỗi chặng có một bẫy ảnh, đi qua gần mặt nước thì được "chụp hình".
+- Trigger: `intro`, `fish`, `trap`, `poacher`, `fire`, `camera`, `den`.
 
-## Phát hành hai game chiến lược
+Độ khó được kiểm tra trong test bằng bot mô phỏng: người chơi chú ý thường thắng, chơi thụ động thì thua. Khi đổi thông số trong CMS, chạy lại `npm test` với nội dung tương ứng trong `src/data/` hoặc tự chơi thử trước khi bật.
 
-Ứng dụng cũ từ chối loại game chưa biết khi parse `games`. **Deploy mã Next.js mới trước**, rồi mới ghi Firestore. Chạy từ root với Node 22+ và `.env.local` hiện có:
+## Phát hành hai game
+
+Cấu hình trong Firestore phải khớp với mã đang chạy: bản web cũ không đọc được cấu hình mới và ngược lại. **Deploy mã Next.js mới trước, rồi chạy `--publish` ngay**; trong khoảng giữa hai bước, trang game sẽ báo nội dung chưa sẵn sàng. Chạy từ root với Node 22+ và `.env.local` hiện có:
 
 ```sh
-node --import tsx --env-file=.env.local scripts/publish-strategy-games.ts --inspect
-node --import tsx --env-file=.env.local scripts/publish-strategy-games.ts --publish
+node --import tsx --env-file=.env.local scripts/publish-adventure-games.ts --inspect
+node --import tsx --env-file=.env.local scripts/publish-adventure-games.ts --publish
 ```
 
-`--publish` với `animals/seu-dau-do` và `animals/rai-ca-long-mui`: xoá entry `photo-safari`/`river-runner` khỏi `games` (và `gameDrafts` nếu có), thêm game mới (`enabled=true`), giữ `legacy-quiz` và `miniGame`. Script sao lưu, ghi trong transaction có kiểm tra thời điểm cập nhật, đọc lại để xác minh và bỏ qua nếu ID game đã tồn tại. Để quay lui, ưu tiên tắt game trong CMS; nếu cần khôi phục chính xác:
+`--publish` với `animals/seu-dau-do` và `animals/rai-ca-long-mui`: xoá entry `photo-safari`/`river-runner` khỏi `games` (và `gameDrafts` nếu có), thêm game mới (`enabled=true`) hoặc thay cấu hình của game cùng ID (giữ nguyên trạng thái bật/tắt), giữ `legacy-quiz` và `miniGame`. Script sao lưu, ghi trong transaction có kiểm tra thời điểm cập nhật và đọc lại để xác minh. Để quay lui, ưu tiên tắt game trong CMS; nếu cần khôi phục chính xác:
 
 ```sh
-node --import tsx --env-file=.env.local scripts/publish-strategy-games.ts --restore .cache/strategy-games/backup-<slug>-<timestamp>.json
+node --import tsx --env-file=.env.local scripts/publish-adventure-games.ts --restore .cache/adventure-games/backup-<slug>-<timestamp>.json
 ```
 
 Restore từ chối nếu các trường đã bị sửa sau khi phát hành. Không cần thay Firebase rules/indexes.
@@ -84,7 +84,7 @@ Game mới dùng ID thành tích `animal-game:<animalSlug>:<gameId>`, nên hai g
 
 ## Xác nhận trước phát hành
 
-Chạy `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`. Chơi thử cả thắng và thua ở VI/EN, trên điện thoại dọc và bằng bàn phím (Tab tới điểm trên bản đồ, Enter để chọn). Xác nhận Passport ghi `animal-game:<slug>:<gameId>` một lần sau kiểm tra kiến thức, và chơi lại không cộng trùng.
+Chạy `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`. Chơi thử cả thắng và thua ở VI/EN, bằng chuột, bàn phím (focus vào canvas) và trên điện thoại dọc. Xác nhận Passport ghi `animal-game:<slug>:<gameId>` một lần khi về đích, và chơi lại không cộng trùng.
 
 ## Kiểm tra với giới hạn tài nguyên
 

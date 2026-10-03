@@ -1,16 +1,16 @@
 import type { Animal } from "@/types/animal";
-import type {
-  AnimalGame,
-  EcosystemArcadeConfig,
-  EcosystemSpecies,
-  ForestGuardianConfig,
-  GameFact,
-  GameType,
-  GuardianActionId,
-  KnowledgeQuestion,
-  MigrationJourneyConfig,
-  MigrationRoute,
-  Takeaway,
+import {
+  type AnimalGame,
+  CRANE_TRIGGERS,
+  type CraneScenery,
+  type EcosystemArcadeConfig,
+  type EcosystemSpecies,
+  type ForestGuardianConfig,
+  type GameCard,
+  type GameType,
+  type MigrationJourneyConfig,
+  OTTER_TRIGGERS,
+  type Takeaway,
 } from "@/types/game";
 
 export const GAME_TYPES: GameType[] = [
@@ -155,60 +155,49 @@ const integerIn = (value: unknown, min: number, max: number) =>
 const numberIn = (value: unknown, min: number, max: number) =>
   number(value) && value >= min && value <= max;
 const records = (value: unknown) => configArray(value).filter(isRecord);
+/** Cards are read mid-game, so the sentence must stay short. */
+export const MAX_CARD_TEXT = 200;
+const shortText = (value: unknown): value is string =>
+  text(value) && value.length <= MAX_CARD_TEXT;
+const optionalId = (value: unknown) =>
+  value === undefined || value === null || value === "" || id(value);
 
-function parseFacts(value: unknown, game: string): GameFact[] {
-  const facts = records(value).map((f) => ({
-    id: f.id,
-    textVi: f.textVi,
-    textEn: f.textEn,
-    sourceUrl: f.sourceUrl,
+function parseCards(
+  value: unknown,
+  triggers: readonly string[],
+  game: string,
+): GameCard[] {
+  const cards = records(value).map((c) => ({
+    id: c.id,
+    trigger: text(c.trigger) ? c.trigger : undefined,
+    titleVi: c.titleVi,
+    titleEn: c.titleEn,
+    textVi: c.textVi,
+    textEn: c.textEn,
+    sourceUrl: c.sourceUrl,
   }));
   if (
-    !facts.length ||
-    !facts.every(
-      (f) =>
-        id(f.id) && text(f.textVi) && text(f.textEn) && sourceUrl(f.sourceUrl),
+    !cards.length ||
+    !cards.every(
+      (c) =>
+        id(c.id) &&
+        (c.trigger === undefined || triggers.includes(String(c.trigger))) &&
+        text(c.titleVi) &&
+        text(c.titleEn) &&
+        shortText(c.textVi) &&
+        shortText(c.textEn) &&
+        sourceUrl(c.sourceUrl),
     )
   )
     throw new Error(
-      `${game}: every fact needs bilingual text and an HTTPS source`,
+      `${game}: every card needs a known trigger, short bilingual text and an HTTPS source`,
     );
-  const parsed = facts as GameFact[];
-  if (!unique(parsed)) throw new Error(`${game}: duplicate fact IDs`);
+  const parsed = cards as GameCard[];
+  if (!unique(parsed)) throw new Error(`${game}: duplicate card IDs`);
+  const used = parsed.flatMap((c) => c.trigger ?? []);
+  if (new Set(used).size !== used.length)
+    throw new Error(`${game}: one card per trigger`);
   return parsed;
-}
-
-function parseQuestions(value: unknown, game: string): KnowledgeQuestion[] {
-  const questions = records(value).map((q) => ({
-    questionVi: q.questionVi,
-    questionEn: q.questionEn,
-    factRevealVi: q.factRevealVi,
-    factRevealEn: q.factRevealEn,
-    options: records(q.options).map((o) => ({
-      textVi: o.textVi,
-      textEn: o.textEn,
-      correct: o.correct,
-    })),
-  }));
-  if (
-    questions.length < 1 ||
-    questions.length > 10 ||
-    !questions.every(
-      (q) =>
-        [q.questionVi, q.questionEn, q.factRevealVi, q.factRevealEn].every(
-          text,
-        ) &&
-        q.options.length >= 2 &&
-        q.options.length <= 4 &&
-        q.options.every(
-          (o) =>
-            text(o.textVi) && text(o.textEn) && typeof o.correct === "boolean",
-        ) &&
-        q.options.filter((o) => o.correct).length === 1,
-    )
-  )
-    throw new Error(`${game}: invalid knowledge-check questions`);
-  return questions as KnowledgeQuestion[];
 }
 
 function parseTakeaways(value: unknown, game: string): Takeaway[] {
@@ -227,233 +216,111 @@ function parseTakeaways(value: unknown, game: string): Takeaway[] {
   return parsed;
 }
 
-/** Days of the shortest route between two stops, or Infinity when unreachable. */
-export function shortestRouteDays(
-  routes: MigrationRoute[],
-  from: string,
-  to: string,
-): number {
-  const best = new Map([[from, 0]]);
-  const queue = [from];
-  while (queue.length) {
-    const current = queue.shift()!;
-    for (const route of routes) {
-      const next =
-        route.from === current
-          ? route.to
-          : route.to === current
-            ? route.from
-            : undefined;
-      if (!next) continue;
-      const days = best.get(current)! + route.days;
-      if (days < (best.get(next) ?? Infinity)) {
-        best.set(next, days);
-        queue.push(next);
-      }
-    }
-  }
-  return best.get(to) ?? Infinity;
-}
+const sceneries: CraneScenery[] = [
+  "forest",
+  "floodplain",
+  "river",
+  "grassland",
+];
+const density = (value: unknown) => numberIn(value, 0, 1);
 
 export function parseMigrationJourneyConfig(
   value: unknown,
 ): MigrationJourneyConfig {
   const game = "migration-journey";
   if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
-  const facts = parseFacts(value.facts, game);
-  const factIds = new Set(facts.map((f) => f.id));
-  const flockSize = value.flockSize;
+  const cards = parseCards(value.cards, CRANE_TRIGGERS, game);
+  const cardIds = new Set(cards.map((c) => c.id));
   if (
-    !integerIn(flockSize, 2, 50) ||
-    !integerIn(value.minSurvivors, 1, Number(flockSize)) ||
-    !integerIn(value.days, 1, 60)
+    !integerIn(value.flockSize, 2, 20) ||
+    !integerIn(value.minSurvivors, 1, Number(value.flockSize))
   )
-    throw new Error(`${game}: invalid flock size, survivors or days`);
-  const threats = records(value.threats).map((t) => ({
-    id: t.id,
-    nameVi: t.nameVi,
-    nameEn: t.nameEn,
-    risk: t.risk,
-    loss: t.loss,
-    factId: t.factId,
+    throw new Error(`${game}: invalid flock size or survivors`);
+  const stages = records(value.stages).map((s) => ({
+    id: s.id,
+    nameVi: s.nameVi,
+    nameEn: s.nameEn,
+    scenery: s.scenery,
+    seconds: s.seconds,
+    powerLines: s.powerLines,
+    poisonFields: s.poisonFields,
+    dryWetlands: s.dryWetlands,
+    sedgeFields: s.sedgeFields,
+    cardId: text(s.cardId) ? s.cardId : undefined,
   }));
   if (
-    !threats.every(
-      (t) =>
-        id(t.id) &&
-        text(t.nameVi) &&
-        text(t.nameEn) &&
-        numberIn(t.risk, 0, 1) &&
-        integerIn(t.loss, 1, Number(flockSize)) &&
-        factIds.has(String(t.factId)),
+    stages.length < 1 ||
+    stages.length > 8 ||
+    !stages.every(
+      (s) =>
+        id(s.id) &&
+        text(s.nameVi) &&
+        text(s.nameEn) &&
+        sceneries.includes(s.scenery as CraneScenery) &&
+        numberIn(s.seconds, 15, 120) &&
+        [s.powerLines, s.poisonFields, s.dryWetlands].every(density) &&
+        numberIn(s.sedgeFields, 0.1, 1) &&
+        optionalId(s.cardId) &&
+        (s.cardId === undefined || cardIds.has(String(s.cardId))),
     )
   )
-    throw new Error(`${game}: invalid threat`);
-  const threatIds = new Set(threats.map((t) => String(t.id)));
-  const stops = records(value.stops).map((stop) => ({
-    id: stop.id,
-    nameVi: stop.nameVi,
-    nameEn: stop.nameEn,
-    x: stop.x,
-    y: stop.y,
-    food: stop.food,
-    water: stop.water,
-    threatIds: configArray(stop.threatIds),
-    factId: stop.factId,
-  }));
-  if (
-    stops.length < 3 ||
-    stops.length > 20 ||
-    !stops.every(
-      (stop) =>
-        id(stop.id) &&
-        text(stop.nameVi) &&
-        text(stop.nameEn) &&
-        numberIn(stop.x, 0, 100) &&
-        numberIn(stop.y, 0, 100) &&
-        integerIn(stop.food, 0, 3) &&
-        integerIn(stop.water, 0, 3) &&
-        stop.threatIds.every((t) => threatIds.has(String(t))) &&
-        factIds.has(String(stop.factId)),
-    )
-  )
-    throw new Error(`${game}: invalid stop`);
-  const stopIds = new Set(stops.map((stop) => String(stop.id)));
-  const routes = records(value.routes).map((r) => ({
-    from: r.from,
-    to: r.to,
-    days: r.days,
-  }));
-  if (
-    !routes.length ||
-    !routes.every(
-      (r) =>
-        stopIds.has(String(r.from)) &&
-        stopIds.has(String(r.to)) &&
-        r.from !== r.to &&
-        integerIn(r.days, 1, 20),
-    )
-  )
-    throw new Error(`${game}: invalid route`);
+    throw new Error(`${game}: invalid stage`);
   const config = {
-    startId: value.startId,
-    goalId: value.goalId,
-    flockSize,
+    flockSize: value.flockSize,
     minSurvivors: value.minSurvivors,
-    days: value.days,
-    stops,
-    routes,
-    threats,
-    facts,
-    questions: parseQuestions(value.questions, game),
+    stages,
+    cards,
     takeaways: parseTakeaways(value.takeaways, game),
   } as MigrationJourneyConfig;
-  if (!unique(config.stops) || !unique(config.threats))
-    throw new Error(`${game}: duplicate IDs`);
-  if (
-    !stopIds.has(String(config.startId)) ||
-    !stopIds.has(String(config.goalId)) ||
-    config.startId === config.goalId
-  )
-    throw new Error(`${game}: invalid start or goal`);
-  // Every stop must stay winnable, so a detour can never trap the flock.
-  for (const stop of config.stops)
-    if (shortestRouteDays(config.routes, stop.id, config.goalId) === Infinity)
-      throw new Error(`${game}: ${stop.id} cannot reach the goal`);
-  if (
-    shortestRouteDays(config.routes, config.startId, config.goalId) >
-    config.days
-  )
-    throw new Error(`${game}: the goal is out of reach within the season`);
+  if (!unique(config.stages)) throw new Error(`${game}: duplicate stage IDs`);
   return config;
 }
-
-const guardianActions: GuardianActionId[] = [
-  "patrol",
-  "water",
-  "outreach",
-  "camera",
-  "restore",
-];
 
 export function parseForestGuardianConfig(
   value: unknown,
 ): ForestGuardianConfig {
   const game = "forest-guardian";
   if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
-  const facts = parseFacts(value.facts, game);
-  const factIds = new Set(facts.map((f) => f.id));
-  const seasons = configArray(value.seasons);
-  if (
-    !integerIn(value.turns, 2, 20) ||
-    !integerIn(value.actionPoints, 1, 10) ||
-    !seasons.length ||
-    !seasons.every((s) => s === "dry" || s === "wet") ||
-    !numberIn(value.targetHabitat, 0, 100) ||
-    !integerIn(value.targetOtters, 1, 200)
-  )
-    throw new Error(`${game}: invalid turns, seasons or targets`);
-  const zones = records(value.zones).map((z) => ({
-    id: z.id,
-    nameVi: z.nameVi,
-    nameEn: z.nameEn,
-    x: z.x,
-    y: z.y,
-    habitat: z.habitat,
-    fireRisk: z.fireRisk,
-    pressure: z.pressure,
-    snares: z.snares,
-    otters: z.otters,
-    factId: z.factId,
+  const cards = parseCards(value.cards, OTTER_TRIGGERS, game);
+  const cardIds = new Set(cards.map((c) => c.id));
+  if (!integerIn(value.hearts, 1, 9))
+    throw new Error(`${game}: invalid hearts`);
+  const stages = records(value.stages).map((s) => ({
+    id: s.id,
+    nameVi: s.nameVi,
+    nameEn: s.nameEn,
+    season: s.season,
+    seconds: s.seconds,
+    fishGoal: s.fishGoal,
+    traps: s.traps,
+    poachers: s.poachers,
+    smoke: s.smoke,
+    cardId: text(s.cardId) ? s.cardId : undefined,
   }));
   if (
-    zones.length < 2 ||
-    zones.length > 12 ||
-    !zones.every(
-      (z) =>
-        id(z.id) &&
-        text(z.nameVi) &&
-        text(z.nameEn) &&
-        numberIn(z.x, 0, 100) &&
-        numberIn(z.y, 0, 100) &&
-        [z.habitat, z.fireRisk, z.pressure].every((v) => numberIn(v, 0, 100)) &&
-        integerIn(z.snares, 0, 5) &&
-        integerIn(z.otters, 0, 20) &&
-        factIds.has(String(z.factId)),
+    stages.length < 1 ||
+    stages.length > 8 ||
+    !stages.every(
+      (s) =>
+        id(s.id) &&
+        text(s.nameVi) &&
+        text(s.nameEn) &&
+        (s.season === "wet" || s.season === "dry") &&
+        numberIn(s.seconds, 15, 120) &&
+        integerIn(s.fishGoal, 1, 30) &&
+        [s.traps, s.poachers, s.smoke].every(density) &&
+        optionalId(s.cardId) &&
+        (s.cardId === undefined || cardIds.has(String(s.cardId))),
     )
   )
-    throw new Error(`${game}: invalid zone`);
-  const actions = records(value.actions).map((a) => ({
-    id: a.id,
-    cost: a.cost,
-    factId: a.factId,
-  }));
-  if (
-    actions.length !== guardianActions.length ||
-    !guardianActions.every((action) => actions.some((a) => a.id === action)) ||
-    !actions.every(
-      (a) =>
-        integerIn(a.cost, 1, Number(value.actionPoints)) &&
-        factIds.has(String(a.factId)),
-    )
-  )
-    throw new Error(`${game}: configure each action once`);
+    throw new Error(`${game}: invalid stage`);
   const config = {
-    turns: value.turns,
-    actionPoints: value.actionPoints,
-    seasons,
-    targetOtters: value.targetOtters,
-    targetHabitat: value.targetHabitat,
-    zones,
-    actions,
-    facts,
-    questions: parseQuestions(value.questions, game),
+    hearts: value.hearts,
+    stages,
+    cards,
     takeaways: parseTakeaways(value.takeaways, game),
   } as ForestGuardianConfig;
-  if (!unique(config.zones)) throw new Error(`${game}: duplicate zone IDs`);
-  const otters = config.zones.reduce((sum, z) => sum + z.otters, 0);
-  if (!otters || config.targetOtters > otters * 2)
-    throw new Error(`${game}: otter target out of reach`);
+  if (!unique(config.stages)) throw new Error(`${game}: duplicate stage IDs`);
   return config;
 }
 
