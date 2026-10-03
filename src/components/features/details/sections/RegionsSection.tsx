@@ -1,57 +1,113 @@
 "use client";
 
-import { MapPinIcon } from "lucide-react";
+import { ArrowRightIcon, MapIcon, MapPinIcon } from "lucide-react";
 import { motion } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/config";
 import type { AnimalRegion } from "@/types/animal";
 
-import { fadeInUp } from "./sectionMotion";
+import { ChapterHeading, JournalSection, localized } from "./JournalChrome";
 
 interface RegionsSectionProps {
   regions: AnimalRegion[];
   locale: Locale;
+  index: number;
 }
 
-export function RegionsSection({ regions, locale }: RegionsSectionProps) {
+const TILTS = ["-rotate-1", "rotate-1", "rotate-2", "-rotate-2"];
+
+export function RegionsSection({
+  regions,
+  locale,
+  index,
+}: RegionsSectionProps) {
   const t = useTranslations("details");
 
   if (!regions.length) return null;
 
   return (
-    <motion.section
-      {...fadeInUp}
-      className="border-t border-border bg-muted/40 py-16"
-    >
-      <div className="mx-auto max-w-5xl px-6">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="rounded-xl bg-primary/10 p-2.5">
-            <MapPinIcon className="size-5 text-primary" />
-          </span>
-          <h2 className="font-display text-2xl font-bold text-foreground">
-            {t("regions")}
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {regions.map((region) => (
-            <div
+    <JournalSection chapter="regions">
+      <ChapterHeading
+        id="journal-regions-heading"
+        index={index}
+        icon={MapIcon}
+        title={t("regions")}
+        hint={t("journal.regions.hint")}
+      />
+      <ul className="grid gap-6 sm:grid-cols-2">
+        {regions.map((region, regionIndex) => {
+          const description = localized(
+            locale,
+            region.descriptionVi,
+            region.descriptionEn,
+          );
+          return (
+            <motion.li
               key={region.slug}
-              className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.4, delay: regionIndex * 0.06 }}
+              className={TILTS[regionIndex % TILTS.length]}
             >
-              <MapPinIcon className="size-4 shrink-0 text-primary" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {locale === "vi" ? region.nameVi : region.nameEn}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {region.province}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </motion.section>
+              <Link
+                href={`/${locale}/map`}
+                className="group relative flex h-full gap-4 rounded-xl border-2 border-ink bg-paper-card p-3 text-ink shadow-[4px_4px_0_0_var(--ink)] transition-transform hover:-translate-y-1"
+              >
+                <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-lg border-4 border-dotted border-paper-edge bg-muted sm:w-32">
+                  {region.heroImage ? (
+                    <Image
+                      src={region.heroImage}
+                      alt=""
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      sizes="128px"
+                    />
+                  ) : (
+                    <MapPinIcon
+                      className="absolute inset-0 m-auto size-8 text-primary"
+                      aria-hidden
+                    />
+                  )}
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col py-1 pr-12">
+                  <p className="font-display text-xl leading-tight font-bold">
+                    {localized(locale, region.nameVi, region.nameEn)}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-sm text-ink/70">
+                    <MapPinIcon className="size-3.5 text-stamp" aria-hidden />
+                    {region.province}
+                  </p>
+                  {description ? (
+                    <p className="mt-2 line-clamp-2 text-sm text-ink/70">
+                      {description}
+                    </p>
+                  ) : null}
+                  <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-semibold text-primary">
+                    {t("journal.regions.openMap")}
+                    <ArrowRightIcon
+                      className="size-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </span>
+                </div>
+                <span
+                  aria-hidden
+                  className="absolute top-3 right-3 flex size-14 rotate-12 flex-col items-center justify-center rounded-full border-2 border-double border-stamp/70 text-stamp/80"
+                >
+                  <MapPinIcon className="size-4" />
+                  <span className="text-[0.55rem] font-bold tracking-wider uppercase">
+                    {t("journal.regions.postmark")}
+                  </span>
+                </span>
+              </Link>
+            </motion.li>
+          );
+        })}
+      </ul>
+    </JournalSection>
   );
 }

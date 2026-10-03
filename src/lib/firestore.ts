@@ -8,6 +8,12 @@ import {
 } from "firebase/firestore";
 
 import {
+  optionalText,
+  parseAnimalProfile,
+  parseQuickQuiz,
+  parseThreatCards,
+} from "@/lib/animal-journal";
+import {
   CatalogError,
   hydrateAnimalRegions,
   hydrateRegionAnimals,
@@ -65,6 +71,8 @@ function mapAnimalDoc(
     nameVi: data.nameVi as string,
     nameEn: data.nameEn as string,
     scientificName: data.scientificName as string,
+    taglineVi: optionalText(data.taglineVi),
+    taglineEn: optionalText(data.taglineEn),
     redListStatus: data.redListStatus as Animal["redListStatus"],
     heroImage: data.heroImage as string,
     model3dUrl:
@@ -78,7 +86,10 @@ function mapAnimalDoc(
     storyVi: data.storyVi as string,
     storyEn: data.storyEn as string,
     threats: (data.threats as string[]) ?? [],
+    threatCards: parseThreatCards(data.threatCards),
     facts: (data.facts as Animal["facts"]) ?? [],
+    profile: parseAnimalProfile(data.profile),
+    quickQuiz: parseQuickQuiz(data.quickQuiz),
     games: data.games,
     miniGame: (data.miniGame as Animal["miniGame"]) ?? {
       type: "quiz",

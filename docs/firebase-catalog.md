@@ -18,6 +18,15 @@ Document ID là slug dùng trong URL. Giữ field `slug` trong CMS đồng nhấ
 - `parks/{slug}`: kiểm tra tên/nội dung song ngữ, `type`, `partnerOrgName`, `regionSlug`, `lat`, `lng`, `heroImage`, `animalSlugs`, `zones`, `visitorInfo`, `onlineInteraction`, `ecoTours`, `status`. Không có document thì không có vườn/pin mẫu.
 - `parkAnimalRecords/{parkSlug}_{animalSlug}`: điền `parkSlug`, `animalSlug`, `populationCount`, `healthStatus`, `lastUpdatedBy`, `lastUpdatedAt`; để xuất hiện marker cần `markerLat`, `markerLng` hợp lệ. `zoneId` nên khớp một `parks.zones[].id`; chưa có zone vẫn hiển thị nhãn “Chưa xác định khu vực”. Không cần lưu thêm field `id` trùng Document ID.
 
+## Trường tùy chọn cho trang "Sổ tay thám hiểm"
+
+Trang `/[locale]/animal/[slug]` hiển thị theo chương. Mọi trường dưới đây đều tùy chọn: chương nào thiếu dữ liệu sẽ tự ẩn, document cũ vẫn hiển thị bình thường. Giá trị sai kiểu bị bỏ qua khi đọc (`src/lib/animal-journal.ts`).
+
+- `taglineVi`, `taglineEn`: một câu giới thiệu vui dưới tên loài.
+- `profile`: map gồm `lengthCm`, `weightKg`, `lifespanYears` (số dương), `dietType` (`carnivore` | `herbivore` | `omnivore` | `piscivore` | `insectivore`), `dietVi`/`dietEn`, `activity` (`diurnal` | `nocturnal` | `crepuscular` | `cathemeral`), `habitatVi`/`habitatEn`. Có `lengthCm` thì trang hiện thêm phần so kích thước.
+- `threatCards`: mảng `{kind, titleVi, titleEn, descriptionVi?, descriptionEn?, actionVi?, actionEn?}`; `kind` là `habitat-loss` | `hunting` | `pollution` | `climate` | `trade` | `other`. Nếu trống, trang dùng mảng `threats` cũ (chatbot vẫn đọc `threats`).
+- `quickQuiz`: 1–3 câu `{questionVi, questionEn, options[{textVi, textEn, correct}], explanationVi?, explanationEn?}`, mỗi câu 2–4 đáp án và đúng một đáp án đúng (CMS chặn lưu nếu sai). Nếu trống, trang lấy 3 câu đầu của game quiz đang bật.
+
 ## Ảnh, 3D và quiz tính cách
 
 - URL ảnh phải thuộc host được cho phép trong `next.config.ts`. Ưu tiên Cloudinary; việc URL nằm trong Firestore không tự cho phép mọi host ảnh.

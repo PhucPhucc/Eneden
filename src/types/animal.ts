@@ -8,6 +8,53 @@ export interface AnimalFact {
   contentEn: string;
 }
 
+export type AnimalDietType =
+  "carnivore" | "herbivore" | "omnivore" | "piscivore" | "insectivore";
+
+export type AnimalActivity =
+  "diurnal" | "nocturnal" | "crepuscular" | "cathemeral";
+
+export type AnimalThreatKind =
+  "habitat-loss" | "hunting" | "pollution" | "climate" | "trade" | "other";
+
+/** Optional field-guide numbers; every key may be missing on older docs. */
+export interface AnimalProfile {
+  lengthCm?: number;
+  weightKg?: number;
+  lifespanYears?: number;
+  dietType?: AnimalDietType;
+  dietVi?: string;
+  dietEn?: string;
+  activity?: AnimalActivity;
+  habitatVi?: string;
+  habitatEn?: string;
+}
+
+export interface AnimalThreatCard {
+  kind: AnimalThreatKind;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi?: string;
+  descriptionEn?: string;
+  /** A small thing a visitor can do about this threat. */
+  actionVi?: string;
+  actionEn?: string;
+}
+
+export interface AnimalQuickOption {
+  textVi: string;
+  textEn: string;
+  correct: boolean;
+}
+
+export interface AnimalQuickQuestion {
+  questionVi: string;
+  questionEn: string;
+  options: AnimalQuickOption[];
+  explanationVi?: string;
+  explanationEn?: string;
+}
+
 export interface AnimalRegion {
   slug: string;
   nameVi: string;
@@ -25,6 +72,8 @@ export interface Animal {
   nameVi: string;
   nameEn: string;
   scientificName: string;
+  taglineVi?: string;
+  taglineEn?: string;
   redListStatus: RedListStatus;
   heroImage: string;
   model3dUrl?: string;
@@ -35,7 +84,10 @@ export interface Animal {
   storyVi: string;
   storyEn: string;
   threats: string[];
+  threatCards?: AnimalThreatCard[];
   facts: AnimalFact[];
+  profile?: AnimalProfile;
+  quickQuiz?: AnimalQuickQuestion[];
   games?: unknown;
   miniGame: {
     type: GameType;

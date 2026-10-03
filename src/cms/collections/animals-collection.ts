@@ -1,6 +1,7 @@
 import { buildCollection } from "@firecms/core";
 
 import { parseGames, validateGameConfig } from "@/lib/animal-games";
+import { validateQuickQuiz } from "@/lib/animal-journal";
 
 import { animalGamesProperty } from "./animal-games-property";
 
@@ -33,6 +34,7 @@ export const animalsCollection = buildCollection({
         for (const game of parseGames(values.gameDrafts))
           validateGameConfig(game);
       }
+      validateQuickQuiz(values.quickQuiz);
       return values;
     },
   },
@@ -64,6 +66,16 @@ export const animalsCollection = buildCollection({
       dataType: "string",
       name: "Scientific name",
       validation: { required: true },
+    },
+    taglineVi: {
+      dataType: "string",
+      name: "Tagline (VI)",
+      description:
+        "Một câu giới thiệu vui, ngắn (ví dụ: 'Vũ công cao nhất đồng cỏ Tràm Chim').",
+    },
+    taglineEn: {
+      dataType: "string",
+      name: "Tagline (EN)",
     },
     redListStatus: {
       dataType: "string",
@@ -136,7 +148,143 @@ export const animalsCollection = buildCollection({
     threats: {
       dataType: "array",
       name: "Threats",
+      description:
+        "Danh sách ngắn (dùng cho chatbot). Trang chi tiết ưu tiên Threat cards bên dưới nếu có.",
       of: { dataType: "string" },
+    },
+    threatCards: {
+      dataType: "array",
+      name: "Threat cards — mối nguy & hành động",
+      description:
+        "Mỗi thẻ: mối nguy (song ngữ) và một việc nhỏ người xem có thể làm để giúp.",
+      of: {
+        dataType: "map",
+        properties: {
+          kind: {
+            dataType: "string",
+            name: "Loại",
+            enumValues: {
+              "habitat-loss": "Mất môi trường sống",
+              hunting: "Săn bắt",
+              pollution: "Ô nhiễm",
+              climate: "Biến đổi khí hậu",
+              trade: "Buôn bán",
+              other: "Khác",
+            },
+          },
+          titleVi: {
+            dataType: "string",
+            name: "Tiêu đề (VI)",
+            validation: { required: true },
+          },
+          titleEn: {
+            dataType: "string",
+            name: "Title (EN)",
+            validation: { required: true },
+          },
+          descriptionVi: { dataType: "string", name: "Mô tả (VI)" },
+          descriptionEn: { dataType: "string", name: "Description (EN)" },
+          actionVi: { dataType: "string", name: "Bạn có thể làm gì (VI)" },
+          actionEn: { dataType: "string", name: "What you can do (EN)" },
+        },
+      },
+    },
+    profile: {
+      dataType: "map",
+      name: "Profile — hồ sơ loài",
+      description:
+        "Tất cả đều tùy chọn. Ô nào trống sẽ không hiển thị trên trang chi tiết.",
+      properties: {
+        lengthCm: {
+          dataType: "number",
+          name: "Chiều dài / chiều cao (cm)",
+          description: "Dùng cho phần so sánh kích thước",
+          validation: { positive: true },
+        },
+        weightKg: {
+          dataType: "number",
+          name: "Cân nặng (kg)",
+          validation: { positive: true },
+        },
+        lifespanYears: {
+          dataType: "number",
+          name: "Tuổi thọ (năm)",
+          validation: { positive: true },
+        },
+        dietType: {
+          dataType: "string",
+          name: "Nhóm thức ăn",
+          enumValues: {
+            carnivore: "Ăn thịt",
+            herbivore: "Ăn thực vật",
+            omnivore: "Ăn tạp",
+            piscivore: "Ăn cá",
+            insectivore: "Ăn côn trùng",
+          },
+        },
+        dietVi: { dataType: "string", name: "Món ăn chính (VI)" },
+        dietEn: { dataType: "string", name: "Main food (EN)" },
+        activity: {
+          dataType: "string",
+          name: "Giờ hoạt động",
+          enumValues: {
+            diurnal: "Ban ngày",
+            nocturnal: "Ban đêm",
+            crepuscular: "Lúc chạng vạng",
+            cathemeral: "Cả ngày lẫn đêm",
+          },
+        },
+        habitatVi: { dataType: "string", name: "Nơi ở (VI)" },
+        habitatEn: { dataType: "string", name: "Habitat (EN)" },
+      },
+    },
+    quickQuiz: {
+      dataType: "array",
+      name: "Quick quiz — thử tài nhanh trên trang",
+      description:
+        "1–3 câu hỏi hiển thị ngay trên trang chi tiết. Để trống thì trang lấy câu hỏi từ game quiz.",
+      of: {
+        dataType: "map",
+        name: "Question",
+        properties: {
+          questionVi: {
+            dataType: "string",
+            name: "Câu hỏi (VI)",
+            validation: { required: true },
+          },
+          questionEn: {
+            dataType: "string",
+            name: "Question (EN)",
+            validation: { required: true },
+          },
+          options: {
+            dataType: "array",
+            name: "Đáp án (2–4, đúng 1 đáp án đúng)",
+            of: {
+              dataType: "map",
+              properties: {
+                textVi: {
+                  dataType: "string",
+                  name: "Đáp án (VI)",
+                  validation: { required: true },
+                },
+                textEn: {
+                  dataType: "string",
+                  name: "Option (EN)",
+                  validation: { required: true },
+                },
+                correct: {
+                  dataType: "boolean",
+                  name: "Đáp án đúng?",
+                  defaultValue: false,
+                },
+              },
+            },
+          },
+          explanationVi: { dataType: "string", name: "Giải thích (VI)" },
+          explanationEn: { dataType: "string", name: "Explanation (EN)" },
+        },
+      },
     },
     facts: {
       dataType: "array",

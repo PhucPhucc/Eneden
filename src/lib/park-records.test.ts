@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 import { animal, park, parkRecord, region } from "../../tests/fixtures/catalog";
+import * as animalJournal from "./animal-journal";
 import * as catalog from "./catalog";
 
 // Run the production data layer against a stub SDK, never a live database.
@@ -42,6 +43,7 @@ function loadQueries(
     parkAnimalRecords: parkRecord.id,
   };
   const dependencies: Record<string, unknown> = {
+    "@/lib/animal-journal": animalJournal,
     "@/lib/catalog": catalog,
     "@/lib/firebase": {
       getDb: () => (options.configured === false ? null : {}),
