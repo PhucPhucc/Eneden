@@ -22,20 +22,25 @@ const Matching = dynamic(
   () => import("./MatchingGame").then((m) => m.MatchingGame),
   { loading: Loading },
 );
-const Safari = dynamic(
-  () => import("./photo-safari/PhotoSafariGame").then((m) => m.PhotoSafariGame),
-  { ssr: false, loading: Loading },
+const MigrationJourney = dynamic(
+  () =>
+    import("./migration-journey/MigrationJourneyGame").then(
+      (m) => m.MigrationJourneyGame,
+    ),
+  { loading: Loading },
+);
+const ForestGuardian = dynamic(
+  () =>
+    import("./forest-guardian/ForestGuardianGame").then(
+      (m) => m.ForestGuardianGame,
+    ),
+  { loading: Loading },
 );
 const EcosystemArcade = dynamic(
   () =>
     import("./ecosystem-arcade/EcosystemArcadeGame").then(
       (module) => module.EcosystemArcadeGame,
     ),
-  { ssr: false, loading: Loading },
-);
-
-const RiverRunner = dynamic(
-  () => import("./river-runner/RiverRunnerGame").then((m) => m.RiverRunnerGame),
   { ssr: false, loading: Loading },
 );
 
@@ -46,11 +51,6 @@ interface GameModule {
 }
 /** New mechanics integrate here; new scenarios are authored entirely in FireCMS. */
 export const gameModules: Partial<Record<GameType, GameModule>> = {
-  "river-runner": {
-    layout: "immersive",
-    validate: validateGameConfig,
-    Component: RiverRunner,
-  },
   quiz: {
     layout: "content",
     validate: validateGameConfig,
@@ -79,10 +79,15 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
       />
     ),
   },
-  "photo-safari": {
+  "migration-journey": {
     layout: "immersive",
     validate: validateGameConfig,
-    Component: Safari,
+    Component: MigrationJourney,
+  },
+  "forest-guardian": {
+    layout: "immersive",
+    validate: validateGameConfig,
+    Component: ForestGuardian,
   },
   "ecosystem-arcade": {
     layout: "immersive",

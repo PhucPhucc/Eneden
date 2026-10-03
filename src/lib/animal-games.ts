@@ -3,11 +3,14 @@ import type {
   AnimalGame,
   EcosystemArcadeConfig,
   EcosystemSpecies,
+  ForestGuardianConfig,
+  GameFact,
   GameType,
-  PhotoSafariConfig,
-  Point,
-  Rect,
-  RiverRunnerConfig,
+  GuardianActionId,
+  KnowledgeQuestion,
+  MigrationJourneyConfig,
+  MigrationRoute,
+  Takeaway,
 } from "@/types/game";
 
 export const GAME_TYPES: GameType[] = [
@@ -15,10 +18,12 @@ export const GAME_TYPES: GameType[] = [
   "matching",
   "puzzle",
   "sort",
-  "photo-safari",
   "ecosystem-arcade",
-  "river-runner",
+  "migration-journey",
+  "forest-guardian",
 ];
+/** Removed mechanics: entries still in Firestore are skipped, not fatal. */
+export const RETIRED_GAME_TYPES = ["photo-safari", "river-runner"];
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -49,122 +54,8 @@ function sourceUrl(value: unknown): boolean {
     return false;
   }
 }
-const point = (value: unknown): value is Point =>
-  isRecord(value) && number(value.x) && number(value.y);
-const rect = (value: unknown): value is Rect =>
-  point(value) &&
-  isRecord(value) &&
-  positive(value.width) &&
-  positive(value.height);
-export const contains = (r: Rect, p: Point, padding = 0) =>
-  p.x >= r.x + padding &&
-  p.x <= r.x + r.width - padding &&
-  p.y >= r.y + padding &&
-  p.y <= r.y + r.height - padding;
 function unique(items: { id: string }[]) {
   return new Set(items.map((item) => item.id)).size === items.length;
-}
-
-/** Validate untrusted Firestore data at the CMS boundary and again at runtime. */
-export function parseSafariConfig(value: unknown): PhotoSafariConfig {
-  if (!isRecord(value))
-    throw new Error("photo-safari: config must be an object");
-  for (const key of [
-    "width",
-    "height",
-    "birdWidth",
-    "birdHeight",
-    "minRatio",
-    "maxRatio",
-    "scareDelay",
-    "calmDelay",
-    "walkSpeed",
-    "fleeSpeed",
-  ])
-    if (!positive(value[key])) throw new Error(`photo-safari: invalid ${key}`);
-  if (!(
-    Number(value.minRatio) < Number(value.maxRatio) &&
-    Number(value.maxRatio) < 0.9
-  ))
-    throw new Error("photo-safari: require 0 < minRatio < maxRatio < 0.9");
-  if (!mediaUrl(value.backgroundUrl) || !mediaUrl(value.spriteUrl))
-    throw new Error("photo-safari: images must use HTTPS Cloudinary URLs");
-  if (
-    !Array.isArray(value.frames) ||
-    value.frames.length !== 4 ||
-    !value.frames.every((f) => rect(f) && f.x >= 0 && f.y >= 0)
-  )
-    throw new Error("photo-safari: four valid atlas frames required");
-  const world: Rect = {
-    x: 0,
-    y: 0,
-    width: Number(value.width),
-    height: Number(value.height),
-  };
-  if (
-    !Array.isArray(value.zones) ||
-    !value.zones.length ||
-    !value.zones.every(
-      (z) =>
-        rect(z) &&
-        isRecord(z) &&
-        id(z.id) &&
-        text(z.nameVi) &&
-        text(z.nameEn) &&
-        contains(world, z) &&
-        contains(world, { x: z.x + z.width, y: z.y + z.height }),
-    )
-  )
-    throw new Error("photo-safari: invalid habitat zones");
-  if (
-    !Array.isArray(value.facts) ||
-    !value.facts.length ||
-    !value.facts.every(
-      (f) =>
-        isRecord(f) &&
-        id(f.id) &&
-        text(f.textVi) &&
-        text(f.textEn) &&
-        sourceUrl(f.sourceUrl),
-    )
-  )
-    throw new Error(
-      "photo-safari: bilingual facts with HTTPS sources required",
-    );
-  if (
-    !Array.isArray(value.birds) ||
-    value.birds.length < 1 ||
-    value.birds.length > 30
-  )
-    throw new Error("photo-safari: expected 1–30 birds");
-  const zones = value.zones as PhotoSafariConfig["zones"];
-  const facts = value.facts as PhotoSafariConfig["facts"];
-  const padding =
-    Math.hypot(Number(value.birdWidth), Number(value.birdHeight)) / 2;
-  for (const bird of value.birds) {
-    if (
-      !isRecord(bird) ||
-      !id(bird.id) ||
-      !Array.isArray(bird.path) ||
-      bird.path.length < 2
-    )
-      throw new Error(
-        "photo-safari: each bird requires an ID and at least two path points",
-      );
-    const zone = zones.find((z) => z.id === bird.zoneId);
-    if (
-      !zone ||
-      !facts.some((f) => f.id === bird.factId) ||
-      !bird.path.every((p) => point(p) && contains(zone, p, padding))
-    )
-      throw new Error(
-        `photo-safari: invalid zone, fact or path for ${bird.id}`,
-      );
-  }
-  const birds = value.birds as PhotoSafariConfig["birds"];
-  if (!unique(zones) || !unique(facts) || !unique(birds))
-    throw new Error("photo-safari: duplicate IDs");
-  return value as unknown as PhotoSafariConfig;
 }
 
 const ecosystemRoles = ["prey", "observe", "rival", "hazard"] as const;
@@ -259,43 +150,325 @@ export function configArray(value: unknown): unknown[] {
       .map(([, v]) => v);
   return [];
 }
-export function parseRiverRunnerConfig(value: unknown): RiverRunnerConfig {
-  if (!isRecord(value)) throw new Error("river-runner: expected config");
-  const ranges: Record<keyof RiverRunnerConfig, [number, number]> = {
-    initialSpeed: [8, 16],
-    maximumSpeed: [16, 32],
-    accelerationSeconds: [30, 180],
-    spawnIntervalSeconds: [1.4, 3],
-    laneChangeSeconds: [0.12, 0.3],
-    jumpSeconds: [0.7, 1],
-  };
-  for (const [key, [min, max]] of Object.entries(ranges)) {
-    const field = value[key];
-    if (!number(field) || field < min || field > max)
-      throw new Error(`river-runner: invalid ${key}`);
-  }
+const integerIn = (value: unknown, min: number, max: number) =>
+  Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
+const numberIn = (value: unknown, min: number, max: number) =>
+  number(value) && value >= min && value <= max;
+const records = (value: unknown) => configArray(value).filter(isRecord);
+
+function parseFacts(value: unknown, game: string): GameFact[] {
+  const facts = records(value).map((f) => ({
+    id: f.id,
+    textVi: f.textVi,
+    textEn: f.textEn,
+    sourceUrl: f.sourceUrl,
+  }));
   if (
-    Number(value.maximumSpeed) < Number(value.initialSpeed) ||
-    Number(value.maximumSpeed) > Number(value.initialSpeed) * 2
+    !facts.length ||
+    !facts.every(
+      (f) =>
+        id(f.id) && text(f.textVi) && text(f.textEn) && sourceUrl(f.sourceUrl),
+    )
   )
     throw new Error(
-      "river-runner: maximum speed must be between initial and twice initial",
+      `${game}: every fact needs bilingual text and an HTTPS source`,
     );
-  return value as unknown as RiverRunnerConfig;
+  const parsed = facts as GameFact[];
+  if (!unique(parsed)) throw new Error(`${game}: duplicate fact IDs`);
+  return parsed;
+}
+
+function parseQuestions(value: unknown, game: string): KnowledgeQuestion[] {
+  const questions = records(value).map((q) => ({
+    questionVi: q.questionVi,
+    questionEn: q.questionEn,
+    factRevealVi: q.factRevealVi,
+    factRevealEn: q.factRevealEn,
+    options: records(q.options).map((o) => ({
+      textVi: o.textVi,
+      textEn: o.textEn,
+      correct: o.correct,
+    })),
+  }));
+  if (
+    questions.length < 1 ||
+    questions.length > 10 ||
+    !questions.every(
+      (q) =>
+        [q.questionVi, q.questionEn, q.factRevealVi, q.factRevealEn].every(
+          text,
+        ) &&
+        q.options.length >= 2 &&
+        q.options.length <= 4 &&
+        q.options.every(
+          (o) =>
+            text(o.textVi) && text(o.textEn) && typeof o.correct === "boolean",
+        ) &&
+        q.options.filter((o) => o.correct).length === 1,
+    )
+  )
+    throw new Error(`${game}: invalid knowledge-check questions`);
+  return questions as KnowledgeQuestion[];
+}
+
+function parseTakeaways(value: unknown, game: string): Takeaway[] {
+  const takeaways = records(value).map((t) => ({
+    id: t.id,
+    textVi: t.textVi,
+    textEn: t.textEn,
+  }));
+  if (
+    !takeaways.length ||
+    !takeaways.every((t) => id(t.id) && text(t.textVi) && text(t.textEn))
+  )
+    throw new Error(`${game}: invalid takeaways`);
+  const parsed = takeaways as Takeaway[];
+  if (!unique(parsed)) throw new Error(`${game}: duplicate takeaway IDs`);
+  return parsed;
+}
+
+/** Days of the shortest route between two stops, or Infinity when unreachable. */
+export function shortestRouteDays(
+  routes: MigrationRoute[],
+  from: string,
+  to: string,
+): number {
+  const best = new Map([[from, 0]]);
+  const queue = [from];
+  while (queue.length) {
+    const current = queue.shift()!;
+    for (const route of routes) {
+      const next =
+        route.from === current
+          ? route.to
+          : route.to === current
+            ? route.from
+            : undefined;
+      if (!next) continue;
+      const days = best.get(current)! + route.days;
+      if (days < (best.get(next) ?? Infinity)) {
+        best.set(next, days);
+        queue.push(next);
+      }
+    }
+  }
+  return best.get(to) ?? Infinity;
+}
+
+export function parseMigrationJourneyConfig(
+  value: unknown,
+): MigrationJourneyConfig {
+  const game = "migration-journey";
+  if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
+  const facts = parseFacts(value.facts, game);
+  const factIds = new Set(facts.map((f) => f.id));
+  const flockSize = value.flockSize;
+  if (
+    !integerIn(flockSize, 2, 50) ||
+    !integerIn(value.minSurvivors, 1, Number(flockSize)) ||
+    !integerIn(value.days, 1, 60)
+  )
+    throw new Error(`${game}: invalid flock size, survivors or days`);
+  const threats = records(value.threats).map((t) => ({
+    id: t.id,
+    nameVi: t.nameVi,
+    nameEn: t.nameEn,
+    risk: t.risk,
+    loss: t.loss,
+    factId: t.factId,
+  }));
+  if (
+    !threats.every(
+      (t) =>
+        id(t.id) &&
+        text(t.nameVi) &&
+        text(t.nameEn) &&
+        numberIn(t.risk, 0, 1) &&
+        integerIn(t.loss, 1, Number(flockSize)) &&
+        factIds.has(String(t.factId)),
+    )
+  )
+    throw new Error(`${game}: invalid threat`);
+  const threatIds = new Set(threats.map((t) => String(t.id)));
+  const stops = records(value.stops).map((stop) => ({
+    id: stop.id,
+    nameVi: stop.nameVi,
+    nameEn: stop.nameEn,
+    x: stop.x,
+    y: stop.y,
+    food: stop.food,
+    water: stop.water,
+    threatIds: configArray(stop.threatIds),
+    factId: stop.factId,
+  }));
+  if (
+    stops.length < 3 ||
+    stops.length > 20 ||
+    !stops.every(
+      (stop) =>
+        id(stop.id) &&
+        text(stop.nameVi) &&
+        text(stop.nameEn) &&
+        numberIn(stop.x, 0, 100) &&
+        numberIn(stop.y, 0, 100) &&
+        integerIn(stop.food, 0, 3) &&
+        integerIn(stop.water, 0, 3) &&
+        stop.threatIds.every((t) => threatIds.has(String(t))) &&
+        factIds.has(String(stop.factId)),
+    )
+  )
+    throw new Error(`${game}: invalid stop`);
+  const stopIds = new Set(stops.map((stop) => String(stop.id)));
+  const routes = records(value.routes).map((r) => ({
+    from: r.from,
+    to: r.to,
+    days: r.days,
+  }));
+  if (
+    !routes.length ||
+    !routes.every(
+      (r) =>
+        stopIds.has(String(r.from)) &&
+        stopIds.has(String(r.to)) &&
+        r.from !== r.to &&
+        integerIn(r.days, 1, 20),
+    )
+  )
+    throw new Error(`${game}: invalid route`);
+  const config = {
+    startId: value.startId,
+    goalId: value.goalId,
+    flockSize,
+    minSurvivors: value.minSurvivors,
+    days: value.days,
+    stops,
+    routes,
+    threats,
+    facts,
+    questions: parseQuestions(value.questions, game),
+    takeaways: parseTakeaways(value.takeaways, game),
+  } as MigrationJourneyConfig;
+  if (!unique(config.stops) || !unique(config.threats))
+    throw new Error(`${game}: duplicate IDs`);
+  if (
+    !stopIds.has(String(config.startId)) ||
+    !stopIds.has(String(config.goalId)) ||
+    config.startId === config.goalId
+  )
+    throw new Error(`${game}: invalid start or goal`);
+  // Every stop must stay winnable, so a detour can never trap the flock.
+  for (const stop of config.stops)
+    if (shortestRouteDays(config.routes, stop.id, config.goalId) === Infinity)
+      throw new Error(`${game}: ${stop.id} cannot reach the goal`);
+  if (
+    shortestRouteDays(config.routes, config.startId, config.goalId) >
+    config.days
+  )
+    throw new Error(`${game}: the goal is out of reach within the season`);
+  return config;
+}
+
+const guardianActions: GuardianActionId[] = [
+  "patrol",
+  "water",
+  "outreach",
+  "camera",
+  "restore",
+];
+
+export function parseForestGuardianConfig(
+  value: unknown,
+): ForestGuardianConfig {
+  const game = "forest-guardian";
+  if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
+  const facts = parseFacts(value.facts, game);
+  const factIds = new Set(facts.map((f) => f.id));
+  const seasons = configArray(value.seasons);
+  if (
+    !integerIn(value.turns, 2, 20) ||
+    !integerIn(value.actionPoints, 1, 10) ||
+    !seasons.length ||
+    !seasons.every((s) => s === "dry" || s === "wet") ||
+    !numberIn(value.targetHabitat, 0, 100) ||
+    !integerIn(value.targetOtters, 1, 200)
+  )
+    throw new Error(`${game}: invalid turns, seasons or targets`);
+  const zones = records(value.zones).map((z) => ({
+    id: z.id,
+    nameVi: z.nameVi,
+    nameEn: z.nameEn,
+    x: z.x,
+    y: z.y,
+    habitat: z.habitat,
+    fireRisk: z.fireRisk,
+    pressure: z.pressure,
+    snares: z.snares,
+    otters: z.otters,
+    factId: z.factId,
+  }));
+  if (
+    zones.length < 2 ||
+    zones.length > 12 ||
+    !zones.every(
+      (z) =>
+        id(z.id) &&
+        text(z.nameVi) &&
+        text(z.nameEn) &&
+        numberIn(z.x, 0, 100) &&
+        numberIn(z.y, 0, 100) &&
+        [z.habitat, z.fireRisk, z.pressure].every((v) => numberIn(v, 0, 100)) &&
+        integerIn(z.snares, 0, 5) &&
+        integerIn(z.otters, 0, 20) &&
+        factIds.has(String(z.factId)),
+    )
+  )
+    throw new Error(`${game}: invalid zone`);
+  const actions = records(value.actions).map((a) => ({
+    id: a.id,
+    cost: a.cost,
+    factId: a.factId,
+  }));
+  if (
+    actions.length !== guardianActions.length ||
+    !guardianActions.every((action) => actions.some((a) => a.id === action)) ||
+    !actions.every(
+      (a) =>
+        integerIn(a.cost, 1, Number(value.actionPoints)) &&
+        factIds.has(String(a.factId)),
+    )
+  )
+    throw new Error(`${game}: configure each action once`);
+  const config = {
+    turns: value.turns,
+    actionPoints: value.actionPoints,
+    seasons,
+    targetOtters: value.targetOtters,
+    targetHabitat: value.targetHabitat,
+    zones,
+    actions,
+    facts,
+    questions: parseQuestions(value.questions, game),
+    takeaways: parseTakeaways(value.takeaways, game),
+  } as ForestGuardianConfig;
+  if (!unique(config.zones)) throw new Error(`${game}: duplicate zone IDs`);
+  const otters = config.zones.reduce((sum, z) => sum + z.otters, 0);
+  if (!otters || config.targetOtters > otters * 2)
+    throw new Error(`${game}: otter target out of reach`);
+  return config;
 }
 
 export function validateGameConfig(game: AnimalGame): void {
   if (game.version !== 1) throw new Error("Unsupported game config version");
-  if (game.type === "river-runner") {
-    parseRiverRunnerConfig(game.config);
+  if (game.type === "migration-journey") {
+    parseMigrationJourneyConfig(game.config);
+    return;
+  }
+  if (game.type === "forest-guardian") {
+    parseForestGuardianConfig(game.config);
     return;
   }
   if (game.type === "ecosystem-arcade") {
     parseEcosystemArcadeConfig(game.config);
-    return;
-  }
-  if (game.type === "photo-safari") {
-    parseSafariConfig(game.config);
     return;
   }
   if (game.type === "quiz") {
@@ -337,7 +510,10 @@ export function validateGameConfig(game: AnimalGame): void {
 
 export function parseGames(value: unknown): AnimalGame[] {
   if (!Array.isArray(value)) throw new Error("games must be an array");
-  const games = value.map((g): AnimalGame => {
+  const current = value.filter(
+    (g) => !(isRecord(g) && RETIRED_GAME_TYPES.includes(String(g.type))),
+  );
+  const games = current.map((g): AnimalGame => {
     if (
       !isRecord(g) ||
       !id(g.id) ||
@@ -415,9 +591,9 @@ export function hasPlayableGames(animal: Animal): boolean {
         ![
           "quiz",
           "matching",
-          "photo-safari",
           "ecosystem-arcade",
-          "river-runner",
+          "migration-journey",
+          "forest-guardian",
         ].includes(game.type)
       )
         return false;

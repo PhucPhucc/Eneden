@@ -6,9 +6,9 @@ export type GameType =
   | "matching"
   | "puzzle"
   | "sort"
-  | "photo-safari"
   | "ecosystem-arcade"
-  | "river-runner";
+  | "migration-journey"
+  | "forest-guardian";
 
 export interface AnimalGame {
   id: string;
@@ -29,51 +29,6 @@ export interface GameModuleProps {
   game: AnimalGame;
   locale: Locale;
   onComplete: () => void;
-}
-
-export interface Point {
-  x: number;
-  y: number;
-}
-export interface Rect extends Point {
-  width: number;
-  height: number;
-}
-export interface SafariZone extends Rect {
-  id: string;
-  nameVi: string;
-  nameEn: string;
-}
-export interface SafariFact {
-  id: string;
-  textVi: string;
-  textEn: string;
-  sourceUrl: string;
-}
-export interface SafariBird {
-  id: string;
-  zoneId: string;
-  factId: string;
-  path: Point[];
-}
-export interface PhotoSafariConfig {
-  width: number;
-  height: number;
-  backgroundUrl: string;
-  spriteUrl: string;
-  /** Atlas rectangles, in source image pixels: idle, walk, feed, alert. */
-  frames: Rect[];
-  birdWidth: number;
-  birdHeight: number;
-  zones: SafariZone[];
-  birds: SafariBird[];
-  facts: SafariFact[];
-  minRatio: number;
-  maxRatio: number;
-  scareDelay: number;
-  calmDelay: number;
-  walkSpeed: number;
-  fleeSpeed: number;
 }
 
 export type EcosystemSpeciesRole = "prey" | "observe" | "rival" | "hazard";
@@ -110,11 +65,106 @@ export interface EcosystemArcadeConfig {
   species: EcosystemSpecies[];
 }
 
-export interface RiverRunnerConfig {
-  initialSpeed: number;
-  maximumSpeed: number;
-  accelerationSeconds: number;
-  spawnIntervalSeconds: number;
-  laneChangeSeconds: number;
-  jumpSeconds: number;
+/** Educational content shared by the strategy games; every fact cites a source. */
+export interface GameFact {
+  id: string;
+  textVi: string;
+  textEn: string;
+  sourceUrl: string;
+}
+export interface KnowledgeOption {
+  textVi: string;
+  textEn: string;
+  correct: boolean;
+}
+/** Same shape as quiz questions so CMS editors reuse one form. */
+export interface KnowledgeQuestion {
+  questionVi: string;
+  questionEn: string;
+  factRevealVi: string;
+  factRevealEn: string;
+  options: KnowledgeOption[];
+}
+export interface Takeaway {
+  id: string;
+  textVi: string;
+  textEn: string;
+}
+
+export interface MigrationThreat {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  /** Chance (0–1) the threat strikes while the flock feeds at a stop. */
+  risk: number;
+  /** Maximum birds lost when it strikes. */
+  loss: number;
+  factId: string;
+}
+export interface MigrationStop {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  /** Position in a 0–100 map viewBox. */
+  x: number;
+  y: number;
+  /** Habitat quality, 0–3. */
+  food: number;
+  water: number;
+  threatIds: string[];
+  factId: string;
+}
+export interface MigrationRoute {
+  from: string;
+  to: string;
+  days: number;
+}
+export interface MigrationJourneyConfig {
+  startId: string;
+  goalId: string;
+  flockSize: number;
+  minSurvivors: number;
+  days: number;
+  stops: MigrationStop[];
+  routes: MigrationRoute[];
+  threats: MigrationThreat[];
+  facts: GameFact[];
+  questions: KnowledgeQuestion[];
+  takeaways: Takeaway[];
+}
+
+export type GuardianActionId =
+  "patrol" | "water" | "outreach" | "camera" | "restore";
+export interface GuardianZone {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  /** Position in a 0–100 map viewBox. */
+  x: number;
+  y: number;
+  /** Starting values, 0–100. */
+  habitat: number;
+  fireRisk: number;
+  pressure: number;
+  snares: number;
+  otters: number;
+  factId: string;
+}
+export interface GuardianAction {
+  id: GuardianActionId;
+  cost: number;
+  factId: string;
+}
+export interface ForestGuardianConfig {
+  turns: number;
+  actionPoints: number;
+  /** Seasons cycle through this list, one per turn. */
+  seasons: ("dry" | "wet")[];
+  targetOtters: number;
+  targetHabitat: number;
+  zones: GuardianZone[];
+  actions: GuardianAction[];
+  facts: GameFact[];
+  questions: KnowledgeQuestion[];
+  takeaways: Takeaway[];
 }

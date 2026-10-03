@@ -1,24 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildSarusGame } from "../../scripts/content/sarus-game";
 import { buildMekongCrocGame } from "../data/mekong-croc-game";
+import { buildOtterGuardianGame } from "../data/otter-guardian-game";
+import { buildSarusMigrationGame } from "../data/sarus-migration-game";
 import type { Animal } from "../types/animal";
 import {
   getAnimalGames,
   hasPlayableGames,
   parseEcosystemArcadeConfig,
   parseGames,
-  parseSafariConfig,
   validateGameConfig,
 } from "./animal-games";
 import { buildGameId, normalizeUserProgress } from "./gamification";
 
-const safari = () =>
-  buildSarusGame(
-    "https://res.cloudinary.com/test/map.png",
-    "https://res.cloudinary.com/test/sprite.png",
-  );
+const migration = () => buildSarusMigrationGame();
 const legacy: Animal = {
   scientificName: "Antigone antigone",
   redListStatus: "VU",
@@ -61,8 +57,8 @@ test("legacy adapter preserves IDs; explicit empty games does not invent a quiz"
     [],
   );
   assert.equal(getAnimalGames({ ...legacy, games: null })[0].legacy, true);
-  const selected = getAnimalGames({ ...legacy, games: [safari()] });
-  assert.equal(selected[0].type, "photo-safari");
+  const selected = getAnimalGames({ ...legacy, games: [migration()] });
+  assert.equal(selected[0].type, "migration-journey");
   assert.equal(selected[0].legacy, undefined);
 });
 test("saltwater crocodile only has the arcade when Firestore publishes it", () => {
@@ -104,62 +100,50 @@ test("ecosystem arcade validates local assets, educational species and atlas bou
   );
 });
 test("game parsing rejects duplicate IDs and strips untrusted legacy flags", () => {
-  assert.throws(() => parseGames([safari(), safari()]));
+  assert.throws(() => parseGames([migration(), migration()]));
   assert.equal(
-    parseGames([{ ...safari(), legacy: true }])[0].legacy,
+    parseGames([{ ...migration(), legacy: true }])[0].legacy,
     undefined,
   );
-  assert.throws(() => parseGames([{ ...safari(), id: "bad:id" }]));
+  assert.throws(() => parseGames([{ ...migration(), id: "bad:id" }]));
   assert.equal(
-    hasPlayableGames({ ...legacy, games: [{ ...safari(), enabled: false }] }),
+    hasPlayableGames({
+      ...legacy,
+      games: [{ ...migration(), enabled: false }],
+    }),
     false,
   );
   assert.equal(
-    hasPlayableGames({ ...legacy, games: [{ ...safari(), version: 99 }] }),
+    hasPlayableGames({ ...legacy, games: [{ ...migration(), version: 99 }] }),
     false,
   );
 });
-test("safari config validates habitats, IDs, paths, URLs, bilingual facts and thresholds", () => {
-  validateGameConfig(safari());
-  for (const change of [
-    { backgroundUrl: "http://res.cloudinary.com/x" },
-    { minRatio: 0.7, maxRatio: 0.55 },
-    { birdHeight: NaN },
-    { facts: [] },
-    { frames: [] },
-    { birds: [] },
-    {
-      birds: [
-        {
-          id: "bird",
-          zoneId: "sedge",
-          factId: "tubers",
-          path: [
-            { x: -100, y: 0 },
-            { x: 200, y: 200 },
-          ],
-        },
-      ],
-    },
-    {
-      birds: [
-        {
-          id: "bird",
-          zoneId: "sedge",
-          factId: "missing",
-          path: [
-            { x: 200, y: 200 },
-            { x: 300, y: 250 },
-          ],
-        },
-      ],
-    },
-  ])
-    assert.throws(() => parseSafariConfig({ ...safari().config, ...change }));
+test("retired mechanics left in Firestore are skipped, not fatal", () => {
+  const retired = [
+    { ...migration(), id: "sarus-photo-safari", type: "photo-safari" },
+    { ...migration(), id: "otter-river-runner", type: "river-runner" },
+  ];
+  const games = getAnimalGames({ ...legacy, games: [...retired, migration()] });
+  assert.deepEqual(
+    games.map((game) => game.type),
+    ["migration-journey"],
+  );
+  assert.equal(hasPlayableGames({ ...legacy, games: retired }), false);
+  assert.throws(() => parseGames([{ ...migration(), type: "unknown" }]));
+});
+test("published strategy games validate and are playable", () => {
+  for (const game of [buildSarusMigrationGame(), buildOtterGuardianGame()]) {
+    validateGameConfig(game);
+    assert.equal(hasPlayableGames({ ...legacy, games: [game] }), true);
+  }
 });
 test("multiple same-type games count individually; replay and sync deduplicate them", () => {
-  const first = buildGameId("photo-safari", "seu-dau-do", "sarus-photo-safari");
-  const second = buildGameId("photo-safari", "seu-dau-do", "other-safari");
+  const first = buildGameId(
+    "migration-journey",
+    "seu-dau-do",
+    "sarus-migration",
+  );
+  const second = buildGameId("migration-journey", "seu-dau-do", "other-route");
   assert.notEqual(first, second);
   assert.equal(buildGameId("quiz", "seu-dau-do"), "quiz_seu-dau-do");
   const state = normalizeUserProgress({
@@ -170,7 +154,7 @@ test("multiple same-type games count individually; replay and sync deduplicate t
   assert.deepEqual(normalizeUserProgress(state), state);
 });
 
-test("reserved legacy entry preserves quiz access and Passport identity alongside runner", () => {
+test("reserved legacy entry preserves quiz access and Passport identity alongside new games", () => {
   const old = getAnimalGames(legacy)[0];
   const animal = {
     ...legacy,
@@ -182,7 +166,7 @@ test("reserved legacy entry preserves quiz access and Passport identity alongsid
         descriptionVi: "Quiz",
         descriptionEn: "Quiz",
       },
-      safari(),
+      migration(),
     ],
   };
   const games = getAnimalGames(animal);

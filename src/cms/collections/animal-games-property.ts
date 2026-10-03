@@ -2,11 +2,9 @@ import type { Property } from "@firecms/core";
 
 const string = (name: string): Property => ({ dataType: "string", name });
 const numeric = (name: string): Property => ({ dataType: "number", name });
-const pointProperties = { x: numeric("X"), y: numeric("Y") };
-const rectProperties = {
-  ...pointProperties,
-  width: numeric("Width"),
-  height: numeric("Height"),
+const pointProperties = {
+  x: numeric("X trên bản đồ (0–100, trái → phải)"),
+  y: numeric("Y trên bản đồ (0–100, trên → dưới)"),
 };
 const array = (
   name: string,
@@ -21,7 +19,7 @@ export const animalGamesProperty = {
   dataType: "array",
   name: "Games — danh sách trò chơi",
   description:
-    "Chưa có trường này: dùng miniGame cũ. Danh sách rỗng: không có game. ID phải ổn định; đổi ID tạo thành tích mới. Tọa độ theo kích thước bản đồ, không theo màn hình.",
+    "Chưa có trường này: dùng miniGame cũ. Danh sách rỗng: không có game. ID phải ổn định; đổi ID tạo thành tích mới. Tọa độ bản đồ chiến lược dùng thang 0–100.",
   of: {
     dataType: "map",
     properties: {
@@ -30,9 +28,9 @@ export const animalGamesProperty = {
         dataType: "string",
         name: "Game type",
         enumValues: {
-          "photo-safari": "Photo safari — tìm và chụp ảnh",
+          "migration-journey": "Migration journey — hành trình di cư theo lượt",
+          "forest-guardian": "Forest guardian — bảo vệ rừng theo mùa",
           "ecosystem-arcade": "Ecosystem arcade — cân bằng sinh thái",
-          "river-runner": "River runner — bơi ba làn",
           quiz: "Quiz",
           matching: "Matching",
           puzzle: "Puzzle (chưa hỗ trợ)",
@@ -53,20 +51,8 @@ export const animalGamesProperty = {
         dataType: "map",
         name: "Cấu hình theo loại trò chơi",
         description:
-          "Photo safari dùng bản đồ/vùng/cá thể/fact. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs. Thời gian tính bằng giây; tốc độ là đơn vị bản đồ/giây.",
+          "Migration journey dùng điểm dừng, tuyến bay, mối nguy. Forest guardian dùng khu rừng, hành động, mùa. Cả hai dùng facts, questions (kiểm tra kiến thức) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs.",
         properties: {
-          initialSpeed: numeric("Runner — tốc độ đầu (8–16 đơn vị/giây)"),
-          maximumSpeed: numeric("Runner — tốc độ cuối (16–32, tối đa gấp đôi)"),
-          accelerationSeconds: numeric(
-            "Runner — thời gian tăng tốc (30–180 giây)",
-          ),
-          spawnIntervalSeconds: numeric(
-            "Runner — khoảng sinh vật thể (1.4–3 giây)",
-          ),
-          laneChangeSeconds: numeric(
-            "Runner — thời gian đổi làn (0.12–0.3 giây)",
-          ),
-          jumpSeconds: numeric("Runner — thời gian nhảy (0.7–1 giây)"),
           durationSeconds: numeric("Arcade — thời gian lượt chơi (1–300 giây)"),
           worldWidth: numeric("Arcade — chiều rộng thế giới"),
           worldHeight: numeric("Arcade — chiều cao thế giới"),
@@ -123,60 +109,91 @@ export const animalGamesProperty = {
             factEn: string("Fact EN"),
             sourceUrl: { dataType: "string", name: "Nguồn HTTPS", url: true },
           }),
-          width: numeric("Map width"),
-          height: numeric("Map height"),
-          backgroundUrl: {
-            dataType: "string",
-            name: "Ảnh nền Cloudinary",
-            url: true,
-            storage: {
-              storagePath: "eneden/games",
-              acceptedFiles: ["image/*"],
+          startId: string("Di cư — ID điểm xuất phát"),
+          goalId: string("Di cư — ID điểm đích"),
+          flockSize: numeric("Di cư — số sếu ban đầu (2–50)"),
+          minSurvivors: numeric("Di cư — số sếu tối thiểu khi về đích"),
+          days: numeric("Di cư — số ngày của mùa (1–60)"),
+          stops: array("Di cư — điểm dừng", {
+            id: string("Stop ID"),
+            nameVi: string("Tên VI"),
+            nameEn: string("Name EN"),
+            ...pointProperties,
+            food: numeric("Thức ăn (0–3)"),
+            water: numeric("Nước (0–3)"),
+            threatIds: {
+              dataType: "array",
+              name: "ID các mối nguy tại điểm này",
+              of: { dataType: "string" },
+            },
+            factId: string("Fact ID về nơi này"),
+          }),
+          routes: array("Di cư — tuyến bay (hai chiều)", {
+            from: string("Từ stop ID"),
+            to: string("Đến stop ID"),
+            days: numeric("Số ngày bay (1–20)"),
+          }),
+          threats: array("Di cư — mối nguy", {
+            id: string("Threat ID"),
+            nameVi: string("Tên VI"),
+            nameEn: string("Name EN"),
+            risk: numeric("Xác suất xảy ra khi kiếm ăn (0–1)"),
+            loss: numeric("Số sếu mất tối đa"),
+            factId: string("Fact ID giải thích"),
+          }),
+          turns: numeric("Rừng — số mùa (2–20)"),
+          actionPoints: numeric("Rừng — điểm hành động mỗi mùa (1–10)"),
+          seasons: {
+            dataType: "array",
+            name: "Rừng — chu kỳ mùa, lặp lại theo thứ tự",
+            of: {
+              dataType: "string",
+              enumValues: { dry: "Mùa khô", wet: "Mùa mưa" },
             },
           },
-          spriteUrl: {
-            dataType: "string",
-            name: "Sprite atlas Cloudinary (PNG alpha)",
-            url: true,
-            storage: {
-              storagePath: "eneden/games",
-              acceptedFiles: ["image/png"],
-            },
-          },
-          frames: array(
-            "4 khung atlas: đứng, đi, ăn, cảnh giác (pixel ảnh gốc)",
-            rectProperties,
+          targetOtters: numeric("Rừng — số rái cá tối thiểu khi kết thúc"),
+          targetHabitat: numeric(
+            "Rừng — sinh cảnh trung bình tối thiểu (0–100)",
           ),
-          birdWidth: numeric("Độ rộng cá thể trên bản đồ"),
-          birdHeight: numeric("Độ dài cá thể trên bản đồ"),
-          zones: array("Vùng sinh thái (hình chữ nhật)", {
+          zones: array("Rừng — các khu", {
             id: string("Zone ID"),
             nameVi: string("Tên VI"),
             nameEn: string("Name EN"),
-            ...rectProperties,
+            ...pointProperties,
+            habitat: numeric("Sinh cảnh ban đầu (0–100)"),
+            fireRisk: numeric("Nguy cơ cháy ban đầu (0–100)"),
+            pressure: numeric("Áp lực săn bắt ban đầu (0–100)"),
+            snares: numeric("Số bẫy ban đầu (0–5)"),
+            otters: numeric("Số rái cá ban đầu (0–20)"),
+            factId: string("Fact ID về khu này"),
           }),
-          birds: array("Các cá thể cần chụp", {
-            id: string("Bird ID"),
-            zoneId: string("Zone ID"),
-            factId: string("Fact ID"),
-            path: array(
-              "Đường đi (ít nhất 2 điểm trong vùng)",
-              pointProperties,
-            ),
+          actions: array("Rừng — hành động (mỗi loại đúng một lần)", {
+            id: {
+              dataType: "string",
+              name: "Hành động",
+              enumValues: {
+                patrol: "Tuần tra gỡ bẫy",
+                water: "Giữ nước chống cháy",
+                outreach: "Vận động cộng đồng",
+                camera: "Đặt bẫy ảnh",
+                restore: "Trồng phục hồi",
+              },
+            },
+            cost: numeric("Chi phí (điểm)"),
+            factId: string("Fact ID giải thích"),
           }),
-          facts: array("Kiến thức sau khi chụp", {
+          facts: array("Kiến thức (có nguồn HTTPS)", {
             id: string("Fact ID"),
             textVi: string("Nội dung VI"),
             textEn: string("Content EN"),
             sourceUrl: { dataType: "string", name: "Nguồn HTTPS", url: true },
           }),
-          minRatio: numeric("Tỷ lệ tối thiểu (0.20)"),
-          maxRatio: numeric("Tỷ lệ tối đa (0.55)"),
-          scareDelay: numeric("Thời gian trước khi sợ (0.6s)"),
-          calmDelay: numeric("Thời gian bình tĩnh (3s)"),
-          walkSpeed: numeric("Tốc độ đi"),
-          fleeSpeed: numeric("Tốc độ né"),
-          questions: array("Quiz questions", {
+          takeaways: array("Hành động thực tế cho người chơi", {
+            id: string("Takeaway ID"),
+            textVi: string("Nội dung VI"),
+            textEn: string("Content EN"),
+          }),
+          questions: array("Quiz questions / câu hỏi kiểm tra kiến thức", {
             questionVi: string("Câu hỏi VI"),
             questionEn: string("Question EN"),
             factRevealVi: string("Fact VI"),
