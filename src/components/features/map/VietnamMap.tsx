@@ -31,7 +31,7 @@ import {
 } from "@/components/features/map/MapSeaBackdrop";
 import { MapViewport } from "@/components/features/map/MapViewport";
 import { MapZoomControls } from "@/components/features/map/MapZoomControls";
-import { ParkPin } from "@/components/features/map/ParkPin";
+import { ParkPin, ParkPinDefs } from "@/components/features/map/ParkPin";
 import { ProvinceLabels } from "@/components/features/map/ProvinceLabels";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
@@ -200,7 +200,10 @@ export function VietnamMap({ locale }: VietnamMapProps) {
   // Gestures stay live during animations; grabbing the map simply stops them.
   const filterZoomEvent = useCallback(
     (event: Event) =>
-      !(event.target instanceof Element && event.target.closest("button")),
+      !(
+        event.target instanceof Element &&
+        event.target.closest("button, [role='button']")
+      ),
     [],
   );
   const handleMoveStart = useCallback(() => {
@@ -501,6 +504,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           uiScale={uiScale}
         />
 
+        <ParkPinDefs />
         {parks?.map((park) => (
           <ParkPin
             key={park.slug}

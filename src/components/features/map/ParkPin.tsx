@@ -12,6 +12,7 @@ const PIN_ICON_SIZE = 36;
 const PIN_TAIL_OFFSET = 5;
 const PIN_LABEL_FONT_SIZE = 11.5;
 const PIN_LABEL_WIDTH = 150;
+const PARK_PIN_SHADOW_ID = "park-pin-shadow";
 
 interface ParkPinProps {
   park: Park;
@@ -34,9 +35,42 @@ export function ParkPin({
   const foreignWidth = Math.round(PIN_LABEL_WIDTH * uiScale);
   const foreignHeight = iconSize + PIN_TAIL_OFFSET + labelFontSize * 3;
 
+  const radius = iconSize / 2;
+  const badgeY = -PIN_TAIL_OFFSET - radius;
+  const glyph = Math.round(iconSize * 0.5);
+
   return (
     <Marker coordinates={[park.lng, park.lat]}>
-      <g transform={`scale(${labelScale})`}>
+      <g transform={`scale(${labelScale})`} className="group">
+        {/* Badge is native SVG: Safari misplaces transformed or filtered HTML in foreignObject. */}
+        <g
+          aria-hidden
+          className="pointer-events-none origin-center transition-transform duration-200 [transform-box:fill-box] group-hover:-translate-y-0.5 group-hover:scale-110"
+        >
+          <path
+            d="M -6 -7 L 0 1 L 6 -7"
+            className="fill-primary stroke-white stroke-2"
+          />
+          <circle
+            cy={badgeY}
+            r={radius - 1}
+            filter={`url(#${PARK_PIN_SHADOW_ID})`}
+            className="fill-primary stroke-white stroke-2"
+          />
+          <circle
+            cy={badgeY}
+            r={radius + 2}
+            className="fill-none stroke-accent stroke-2 opacity-0 group-has-focus-visible:opacity-100"
+          />
+          <Trees
+            x={-glyph / 2}
+            y={badgeY - glyph / 2}
+            width={glyph}
+            height={glyph}
+            strokeWidth={2}
+            className="text-primary-foreground"
+          />
+        </g>
         <foreignObject
           x={-foreignWidth / 2}
           y={-iconSize - PIN_TAIL_OFFSET}
@@ -48,7 +82,7 @@ export function ParkPin({
             <button
               type="button"
               aria-label={label}
-              className="group pointer-events-auto relative flex max-w-full cursor-pointer flex-col items-center border-0 bg-transparent p-0 focus-visible:outline-none"
+              className="pointer-events-auto flex max-w-full cursor-pointer flex-col items-center border-0 bg-transparent p-0 focus-visible:outline-none"
               onClick={(event) => {
                 event.stopPropagation();
                 onSelect(park.slug);
@@ -56,18 +90,11 @@ export function ParkPin({
             >
               <span
                 aria-hidden
-                style={{ width: iconSize, height: iconSize }}
-                className="relative z-10 flex items-center justify-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-[0_6px_14px_rgba(20,50,20,0.35)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-accent"
-              >
-                <Trees size={Math.round(iconSize * 0.5)} strokeWidth={2} />
-              </span>
-              <span
-                aria-hidden
-                className="-mt-1.5 size-2.5 rotate-45 border-r-2 border-b-2 border-white bg-primary"
+                style={{ width: iconSize, height: iconSize + PIN_TAIL_OFFSET }}
               />
               <span
                 style={{ fontSize: `${labelFontSize}px` }}
-                className="mt-1 max-w-full truncate rounded-full bg-card/90 px-2 py-0.5 text-center leading-tight font-semibold text-foreground shadow-sm ring-1 ring-primary/20 backdrop-blur-sm transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+                className="mt-1 max-w-full truncate rounded-full bg-card/95 px-2 py-0.5 text-center leading-tight font-semibold text-foreground shadow-sm ring-1 ring-primary/20 transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
               >
                 {label}
               </span>
@@ -76,5 +103,28 @@ export function ParkPin({
         </foreignObject>
       </g>
     </Marker>
+  );
+}
+
+/** Shared drop shadow for park badges; render once inside the map SVG. */
+export function ParkPinDefs() {
+  return (
+    <defs>
+      <filter
+        id={PARK_PIN_SHADOW_ID}
+        x="-50%"
+        y="-50%"
+        width="200%"
+        height="200%"
+      >
+        <feDropShadow
+          dx={0}
+          dy={6}
+          stdDeviation={5}
+          floodColor="rgb(20 50 20)"
+          floodOpacity={0.35}
+        />
+      </filter>
+    </defs>
   );
 }

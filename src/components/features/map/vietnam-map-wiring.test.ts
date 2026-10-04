@@ -150,7 +150,7 @@ test("keeps react-simple-maps callbacks stable and never blocks input during ani
   // Gestures stay enabled mid-animation; starting one stops the animation instead.
   assert.match(
     mapSource,
-    /const filterZoomEvent = useCallback\([\s\S]*?closest\("button"\)[\s\S]*?\[\],\s*\);/,
+    /const filterZoomEvent = useCallback\([\s\S]*?closest\("button, \[role='button'\]"\)[\s\S]*?\[\],\s*\);/,
   );
   assert.match(
     mapSource,
@@ -200,5 +200,25 @@ test("guards controlled map callbacks from writing an unchanged position", () =>
   assert.match(
     _introHookSource,
     /setUserPosition\(\(currentPosition\) =>[\s\S]*?arePositionsEqual\(currentPosition, nextPosition\)/,
+  );
+});
+
+test("keeps map pins out of Safari's foreignObject layering bug", () => {
+  const read = (file: string) =>
+    readFileSync(join(dirname(import.meta.filename), file), "utf8");
+  const discoverySource = read("AnimalDiscoveryLayer.tsx");
+  const parkPinSource = read("ParkPin.tsx");
+
+  // WebKit positions animated or composited HTML inside foreignObject from the
+  // page origin, ignoring the SVG transforms, so the "?" clues vanished on iOS.
+  assert.doesNotMatch(discoverySource, /<foreignObject/);
+
+  const start = parkPinSource.indexOf("<foreignObject");
+  const end = parkPinSource.indexOf("</foreignObject>", start);
+  assert.notEqual(start, -1);
+  const foreignBlock = parkPinSource.slice(start, end);
+  assert.doesNotMatch(
+    foreignBlock,
+    /\b(animate-|backdrop-|rotate-|scale-|translate-|relative|absolute|will-change)/,
   );
 });

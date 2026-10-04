@@ -30,25 +30,14 @@ const BOB_DELAYS = [
   "[animation-delay:-2.1s]",
 ];
 
-function AnimalPortrait({
-  src,
-  large = false,
-}: {
-  src: string;
-  large?: boolean;
-}) {
+/** Large portrait for the discovery dialog (rendered outside the map SVG). */
+function AnimalPortrait({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   return (
-    <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-card text-primary shadow-[0_3px_0_oklch(0.45_0.1_150)] ${large ? "size-24" : "size-9"}`}
-    >
-      {!loaded && (
-        <PawPrint aria-hidden className={large ? "size-10" : "size-5"} />
-      )}
+    <span className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-card text-primary shadow-[0_3px_0_oklch(0.45_0.1_150)]">
+      {!loaded && <PawPrint aria-hidden className="size-10" />}
       {src && !failed ? (
-        // Native image keeps the existing catalog image URL intact in the SVG marker.
-
         <img
           src={src}
           alt=""
@@ -58,6 +47,50 @@ function AnimalPortrait({
         />
       ) : null}
     </span>
+  );
+}
+
+const PORTRAIT_CLIP_ID = "discovery-pin-portrait-clip";
+const PORTRAIT_RADIUS = 18;
+
+/** Map-marker portrait drawn as SVG so Safari keeps it inside the map transform. */
+function SvgPortrait({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const inner = PORTRAIT_RADIUS - 3;
+  return (
+    <g aria-hidden>
+      <circle
+        cy={3}
+        r={PORTRAIT_RADIUS}
+        className="fill-[oklch(0.45_0.1_150)]"
+      />
+      <circle r={PORTRAIT_RADIUS} className="fill-white" />
+      <circle r={inner} className="fill-card" />
+      {!loaded && (
+        <PawPrint
+          x={-10}
+          y={-10}
+          width={20}
+          height={20}
+          className="text-primary"
+        />
+      )}
+      {src && !failed ? (
+        <image
+          href={src}
+          x={-inner}
+          y={-inner}
+          width={inner * 2}
+          height={inner * 2}
+          preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#${PORTRAIT_CLIP_ID})`}
+          className={loaded ? "opacity-100" : "opacity-0"}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      ) : null}
+    </g>
   );
 }
 
@@ -79,15 +112,35 @@ export function AnimalDiscoveryLayer({
     id: string;
     first: boolean;
   } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<Element | null>(null);
   const active = pins.find((pin) => pin.id === selection?.id);
   const animalName =
     active && (locale === "vi" ? active.animal.nameVi : active.animal.nameEn);
+
+  const selectPin = (
+    pin: DiscoveryPin,
+    unlocked: boolean,
+    trigger: Element,
+  ) => {
+    triggerRef.current = trigger;
+    closePanels(false);
+    discoverAnimal({
+      animalSlug: pin.animal.slug,
+      regionSlug: pin.regionSlug,
+      name: { vi: pin.animal.nameVi, en: pin.animal.nameEn },
+    });
+    setSelection({ id: pin.id, first: !unlocked });
+  };
 
   if (!hydrated) return null;
 
   return (
     <Tooltip.Provider delayDuration={250}>
+      <defs>
+        <clipPath id={PORTRAIT_CLIP_ID} clipPathUnits="objectBoundingBox">
+          <circle cx={0.5} cy={0.5} r={0.5} />
+        </clipPath>
+      </defs>
       {pins.map((pin, index) => {
         const unlocked = hasProgressEvent(found, () =>
           progressKeys.discover(pin.animal.slug, pin.regionSlug),
@@ -100,77 +153,94 @@ export function AnimalDiscoveryLayer({
         return (
           <Tooltip.Root key={pin.id}>
             <Marker coordinates={pin.coordinates}>
-              <foreignObject
-                x={-22}
-                y={-22}
-                width={44}
-                height={44}
-                className="overflow-visible"
-              >
-                <Tooltip.Trigger asChild>
-                  <motion.button
-                    type="button"
-                    data-discovery-pin={pin.id}
-                    data-unlocked={unlocked}
-                    aria-label={label}
-                    className="flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                    whileHover={
-                      reducedMotion ? undefined : { y: -2, scale: 1.08 }
-                    }
-                    whileTap={reducedMotion ? undefined : { scale: 0.94 }}
-                    transition={{ duration: 0.15 }}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onMouseDown={(event) => event.stopPropagation()}
-                    onTouchStart={(event) => event.stopPropagation()}
-                    onDoubleClick={(event) => event.stopPropagation()}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      triggerRef.current = event.currentTarget;
-                      closePanels(false);
-                      discoverAnimal({
-                        animalSlug: pin.animal.slug,
-                        regionSlug: pin.regionSlug,
-                        name: { vi: pin.animal.nameVi, en: pin.animal.nameEn },
-                      });
-                      setSelection({ id: pin.id, first: !unlocked });
-                    }}
-                  >
-                    {unlocked ? (
-                      <span
-                        key="unlocked"
-                        className={`pointer-events-none relative block motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
+              {/* Native SVG, not foreignObject: WebKit drops animated HTML inside SVG. */}
+              <Tooltip.Trigger asChild>
+                <motion.g
+                  role="button"
+                  tabIndex={0}
+                  data-discovery-pin={pin.id}
+                  data-unlocked={unlocked}
+                  aria-label={label}
+                  className="group cursor-pointer touch-manipulation outline-none"
+                  whileHover={
+                    reducedMotion ? undefined : { y: -2, scale: 1.08 }
+                  }
+                  whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                  transition={{ duration: 0.15 }}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onMouseDown={(event) => event.stopPropagation()}
+                  onTouchStart={(event) => event.stopPropagation()}
+                  onDoubleClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    selectPin(pin, unlocked, event.currentTarget);
+                  }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    selectPin(pin, unlocked, event.currentTarget);
+                  }}
+                >
+                  <circle r={22} fill="transparent" />
+                  <circle
+                    aria-hidden
+                    r={21}
+                    className="fill-none stroke-accent stroke-2 opacity-0 group-focus-visible:opacity-100"
+                  />
+                  {unlocked ? (
+                    <g
+                      key="unlocked"
+                      className={`pointer-events-none motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
+                    >
+                      <SvgPortrait
+                        key={pin.animal.heroImage}
+                        src={pin.animal.heroImage}
+                      />
+                      <circle
+                        aria-hidden
+                        cx={13}
+                        cy={13}
+                        r={5}
+                        className="fill-accent stroke-white stroke-2"
+                      />
+                    </g>
+                  ) : (
+                    <motion.g
+                      key="mystery"
+                      initial={
+                        reducedMotion ? false : { opacity: 0, scale: 0.8 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="pointer-events-none"
+                    >
+                      <circle aria-hidden r={20} className="fill-white/45" />
+                      <g
+                        className={`motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
                       >
-                        <AnimalPortrait
-                          key={pin.animal.heroImage}
-                          src={pin.animal.heroImage}
-                        />
-                        <span
+                        <circle
                           aria-hidden
-                          className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-accent"
+                          cy={3}
+                          r={16}
+                          className="fill-[oklch(0.62_0.13_65)]"
                         />
-                      </span>
-                    ) : (
-                      <motion.span
-                        initial={
-                          reducedMotion ? false : { opacity: 0, scale: 0.8 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="pointer-events-none relative flex size-8 items-center justify-center"
-                      >
-                        <span
+                        <circle
                           aria-hidden
-                          className="absolute -inset-1 rounded-full bg-white/45"
+                          r={15}
+                          className="fill-[oklch(0.87_0.15_88)] stroke-white stroke-2"
                         />
-                        <span
-                          className={`relative flex size-8 items-center justify-center rounded-full border-2 border-white bg-[oklch(0.87_0.15_88)] font-cute text-lg leading-none font-extrabold text-[oklch(0.42_0.1_60)] shadow-[0_3px_0_oklch(0.62_0.13_65)] motion-safe:animate-bob ${BOB_DELAYS[index % BOB_DELAYS.length]}`}
+                        <text
+                          aria-hidden
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          className="fill-[oklch(0.42_0.1_60)] font-cute text-lg font-extrabold select-none"
                         >
                           {t("mystery")}
-                        </span>
-                      </motion.span>
-                    )}
-                  </motion.button>
-                </Tooltip.Trigger>
-              </foreignObject>
+                        </text>
+                      </g>
+                    </motion.g>
+                  )}
+                </motion.g>
+              </Tooltip.Trigger>
             </Marker>
             <Tooltip.Portal>
               <Tooltip.Content
@@ -201,7 +271,8 @@ export function AnimalDiscoveryLayer({
           className={`max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-3xl border-primary/30 p-6 text-center ${reducedMotion ? "data-open:animate-none data-closed:animate-none" : ""}`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            triggerRef.current?.focus();
+            if (triggerRef.current instanceof SVGElement)
+              triggerRef.current.focus();
           }}
         >
           {active && animalName ? (
@@ -220,7 +291,6 @@ export function AnimalDiscoveryLayer({
                 <AnimalPortrait
                   key={active.animal.heroImage}
                   src={active.animal.heroImage}
-                  large
                 />
                 <Sparkles
                   aria-hidden
