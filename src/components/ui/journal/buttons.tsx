@@ -4,6 +4,8 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { INK_SHADOW } from "./tokens";
+
 const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 
@@ -107,5 +109,21 @@ export function StickerIconButton({
       className={cn(stickerIconButton({ tone, size, raised }), className)}
       {...props}
     />
+  );
+}
+
+/**
+ * Notebook divider tab: the active one is a tilted green sticker. Use on
+ * links (`aria-current`) or Radix `Tabs.Trigger` (pass its active state).
+ */
+export function journalTab(active: boolean) {
+  return cn(
+    `font-cute block rounded-t-xl rounded-b-md border-2 px-3 py-1 text-sm font-semibold whitespace-nowrap transition-all ${FOCUS}`,
+    active
+      ? cn(
+          "-rotate-2 border-ink bg-primary text-primary-foreground",
+          INK_SHADOW.xs,
+        )
+      : "border-transparent text-ink/70 hover:border-paper-edge hover:bg-paper-card",
   );
 }

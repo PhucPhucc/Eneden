@@ -38,14 +38,6 @@ export const gamification = {
       title: "Province visa: {name}",
       description: "Your passport now carries this province's stamp.",
     },
-    personality: {
-      title: "Spirit Animal",
-      description: "You completed the personality quiz.",
-    },
-    ecosystem: {
-      title: "Wetland Rhythm Keeper",
-      description: "You reached an ending of the Tram Chim story.",
-    },
     fallbackName: "this species",
   },
   achievements: {
@@ -89,10 +81,6 @@ export const gamification = {
       title: "Game ranger",
       description: "Win 5 different games.",
     },
-    "spirit-animal": {
-      title: "Spirit animal",
-      description: "Complete the personality quiz.",
-    },
     "first-signal": {
       title: "First signal boost",
       description: "Share a species with the community.",
@@ -100,10 +88,6 @@ export const gamification = {
     "community-signal": {
       title: "Community signal",
       description: "Share 3 different species.",
-    },
-    "wetland-rhythm-keeper": {
-      title: "Wetland rhythm keeper",
-      description: "Reach an ending of the Tram Chim story.",
     },
     "passport-synced": {
       title: "Passport synced",

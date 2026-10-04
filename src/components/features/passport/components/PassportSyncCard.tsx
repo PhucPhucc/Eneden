@@ -3,6 +3,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import {
+  Eyebrow,
+  IconBadge,
+  JournalHeading,
+  PaperCard,
+  StickerButton,
+} from "@/components/ui/journal";
 import { useUserStore } from "@/store/userStore";
 
 export function PassportSyncCard() {
@@ -46,46 +53,49 @@ export function PassportSyncCard() {
   };
 
   return (
-    <aside className="h-full rounded-3xl border border-border bg-card/85 p-6 ring-1 ring-white/5 backdrop-blur-xl">
+    <PaperCard variant="dashed" className="flex h-full flex-col p-6">
       <div className="flex items-start gap-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <BadgeCheckIcon size={20} strokeWidth={1.8} aria-hidden="true" />
-        </div>
-        <div>
-          <h2 className="font-display text-2xl leading-tight text-foreground">
+        <IconBadge icon={BadgeCheckIcon} shape="circle" size="sm" />
+        <div className="min-w-0">
+          <JournalHeading level={2} size="card">
             {syncTitle}
-          </h2>
-          <p className="mt-2 font-body text-sm font-light leading-relaxed text-muted-foreground">
+          </JournalHeading>
+          <p className="mt-2 text-sm leading-relaxed text-ink/70">
             {syncDescription}
           </p>
         </div>
       </div>
 
       {visibleError ? (
-        <p className="mt-4 rounded-xl border border-destructive/25 bg-destructive/10 p-3 font-body text-sm text-destructive">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border-2 border-dashed border-(--badge-cr-text) bg-(--badge-cr-bg) p-3 text-sm text-(--badge-cr-text)"
+        >
           {visibleError}
         </p>
       ) : null}
 
-      <button
-        type="button"
-        disabled={isAuthDisabled}
-        onClick={() => void handleAuthAction()}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-body text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {user ? (
-          <LogOutIcon size={16} strokeWidth={1.8} aria-hidden="true" />
-        ) : (
-          <SparklesIcon size={16} strokeWidth={1.8} aria-hidden="true" />
-        )}
-        {user ? t("sync.signOut") : t("sync.signIn")}
-      </button>
-
-      <p className="mt-4 font-body text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        {isConfigured
-          ? t(`sync.status.${syncStatusKey}`)
-          : t("sync.status.localOnly")}
-      </p>
-    </aside>
+      <div className="mt-auto pt-6">
+        <StickerButton
+          type="button"
+          tone={user ? "paper" : "primary"}
+          disabled={isAuthDisabled}
+          onClick={() => void handleAuthAction()}
+          className="w-full"
+        >
+          {user ? (
+            <LogOutIcon className="size-4" aria-hidden />
+          ) : (
+            <SparklesIcon className="size-4" aria-hidden />
+          )}
+          {user ? t("sync.signOut") : t("sync.signIn")}
+        </StickerButton>
+        <Eyebrow tone="muted" className="mt-4 text-xs">
+          {isConfigured
+            ? t(`sync.status.${syncStatusKey}`)
+            : t("sync.status.localOnly")}
+        </Eyebrow>
+      </div>
+    </PaperCard>
   );
 }

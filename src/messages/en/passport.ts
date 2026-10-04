@@ -11,6 +11,7 @@ export const passport = {
   hero: {
     rankLabel: "Rank",
     completion: "{percent}% complete",
+    percent: "{percent}%",
     completionLabel: "Passport progress",
     explorerFallback: "Explorer",
     share: "Share passport",

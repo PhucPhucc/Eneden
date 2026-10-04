@@ -38,14 +38,6 @@ export const gamification = {
       title: "Visa tỉnh: {name}",
       description: "Hộ chiếu của bạn đã có dấu của tỉnh này.",
     },
-    personality: {
-      title: "Linh Vật Bản Mệnh",
-      description: "Bạn đã hoàn thành quiz tính cách.",
-    },
-    ecosystem: {
-      title: "Người Giữ Nhịp Nước",
-      description: "Bạn đã đi hết một kết thúc trong câu chuyện Tràm Chim.",
-    },
     fallbackName: "loài này",
   },
   achievements: {
@@ -89,10 +81,6 @@ export const gamification = {
       title: "Kiểm lâm game thủ",
       description: "Thắng 5 trò chơi khác nhau.",
     },
-    "spirit-animal": {
-      title: "Linh vật bản mệnh",
-      description: "Hoàn thành quiz tính cách.",
-    },
     "first-signal": {
       title: "Lan tỏa đầu tiên",
       description: "Chia sẻ một loài với cộng đồng.",
@@ -100,10 +88,6 @@ export const gamification = {
     "community-signal": {
       title: "Tín hiệu cộng đồng",
       description: "Chia sẻ 3 loài khác nhau.",
-    },
-    "wetland-rhythm-keeper": {
-      title: "Người giữ nhịp nước",
-      description: "Đi hết một kết thúc trong câu chuyện Tràm Chim.",
     },
     "passport-synced": {
       title: "Hộ chiếu đã đồng bộ",

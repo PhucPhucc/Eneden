@@ -94,13 +94,6 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     rule: { kind: "count", metric: "playedGames", target: 5 },
   },
   {
-    id: "spirit-animal",
-    category: "learning",
-    rarity: "common",
-    emoji: "✨",
-    rule: { kind: "count", metric: "personality", target: 1 },
-  },
-  {
     id: "first-signal",
     category: "conservation",
     rarity: "common",
@@ -113,13 +106,6 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     rarity: "rare",
     emoji: "📡",
     rule: { kind: "count", metric: "sharedAnimals", target: 3 },
-  },
-  {
-    id: "wetland-rhythm-keeper",
-    category: "conservation",
-    rarity: "rare",
-    emoji: "🌾",
-    rule: { kind: "count", metric: "ecosystem", target: 1 },
   },
   {
     id: "passport-synced",

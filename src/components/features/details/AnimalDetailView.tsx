@@ -61,7 +61,11 @@ export function AnimalDetailView({ slug, locale }: AnimalDetailViewProps) {
         textured={false}
         className="flex flex-col items-center justify-center gap-4 px-6 text-center"
       >
-        <CatalogFeedback error={error} onRetry={() => void refetch()} />
+        <CatalogFeedback
+          variant="journal"
+          error={error}
+          onRetry={() => void refetch()}
+        />
         <Link
           href={`/${locale}/map`}
           className={stickerButton({ tone: "primary", size: "lg" })}

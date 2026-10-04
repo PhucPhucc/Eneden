@@ -4,7 +4,16 @@ Ngôn ngữ thiết kế của trang chi tiết loài, đóng gói để dùng l
 
 - Code: `src/components/ui/journal/` (import từ `@/components/ui/journal`).
 - Token màu: `src/app/globals.css`, khối "Explorer journal tokens".
-- Trang mẫu đang dùng: `src/components/features/details/` (trang loài) và `src/components/features/share/ShareDialog.tsx`.
+- Trang đang dùng (trong `src/components/features/`):
+  - `details/`: trang loài và màn hình game
+  - `games/`: quiz và ghép cặp; ba game nhập vai giữ hình vẽ riêng
+  - `passport/`
+  - `news/`
+  - `park/ParkDetailView.tsx` và bản đồ trong trang khu bảo tồn
+  - `about/`
+  - `gamification/UnlockFeedback.tsx` (thông báo mở tem)
+  - `share/ShareDialog.tsx`
+- Giữ phong cách riêng, không dùng design system: trang chủ (`landing/`) và bản đồ ĐBSCL (`map/`).
 - Bản tham chiếu trực quan (token, preview từng component, brand book): https://claude.ai/artifact/RwwEXBTMovSme3UzFpQp4Q. Link đang ở chế độ riêng tư; muốn người khác xem thì chia sẻ từ menu Share của trang.
 
 ## Token
@@ -53,7 +62,9 @@ Phông chữ:
 | `RubberStamp` / `rubberStamp()`               | Con dấu tròn viền đôi cho phần thưởng (`sm`, `lg`) và dấu bưu điện (`postmark` + `tone="faded"`).                                                                                                                                                              |
 | `InkStamp` + `RED_LIST_STAMP_TONE`            | Con dấu chữ nhật viền đôi, ví dụ mức Sách Đỏ.                                                                                                                                                                                                                  |
 | `Chip` / `chip()`                             | Tag dạng viên thuốc. `dashed` cho thông tin, `toggle` (+ `selected`) cho bộ lọc, `solid` cho số đếm.                                                                                                                                                           |
-| `Polaroid` / `polaroid()` + `POLAROID_WINDOW` | Ảnh viền trắng có chú thích. `md` cho ảnh lớn, `sm` cho lưới ảnh và thẻ chia sẻ.                                                                                                                                                                               |
+| `Polaroid` / `polaroid()` + `POLAROID_WINDOW` | Ảnh viền trắng có chú thích. `md` cho ảnh lớn, `sm` cho lưới ảnh và thẻ chia sẻ. Băng dính truyền qua `pins`, vì `children` bị cắt theo khung ảnh.                                                                                                             |
+| `statTile(index)` + `STAT_TINTS`              | Ô thông số nhỏ viền mực, màu nền xoay vòng theo `index` (hồ sơ loài, thông số Passport). Ghép với `tiltAt(index)`.                                                                                                                                             |
+| `journalTab(active)`                          | Tab sổ tay: tab đang mở là sticker xanh nghiêng. Dùng cho link chương (`aria-current`) hoặc `Tabs.Trigger` của Radix.                                                                                                                                          |
 | `ProgressBar`                                 | Ống tiến độ viền mực, tô xanh. Cho `label` nếu không có chữ hiển thị số liệu.                                                                                                                                                                                  |
 | `StampCheckbox`                               | Ô đánh dấu chỉ đọc, dấu tick "đóng" xuống khi hoàn thành.                                                                                                                                                                                                      |
 
@@ -91,9 +102,10 @@ Không nghiêng phần tử chứa đoạn văn dài hoặc form.
 
 ## Áp dụng cho trang khác
 
-1. Bọc trang bằng `JournalPage`, chia nội dung bằng `JournalSection` + `ChapterHeading`.
+1. Bọc trang bằng `JournalPage`, chia nội dung bằng `JournalSection` + `ChapterHeading`. Trang có Nav và Footer của site thì dùng `JournalSiteShell` (`src/components/features/landing/journal-site-shell.tsx`). Nav giữ nền tối trong một lớp `.dark` riêng; phần giữa và footer là giấy kraft. Footer sổ tay là `JournalFooter`; trang chủ giữ `Footer` nền tối. Hai footer dùng chung dữ liệu qua `useFooterContent()` (`footer-content.tsx`), nên thêm link hay kênh liên hệ chỉ cần sửa một chỗ. Không đặt nội dung sổ tay bên trong `.dark`, vì token giấy sẽ chuyển sang bản tối.
 2. Thay thẻ bằng `PaperCard`, nút bằng `StickerButton`, tag bằng `Chip`, ảnh bằng `Polaroid`.
 3. Bỏ class màu shadcn (`bg-card`, `text-muted-foreground`, `bg-background`) trong vùng đã chuyển sang `ink`/`paper`.
-4. Không viết lại class bóng mực hay bóng ảnh bằng tay. `src/components/ui/journal/journal.test.ts` sẽ báo lỗi nếu gặp chúng trong `features/details` và `features/share`. Khi chuyển thêm trang, thêm thư mục đó vào danh sách quét của test này.
+4. Không viết lại class bóng mực hay bóng ảnh bằng tay. `src/components/ui/journal/journal.test.ts` quét các thư mục trong `JOURNAL_FEATURES` (`details`, `share`, `passport`, `news`, `gamification`, `about`). Test sẽ báo lỗi nếu gặp bóng viết tay, hoặc gặp token nền shadcn (`bg-card`, `text-muted-foreground`, …). Khi chuyển thêm trang, thêm thư mục đó vào `JOURNAL_FEATURES`.
+5. Trạng thái tải, lỗi và rỗng dùng `<CatalogFeedback variant="journal" />`. Biến thể mặc định giữ giao diện cũ cho trang chủ và bản đồ.
 
 **Chế độ tối.** Token đã có giá trị cho `.dark`, nhưng hiện chưa trang sổ tay nào bật chế độ tối. Nếu bật, cần kiểm tra lại `JOURNAL_OVERLAY` (vì `ink` sẽ thành màu sáng) và bóng mực.

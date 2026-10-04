@@ -11,6 +11,7 @@ export const passport = {
   hero: {
     rankLabel: "Cấp bậc",
     completion: "{percent}% hoàn thành",
+    percent: "{percent}%",
     completionLabel: "Tiến độ hộ chiếu",
     explorerFallback: "Nhà thám hiểm",
     share: "Chia sẻ hộ chiếu",

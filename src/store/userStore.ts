@@ -42,8 +42,6 @@ interface UserStoreState {
   shareAnimal: (input: AnimalInput) => void;
   visitPark: (input: { parkSlug: string; name?: LocalizedName }) => void;
   visitRegion: (input: { regionSlug: string; name?: LocalizedName }) => void;
-  completePersonalityQuiz: () => void;
-  completeEcosystemPlayground: () => void;
   markPassportSynced: () => void;
   claimMilestones: (achievementIds: string[]) => void;
   replaceProgress: (progress: UserProgress) => void;
@@ -161,10 +159,6 @@ export const useUserStore = create<UserStoreState>()(
         set((state) =>
           applyEvents(state, () => [progressKeys.region(regionSlug)], { name }),
         ),
-      completePersonalityQuiz: () =>
-        set((state) => applyEvents(state, () => [progressKeys.personality])),
-      completeEcosystemPlayground: () =>
-        set((state) => applyEvents(state, () => [progressKeys.ecosystem])),
       markPassportSynced: () =>
         set((state) => applyEvents(state, () => [progressKeys.synced])),
       claimMilestones: (achievementIds) =>

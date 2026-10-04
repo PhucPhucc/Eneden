@@ -28,6 +28,8 @@ interface PolaroidProps
   /** Aspect ratio of the photo window, e.g. `aspect-4/5`. */
   aspect?: string;
   caption?: ReactNode;
+  /** Tape or marks pinned to the frame; `children` are clipped to the photo. */
+  pins?: ReactNode;
 }
 
 /** Instant photo with a white border and a handwritten caption strip. */
@@ -35,12 +37,14 @@ export function Polaroid({
   size,
   aspect = "aspect-square",
   caption,
+  pins,
   className,
   children,
   ...props
 }: PolaroidProps) {
   return (
     <figure className={cn(polaroid({ size }), className)} {...props}>
+      {pins}
       <div className={cn(POLAROID_WINDOW, aspect)}>{children}</div>
       {caption ? (
         <figcaption className={CAPTION[size ?? "md"]}>{caption}</figcaption>

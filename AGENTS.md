@@ -4,7 +4,7 @@
 
 Eneden is a Vietnamese/English Mekong Delta wildlife website using Next.js 16 and React 19. Use Node.js 22+ and npm from the repository root.
 
-- `src/app/[locale]/`: localized pages; `(engagement)/` groups map, animal, park, quiz, and passport routes.
+- `src/app/[locale]/`: localized pages; `(engagement)/` groups map, animal, park, and passport routes.
 - `src/app/api/`: server endpoints; `src/app/(cms)/`: embedded FireCMS.
 - `src/components/features/`: feature UI; `src/components/ui/`: shared primitives.
 - `src/lib/`: Firebase, queries, and domain logic; `src/store/`: Zustand state.

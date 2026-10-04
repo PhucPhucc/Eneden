@@ -100,27 +100,21 @@ test("syncJournal completes a journal whose task list shrank", () => {
   assert.ok(useUserStore.getState().events.includes("journal:ca-cat"));
 });
 
-test("visas, explore, share and one-off activities each record their event", () => {
+test("visas, explore, share and sync each record their event", () => {
   const store = useUserStore.getState();
   store.visitPark({ parkSlug: "tram-chim" });
   store.visitRegion({ regionSlug: "dong-thap" });
   store.exploreAnimal({ animalSlug: "ca-cat" });
   store.shareAnimal({ animalSlug: "ca-cat" });
-  store.completePersonalityQuiz();
-  store.completeEcosystemPlayground();
   store.markPassportSynced();
 
   assert.deepEqual(useUserStore.getState().events, [
-    "ecosystem:tram-chim",
     "explore:ca-cat",
     "park:tram-chim",
-    "quiz:personality",
     "region:dong-thap",
     "share:ca-cat",
     "sync:passport",
   ]);
-  assert.ok(queueIds().includes("achievement:wetland-rhythm-keeper"));
-  assert.ok(queueIds().includes("achievement:spirit-animal"));
 });
 
 test("repeating an action queues nothing new", () => {

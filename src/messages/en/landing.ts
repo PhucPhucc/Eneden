@@ -81,10 +81,6 @@ export const landing = {
       title: "Get your Passport",
       body: "Keep a record of the places you have explored with ENEDEN.",
     },
-    play: {
-      title: "Which species are you?",
-      body: "Take the personality quiz and meet your wild match.",
-    },
     visitors: "<n>{count}</n> people have visited and shared the message",
   },
 } as const;

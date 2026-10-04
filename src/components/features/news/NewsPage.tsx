@@ -1,33 +1,36 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, NewspaperIcon } from "lucide-react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 
-import { Footer } from "@/components/features/landing/footer";
-import { Nav } from "@/components/features/landing/nav";
+import { JournalSiteShell } from "@/components/features/landing/journal-site-shell";
 import { NewsBody } from "@/components/features/news/NewsBody";
+import {
+  Chip,
+  Eyebrow,
+  Handwritten,
+  IconBadge,
+  JournalHeading,
+  PaperCard,
+  paperCard,
+  Polaroid,
+  polaroid,
+  POLAROID_WINDOW,
+  revealUp,
+  StickerButton,
+  stickerButton,
+  STICKY_NOTE,
+  Tape,
+  TapeCorners,
+  tiltAt,
+} from "@/components/ui/journal";
 import { localizeNews } from "@/lib/news-content";
 import { useNews, useNewsArticle } from "@/lib/news-queries";
+import { cn } from "@/lib/utils";
 import type { NewsArticle } from "@/types/news";
-
-const buttonClass =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-6 py-3 font-body text-sm font-medium transition-colors hover:border-accent hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
-
-function NewsShell({ children }: { children: ReactNode }) {
-  return (
-    <div className="dark min-h-screen bg-background text-foreground">
-      <Nav />
-      <main className="mx-auto max-w-6xl px-6 pt-36 pb-20 md:px-8 md:pt-44">
-        {children}
-      </main>
-      <Footer />
-    </div>
-  );
-}
 
 function Feedback({
   kind,
@@ -38,24 +41,25 @@ function Feedback({
 }) {
   const t = useTranslations("news");
   return (
-    <div
+    <PaperCard
+      variant="dashed"
       role={kind === "error" ? "alert" : "status"}
-      className="my-12 rounded-2xl border border-border bg-card px-6 py-16 text-center"
+      className="my-12 flex flex-col items-center px-6 py-16 text-center"
     >
-      <p className="font-display text-2xl">{t(kind)}</p>
+      <Handwritten size="lg">{t(kind)}</Handwritten>
       {retry && (
-        <button type="button" className={`${buttonClass} mt-6`} onClick={retry}>
+        <StickerButton type="button" className="mt-6" onClick={retry}>
           {t("retry")}
-        </button>
+        </StickerButton>
       )}
-    </div>
+    </PaperCard>
   );
 }
 
 function ArticleMeta({ article }: { article: NewsArticle }) {
   const locale = useLocale();
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs text-muted-foreground">
+    <div className="font-cute flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70">
       <span>{article.author}</span>
       <span aria-hidden="true">·</span>
       {article.publishedAt && (
@@ -71,80 +75,94 @@ function ArticleMeta({ article }: { article: NewsArticle }) {
   );
 }
 
-function NewsCard({
-  article,
-  featured = false,
-}: {
-  article: NewsArticle;
-  featured?: boolean;
-}) {
+function NewsCard({ article, index }: { article: NewsArticle; index: number }) {
   const locale = useLocale();
   const t = useTranslations("news");
   const content = localizeNews(article, locale);
+  const featured = index === 0;
   return (
-    <article
-      className={`group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40 ${featured ? "sm:col-span-2 md:col-span-3" : ""}`}
+    <motion.article
+      {...revealUp({ index: index % 3 })}
+      className={cn(
+        "group",
+        // The lead story lies flat across the page; the rest are pinned at an angle.
+        featured ? "sm:col-span-2 md:col-span-3" : tiltAt(index),
+      )}
     >
       <Link
         href={`/${locale}/news/${article.slug}`}
-        className={`block h-full focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-4px] ${featured ? "md:grid md:grid-cols-[1.15fr_1fr]" : ""}`}
+        className={cn(
+          paperCard({ radius: "2xl", shadow: featured ? "lg" : "md" }),
+          "flex h-full flex-col p-4 transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none",
+          featured && "md:grid md:grid-cols-[1.15fr_1fr] md:gap-8 md:p-6",
+        )}
       >
-        <div
-          className={`relative overflow-hidden ${featured ? "aspect-[16/10] md:aspect-auto md:min-h-96" : "aspect-[16/10]"}`}
-        >
-          <Image
-            src={article.coverImage}
-            alt={content.coverAlt}
-            fill
-            sizes={
-              featured
-                ? "(max-width: 768px) 100vw, 60vw"
-                : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            }
-            priority={featured}
-            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
-          />
-        </div>
-        <div
-          className={`flex flex-col justify-center p-6 ${featured ? "md:p-10" : ""}`}
-        >
-          {featured && (
-            <p className="mb-5 font-body text-xs font-medium uppercase tracking-[0.2em] text-primary">
-              {t("latest")}
-            </p>
+        <span
+          className={cn(
+            polaroid({ size: "sm" }),
+            "block",
+            featured ? "-rotate-1" : "",
           )}
+        >
+          {featured ? <TapeCorners size="sm" /> : null}
+          <span
+            className={cn(
+              POLAROID_WINDOW,
+              featured ? "aspect-[16/10] md:aspect-[4/3]" : "aspect-[16/10]",
+            )}
+          >
+            <Image
+              src={article.coverImage}
+              alt={content.coverAlt}
+              fill
+              sizes={
+                featured
+                  ? "(max-width: 768px) 100vw, 60vw"
+                  : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              }
+              priority={featured}
+              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+            />
+          </span>
+        </span>
+        <span className="flex flex-1 flex-col justify-center pt-5 md:pt-0">
+          {featured && <Eyebrow className="mb-4">{t("latest")}</Eyebrow>}
           <ArticleMeta article={article} />
-          <h2
+          <JournalHeading
+            level={2}
+            size={featured ? "chapter" : "card"}
             lang={content.language}
-            className={`mt-3 font-display leading-tight ${featured ? "text-3xl md:text-4xl" : "text-2xl"}`}
+            className="mt-2"
           >
             {content.title}
-          </h2>
-          <p
+          </JournalHeading>
+          <span
             lang={content.language}
-            className="mt-4 line-clamp-3 font-body text-sm leading-7 text-muted-foreground"
+            className="mt-3 line-clamp-3 text-sm leading-7 text-ink/70"
           >
             {content.excerpt}
-          </p>
-          {content.fallback && (
-            <p className="mt-3 font-body text-xs text-muted-foreground">
-              {t("fallbackShort")}
-            </p>
-          )}
-          <span className="mt-6 inline-flex items-center gap-2 font-body text-sm font-medium text-primary">
-            {t("read")}
-            <ArrowRight size={16} aria-hidden="true" />
           </span>
-        </div>
+          {content.fallback && (
+            <span className="mt-3 w-fit">
+              <Chip>{t("fallbackShort")}</Chip>
+            </span>
+          )}
+          <span className="font-cute mt-5 inline-flex items-center gap-2 text-base font-bold text-primary">
+            {t("read")}
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </span>
+        </span>
       </Link>
-    </article>
+    </motion.article>
   );
 }
 
 export function NewsPage() {
   const t = useTranslations("news");
   const news = useNews();
-  const reduced = useReducedMotion();
   const articles = Array.from(
     new Map(
       news.data?.pages
@@ -153,65 +171,64 @@ export function NewsPage() {
     ).values(),
   );
   return (
-    <NewsShell>
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="mb-12 max-w-3xl"
-      >
-        <p className="mb-5 inline-block rounded-full border border-accent/20 bg-accent/5 px-4 py-1.5 font-body text-xs font-medium uppercase tracking-widest text-primary">
-          {t("eyebrow")}
-        </p>
-        <h1 className="font-display text-5xl leading-tight md:text-7xl">
-          {t("title")}
-        </h1>
-        <p className="mt-5 font-body text-base leading-8 text-muted-foreground md:text-lg">
-          {t("intro")}
-        </p>
-      </motion.div>
-      {news.isPending ? (
-        <Feedback kind="loading" />
-      ) : news.isError && !news.data ? (
-        <Feedback kind="error" retry={() => void news.refetch()} />
-      ) : !articles.length ? (
-        <Feedback kind="empty" />
-      ) : (
-        <>
-          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-            {articles.map((article, index) => (
-              <NewsCard
-                key={article.slug}
-                article={article}
-                featured={index === 0}
-              />
-            ))}
+    <JournalSiteShell className="px-4 pb-20 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-12 flex items-start gap-4">
+          <IconBadge
+            icon={NewspaperIcon}
+            tilt
+            shadow="sm"
+            className="mt-2 hidden sm:flex"
+          />
+          <div className="max-w-3xl">
+            <Eyebrow tone="primary">{t("eyebrow")}</Eyebrow>
+            <JournalHeading level={1} size="hero" className="mt-2">
+              {t("title")}
+            </JournalHeading>
+            <Handwritten size="lg" tone="muted" className="mt-4">
+              {t("intro")}
+            </Handwritten>
           </div>
-          {news.isError && (
-            <Feedback
-              kind="error"
-              retry={() =>
-                void (news.isFetchNextPageError
-                  ? news.fetchNextPage()
-                  : news.refetch())
-              }
-            />
-          )}
-          {news.hasNextPage && (
-            <div className="mt-12 text-center">
-              <button
-                type="button"
-                className={buttonClass}
-                disabled={news.isFetching}
-                onClick={() => void news.fetchNextPage()}
-              >
-                {t(news.isFetchingNextPage ? "loading" : "more")}
-              </button>
+        </header>
+        {news.isPending ? (
+          <Feedback kind="loading" />
+        ) : news.isError && !news.data ? (
+          <Feedback kind="error" retry={() => void news.refetch()} />
+        ) : !articles.length ? (
+          <Feedback kind="empty" />
+        ) : (
+          <>
+            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
+              {articles.map((article, index) => (
+                <NewsCard key={article.slug} article={article} index={index} />
+              ))}
             </div>
-          )}
-        </>
-      )}
-    </NewsShell>
+            {news.isError && (
+              <Feedback
+                kind="error"
+                retry={() =>
+                  void (news.isFetchNextPageError
+                    ? news.fetchNextPage()
+                    : news.refetch())
+                }
+              />
+            )}
+            {news.hasNextPage && (
+              <div className="mt-14 text-center">
+                <StickerButton
+                  type="button"
+                  size="lg"
+                  disabled={news.isFetching}
+                  onClick={() => void news.fetchNextPage()}
+                >
+                  {t(news.isFetchingNextPage ? "loading" : "more")}
+                </StickerButton>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </JournalSiteShell>
   );
 }
 
@@ -222,57 +239,75 @@ export function NewsDetail({ slug }: { slug: string }) {
   const article = query.data;
   const content = article ? localizeNews(article, locale) : null;
   return (
-    <NewsShell>
-      <Link
-        href={`/${locale}/news`}
-        className="mb-10 inline-flex items-center gap-2 font-body text-sm text-primary hover:underline"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        {t("back")}
-      </Link>
-      {query.isPending ? (
-        <Feedback kind="loading" />
-      ) : query.isError ? (
-        <Feedback kind="error" retry={() => void query.refetch()} />
-      ) : !article || !content ? (
-        <Feedback kind="missing" />
-      ) : (
-        <article>
-          <header className="mx-auto max-w-[720px]">
-            <ArticleMeta article={article} />
-            <h1
-              lang={content.language}
-              className="mt-5 font-display text-4xl leading-tight md:text-6xl"
+    <JournalSiteShell className="px-4 pb-20 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link
+          href={`/${locale}/news`}
+          className={cn(stickerButton({ size: "sm", raised: false }), "mb-10")}
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          {t("back")}
+        </Link>
+        {query.isPending ? (
+          <Feedback kind="loading" />
+        ) : query.isError ? (
+          <Feedback kind="error" retry={() => void query.refetch()} />
+        ) : !article || !content ? (
+          <Feedback kind="missing" />
+        ) : (
+          <article>
+            <header className="mx-auto max-w-[720px]">
+              <ArticleMeta article={article} />
+              <JournalHeading
+                level={1}
+                size="hero"
+                lang={content.language}
+                className="mt-4 text-4xl md:text-6xl"
+              >
+                {content.title}
+              </JournalHeading>
+              <Handwritten
+                size="lg"
+                tone="primary"
+                lang={content.language}
+                className="mt-5"
+              >
+                {content.excerpt}
+              </Handwritten>
+              {content.fallback && (
+                <p className={cn(STICKY_NOTE, "mt-8 -rotate-1 text-sm")}>
+                  <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3 bg-paper-card/70" />
+                  {t("fallback")}
+                </p>
+              )}
+            </header>
+            <Polaroid
+              aspect="aspect-[16/9]"
+              className="my-12 -rotate-1"
+              pins={<TapeCorners />}
+              caption={
+                <span lang={content.language} className="text-sm text-ink/70">
+                  {content.coverAlt}
+                </span>
+              }
             >
-              {content.title}
-            </h1>
-            <p
-              lang={content.language}
-              className="mt-6 font-body text-lg leading-8 text-muted-foreground"
-            >
-              {content.excerpt}
-            </p>
-            {content.fallback && (
-              <p className="mt-6 rounded-xl border border-accent/20 bg-accent/5 p-4 font-body text-sm">
-                {t("fallback")}
-              </p>
-            )}
-          </header>
-          <div className="relative my-10 aspect-[16/9] overflow-hidden rounded-2xl">
-            <Image
-              src={article.coverImage}
-              alt={content.coverAlt}
-              fill
-              priority
-              sizes="(max-width: 1152px) 100vw, 1152px"
-              className="object-cover"
-            />
-          </div>
-          <div lang={content.language} className="mx-auto max-w-[720px]">
-            <NewsBody content={content.content} />
-          </div>
-        </article>
-      )}
-    </NewsShell>
+              <Image
+                src={article.coverImage}
+                alt={content.coverAlt}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+              />
+            </Polaroid>
+            <PaperCard className="mx-auto max-w-[800px] px-5 py-6 sm:px-10 sm:py-10">
+              <div lang={content.language}>
+                <NewsBody content={content.content} />
+              </div>
+            </PaperCard>
+          </article>
+        )}
+      </div>
+    </JournalSiteShell>
   );
 }

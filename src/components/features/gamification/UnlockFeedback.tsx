@@ -1,17 +1,18 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  AwardIcon,
-  BadgeCheckIcon,
-  Share2Icon,
-  XIcon,
-} from "lucide-react";
+import { ArrowRightIcon, Share2Icon, StampIcon, XIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import {
+  Eyebrow,
+  paperCard,
+  rubberStamp,
+  StickerIconButton,
+  Tape,
+} from "@/components/ui/journal";
 import { getAchievementDefinition } from "@/data/gamification";
 import {
   getUnlockFeedbackHref,
@@ -20,6 +21,7 @@ import {
   shouldPauseUnlockFeedback,
   shouldUseMajorUnlockOverlay,
 } from "@/lib/unlock-feedback";
+import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type {
   AchievementDefinition,
@@ -62,43 +64,40 @@ function UnlockToast({ locale, onDismiss, onShare, unlock }: UnlockToastProps) {
       : t("feedback.achievementUnlocked");
   const isAchievement = unlock.type === "achievement";
   const isFeatured = shouldUseMajorUnlockOverlay(unlock);
-  const Icon = isAchievement ? AwardIcon : BadgeCheckIcon;
-  const iconTone = isAchievement
-    ? isFeatured
-      ? "bg-accent/15 text-accent ring-accent/20"
-      : "bg-primary/10 text-primary ring-primary/15"
-    : "bg-secondary/50 text-secondary-foreground ring-secondary/60";
-  const cardTone = isFeatured
-    ? "border-accent/30 bg-background/95 shadow-accent/10"
-    : "border-border bg-background/95 shadow-black/20";
 
   const content = (
-    <div className="flex gap-3 pr-14">
-      <div
-        className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ${iconTone}`}
-      >
-        <Icon className="size-5" aria-hidden="true" strokeWidth={1.8} />
-      </div>
+    <div className="flex gap-3 pr-20">
+      {definition ? (
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex size-11 shrink-0 -rotate-6 items-center justify-center rounded-2xl border-2 border-ink bg-accent text-xl"
+        >
+          {definition.emoji}
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn(rubberStamp({ size: "sm" }), "size-11 -rotate-12")}
+        >
+          <StampIcon className="size-5" />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
-        <p className="font-body text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        <Eyebrow tone={isAchievement ? "primary" : "stamp"} className="text-xs">
           {label}
-        </p>
-        <p className="mt-1 font-body text-sm font-semibold leading-snug text-foreground">
+        </Eyebrow>
+        <p className="mt-0.5 font-display text-lg leading-snug font-bold text-ink">
           {copy.title}
         </p>
         <div className="mt-2 max-h-96 overflow-hidden opacity-100 transition-all duration-300 ease-out sm:mt-0 sm:max-h-0 sm:group-focus-within/card:mt-2 sm:group-focus-within/card:max-h-96 sm:group-focus-within/card:opacity-100 sm:group-hover/card:mt-2 sm:group-hover/card:max-h-96 sm:group-hover/card:opacity-100">
-          <p className="font-body text-sm font-light leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-ink/70">
             {copy.description}
           </p>
-          <span className="mt-3 inline-flex items-center gap-1.5 font-body text-xs font-semibold text-primary">
+          <span className="font-cute mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
             {isAchievement
               ? t("feedback.viewAchievements")
               : t("feedback.viewPassport")}
-            <ArrowRightIcon
-              className="size-3.5"
-              aria-hidden="true"
-              strokeWidth={1.8}
-            />
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
           </span>
         </div>
       </div>
@@ -109,41 +108,51 @@ function UnlockToast({ locale, onDismiss, onShare, unlock }: UnlockToastProps) {
     <motion.li
       layout
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      className={`group/card relative z-30 overflow-hidden rounded-2xl border shadow-2xl ring-1 ring-white/5 backdrop-blur-xl transition-all duration-300 hover:translate-x-0 hover:border-primary/30 focus-within:translate-x-0 focus-within:border-primary/40 ${cardTone}`}
+      className={cn(
+        paperCard({ radius: "2xl", shadow: isFeatured ? "lg" : "md" }),
+        "group/card z-30 transition-transform duration-300",
+        // Rare and epic achievements arrive on sticky-note yellow.
+        isFeatured && "bg-tape",
+      )}
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
     >
+      <Tape size="sm" className="-top-2.5 left-8 -rotate-6" />
       <Link
-        className="block rounded-2xl p-4 outline-none transition-colors hover:bg-muted/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="block rounded-2xl p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         href={href}
         onClick={() => onDismiss(unlock.id)}
       >
         {content}
       </Link>
 
-      {definition ? (
-        <button
-          aria-label={t("feedback.share")}
-          className="absolute right-9 top-3 z-10 cursor-pointer rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={(e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            onShare(definition);
-          }}
+      <div className="absolute top-3 right-3 z-10 flex gap-1.5">
+        {definition ? (
+          <StickerIconButton
+            aria-label={t("feedback.share")}
+            size="sm"
+            className="size-8"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              onShare(definition);
+            }}
+            type="button"
+          >
+            <Share2Icon className="size-4" aria-hidden="true" />
+          </StickerIconButton>
+        ) : null}
+        <StickerIconButton
+          aria-label={t("feedback.close")}
+          size="sm"
+          raised={false}
+          className="size-8"
+          onClick={() => onDismiss(unlock.id)}
           type="button"
         >
-          <Share2Icon className="size-4 text-emerald-400" aria-hidden="true" />
-        </button>
-      ) : null}
-
-      <button
-        aria-label={t("feedback.close")}
-        className="absolute right-3 top-3 z-10 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() => onDismiss(unlock.id)}
-        type="button"
-      >
-        <XIcon className="size-4" aria-hidden="true" />
-      </button>
+          <XIcon className="size-4" aria-hidden="true" />
+        </StickerIconButton>
+      </div>
     </motion.li>
   );
 }
@@ -201,13 +210,18 @@ function UnlockFeedbackPanel({
         >
           {backgroundUnlocks.map((unlock, index) => {
             const layerClass = backgroundLayerClasses[index];
+            // Queued notes peek out underneath like a stack of paper.
             const layerTone = shouldUseMajorUnlockOverlay(unlock)
-              ? "border-accent/25 shadow-accent/10"
-              : "border-border shadow-black/20";
+              ? "bg-tape"
+              : "bg-paper-card";
 
             return (
               <li
-                className={`absolute inset-0 rounded-2xl border bg-background/95 shadow-xl ring-1 ring-white/5 backdrop-blur-xl ${layerTone} ${layerClass}`}
+                className={cn(
+                  "absolute inset-0 rounded-2xl border-2 border-ink",
+                  layerTone,
+                  layerClass,
+                )}
                 key={unlock.id}
               />
             );

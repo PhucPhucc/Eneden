@@ -37,3 +37,22 @@ for (const [locale, common] of [
     });
   }
 }
+
+test("the journal variant uses the field-journal look", () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="vi"
+      messages={{ common: vi }}
+      timeZone="Asia/Ho_Chi_Minh"
+    >
+      <CatalogFeedback
+        variant="journal"
+        error={new Error("x")}
+        onRetry={() => {}}
+      />
+    </NextIntlClientProvider>,
+  );
+  assert.ok(html.includes("font-cute"));
+  assert.ok(html.includes("border-ink"));
+  assert.ok(!html.includes("text-muted-foreground"));
+});

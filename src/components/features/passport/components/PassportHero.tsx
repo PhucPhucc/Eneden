@@ -1,10 +1,18 @@
-import { Share2Icon, SparklesIcon } from "lucide-react";
+import { Share2Icon } from "lucide-react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 
+import {
+  Eyebrow,
+  Handwritten,
+  inkStamp,
+  JournalHeading,
+  ProgressBar,
+  stampSlam,
+  StickerButton,
+} from "@/components/ui/journal";
 import type { PassportDashboard } from "@/lib/passport-dashboard";
 import { cn } from "@/lib/utils";
-
-import { PROGRESS_BAR_CLASS } from "./SpeciesPageCard";
 
 export function PassportHero({
   dashboard,
@@ -17,50 +25,56 @@ export function PassportHero({
   const percent = dashboard?.totals.percent ?? 0;
 
   return (
-    <div className="flex max-w-3xl flex-col items-start">
-      <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 font-body text-xs font-medium uppercase tracking-[0.16em] text-accent">
-        <SparklesIcon size={14} strokeWidth={1.8} aria-hidden="true" />
-        {t("eyebrow")}
-      </span>
-      <h1 className="mt-6 font-display text-4xl leading-tight tracking-tight text-foreground md:text-6xl">
+    <div className="flex flex-col items-start">
+      <Eyebrow tone="primary">{t("eyebrow")}</Eyebrow>
+      <JournalHeading level={1} size="hero" className="mt-2">
         {t("title")}
-      </h1>
-      <p className="mt-5 max-w-2xl font-body text-base font-light leading-relaxed text-muted-foreground md:text-lg">
+      </JournalHeading>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/70">
         {t("subtitle")}
       </p>
 
       {dashboard ? (
-        <div className="mt-8 w-full max-w-xl">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-body text-sm text-muted-foreground">
+        <div className="mt-8 flex w-full flex-wrap items-center gap-6">
+          {/* The page's one stamp moment: the rank lands like a visa stamp. */}
+          <motion.p
+            {...stampSlam(-6)}
+            className={cn(inkStamp({ size: "lg" }), "border-stamp text-stamp")}
+          >
+            <span className="text-[0.65rem] font-semibold tracking-[0.2em]">
               {t("hero.rankLabel")}
-              {": "}
-              <span className="font-display text-xl text-accent">
-                {t(`ranks.${dashboard.rank}`)}
-              </span>
-            </p>
-            <p className="font-body text-sm font-medium text-foreground tabular-nums">
+            </span>
+            <span className="font-display text-xl leading-tight font-bold normal-case">
+              {t(`ranks.${dashboard.rank}`)}
+            </span>
+            <span className="text-xs font-bold tracking-[0.3em]">
+              {t("hero.percent", { percent: percent })}
+            </span>
+          </motion.p>
+          <div className="min-w-0 flex-1">
+            <Handwritten className="font-bold">
               {t("hero.completion", { percent })}
-            </p>
+            </Handwritten>
+            <ProgressBar
+              value={percent}
+              max={100}
+              label={t("hero.completionLabel")}
+              className="mt-2 w-full max-w-sm"
+            />
           </div>
-          <progress
-            aria-label={t("hero.completionLabel")}
-            className={cn(PROGRESS_BAR_CLASS, "mt-3 h-2.5")}
-            value={percent}
-            max={100}
-          />
         </div>
       ) : null}
 
-      <button
+      <StickerButton
         type="button"
+        tone="accent"
         onClick={onShare}
         disabled={!dashboard}
-        className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-body text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/85 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-8"
       >
-        <Share2Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+        <Share2Icon className="size-4" aria-hidden />
         {t("hero.share")}
-      </button>
+      </StickerButton>
     </div>
   );
 }

@@ -1,11 +1,19 @@
 "use client";
 
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, Gamepad2Icon, LayoutGridIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { GameRouter } from "@/components/features/games/GameRouter";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import {
+  Eyebrow,
+  Handwritten,
+  IconBadge,
+  JournalHeading,
+  JournalPage,
+  stickerButton,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { useAnimalBySlug } from "@/lib/queries";
 
@@ -27,55 +35,84 @@ export function AnimalGameView({ slug, locale, gameId }: AnimalGameViewProps) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">{t("loading")}</p>
-      </div>
+      <JournalPage
+        textured={false}
+        className="flex items-center justify-center px-6"
+      >
+        <div className="flex flex-col items-center gap-4">
+          <IconBadge
+            icon={Gamepad2Icon}
+            shape="circle"
+            size="lg"
+            className="animate-bounce motion-reduce:animate-none"
+          />
+          <Handwritten role="status" tone="muted">
+            {t("loading")}
+          </Handwritten>
+        </div>
+      </JournalPage>
     );
   }
 
   if (isError || !animal) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <CatalogFeedback error={error} onRetry={() => void refetch()} />
+      <JournalPage
+        textured={false}
+        className="flex flex-col items-center justify-center gap-4 px-6 text-center"
+      >
+        <CatalogFeedback
+          variant="journal"
+          error={error}
+          onRetry={() => void refetch()}
+        />
         <Link
           href={`/${locale}/map`}
-          className="flex items-center gap-2 text-sm text-primary"
+          className={stickerButton({ tone: "primary", size: "lg" })}
         >
-          <ArrowLeftIcon className="size-4" />
+          <ArrowLeftIcon className="size-4" aria-hidden />
           {t("backToMap")}
         </Link>
-      </div>
+      </JournalPage>
     );
   }
 
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
 
   return (
-    <div className="px-3 py-6 sm:px-6 sm:py-10">
+    <JournalPage className="px-3 py-6 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-7xl">
-        <Link
-          href={`/${locale}/animal/${slug}`}
-          className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeftIcon className="size-4" />
-          {t("backToAnimal")} - {name}
-        </Link>
-        <div className="mb-5">
-          <h1 className="font-display text-3xl font-bold text-foreground">
-            {t("title")}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        {gameId && (
+        <div className="mb-8 flex flex-wrap items-center gap-2.5">
           <Link
-            href={`/${locale}/animal/${slug}/game`}
-            className="mb-4 inline-block text-sm text-primary"
+            href={`/${locale}/animal/${slug}`}
+            className={stickerButton({ size: "sm", raised: false })}
           >
-            {t("allGames")}
+            <ArrowLeftIcon className="size-4" aria-hidden />
+            {t("backToAnimal")}
           </Link>
-        )}
+          {gameId ? (
+            <Link
+              href={`/${locale}/animal/${slug}/game`}
+              className={stickerButton({ size: "sm", raised: false })}
+            >
+              <LayoutGridIcon className="size-4" aria-hidden />
+              {t("allGames")}
+            </Link>
+          ) : null}
+        </div>
+        <header className="mb-8 flex items-start gap-4">
+          <IconBadge icon={Gamepad2Icon} tilt shadow="sm" className="mt-1" />
+          <div>
+            <Eyebrow>{name}</Eyebrow>
+            <JournalHeading level={1} size="chapter">
+              {t("title")}
+            </JournalHeading>
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-ink/70">
+              {t("subtitle")}
+            </p>
+          </div>
+        </header>
         <GameRouter animal={animal} locale={locale} gameId={gameId} />
       </div>
-    </div>
+    </JournalPage>
   );
 }

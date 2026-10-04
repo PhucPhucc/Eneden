@@ -15,7 +15,6 @@ import { nav } from "./nav";
 import { news } from "./news";
 import { park } from "./park";
 import { passport } from "./passport";
-import { personalityQuiz } from "./personalityQuiz";
 import { share } from "./share";
 
 const messages = {
@@ -33,7 +32,6 @@ const messages = {
   chatbot,
   gamification,
   passport,
-  personalityQuiz,
   map,
   park,
   about,

@@ -36,6 +36,7 @@ export function slotHref(slot: StampSlotId, slug: string, locale: Locale) {
   }
 }
 
+/** One passport stamp: an inked rubber stamp once earned, a pencil ring before. */
 export function StampSlot({
   slot,
   earned,
@@ -52,19 +53,19 @@ export function StampSlot({
         role="img"
         aria-label={t(`${slot}.${earned ? "earned" : "pending"}`)}
         className={cn(
-          "flex size-10 items-center justify-center rounded-full border-2 transition-colors",
+          "flex size-11 items-center justify-center rounded-full",
           earned
-            ? "-rotate-6 border-double border-accent bg-accent/15 text-accent"
-            : "border-dashed border-border text-muted-foreground/50",
+            ? "-rotate-12 border-4 border-double border-stamp text-stamp"
+            : "border-2 border-dashed border-paper-edge text-ink/40",
         )}
       >
-        <Icon className="size-4" strokeWidth={1.8} aria-hidden />
+        <Icon className="size-4" strokeWidth={2.2} aria-hidden />
       </span>
       <span
         aria-hidden
         className={cn(
-          "w-full truncate text-center font-body text-[10px] font-medium uppercase tracking-wider",
-          earned ? "text-foreground" : "text-muted-foreground",
+          "font-cute w-full truncate text-center text-[11px] font-semibold",
+          earned ? "text-ink" : "text-ink/70",
         )}
       >
         {t(`${slot}.label`)}

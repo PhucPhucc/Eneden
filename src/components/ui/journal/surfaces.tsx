@@ -71,3 +71,23 @@ export function NotebookPage({
 
 /** Yellow sticky note for asides; use on a motion element if it animates. */
 export const STICKY_NOTE = "relative bg-tape p-5 text-ink shadow-md";
+
+/** Tints that rotate across a row of stat tiles. */
+export const STAT_TINTS = [
+  "bg-secondary",
+  "bg-muted",
+  "bg-paper-card",
+  "bg-accent/30",
+] as const;
+
+/**
+ * Small inked tile for one number or fact. Pass the item's index so tints
+ * rotate; use on a `motion.li` via this recipe when it animates.
+ */
+export function statTile(index = 0) {
+  return cn(
+    "flex flex-col gap-2 rounded-2xl border-2 border-ink p-4 text-ink",
+    INK_SHADOW.sm,
+    STAT_TINTS[index % STAT_TINTS.length],
+  );
+}

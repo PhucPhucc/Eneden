@@ -27,11 +27,10 @@ Trang `/[locale]/animal/[slug]` hiển thị theo chương. Mọi trường dư�
 - `threatCards`: mảng `{kind, titleVi, titleEn, descriptionVi?, descriptionEn?, actionVi?, actionEn?}`; `kind` là `habitat-loss` | `hunting` | `pollution` | `climate` | `trade` | `other`. Nếu trống, trang dùng mảng `threats` cũ (chatbot vẫn đọc `threats`).
 - `quickQuiz`: 1–3 câu `{questionVi, questionEn, options[{textVi, textEn, correct}], explanationVi?, explanationEn?}`, mỗi câu 2–4 đáp án và đúng một đáp án đúng (CMS chặn lưu nếu sai). Nếu trống, trang lấy 3 câu đầu của game quiz đang bật.
 
-## Ảnh, 3D và quiz tính cách
+## Ảnh và 3D
 
 - URL ảnh phải thuộc host được cho phép trong `next.config.ts`. Ưu tiên Cloudinary; việc URL nằm trong Firestore không tự cho phép mọi host ảnh.
 - Muốn hiển thị 3D, điền `animals/{slug}.model3dUrl`. Không có URL sẽ không tự gắn model mẫu. Các file sẵn trong `public/model3d/` vẫn có thể được dùng bằng URL `/model3d/cooc.glb` hoặc `/model3d/saudaudo.glb` nếu bạn chủ động điền field này.
-- Quiz tính cách hiện ánh xạ kết quả tới các ID `rai-ca`, `ran-ho-mang`, `seu-dau-do`. Nếu giữ quiz hiện tại, cần document thực tương ứng; nếu danh mục không có những loài đó, cần đổi cấu hình ánh xạ kết quả cho phù hợp. Không tạo document giả để đủ danh sách. Kết quả thiếu dữ liệu sẽ không cấp tem.
 
 ## Passport và kiểm tra sau cập nhật
 

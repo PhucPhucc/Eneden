@@ -64,9 +64,7 @@ const unlockTab = (unlock: UnlockNotification): PassportTab =>
     ? "achievements"
     : unlock.kind === "park" || unlock.kind === "region"
       ? "visas"
-      : unlock.kind === "personality" || unlock.kind === "ecosystem"
-        ? "achievements"
-        : "species";
+      : "species";
 
 /** Opens the passport on the tab that shows this unlock. */
 export const getUnlockFeedbackHref = (

@@ -4,10 +4,19 @@ import { CheckCircle2, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 
+import {
+  eyebrow,
+  journalHeading,
+  PaperCard,
+  stickerButton,
+  TapeCorners,
+} from "@/components/ui/journal";
+
 type FormStatus = "idle" | "submitting" | "success" | "rateLimited" | "error";
 
+// Inked outline (not paper-edge): a form control's border must read at 3:1.
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-background/70 px-4 py-3 font-body text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/70 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60";
+  "mt-2 w-full rounded-xl border-2 border-ink bg-paper px-4 py-3 text-base font-normal text-ink outline-none transition-colors placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 function readFormValue(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -70,15 +79,12 @@ export function ContactForm() {
   const isSubmitting = status === "submitting";
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/10 sm:p-6 md:p-8">
+    <PaperCard className="p-5 sm:p-6 md:p-8">
+      <TapeCorners />
       <div className="mb-7">
-        <p className="mb-2 font-body text-xs font-medium uppercase tracking-[0.18em] text-accent">
-          {t("eyebrow")}
-        </p>
-        <h3 className="font-display text-2xl leading-tight text-foreground md:text-3xl">
-          {t("title")}
-        </h3>
-        <p className="mt-3 font-body text-sm font-light leading-relaxed text-muted-foreground">
+        <p className={eyebrow({ className: "mb-2" })}>{t("eyebrow")}</p>
+        <h3 className={journalHeading({ size: "section" })}>{t("title")}</h3>
+        <p className="mt-3 text-base leading-relaxed text-ink/70">
           {t("intro")}
         </p>
       </div>
@@ -89,9 +95,9 @@ export function ContactForm() {
         onInput={resetFeedback}
       >
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="font-body text-sm font-medium text-foreground">
+          <label className="text-sm font-semibold text-ink">
             {t("nameLabel")}
-            <span className="ml-1 text-accent" aria-hidden="true">
+            <span className="ml-1 text-stamp" aria-hidden="true">
               {t("requiredMark")}
             </span>
             <input
@@ -106,9 +112,9 @@ export function ContactForm() {
             />
           </label>
 
-          <label className="font-body text-sm font-medium text-foreground">
+          <label className="text-sm font-semibold text-ink">
             {t("emailLabel")}
-            <span className="ml-1 text-accent" aria-hidden="true">
+            <span className="ml-1 text-stamp" aria-hidden="true">
               {t("requiredMark")}
             </span>
             <input
@@ -126,9 +132,9 @@ export function ContactForm() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="font-body text-sm font-medium text-foreground">
+          <label className="text-sm font-semibold text-ink">
             {t("phoneLabel")}
-            <span className="ml-2 text-xs font-light text-muted-foreground">
+            <span className="ml-2 text-xs font-normal text-ink/70">
               {t("optional")}
             </span>
             <input
@@ -143,9 +149,9 @@ export function ContactForm() {
             />
           </label>
 
-          <label className="font-body text-sm font-medium text-foreground">
+          <label className="text-sm font-semibold text-ink">
             {t("organizationLabel")}
-            <span className="ml-2 text-xs font-light text-muted-foreground">
+            <span className="ml-2 text-xs font-normal text-ink/70">
               {t("optional")}
             </span>
             <input
@@ -160,9 +166,9 @@ export function ContactForm() {
           </label>
         </div>
 
-        <label className="block font-body text-sm font-medium text-foreground">
+        <label className="block text-sm font-semibold text-ink">
           {t("topicLabel")}
-          <span className="ml-1 text-accent" aria-hidden="true">
+          <span className="ml-1 text-stamp" aria-hidden="true">
             {t("requiredMark")}
           </span>
           <select
@@ -183,9 +189,9 @@ export function ContactForm() {
           </select>
         </label>
 
-        <label className="block font-body text-sm font-medium text-foreground">
+        <label className="block text-sm font-semibold text-ink">
           {t("messageLabel")}
-          <span className="ml-1 text-accent" aria-hidden="true">
+          <span className="ml-1 text-stamp" aria-hidden="true">
             {t("requiredMark")}
           </span>
           <textarea
@@ -217,7 +223,7 @@ export function ContactForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-body text-xs font-semibold uppercase tracking-[0.12em] text-accent-foreground transition-colors hover:bg-accent/80 disabled:cursor-not-allowed disabled:opacity-60"
+            className={stickerButton({ tone: "primary", size: "lg" })}
           >
             {isSubmitting ? (
               <LoaderCircle
@@ -232,7 +238,7 @@ export function ContactForm() {
 
           <div
             aria-live="polite"
-            className="min-h-5 font-body text-sm sm:text-right"
+            className="font-cute min-h-5 text-base font-semibold sm:text-right"
           >
             {status === "success" ? (
               <p className="inline-flex items-center gap-2 text-primary">
@@ -241,13 +247,13 @@ export function ContactForm() {
               </p>
             ) : null}
             {status === "error" ? (
-              <p className="inline-flex items-center gap-2 text-destructive">
+              <p className="inline-flex items-center gap-2 text-stamp">
                 <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
                 {t("error")}
               </p>
             ) : null}
             {status === "rateLimited" ? (
-              <p className="inline-flex items-center gap-2 text-destructive">
+              <p className="inline-flex items-center gap-2 text-stamp">
                 <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
                 {t("rateLimited")}
               </p>
@@ -255,6 +261,6 @@ export function ContactForm() {
           </div>
         </div>
       </form>
-    </div>
+    </PaperCard>
   );
 }

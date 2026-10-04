@@ -45,8 +45,6 @@ test("every builder round-trips through parseProgressEvent", () => {
     progressKeys.share("ca-cat"),
     progressKeys.park("tram-chim"),
     progressKeys.region("ca-mau"),
-    progressKeys.personality,
-    progressKeys.ecosystem,
     progressKeys.synced,
     progressKeys.milestone("delta-atlas"),
   ];
@@ -60,6 +58,8 @@ test("parseProgressEvent rejects legacy and malformed strings", () => {
     "quiz_seu-dau-do",
     "tarot_done",
     "personality_quiz",
+    "quiz:personality", // the personality quiz was removed
+    "ecosystem:tram-chim", // so was the Tram Chim playground
     "sponsor_ca-cat",
     "animal-game:seu-dau-do:sarus-migration",
     "explore:seu-dau-do:extra",
@@ -107,7 +107,8 @@ test("stamps collapse per-pin and per-game events into one slot", () => {
   assert.equal(stampKeyOf("game:ca-cat:legacy-quiz"), "game:ca-cat");
   assert.equal(stampKeyOf("journal-task:ca-cat:story"), null);
   assert.equal(stampKeyOf("sync:passport"), null);
-  assert.equal(stampKindOf("quiz:personality"), "personality");
+  assert.equal(stampKindOf("park:tram-chim"), "park");
+  assert.equal(stampKindOf("quiz:personality"), null);
   assert.deepEqual(
     [
       ...getEarnedStampKeys([
@@ -130,14 +131,12 @@ test("count metrics count distinct animals, games and places", () => {
     "game:ca-cat:b",
     "journal:ca-cat",
     "region:dong-thap",
-    "quiz:personality",
   ]);
 
   assert.equal(metrics.discoveredAnimals, 2);
   assert.equal(metrics.playedGames, 2);
   assert.equal(metrics.completedJournals, 1);
   assert.equal(metrics.visitedRegions, 1);
-  assert.equal(metrics.personality, 1);
   assert.equal(metrics.synced, 0);
 });
 

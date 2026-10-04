@@ -6,8 +6,20 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import {
+  chip,
+  Eyebrow,
+  INK_SHADOW,
+  JournalHeading,
+  PaperCard,
+  ProgressBar,
+  rubberStamp,
+  StickerButton,
+  stickerButton,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { getEarnedStampKeys } from "@/lib/gamification";
+import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 
@@ -84,20 +96,21 @@ function MatchCard({
   isActive,
   onClick,
 }: CardProps) {
-  let cls =
-    "border-border bg-card text-muted-foreground opacity-50 cursor-default";
+  let cls = "cursor-default border-paper-edge bg-paper-card text-ink/60";
 
   if (isMatched) {
-    cls =
-      "border-green-400 bg-green-50 text-green-800 opacity-60 cursor-default";
+    cls = "cursor-default border-primary bg-primary text-primary-foreground";
   } else if (isWrong) {
-    cls = "border-red-400 bg-red-50 text-red-800 cursor-pointer";
-  } else if (isSelected) {
     cls =
-      "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/30 cursor-pointer";
+      "cursor-pointer border-stamp bg-(--badge-cr-bg) text-(--badge-cr-text)";
+  } else if (isSelected) {
+    cls = cn(
+      "-rotate-1 cursor-pointer border-ink bg-accent text-ink",
+      INK_SHADOW.sm,
+    );
   } else if (isActive) {
     cls =
-      "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/5 cursor-pointer";
+      "cursor-pointer border-ink bg-paper text-ink hover:-translate-y-0.5 hover:bg-accent/40";
   }
 
   return (
@@ -107,9 +120,12 @@ function MatchCard({
       onClick={onClick}
       animate={isWrong ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
       transition={{ duration: 0.35 }}
-      className={`flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border p-3 text-center text-sm leading-snug transition-colors duration-200 ${cls}`}
+      className={cn(
+        "flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center text-sm leading-snug font-semibold transition-all duration-200",
+        cls,
+      )}
     >
-      {isMatched && <CheckIcon className="size-3.5 shrink-0 text-green-600" />}
+      {isMatched && <CheckIcon className="size-4 shrink-0" strokeWidth={3} />}
       <span>{label}</span>
     </motion.button>
   );
@@ -154,7 +170,7 @@ export function MatchingGame({
   const total = pairs.length;
 
   if (total === 0) {
-    return <p className="text-sm text-muted-foreground">{t("noPairs")}</p>;
+    return <p className="font-cute text-lg text-ink/70">{t("noPairs")}</p>;
   }
 
   // ── Handlers ────────────────────────────────────────────────────────────────
@@ -212,14 +228,20 @@ export function MatchingGame({
         animate={{ opacity: 1, y: 0 }}
         className="mx-auto max-w-md"
       >
-        <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-          <div className="mb-3 text-5xl" aria-hidden="true">
+        <PaperCard className="flex flex-col items-center p-8 text-center">
+          <motion.span
+            aria-hidden="true"
+            initial={shouldReduce ? false : { rotate: -20, scale: 0.4 }}
+            animate={{ rotate: -6, scale: 1 }}
+            transition={{ type: "spring", stiffness: 240, damping: 12 }}
+            className={cn(rubberStamp({ size: "lg" }), "text-4xl")}
+          >
             {CELEBRATION_EMOJI}
-          </div>
-          <p className="font-display text-2xl font-bold text-foreground">
+          </motion.span>
+          <JournalHeading level={2} size="card" className="mt-5">
             {t("allMatched")}
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
+          </JournalHeading>
+          <p className="font-cute mt-1 text-lg text-ink/70">
             {t("mistakesCount", { count: mistakes })}
           </p>
 
@@ -228,28 +250,24 @@ export function MatchingGame({
               initial={shouldReduce ? false : { scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.3 }}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-800"
+              className={cn(chip({ variant: "solid" }), "mt-4")}
             >
               {t("stampAdded", { name: animalName })}
             </motion.div>
           )}
 
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
-            >
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <StickerButton type="button" onClick={handleRestart} raised={false}>
               {t("playAgain")}
-            </button>
+            </StickerButton>
             <Link
               href={`/${locale}/animal/${animal.slug}`}
-              className="rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={stickerButton({ tone: "primary", size: "lg" })}
             >
               {t("backToDetail")}
             </Link>
           </div>
-        </div>
+        </PaperCard>
       </motion.div>
     );
   }
@@ -259,32 +277,30 @@ export function MatchingGame({
   const progressLabel = `${matched.size}/${total}`;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <PaperCard className="mx-auto max-w-2xl p-5 sm:p-8">
       {/* Header row */}
       <div className="mb-4 flex items-start justify-between gap-4">
-        <p className="text-sm text-muted-foreground">{t("instruction")}</p>
-        <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+        <p className="font-cute text-lg text-ink/80">{t("instruction")}</p>
+        <span className={cn(chip({ variant: "solid" }), "shrink-0")}>
           {progressLabel}
         </span>
       </div>
 
-      {/* Progress bar */}
-      <div className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <motion.div
-          className="h-full rounded-full bg-primary"
-          animate={{ width: `${(matched.size / total) * 100}%` }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-        />
-      </div>
+      <ProgressBar
+        value={matched.size}
+        max={total}
+        label={t("instruction")}
+        className="mb-6 w-full"
+      />
 
       {/* Row-based grid: left/right cards share each row height */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-        <p className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <Eyebrow tone="muted" className="mb-1 text-center text-xs">
           {t("leftLabel")}
-        </p>
-        <p className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        </Eyebrow>
+        <Eyebrow tone="muted" className="mb-1 text-center text-xs">
           {t("rightLabel")}
-        </p>
+        </Eyebrow>
 
         {pairs.map((pair, rowIndex) => {
           const rightId = rightOrder[rowIndex];
@@ -326,12 +342,12 @@ export function MatchingGame({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-4 text-center text-xs font-medium text-primary"
+            className="font-cute mt-4 text-center text-base font-bold text-primary"
           >
             {t("hint")}
           </motion.p>
         )}
       </AnimatePresence>
-    </div>
+    </PaperCard>
   );
 }

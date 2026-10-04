@@ -1,10 +1,17 @@
 import { Fragment, type ReactNode } from "react";
 
 import {
+  journalHeading,
+  polaroid,
+  POLAROID_WINDOW,
+  STICKY_NOTE,
+} from "@/components/ui/journal";
+import {
   isNewsImage,
   isSafeNewsLink,
   parseNewsContent,
 } from "@/lib/news-content";
+import { cn } from "@/lib/utils";
 import type { NewsNode } from "@/types/news";
 
 function renderNode(node: NewsNode, key: number): ReactNode {
@@ -42,14 +49,14 @@ function renderNode(node: NewsNode, key: number): ReactNode {
       return node.attrs?.level === 2 ? (
         <h2
           key={key}
-          className="mt-10 mb-4 font-display text-3xl text-foreground"
+          className={cn(journalHeading({ size: "section" }), "mt-10 mb-4")}
         >
           {children}
         </h2>
       ) : (
         <h3
           key={key}
-          className="mt-8 mb-3 font-display text-2xl text-foreground"
+          className={cn(journalHeading({ size: "card" }), "mt-8 mb-3")}
         >
           {children}
         </h3>
@@ -76,7 +83,10 @@ function renderNode(node: NewsNode, key: number): ReactNode {
       return (
         <blockquote
           key={key}
-          className="my-8 border-l-4 border-accent bg-card px-6 py-1 font-display text-xl italic"
+          className={cn(
+            STICKY_NOTE,
+            "my-8 -rotate-1 font-display text-xl leading-relaxed italic",
+          )}
         >
           {children}
         </blockquote>
@@ -85,13 +95,15 @@ function renderNode(node: NewsNode, key: number): ReactNode {
       return <br key={key} />;
     case "image":
       return isNewsImage(node.attrs?.src) ? (
-        <figure key={key} className="my-8">
-          <img
-            src={node.attrs.src}
-            alt={typeof node.attrs.alt === "string" ? node.attrs.alt : ""}
-            loading="lazy"
-            className="h-auto w-full rounded-2xl"
-          />
+        <figure key={key} className={cn(polaroid({ size: "sm" }), "my-8")}>
+          <span className={POLAROID_WINDOW}>
+            <img
+              src={node.attrs.src}
+              alt={typeof node.attrs.alt === "string" ? node.attrs.alt : ""}
+              loading="lazy"
+              className="h-auto w-full"
+            />
+          </span>
         </figure>
       ) : null;
     default:
@@ -102,7 +114,7 @@ function renderNode(node: NewsNode, key: number): ReactNode {
 export function NewsBody({ content }: { content: string }) {
   const doc = parseNewsContent(content);
   return (
-    <div className="font-body text-base text-foreground/85 break-words">
+    <div className="text-lg break-words text-ink/90">
       {doc ? renderNode(doc, 0) : null}
     </div>
   );

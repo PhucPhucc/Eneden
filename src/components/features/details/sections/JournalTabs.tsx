@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   DASHED_RULE,
-  INK_SHADOW,
+  journalTab,
   stickerButton,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
@@ -96,15 +96,7 @@ export function JournalTabs({ chapters, locale }: JournalTabsProps) {
                   href={`#${journalChapterAnchor(chapter)}`}
                   data-tab={chapter}
                   aria-current={isActive ? "location" : undefined}
-                  className={cn(
-                    "font-cute block rounded-t-xl rounded-b-md border-2 px-3 py-1 text-sm font-semibold whitespace-nowrap transition-all",
-                    isActive
-                      ? cn(
-                          "-rotate-2 border-ink bg-primary text-primary-foreground",
-                          INK_SHADOW.xs,
-                        )
-                      : "border-transparent text-ink/70 hover:border-paper-edge hover:bg-paper-card",
-                  )}
+                  className={journalTab(isActive)}
                 >
                   {t(`journal.chapters.${chapter}`)}
                 </a>

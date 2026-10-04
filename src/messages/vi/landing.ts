@@ -81,10 +81,6 @@ export const landing = {
       title: "Nhận Passport",
       body: "Lưu lại những nơi bạn đã khám phá cùng ENEDEN.",
     },
-    play: {
-      title: "Bạn là loài nào?",
-      body: "Làm bài trắc nghiệm tính cách và gặp người bạn hoang dã của mình.",
-    },
     visitors: "<n>{count}</n> người đã ghé thăm và cùng lan tỏa thông điệp",
   },
 } as const;

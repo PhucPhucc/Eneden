@@ -23,8 +23,6 @@ const slug = (value: string, label: string): string => {
 const isJournalTaskId = (value: string): value is JournalTaskId =>
   (JOURNAL_TASK_IDS as readonly string[]).includes(value);
 
-const PERSONALITY_KEY = "quiz:personality";
-const ECOSYSTEM_KEY = "ecosystem:tram-chim";
 const SYNCED_KEY = "sync:passport";
 
 /** Builders for every progress event. They throw on malformed slugs. */
@@ -43,8 +41,6 @@ export const progressKeys = {
   share: (animal: string) => `share:${slug(animal, "animal")}`,
   park: (park: string) => `park:${slug(park, "park")}`,
   region: (region: string) => `region:${slug(region, "region")}`,
-  personality: PERSONALITY_KEY,
-  ecosystem: ECOSYSTEM_KEY,
   synced: SYNCED_KEY,
   milestone: (achievementId: string) =>
     `milestone:${slug(achievementId, "achievement")}`,
@@ -75,8 +71,6 @@ const isCatalogAchievementId = (id: string): boolean =>
   getAchievementDefinition(id)?.rule.kind === "catalog";
 
 export const parseProgressEvent = (key: string): ProgressEvent | null => {
-  if (key === PERSONALITY_KEY) return { kind: "personality" };
-  if (key === ECOSYSTEM_KEY) return { kind: "ecosystem" };
   if (key === SYNCED_KEY) return { kind: "synced" };
 
   const [kind, first, second, ...rest] = key.split(":");
@@ -165,8 +159,6 @@ export const stampKeyOf = (key: string): string | null => {
     case "share":
     case "park":
     case "region":
-    case "personality":
-    case "ecosystem":
       return key;
     default:
       return null;
@@ -184,10 +176,7 @@ export const stampKindOf = (stampKey: string): StampKind | null => {
     case "share":
     case "park":
     case "region":
-    case "ecosystem":
       return kind;
-    case "quiz":
-      return "personality";
     default:
       return null;
   }
@@ -216,8 +205,6 @@ export const getCountMetrics = (
     sharedAnimals: 0,
     visitedParks: 0,
     visitedRegions: 0,
-    personality: 0,
-    ecosystem: 0,
     synced: 0,
   };
 
@@ -246,12 +233,6 @@ export const getCountMetrics = (
         break;
       case "region":
         metrics.visitedRegions += 1;
-        break;
-      case "personality":
-        metrics.personality = 1;
-        break;
-      case "ecosystem":
-        metrics.ecosystem = 1;
         break;
       case "synced":
         metrics.synced = 1;

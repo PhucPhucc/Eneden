@@ -93,6 +93,7 @@ export const game = {
   nextQuestion: "Next question",
   seeResult: "See result",
   scoreTitle: "{score}/{total} correct",
+  scoreValue: "{score}/{total}",
   scorePass: "Excellent! You just earned an Explorer Passport stamp 🎖️",
   scoreFail: "Keep going! Read more about this species and try again.",
   playAgain: "Play again",

@@ -7,13 +7,7 @@ import en from "@/messages/en";
 import vi from "@/messages/vi";
 import type { StampKind } from "@/types/gamification";
 
-const STAMP_KINDS: StampKind[] = [
-  ...STAMP_SLOTS,
-  "park",
-  "region",
-  "personality",
-  "ecosystem",
-];
+const STAMP_KINDS: StampKind[] = [...STAMP_SLOTS, "park", "region"];
 
 for (const [locale, messages] of Object.entries({ vi, en })) {
   test(`${locale}: every passport definition has its copy`, () => {

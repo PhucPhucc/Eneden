@@ -92,6 +92,7 @@ export const game = {
   nextQuestion: "Câu tiếp theo",
   seeResult: "Xem kết quả",
   scoreTitle: "{score}/{total} câu đúng",
+  scoreValue: "{score}/{total}",
   scorePass: "Xuất sắc! Bạn vừa nhận được một tem Explorer Passport 🎖️",
   scoreFail: "Cố lên! Đọc thêm về loài này và thử lại nhé.",
   playAgain: "Chơi lại",

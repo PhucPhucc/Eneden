@@ -25,9 +25,9 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   chip,
-  INK_SHADOW,
   PaperCard,
   revealUp,
+  statTile,
   tiltAt,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
@@ -64,8 +64,6 @@ const REFERENCE_ICON: Record<SizeReferenceId, LucideIcon> = {
   adult: PersonStandingIcon,
   boat: SailboatIcon,
 };
-
-const TINTS = ["bg-secondary", "bg-muted", "bg-paper-card", "bg-accent/30"];
 
 interface Stat {
   key: string;
@@ -169,12 +167,7 @@ export function ProfileSection({
                 duration: 0.35,
               })}
               whileHover={{ scale: 1.04 }}
-              className={cn(
-                "flex flex-col gap-2 rounded-2xl border-2 border-ink p-4 text-ink",
-                INK_SHADOW.sm,
-                tiltAt(statIndex),
-                TINTS[statIndex % TINTS.length],
-              )}
+              className={cn(statTile(statIndex), tiltAt(statIndex))}
             >
               <stat.icon className="size-6 text-primary" aria-hidden />
               <span className="text-xs font-semibold tracking-wide text-ink/60 uppercase">

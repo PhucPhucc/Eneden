@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -25,13 +25,6 @@ test("GameRouter is the only place games record Passport progress", () => {
   }
 });
 
-test("personality quiz awards Passport progress through the personality action", () => {
-  const personalityQuiz = readComponent("../quiz/PersonalityQuizContent.tsx");
-
-  assert.match(personalityQuiz, /completePersonalityQuiz\s*=\s*useUserStore/);
-  assert.match(personalityQuiz, /completePersonalityQuiz\(\)/);
-});
-
 test("map pins, province sheets and park pages feed the Passport", () => {
   const discovery = readComponent("../map/AnimalDiscoveryLayer.tsx");
   const regionSheet = readComponent("../map/RegionSheet.tsx");
@@ -43,17 +36,6 @@ test("map pins, province sheets and park pages feed the Passport", () => {
   assert.match(parkPage, /visitPark\(\{/);
   // Visiting the page is what counts, not the map button that links to it.
   assert.doesNotMatch(parkSheet, /useUserStore/);
-});
-
-test("the Tram Chim stamp needs a story ending, not a slider move", () => {
-  const playground = readComponent("../park/EcosystemPlayground.tsx");
-  const story = readComponent("../park/StorySimulatorEngine.tsx");
-
-  assert.doesNotMatch(playground, /completeEcosystemPlayground/);
-  assert.match(
-    story,
-    /if \(choice\.endingId\) \{[\s\S]*?completeEcosystemPlayground\(\);/,
-  );
 });
 
 test("the animal journal persists through the Passport store", () => {
@@ -83,4 +65,21 @@ test("nothing imports the retired discovery store", () => {
   walk(src);
 
   assert.deepEqual(offenders, []);
+});
+
+test("retired features stay removed", () => {
+  const src = fileURLToPath(new URL("../../../", import.meta.url));
+  for (const path of [
+    "app/[locale]/(engagement)/quiz-personality",
+    "app/[locale]/(engagement)/park/[slug]/explore",
+    "components/features/quiz",
+    "components/features/park/EcosystemPlayground.tsx",
+  ]) {
+    assert.equal(existsSync(join(src, path)), false, path);
+  }
+  // Nothing may still link to the deleted routes.
+  const landing = readComponent("../landing/sections/action-section.tsx");
+  const park = readComponent("../park/ParkDetailView.tsx");
+  assert.doesNotMatch(landing, /quiz-personality/);
+  assert.doesNotMatch(park, /\/explore/);
 });

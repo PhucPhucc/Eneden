@@ -36,7 +36,7 @@ Mở http://localhost:3000 — mặc định redirect sang `/vi`.
 
 Repo không cung cấp lệnh seed database. Quản lý nội dung Firestore qua FireCMS tại `/cms/admin`. Dữ liệu giả dùng cho test được tách riêng trong `tests/fixtures/`, không được import vào ứng dụng.
 
-Xem [checklist dữ liệu Firebase](docs/firebase-catalog.md) để kiểm tra Document ID, quan hệ tỉnh–loài, marker vườn, model 3D và quiz tính cách.
+Xem [checklist dữ liệu Firebase](docs/firebase-catalog.md) để kiểm tra Document ID, quan hệ tỉnh–loài, marker vườn và model 3D.
 
 ---
 
@@ -64,7 +64,7 @@ Eneden/
 │   ├── app/
 │   │   ├── [locale]/           # Trang public (vi, en)
 │   │   │   ├── page.tsx        # Landing scrollytelling
-│   │   │   ├── (engagement)/  # map, animal/[slug], park/[slug], passport, quiz-personality, spatial-animal
+│   │   │   ├── (engagement)/  # map, animal/[slug], park/[slug], passport
 │   │   │   ├── about-us/
 │   │   │   └── details/[slug]/ # Redirect legacy → /animal/[slug]
 │   │   ├── (cms)/cms/admin/    # FireCMS v3
@@ -99,15 +99,14 @@ Eneden/
 
 ## Routes chính
 
-| URL                     | Mô tả                            |
-| ----------------------- | -------------------------------- |
-| `/vi`                   | Trang chủ                        |
-| `/vi/map`               | Bản đồ ĐBSCL tương tác           |
-| `/vi/animal/:slug`      | Chi tiết loài + 3D + Sponsorship |
-| `/vi/animal/:slug/game` | Mini game quiz                   |
-| `/vi/quiz-personality`  | Viral quiz tính cách             |
-| `/vi/about-us`          | Giới thiệu dự án                 |
-| `/cms/admin`            | FireCMS (content team)           |
+| URL                     | Mô tả                  |
+| ----------------------- | ---------------------- |
+| `/vi`                   | Trang chủ              |
+| `/vi/map`               | Bản đồ ĐBSCL tương tác |
+| `/vi/animal/:slug`      | Sổ tay loài + 3D       |
+| `/vi/animal/:slug/game` | Game về loài           |
+| `/vi/about-us`          | Giới thiệu dự án       |
+| `/cms/admin`            | FireCMS (content team) |
 
 Locale: `vi` (mặc định), `en`. `/details/:slug` redirect sang `/animal/:slug`.
 

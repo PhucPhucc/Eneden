@@ -5,15 +5,28 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Component, type ComponentType, type ReactNode } from "react";
 
+import {
+  handwritten,
+  JournalHeading,
+  PaperCard,
+  paperCard,
+  Tape,
+  tiltAt,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { getAnimalGames, validateGameConfig } from "@/lib/animal-games";
+import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 import type { AnimalGame, GameModuleProps, GameType } from "@/types/game";
 
 function Loading() {
   const t = useTranslations("game");
-  return <p role="status">{t("loading")}</p>;
+  return (
+    <p role="status" className="font-cute text-lg text-ink/70">
+      {t("loading")}
+    </p>
+  );
 }
 const Quiz = dynamic(() => import("./QuizGame").then((m) => m.QuizGame), {
   loading: Loading,
@@ -103,6 +116,25 @@ class GameBoundary extends Component<
   }
 }
 
+/** Empty, unavailable and error states, as a pencilled note on the page. */
+function GameNotice({
+  children,
+  alert = false,
+}: {
+  children: ReactNode;
+  alert?: boolean;
+}) {
+  return (
+    <PaperCard
+      variant="dashed"
+      role={alert ? "alert" : "status"}
+      className="mx-auto max-w-xl px-6 py-10 text-center"
+    >
+      <p className={handwritten({ size: "lg", tone: "muted" })}>{children}</p>
+    </PaperCard>
+  );
+}
+
 export function GameRouter({
   animal,
   locale,
@@ -118,43 +150,52 @@ export function GameRouter({
   try {
     games = getAnimalGames(animal).filter((game) => game.enabled);
   } catch {
-    return <p role="alert">{t("invalidConfig")}</p>;
+    return <GameNotice alert>{t("invalidConfig")}</GameNotice>;
   }
-  if (!games.length) return <p>{t("noGames")}</p>;
+  if (!games.length) return <GameNotice>{t("noGames")}</GameNotice>;
   const selected = gameId
     ? games.find((g) => g.id === gameId)
     : games.length === 1
       ? games[0]
       : undefined;
-  if (gameId && !selected) return <p role="alert">{t("unavailable")}</p>;
+  if (gameId && !selected)
+    return <GameNotice alert>{t("unavailable")}</GameNotice>;
   if (!selected)
     return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        {games.map((game) => (
-          <Link
-            key={game.id}
-            href={`/${locale}/animal/${animal.slug}/game/${game.id}`}
-            className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <h2 className="font-display text-xl">
-              {locale === "vi" ? game.titleVi : game.titleEn}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {locale === "vi" ? game.descriptionVi : game.descriptionEn}
-            </p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary">
-              {t("play")}
-            </span>
-          </Link>
+      <ul className="grid gap-6 sm:grid-cols-2">
+        {games.map((game, index) => (
+          <li key={game.id} className={tiltAt(index)}>
+            <Link
+              href={`/${locale}/animal/${animal.slug}/game/${game.id}`}
+              className={cn(
+                paperCard({ radius: "2xl", shadow: "md" }),
+                "group flex h-full flex-col p-6 transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none",
+              )}
+            >
+              <Tape size="sm" className="-top-2.5 left-8 -rotate-6" />
+              <JournalHeading level={2} size="card">
+                {locale === "vi" ? game.titleVi : game.titleEn}
+              </JournalHeading>
+              <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                {locale === "vi" ? game.descriptionVi : game.descriptionEn}
+              </p>
+              <span className="font-cute mt-auto pt-4 text-base font-bold text-primary">
+                {t("play")}
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     );
   const entry = gameModules[selected.type];
-  if (!entry) return <p>{t("typeComingSoon", { type: selected.type })}</p>;
+  if (!entry)
+    return (
+      <GameNotice>{t("typeComingSoon", { type: selected.type })}</GameNotice>
+    );
   try {
     entry.validate(selected);
   } catch {
-    return <p role="alert">{t("invalidConfig")}</p>;
+    return <GameNotice alert>{t("invalidConfig")}</GameNotice>;
   }
   const Player = entry.Component;
   // The only place games record Passport progress: one event per game id.
@@ -167,7 +208,7 @@ export function GameRouter({
   return (
     <GameBoundary
       key={`${locale}:${animal.slug}:${selected.id}`}
-      fallback={<p role="alert">{t("error")}</p>}
+      fallback={<GameNotice alert>{t("error")}</GameNotice>}
     >
       <div
         className={entry.layout === "content" ? "mx-auto max-w-3xl" : "w-full"}

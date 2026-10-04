@@ -1,0 +1,189 @@
+"use client";
+
+import { ArrowUp, ArrowUpRight, Eye, Leaf } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import {
+  DASHED_RULE,
+  Eyebrow,
+  Handwritten,
+  inkStamp,
+  PaperCard,
+  StickerButton,
+  TapeCorners,
+} from "@/components/ui/journal";
+import { cn } from "@/lib/utils";
+
+import { scrollToTop, useFooterContent } from "./footer-content";
+import { getNavHref } from "./nav/types";
+
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <Eyebrow className="mb-4">{title}</Eyebrow>
+      <ul className="space-y-2.5">{children}</ul>
+    </div>
+  );
+}
+
+const footerLinkClass =
+  "group inline-flex items-center gap-2 text-sm text-ink/80 transition-colors hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** A dash that grows into a pencil stroke on hover. */
+function LinkMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="h-0.5 w-0 rounded-full bg-primary transition-all duration-300 group-hover:w-3"
+    />
+  );
+}
+
+/** The journal pages' footer: the back cover of the field notebook. */
+export function JournalFooter() {
+  const {
+    t,
+    logoAlt,
+    locale,
+    navLinks,
+    aboutLink,
+    connectLinks,
+    visitorCountLabel,
+  } = useFooterContent();
+
+  return (
+    <footer className="px-4 pt-16 pb-10 sm:px-6 md:pt-20">
+      <PaperCard className="mx-auto max-w-6xl p-6 sm:p-8 md:p-10">
+        <TapeCorners />
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Link
+              href={`/${locale}`}
+              className="inline-block transition-opacity hover:opacity-85"
+            >
+              <Image
+                src="/eneden_logo_for_lightBG.avif"
+                alt={logoAlt}
+                width={215}
+                height={64}
+                quality={75}
+                className="h-14 w-auto object-contain"
+              />
+            </Link>
+            <Handwritten tone="muted" className="mt-4 max-w-sm">
+              {t("tagline")}
+            </Handwritten>
+            <p
+              aria-live="polite"
+              className={cn(
+                inkStamp({ size: "sm" }),
+                "mt-6 w-fit -rotate-3 flex-row gap-2 border-stamp px-3 py-1.5 text-xs text-stamp",
+              )}
+            >
+              <Eye className="size-3.5" aria-hidden="true" />
+              <span className="font-semibold tracking-wide">
+                {t("visitorCount")}
+              </span>
+              <span className="font-display text-base font-bold tabular-nums">
+                {visitorCountLabel}
+              </span>
+            </p>
+          </div>
+
+          <FooterColumn title={t("exploreTitle")}>
+            {navLinks.map((link) => (
+              <li key={link.href || "home"}>
+                <Link
+                  href={getNavHref(link.href, locale)}
+                  className={footerLinkClass}
+                >
+                  <LinkMark />
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </FooterColumn>
+
+          {aboutLink?.children?.length ? (
+            <FooterColumn title={t("aboutTitle")}>
+              {aboutLink.children.map((child) => (
+                <li key={child.href}>
+                  <Link
+                    href={getNavHref(aboutLink.href, locale) + child.href}
+                    className={footerLinkClass}
+                  >
+                    <LinkMark />
+                    {child.label}
+                  </Link>
+                </li>
+              ))}
+            </FooterColumn>
+          ) : null}
+
+          <FooterColumn title={t("connectTitle")}>
+            {connectLinks.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  {...(item.external && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                  className={footerLinkClass}
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-accent text-ink transition-transform group-hover:-rotate-6">
+                    <item.Icon className="size-4" />
+                  </span>
+                  <span className="break-all">{item.label}</span>
+                  {item.external && (
+                    <ArrowUpRight
+                      className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              </li>
+            ))}
+          </FooterColumn>
+        </div>
+
+        <div
+          className={cn(
+            "mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t-2 pt-6 md:flex-row",
+            DASHED_RULE,
+          )}
+        >
+          <div className="flex flex-col items-center gap-1 text-center text-xs text-ink/70 md:flex-row md:gap-3 md:text-left">
+            <p>{t("copyright")}</p>
+            <span
+              aria-hidden="true"
+              className="hidden size-1 rounded-full bg-paper-edge md:block"
+            />
+            <p className="inline-flex items-center gap-1.5">
+              <Leaf className="size-3.5 text-primary" aria-hidden="true" />
+              {t("madeWith")}
+            </p>
+          </div>
+
+          <StickerButton
+            type="button"
+            size="sm"
+            raised={false}
+            onClick={scrollToTop}
+          >
+            {t("backToTop")}
+            <ArrowUp className="size-4" aria-hidden="true" />
+          </StickerButton>
+        </div>
+      </PaperCard>
+    </footer>
+  );
+}

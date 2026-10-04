@@ -5,8 +5,18 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import {
+  chip,
+  JournalHeading,
+  PaperCard,
+  ProgressBar,
+  rubberStamp,
+  StickerButton,
+  stickerButton,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { getEarnedStampKeys } from "@/lib/gamification";
+import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 
@@ -86,7 +96,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
   const total = questions.length;
 
   if (total === 0) {
-    return <p className="text-sm text-muted-foreground">{t("noQuestions")}</p>;
+    return <p className="font-cute text-lg text-ink/70">{t("noQuestions")}</p>;
   }
 
   const isLastQuestion = index + 1 >= total;
@@ -136,96 +146,75 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
         animate={{ opacity: 1, y: 0 }}
         className="mx-auto max-w-md"
       >
-        <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-          {/* Score ring */}
-          <div className="relative mx-auto mb-5 size-28">
-            <svg className="size-full -rotate-90" viewBox="0 0 36 36">
-              <circle
-                cx="18"
-                cy="18"
-                r="15.9"
-                fill="none"
-                className="stroke-muted"
-                strokeWidth="2.5"
-              />
-              <circle
-                cx="18"
-                cy="18"
-                r="15.9"
-                fill="none"
-                className={passed ? "stroke-green-500" : "stroke-amber-500"}
-                strokeWidth="2.5"
-                strokeDasharray={`${(score / total) * 100} 100`}
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="font-display text-3xl font-bold text-foreground">
-                {score}/{total}
-              </span>
-            </div>
-          </div>
+        <PaperCard className="flex flex-col items-center p-8 text-center">
+          <motion.span
+            initial={shouldReduce ? false : { rotate: -20, scale: 0.4 }}
+            animate={{ rotate: -6, scale: 1 }}
+            transition={{ type: "spring", stiffness: 240, damping: 12 }}
+            className={cn(
+              rubberStamp({ size: "lg" }),
+              "size-28",
+              passed ? "" : "border-paper-edge text-ink/70",
+            )}
+          >
+            <span className="font-display text-3xl font-bold">
+              {t("scoreValue", { score, total })}
+            </span>
+          </motion.span>
 
-          <p className="font-display mb-1 text-lg font-semibold text-foreground">
+          <JournalHeading level={2} size="card" className="mt-5">
             {t("scoreTitle", { score, total })}
-          </p>
+          </JournalHeading>
           <p
-            className={`text-sm font-medium ${passed ? "text-green-600" : "text-amber-600"}`}
+            className={cn(
+              "font-cute mt-1 text-lg font-bold",
+              passed ? "text-primary" : "text-stamp",
+            )}
           >
             {passed ? t("scorePass") : t("scoreFail")}
           </p>
 
           {passed && !alreadyHasStamp && (
-            <motion.div
+            <motion.p
               initial={shouldReduce ? false : { scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-800"
+              className={cn(chip({ variant: "solid" }), "mt-4")}
             >
               {t("stampAdded", { name: animalName })}
-            </motion.div>
+            </motion.p>
           )}
 
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
-            >
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <StickerButton type="button" onClick={handleRestart} raised={false}>
               {t("playAgain")}
-            </button>
+            </StickerButton>
             <Link
               href={`/${locale}/animal/${animal.slug}`}
-              className="rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={stickerButton({ tone: "primary", size: "lg" })}
             >
               {t("backToDetail")}
             </Link>
           </div>
-        </div>
+        </PaperCard>
       </motion.div>
     );
   }
 
   const question = locale === "vi" ? current.questionVi : current.questionEn;
-  const progressPct = (index / total) * 100;
-  const progressLabel = `${Math.round(progressPct)}%`;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      {/* Progress bar */}
-      <div className="mb-6">
-        <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{t("progress", { current: index + 1, total })}</span>
-          <span>{progressLabel}</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <motion.div
-            className="h-full rounded-full bg-primary"
-            initial={false}
-            animate={{ width: `${progressPct}%` }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          />
-        </div>
+    <PaperCard className="mx-auto max-w-2xl p-5 sm:p-8">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <span className={chip({ variant: "solid" })}>
+          {t("progress", { current: index + 1, total })}
+        </span>
+        <ProgressBar
+          value={index}
+          max={total}
+          label={t("progress", { current: index + 1, total })}
+          className="w-32 sm:w-48"
+        />
       </div>
 
       <AnimatePresence mode="wait">
@@ -236,34 +225,18 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
           exit={shouldReduce ? undefined : { opacity: 0, x: -24 }}
           transition={{ duration: 0.25 }}
         >
-          {/* Question */}
-          <p className="font-display mb-6 text-lg font-semibold leading-snug text-foreground sm:text-xl">
+          <JournalHeading level={2} size="section" className="mb-6">
             {question}
-          </p>
+          </JournalHeading>
 
-          {/* Options */}
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {current.options.map((opt, i) => {
               const label = locale === "vi" ? opt.textVi : opt.textEn;
               const letter = OPTION_LETTERS[i] ?? String(i + 1);
               const isSelected = selected === i;
               const showResult = phase === "reveal";
-
-              let stateClass =
-                "border-border bg-card hover:border-primary/60 hover:bg-primary/5";
-              let letterClass = "bg-muted text-muted-foreground";
-
-              if (showResult) {
-                if (opt.correct) {
-                  stateClass = "border-green-500 bg-green-50";
-                  letterClass = "bg-green-500 text-white";
-                } else if (isSelected && !opt.correct) {
-                  stateClass = "border-red-400 bg-red-50";
-                  letterClass = "bg-red-400 text-white";
-                } else {
-                  stateClass = "border-border bg-card opacity-50";
-                }
-              }
+              const showCorrect = showResult && opt.correct;
+              const showWrong = showResult && isSelected && !opt.correct;
 
               return (
                 <motion.button
@@ -271,19 +244,28 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
                   type="button"
                   disabled={phase !== "question"}
                   onClick={() => handleAnswer(i)}
+                  aria-pressed={isSelected}
                   whileTap={
                     shouldReduce || phase !== "question"
                       ? undefined
-                      : { scale: 0.98 }
+                      : { scale: 0.96 }
                   }
-                  className={`flex items-center gap-3 rounded-xl border p-3.5 text-left text-sm ring-0 transition-all duration-200 disabled:cursor-default ${stateClass}`}
+                  animate={showWrong ? { x: [0, -8, 8, -5, 5, 0] } : {}}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-colors disabled:cursor-default",
+                    showCorrect
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : showWrong
+                        ? "border-stamp bg-(--badge-cr-bg) text-(--badge-cr-text)"
+                        : showResult
+                          ? "border-paper-edge text-ink/60"
+                          : "border-ink bg-paper text-ink hover:-translate-y-0.5 hover:bg-accent/40",
+                  )}
                 >
-                  <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-colors ${letterClass}`}
-                  >
+                  <span className="font-cute flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-current">
                     {letter}
                   </span>
-                  <span className="leading-snug text-foreground">{label}</span>
+                  <span className="leading-snug">{label}</span>
                 </motion.button>
               );
             })}
@@ -300,41 +282,40 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
                 className="mt-5"
               >
                 {/* Answer feedback banner */}
-                <div
-                  className={`mb-3 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ${
-                    isCorrect
-                      ? "bg-green-100 text-green-800"
-                      : "bg-red-100 text-red-800"
-                  }`}
+                <p
+                  role="status"
+                  className={cn(
+                    "font-cute mb-3 text-2xl font-bold",
+                    isCorrect ? "text-primary" : "text-stamp",
+                  )}
                 >
-                  <span>{isCorrect ? "✓" : "✗"}</span>
-                  <span>{isCorrect ? t("correct") : t("incorrect")}</span>
-                </div>
+                  {isCorrect ? t("correct") : t("incorrect")}
+                </p>
 
                 {/* Educational fact */}
                 {factReveal && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">
+                  <div className="rounded-2xl bg-secondary/70 p-4 text-secondary-foreground">
+                    <p className="font-cute mb-1 text-sm font-bold uppercase tracking-wide">
                       {t("factRevealLabel")}
                     </p>
-                    <p className="text-sm leading-relaxed text-amber-900">
-                      {factReveal}
-                    </p>
+                    <p className="text-sm leading-relaxed">{factReveal}</p>
                   </div>
                 )}
 
-                <button
+                <StickerButton
                   type="button"
+                  tone="accent"
+                  size="lg"
                   onClick={handleNext}
-                  className="mt-4 w-full rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                  className="mt-5 w-full"
                 >
                   {isLastQuestion ? t("seeResult") : t("nextQuestion")}
-                </button>
+                </StickerButton>
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
       </AnimatePresence>
-    </div>
+    </PaperCard>
   );
 }

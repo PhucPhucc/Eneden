@@ -6,7 +6,7 @@ export type StampSlot = "discover" | "explore" | "journal" | "game" | "share";
 export type VisaKind = "park" | "region";
 
 /** Everything that can surface an unlock toast as a stamp. */
-export type StampKind = StampSlot | VisaKind | "personality" | "ecosystem";
+export type StampKind = StampSlot | VisaKind;
 
 export type AchievementCategory =
   "learning" | "exploration" | "conservation" | "community";
@@ -35,8 +35,6 @@ export type CountMetric =
   | "sharedAnimals"
   | "visitedParks"
   | "visitedRegions"
-  | "personality"
-  | "ecosystem"
   | "synced";
 
 /** Metrics that need the Firestore catalog; claimed on the passport page. */
@@ -75,8 +73,6 @@ export type ProgressEvent =
   | { kind: "share"; animal: string }
   | { kind: "park"; park: string }
   | { kind: "region"; region: string }
-  | { kind: "personality" }
-  | { kind: "ecosystem" }
   | { kind: "synced" }
   | { kind: "milestone"; achievementId: string };
 

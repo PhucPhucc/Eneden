@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 
 import L from "leaflet";
+import { MapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { renderToString } from "react-dom/server";
@@ -17,8 +18,10 @@ import {
 
 import { AnimalMarkerIcon } from "@/components/features/park/AnimalMarkerIcon";
 import { AnimalMarkerPopup } from "@/components/features/park/AnimalMarkerPopup";
+import { ChapterHeading, INK_SHADOW } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { buildParkMapMarkers } from "@/lib/park-map-markers";
+import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
 import type { Park } from "@/types/park";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
@@ -75,14 +78,19 @@ export function ParkInteractiveMap({
 
   return (
     <section>
-      <h2 className="font-display mb-1.5 text-lg font-bold text-foreground sm:mb-2 sm:text-xl md:text-2xl">
-        {t("interactiveMap.title")}
-      </h2>
-      <p className="mb-3 text-xs text-muted-foreground sm:mb-4 sm:text-sm">
-        {t("interactiveMap.subtitle")}
-      </p>
+      <ChapterHeading
+        id="park-map-heading"
+        icon={MapIcon}
+        title={t("interactiveMap.title")}
+        hint={t("interactiveMap.subtitle")}
+      />
 
-      <div className="relative w-full overflow-hidden rounded-2xl border border-border/50 shadow-lg">
+      <div
+        className={cn(
+          "relative w-full overflow-hidden rounded-2xl border-2 border-ink",
+          INK_SHADOW.md,
+        )}
+      >
         <MapContainer
           center={[park.lat, park.lng]}
           zoom={14}
@@ -143,8 +151,8 @@ export function ParkInteractiveMap({
         </MapContainer>
 
         {/* Tourist Friendly Legend Overlay */}
-        <div className="absolute bottom-4 left-4 z-[1000] flex flex-col gap-1.5 rounded-xl border border-border/50 bg-card/90 px-3 py-2.5 text-[10px] text-foreground backdrop-blur-md sm:text-xs">
-          <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+        <div className="absolute bottom-4 left-4 z-[1000] flex flex-col gap-1.5 rounded-xl border-2 border-ink bg-paper-card/95 px-3 py-2.5 text-[10px] text-ink sm:text-xs">
+          <p className="font-cute text-sm font-bold text-primary">
             {t("interactiveMap.legendTitle")}
           </p>
           <div className="flex items-center gap-2">
