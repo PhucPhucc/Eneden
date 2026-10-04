@@ -5,7 +5,7 @@ export const landing = {
   },
   hero: {
     eyebrow: "Mekong Delta, Vietnam",
-    title: "Some of our animal friends are slowly disappearing",
+    title: "Some of our wild friends are slowly disappearing",
     subtitle:
       "Sarus cranes, otters, Siamese crocodiles… once familiar names across the river country. ENEDEN invites you to learn about them, where they live and what is making them harder and harder to find.",
     ctaMap: "Explore the map",
@@ -35,7 +35,7 @@ export const landing = {
   },
   threats: {
     eyebrow: "Chapter 03 · When colour fades",
-    title: "They don't disappear in a single day.",
+    title: "What is making them harder to find?",
     signal: "Loss usually begins in silence.",
     items: [
       {
@@ -77,6 +77,10 @@ export const landing = {
     title: "Things can still change.",
     body: "If we understand a little more, care a little more and learn how to act the right way, these species still have a chance to keep living in the wild.",
     closing: "Let's keep the colours of the Mekong Delta alive with ENEDEN.",
+    species: {
+      title: "Walk alongside a species",
+      body: "Pick a friend and follow their journey.",
+    },
     passport: {
       title: "Get your Passport",
       body: "Keep a record of the places you have explored with ENEDEN.",

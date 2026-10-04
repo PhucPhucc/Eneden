@@ -72,6 +72,7 @@ test("retired features stay removed", () => {
   for (const path of [
     "app/[locale]/(engagement)/quiz-personality",
     "app/[locale]/(engagement)/park/[slug]/explore",
+    "app/[locale]/details",
     "components/features/quiz",
     "components/features/park/EcosystemPlayground.tsx",
   ]) {

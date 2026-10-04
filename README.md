@@ -108,7 +108,7 @@ Eneden/
 | `/vi/about-us`          | Giới thiệu dự án       |
 | `/cms/admin`            | FireCMS (content team) |
 
-Locale: `vi` (mặc định), `en`. `/details/:slug` redirect sang `/animal/:slug`.
+Locale: `vi` (mặc định), `en`.
 
 ---
 

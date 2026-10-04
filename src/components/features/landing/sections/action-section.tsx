@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, type LucideIcon, Stamp } from "lucide-react";
+import { ArrowUpRight, type LucideIcon, PawPrint, Stamp } from "lucide-react";
 import { motion, type MotionValue, useTransform } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,11 +11,17 @@ import { PinnedSection } from "./pinned-section";
 import { CountUp, Eyebrow, Magnetic } from "./shared";
 
 const ACTIONS: {
-  key: "passport";
+  key: "species" | "passport";
   href: (locale: string) => string;
   icon: LucideIcon;
   accent: string;
 }[] = [
+  {
+    key: "species",
+    href: () => "#species-library",
+    icon: PawPrint,
+    accent: "from-emerald-300/30 text-emerald-200",
+  },
   {
     key: "passport",
     href: (locale) => `/${locale}/passport`,
@@ -110,7 +116,7 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
             </p>
           </motion.div>
 
-          <ul className="mt-8 grid max-w-md gap-3 sm:gap-4">
+          <ul className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2 sm:gap-4">
             {ACTIONS.map((action, index) => (
               <ActionCard
                 key={action.key}

@@ -5,7 +5,7 @@ export const landing = {
   },
   hero: {
     eyebrow: "Đồng bằng sông Cửu Long",
-    title: "Có những người con vật đang dần vắng bóng",
+    title: "Có những người bạn hoang dã đang dần vắng bóng",
     subtitle:
       "Sếu đầu đỏ, rái cá, cá sấu Xiêm… từng là những cái tên quen thuộc của vùng sông nước. ENEDEN muốn cùng bạn tìm hiểu về chúng, nơi chúng sống và những điều đang khiến chúng ngày càng khó gặp hơn.",
     ctaMap: "Khám phá bản đồ",
@@ -35,7 +35,7 @@ export const landing = {
   },
   threats: {
     eyebrow: "Chương 03 · Khi màu sắc phai đi",
-    title: "Không phải chúng biến mất trong một ngày.",
+    title: "Điều gì đang khiến chúng ngày càng khó gặp?",
     signal: "Sự biến mất thường bắt đầu rất lặng lẽ.",
     items: [
       {
@@ -77,6 +77,10 @@ export const landing = {
     title: "Mọi chuyện vẫn có thể thay đổi.",
     body: "Chỉ cần chúng ta hiểu thêm một chút, quan tâm thêm một chút và biết cách hành động đúng, những loài này vẫn còn cơ hội tiếp tục sống trong tự nhiên.",
     closing: "Cùng ENEDEN giữ lại những sắc màu của miền Tây.",
+    species: {
+      title: "Đồng hành cùng một loài",
+      body: "Chọn một người bạn và tìm hiểu hành trình của chúng.",
+    },
     passport: {
       title: "Nhận Passport",
       body: "Lưu lại những nơi bạn đã khám phá cùng ENEDEN.",
