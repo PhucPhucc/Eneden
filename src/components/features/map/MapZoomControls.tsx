@@ -2,17 +2,12 @@
 
 import { LocateFixed, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
 
 import type { MapPosition } from "@/data/map-zoom";
+import { useIsClient } from "@/hooks/use-media-query";
+import { cn } from "@/lib/utils";
 
-function useIsClient() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
+import { MAP_PANEL } from "./map-styles";
 
 const controlClassName =
   "flex size-11 items-center justify-center text-[oklch(0.4_0.1_158)] transition-colors hover:bg-[oklch(0.95_0.045_150)] focus-visible:bg-[oklch(0.95_0.045_150)] focus-visible:outline-none active:bg-[oklch(0.9_0.07_150)] disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-5 [&_svg]:stroke-[2.75]";
@@ -64,7 +59,12 @@ export function MapZoomControls({
 
   return (
     <div className="absolute right-3 bottom-4 z-20 flex flex-col gap-2 sm:right-4">
-      <div className="flex flex-col divide-y-2 divide-[oklch(0.94_0.03_150)] overflow-hidden rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl">
+      <div
+        className={cn(
+          MAP_PANEL,
+          "flex flex-col divide-y-2 divide-[oklch(0.94_0.03_150)] overflow-hidden",
+        )}
+      >
         <button
           type="button"
           className={controlClassName}
@@ -92,7 +92,7 @@ export function MapZoomControls({
       </div>
       <button
         type="button"
-        className={`${controlClassName} rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl`}
+        className={cn(controlClassName, MAP_PANEL)}
         onClick={handleReset}
         disabled={isClient && isInteractionDisabled}
         aria-label={t("resetView")}

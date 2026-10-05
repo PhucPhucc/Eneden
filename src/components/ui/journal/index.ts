@@ -7,6 +7,9 @@ export type {
   StickerIconButtonVariants,
 } from "./buttons";
 export {
+  ANSWER_LETTER,
+  answerLetter,
+  answerOption,
   journalTab,
   StickerButton,
   stickerButton,
@@ -34,6 +37,7 @@ export {
   NotebookPage,
   PaperCard,
   paperCard,
+  ShareCardFrame,
   statTile,
   STICKY_NOTE,
 } from "./surfaces";

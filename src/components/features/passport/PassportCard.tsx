@@ -8,6 +8,7 @@ import {
   Handwritten,
   inkStamp,
   JournalHeading,
+  ShareCardFrame,
   statTile,
   TapeCorners,
 } from "@/components/ui/journal";
@@ -33,10 +34,7 @@ export function PassportCard({
   ];
 
   return (
-    <div className="relative flex aspect-[9/16] w-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-paper bg-(image:--gradient-kraft) bg-size-[14px_14px] p-4 text-ink">
-      <Eyebrow tone="primary" className="text-xs font-bold">
-        {t("share.card.brand")}
-      </Eyebrow>
+    <ShareCardFrame brand={t("share.card.brand")}>
       <JournalHeading level={2} size="card" className="mt-1">
         {t("share.card.heading")}
       </JournalHeading>
@@ -121,6 +119,6 @@ export function PassportCard({
         <span>{t("share.card.tagline")}</span>
         <span className="font-semibold text-ink">{SITE_DOMAIN}</span>
       </div>
-    </div>
+    </ShareCardFrame>
   );
 }

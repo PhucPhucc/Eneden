@@ -4,6 +4,10 @@ import { PawPrint, Trees } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
+import { MAP_PANEL } from "./map-styles";
+
 function LegendRow({ swatch, label }: { swatch: ReactNode; label: string }) {
   return (
     <li className="flex items-center gap-2.5">
@@ -21,7 +25,10 @@ export function MapLegend() {
   return (
     <aside
       aria-label={t("title")}
-      className="absolute bottom-4 left-4 z-20 hidden rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl p-3 font-cute text-sm font-semibold text-foreground sm:block"
+      className={cn(
+        MAP_PANEL,
+        "absolute bottom-4 left-4 z-20 hidden p-3 font-cute text-sm font-semibold text-foreground sm:block",
+      )}
     >
       <p className="mb-2 font-cute text-xs font-bold tracking-[0.14em] text-primary uppercase">
         {t("title")}

@@ -1,9 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { INK_SHADOW } from "./tokens";
+import { Eyebrow } from "./typography";
 
 export const paperCard = cva("relative border-2", {
   variants: {
@@ -89,5 +90,31 @@ export function statTile(index = 0) {
     "flex flex-col gap-2 rounded-2xl border-2 border-ink p-4 text-ink",
     INK_SHADOW.sm,
     STAT_TINTS[index % STAT_TINTS.length],
+  );
+}
+
+/** Kraft-paper frame for the downloadable share images, branded top-left. */
+export function ShareCardFrame({
+  brand,
+  aspect = "story",
+  children,
+}: {
+  brand: string;
+  /** `story` is 9:16 for Stories; `portrait` is 4:5 for feeds. */
+  aspect?: "story" | "portrait";
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative flex w-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-paper bg-(image:--gradient-kraft) bg-size-[14px_14px] p-4 text-ink",
+        aspect === "story" ? "aspect-[9/16]" : "aspect-4/5",
+      )}
+    >
+      <Eyebrow tone="primary" className="text-xs font-bold">
+        {brand}
+      </Eyebrow>
+      {children}
+    </div>
   );
 }

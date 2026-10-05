@@ -16,6 +16,9 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import {
+  ANSWER_LETTER,
+  answerLetter,
+  answerOption,
   chip,
   JournalHeading,
   PaperCard,
@@ -243,24 +246,23 @@ export function QuickQuizSection({
                       whileTap={answered ? undefined : { scale: 0.96 }}
                       animate={showWrong ? { x: [0, -8, 8, -5, 5, 0] } : {}}
                       transition={{ duration: 0.4 }}
-                      className={cn(
-                        "flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-colors",
-                        showCorrect
-                          ? "border-primary bg-primary text-primary-foreground"
+                      className={answerOption({
+                        state: showCorrect
+                          ? "correct"
                           : showWrong
-                            ? "border-stamp bg-(--badge-cr-bg) text-(--badge-cr-text)"
+                            ? "wrong"
                             : answered
-                              ? "border-paper-edge text-ink/50"
-                              : "border-ink bg-paper text-ink hover:-translate-y-0.5 hover:bg-accent/40",
-                      )}
+                              ? "dimmed"
+                              : "idle",
+                      })}
                     >
-                      <span className="font-cute flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-current">
+                      <span className={ANSWER_LETTER}>
                         {showCorrect ? (
                           <CheckIcon className="size-4" aria-hidden />
                         ) : showWrong ? (
                           <XIcon className="size-4" aria-hidden />
                         ) : (
-                          String.fromCharCode(65 + optionIndex)
+                          answerLetter(optionIndex)
                         )}
                       </span>
                       {localized(locale, option.textVi, option.textEn)}

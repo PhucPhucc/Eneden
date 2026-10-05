@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 
 import {
   DASHED_RULE,
-  Eyebrow,
   InkStamp,
   JournalHeading,
   polaroid,
   POLAROID_WINDOW,
   RED_LIST_STAMP_TONE,
+  ShareCardFrame,
   TapeCorners,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
@@ -43,11 +43,7 @@ export function AnimalShareCard({
     );
 
   return (
-    <div className="relative flex aspect-4/5 w-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-paper bg-(image:--gradient-kraft) bg-size-[14px_14px] p-4 text-ink">
-      <Eyebrow tone="primary" className="text-xs font-bold">
-        {t("share.animal.cardBrand")}
-      </Eyebrow>
-
+    <ShareCardFrame brand={t("share.animal.cardBrand")} aspect="portrait">
       <div
         className={cn(
           polaroid({ size: "sm" }),
@@ -104,6 +100,6 @@ export function AnimalShareCard({
         <span className="shrink-0">{t("share.animal.cardCta")}</span>
         <span className="truncate font-semibold text-ink">{displayUrl}</span>
       </div>
-    </div>
+    </ShareCardFrame>
   );
 }

@@ -19,6 +19,7 @@ import {
 import { AnimalMarkerIcon } from "@/components/features/park/AnimalMarkerIcon";
 import { AnimalMarkerPopup } from "@/components/features/park/AnimalMarkerPopup";
 import { ChapterHeading, INK_SHADOW } from "@/components/ui/journal";
+import { PARK_BOUNDARIES } from "@/data/park-boundaries";
 import type { Locale } from "@/i18n/config";
 import { localize } from "@/lib/locale-text";
 import { buildParkMapMarkers } from "@/lib/park-map-markers";
@@ -26,18 +27,6 @@ import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
 import type { Park } from "@/types/park";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
-
-/* -------------------------------------------------------------------------- */
-/* Tram Chim National Park Boundary Polygon (approx 7,300ha Ramsar Area)     */
-/* -------------------------------------------------------------------------- */
-
-const TRAM_CHIM_BOUNDARY: [number, number][] = [
-  [10.742, 105.52],
-  [10.748, 105.582],
-  [10.705, 105.598],
-  [10.682, 105.545],
-  [10.708, 105.512],
-];
 
 /* -------------------------------------------------------------------------- */
 /* Helper chuyển đổi React Component (AnimalMarkerIcon) thành Leaflet DivIcon */
@@ -76,6 +65,7 @@ export function ParkInteractiveMap({
     () => buildParkMapMarkers(animals, park.zones, records),
     [animals, park.zones, records],
   );
+  const boundary = PARK_BOUNDARIES[park.slug];
 
   return (
     <section>
@@ -98,18 +88,16 @@ export function ParkInteractiveMap({
           minZoom={12}
           maxZoom={18}
           scrollWheelZoom={true}
-          className="h-[50vh] w-full sm:h-[55vh] md:h-[65vh]"
-          style={{ zIndex: 0 }}
+          className="z-0 h-[50vh] w-full sm:h-[55vh] md:h-[65vh]"
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
             url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
           />
 
-          {/* Highlight Polygon for Tram Chim National Park Boundary */}
-          {park.slug === "tram-chim" ? (
+          {boundary ? (
             <Polygon
-              positions={TRAM_CHIM_BOUNDARY}
+              positions={boundary}
               pathOptions={{
                 color: "#059669",
                 fillColor: "#10b981",

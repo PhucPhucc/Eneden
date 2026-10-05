@@ -8,6 +8,7 @@ import {
   Handwritten,
   JournalHeading,
   rubberStamp,
+  ShareCardFrame,
   TapeCorners,
 } from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
@@ -29,10 +30,7 @@ export function AchievementBadgeCard({
   );
 
   return (
-    <div className="relative flex aspect-[9/16] w-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-paper bg-(image:--gradient-kraft) bg-size-[14px_14px] p-4 text-ink">
-      <Eyebrow tone="primary" className="text-xs font-bold">
-        {t("share.card.brand")}
-      </Eyebrow>
+    <ShareCardFrame brand={t("share.card.brand")}>
       <Eyebrow tone="stamp" className="text-[0.65rem]">
         {t("share.card.badgeType")}
       </Eyebrow>
@@ -73,6 +71,6 @@ export function AchievementBadgeCard({
         <span>{t("share.card.tagline")}</span>
         <span className="font-semibold text-ink">{SITE_DOMAIN}</span>
       </div>
-    </div>
+    </ShareCardFrame>
   );
 }

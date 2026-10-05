@@ -6,6 +6,9 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
+  ANSWER_LETTER,
+  answerLetter,
+  answerOption,
   chip,
   JournalHeading,
   PaperCard,
@@ -38,6 +41,8 @@ interface QuizQuestion {
 
 interface QuizGameProps {
   animal: Animal;
+  /** The game's FireCMS config (`questions` / `pairs`). */
+  config: Record<string, unknown>;
   locale: Locale;
   /** Records the win; GameRouter owns Passport progress. */
   onComplete: () => void;
@@ -48,11 +53,14 @@ function parseQuestions(config: Record<string, unknown>): QuizQuestion[] {
   return configArray(config.questions) as QuizQuestion[];
 }
 
-const OPTION_LETTERS = ["A", "B", "C", "D"];
-
 type GamePhase = "question" | "reveal" | "result";
 
-export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
+export function QuizGame({
+  animal,
+  config,
+  locale,
+  onComplete,
+}: QuizGameProps) {
   const t = useTranslations("game");
   const shouldReduce = useReducedMotion();
   // Read once on mount so the "stamp added" note still shows after this win.
@@ -62,10 +70,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
     ),
   );
 
-  const questions = useMemo(
-    () => parseQuestions(animal.miniGame.config),
-    [animal.miniGame.config],
-  );
+  const questions = useMemo(() => parseQuestions(config), [config]);
 
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -211,7 +216,6 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
           <div className="grid gap-3 sm:grid-cols-2">
             {current.options.map((opt, i) => {
               const label = localize(opt, "text", locale);
-              const letter = OPTION_LETTERS[i] ?? String(i + 1);
               const isSelected = selected === i;
               const showResult = phase === "reveal";
               const showCorrect = showResult && opt.correct;
@@ -230,20 +234,17 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
                       : { scale: 0.96 }
                   }
                   animate={showWrong ? { x: [0, -8, 8, -5, 5, 0] } : {}}
-                  className={cn(
-                    "flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-colors disabled:cursor-default",
-                    showCorrect
-                      ? "border-primary bg-primary text-primary-foreground"
+                  className={answerOption({
+                    state: showCorrect
+                      ? "correct"
                       : showWrong
-                        ? "border-stamp bg-(--badge-cr-bg) text-(--badge-cr-text)"
+                        ? "wrong"
                         : showResult
-                          ? "border-paper-edge text-ink/60"
-                          : "border-ink bg-paper text-ink hover:-translate-y-0.5 hover:bg-accent/40",
-                  )}
+                          ? "dimmed"
+                          : "idle",
+                  })}
                 >
-                  <span className="font-cute flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-current">
-                    {letter}
-                  </span>
+                  <span className={ANSWER_LETTER}>{answerLetter(i)}</span>
                   <span className="leading-snug">{label}</span>
                 </motion.button>
               );

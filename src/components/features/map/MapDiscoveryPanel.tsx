@@ -9,7 +9,10 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import { hasProgressEvent, progressKeys } from "@/lib/gamification";
 import type { DiscoveryPin } from "@/lib/map-discovery";
+import { cn } from "@/lib/utils";
 import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
+
+import { MAP_PANEL } from "./map-styles";
 
 interface MapDiscoveryPanelProps {
   locale: Locale;
@@ -43,7 +46,7 @@ export function MapDiscoveryPanel({
 
   return (
     <div className="absolute top-3 left-3 z-20 w-[min(22rem,calc(100%-5.5rem))] space-y-2 sm:top-4 sm:left-4">
-      <section className="overflow-hidden rounded-3xl border-2 border-white bg-white/85 shadow-[0_5px_0_oklch(0.72_0.08_205/0.45),0_18px_32px_-16px_oklch(0.35_0.08_205/0.45)] backdrop-blur-xl">
+      <section className={cn(MAP_PANEL, "overflow-hidden")}>
         <div className="flex items-start gap-3 p-3 sm:p-4">
           <Link
             href={`/${locale}`}

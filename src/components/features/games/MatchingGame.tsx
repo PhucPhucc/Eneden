@@ -117,6 +117,8 @@ function MatchCard({
 
 interface MatchingGameProps {
   animal: Animal;
+  /** The game's FireCMS config (`questions` / `pairs`). */
+  config: Record<string, unknown>;
   locale: Locale;
   /** Records the win; GameRouter owns Passport progress. */
   onComplete: () => void;
@@ -124,6 +126,7 @@ interface MatchingGameProps {
 
 export function MatchingGame({
   animal,
+  config,
   locale,
   onComplete,
 }: MatchingGameProps) {
@@ -136,10 +139,7 @@ export function MatchingGame({
     ),
   );
 
-  const pairs = useMemo(
-    () => parsePairs(animal.miniGame.config),
-    [animal.miniGame.config],
-  );
+  const pairs = useMemo(() => parsePairs(config), [config]);
 
   const [rightOrder] = useState<number[]>(() => shuffleIndices(pairs.length));
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);

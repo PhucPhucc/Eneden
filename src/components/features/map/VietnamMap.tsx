@@ -61,6 +61,8 @@ import { useMapRegions, useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 import type { ProvinceCollection } from "@/types/geo";
 
+import { STATIC_GEO_STYLE } from "./map-styles";
+
 interface VietnamMapProps {
   locale: Locale;
 }
@@ -388,11 +390,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                 pointerEvents="none"
                 tabIndex={-1}
                 aria-hidden="true"
-                style={{
-                  default: { outline: "none" },
-                  hover: { outline: "none" },
-                  pressed: { outline: "none" },
-                }}
+                style={STATIC_GEO_STYLE}
               />
             ))
           }
@@ -406,11 +404,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                 geography={geo}
                 fill={PROVINCE_FILL}
                 pointerEvents="none"
-                style={{
-                  default: { outline: "none" },
-                  hover: { outline: "none" },
-                  pressed: { outline: "none" },
-                }}
+                style={STATIC_GEO_STYLE}
               />
             ))
           }

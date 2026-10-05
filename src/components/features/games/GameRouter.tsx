@@ -64,10 +64,8 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
     validate: validateGameConfig,
     Component: ({ animal, game, locale, onComplete }) => (
       <Quiz
-        animal={{
-          ...animal,
-          miniGame: { type: game.type, config: game.config },
-        }}
+        animal={animal}
+        config={game.config}
         locale={locale}
         onComplete={onComplete}
       />
@@ -78,10 +76,8 @@ export const gameModules: Partial<Record<GameType, GameModule>> = {
     validate: validateGameConfig,
     Component: ({ animal, game, locale, onComplete }) => (
       <Matching
-        animal={{
-          ...animal,
-          miniGame: { type: game.type, config: game.config },
-        }}
+        animal={animal}
+        config={game.config}
         locale={locale}
         onComplete={onComplete}
       />

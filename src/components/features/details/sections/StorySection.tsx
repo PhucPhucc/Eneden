@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import {
   NOTEBOOK_TEXT,
   NotebookPage,
+  revealUp,
   STICKY_NOTE,
   Tape,
 } from "@/components/ui/journal";
@@ -63,10 +64,7 @@ export function StorySection({
           />
           {story.trim() ? (
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5 }}
+              {...revealUp({ y: 16, amount: 0.2, duration: 0.5 })}
               className="mt-8"
             >
               <h3 className="font-cute flex items-center gap-2 text-xl leading-8 font-bold text-primary">

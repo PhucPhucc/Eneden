@@ -127,3 +127,25 @@ export function journalTab(active: boolean) {
       : "border-transparent text-ink/70 hover:border-paper-edge hover:bg-paper-card",
   );
 }
+
+/** Multiple-choice answer row; `state` follows the reveal (correct / wrong / the rest dimmed). */
+export const answerOption = cva(
+  "flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-colors disabled:cursor-default",
+  {
+    variants: {
+      state: {
+        idle: "border-ink bg-paper text-ink hover:-translate-y-0.5 hover:bg-accent/40",
+        correct: "border-primary bg-primary text-primary-foreground",
+        wrong: "border-stamp bg-(--badge-cr-bg) text-(--badge-cr-text)",
+        dimmed: "border-paper-edge text-ink/60",
+      },
+    },
+    defaultVariants: { state: "idle" },
+  },
+);
+
+/** Round A/B/C/D badge at the start of an answer row. */
+export const ANSWER_LETTER =
+  "font-cute flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-current";
+
+export const answerLetter = (index: number) => String.fromCharCode(65 + index);

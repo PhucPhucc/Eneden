@@ -1,11 +1,9 @@
+import { AT_RISK_STATUSES } from "@/data/red-list";
 import type { Animal } from "@/types/animal";
-import type { RedListStatus } from "@/types/region";
-
-const RED_LIST_STATUSES: RedListStatus[] = ["CR", "EN", "VU", "NT"];
 
 export function buildSystemPrompt(animals: Animal[]): string {
   const redListed = animals.filter((a) =>
-    RED_LIST_STATUSES.includes(a.redListStatus),
+    AT_RISK_STATUSES.includes(a.redListStatus),
   );
 
   const catalog = redListed

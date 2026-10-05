@@ -15,25 +15,25 @@ import { useLocale, useTranslations } from "next-intl";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import { AT_RISK_STATUSES, RED_LIST_SEVERITY } from "@/data/red-list";
+import { FINE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import { useAllAnimals } from "@/lib/queries";
 import type { Animal } from "@/types/animal";
-import type { RedListStatus } from "@/types/region";
 
 import { useTrackSection } from "../landing-progress";
-import { Eyebrow, STATUS_STYLES, useFinePointer } from "./shared";
+import { Eyebrow, STATUS_STYLES } from "./shared";
 
-const SEVERITY: RedListStatus[] = ["EX", "EW", "CR", "EN", "VU", "NT", "LC"];
-const RED_LIST: RedListStatus[] = ["CR", "EN", "VU", "NT"];
 const MAX_CARDS = 12;
 
 export function pickGallerySpecies(animals: Animal[]) {
   const redListed = animals.filter((animal) =>
-    RED_LIST.includes(animal.redListStatus),
+    AT_RISK_STATUSES.includes(animal.redListStatus),
   );
   return [...(redListed.length ? redListed : animals)]
     .sort(
       (a, b) =>
-        SEVERITY.indexOf(a.redListStatus) - SEVERITY.indexOf(b.redListStatus),
+        RED_LIST_SEVERITY.indexOf(a.redListStatus) -
+        RED_LIST_SEVERITY.indexOf(b.redListStatus),
     )
     .slice(0, MAX_CARDS);
 }
@@ -196,7 +196,7 @@ function CubeBack({ animal, box }: { animal: Animal; box: CubeBox }) {
 function SpeciesCard({ animal, index }: { animal: Animal; index: number }) {
   const t = useTranslations("landing.species");
   const locale = useLocale();
-  const finePointer = useFinePointer();
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
   const reduceMotion = useReducedMotion();
   const card = useRef<HTMLAnchorElement>(null);
   const frame = useRef(0);

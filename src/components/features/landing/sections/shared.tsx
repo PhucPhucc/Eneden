@@ -14,7 +14,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 
 import type { RedListStatus } from "@/types/region";
@@ -193,17 +192,3 @@ export const STATUS_STYLES: Record<
     glow: "from-emerald-400/30",
   },
 };
-
-function subscribeToHoverMedia(callback: () => void) {
-  const media = window.matchMedia("(hover: hover) and (pointer: fine)");
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
-export function useFinePointer() {
-  return useSyncExternalStore(
-    subscribeToHoverMedia,
-    () => window.matchMedia("(hover: hover) and (pointer: fine)").matches,
-    () => false,
-  );
-}

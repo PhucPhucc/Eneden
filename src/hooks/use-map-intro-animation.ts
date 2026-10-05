@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 
 import {
@@ -16,39 +15,12 @@ import {
   type MapPosition,
   type MapZoomConfig,
 } from "@/data/map-zoom";
+import {
+  REDUCED_MOTION_QUERY,
+  useIsClient,
+  useMediaQuery,
+} from "@/hooks/use-media-query";
 import { lerp } from "@/lib/math";
-
-const emptySubscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-function useIsClient() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
-}
-
-const subscribeReducedMotion = (onStoreChange: () => void) => {
-  if (typeof window === "undefined") return () => {};
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
-};
-
-const getSnapshotReducedMotion = () => {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-};
-
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    getSnapshotReducedMotion,
-    getServerSnapshot,
-  );
-}
 
 function interpolatePosition(
   from: MapPosition,
@@ -90,7 +62,7 @@ export function useMapIntroAnimation(
   isLayoutReady: boolean,
 ) {
   const isClient = useIsClient();
-  const prefersReducedMotion = usePrefersReducedMotion();
+  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const skipIntro = isClient && prefersReducedMotion;
 
   const [introComplete, setIntroComplete] = useState(false);
