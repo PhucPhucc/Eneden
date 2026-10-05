@@ -7,10 +7,10 @@ import {
 } from "three";
 
 /**
- * Story colour grade: a cinematic split-tone (tinted by the time of day:
- * violet shadows and amber highlights at sunset), firmer contrast, drained to a cool grey for the threats
+ * Story colour grade: a cinematic split-tone (violet shadows and amber
+ * highlights), firmer contrast, drained to a cool grey for the threats
  * chapter and brought back as a circle growing from the centre of the
- * screen, with film grain on top and lightning flashes in a storm.
+ * screen, with film grain on top.
  */
 const fragmentShader = /* glsl */ `
   uniform float uSaturation;
@@ -21,7 +21,6 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uShadows;
   uniform vec3 uHighlights;
   uniform float uExposure;
-  uniform float uFlash;
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -54,9 +53,6 @@ const fragmentShader = /* glsl */ `
     float reveal = 1.0 - smoothstep(uReveal - 0.3, uReveal, dist);
     color = mix(grey, color, max(uSaturation, reveal));
 
-    // Lightning: a cold flash that lifts the whole frame.
-    color += uFlash * vec3(0.5, 0.56, 0.7) * (0.35 + color);
-
     float noise = hash(uv * vec2(1931.0, 1087.0) + fract(uTime * 7.0) * 113.0) - 0.5;
     color += noise * uGrain;
 
@@ -77,7 +73,6 @@ export class StoryGradeEffect extends Effect {
         ["uShadows", new Uniform(new Vector3(0.92, 0.86, 1.1))],
         ["uHighlights", new Uniform(new Vector3(1.04, 0.98, 0.92))],
         ["uExposure", new Uniform(1)],
-        ["uFlash", new Uniform(0)],
       ]),
     });
   }
@@ -92,20 +87,6 @@ export class StoryGradeEffect extends Effect {
     this.uniforms.get("uReveal")!.value = values.revealRadius;
     this.uniforms.get("uGrain")!.value = values.grain;
     this.uniforms.get("uAspect")!.value = values.aspect;
-  }
-
-  setAtmosphere(values: {
-    shadows: readonly [number, number, number];
-    highlights: readonly [number, number, number];
-    exposure: number;
-    flash: number;
-  }) {
-    (this.uniforms.get("uShadows")!.value as Vector3).set(...values.shadows);
-    (this.uniforms.get("uHighlights")!.value as Vector3).set(
-      ...values.highlights,
-    );
-    this.uniforms.get("uExposure")!.value = values.exposure;
-    this.uniforms.get("uFlash")!.value = values.flash;
   }
 
   override update(

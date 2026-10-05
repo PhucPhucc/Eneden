@@ -4,32 +4,26 @@ import { useFrame } from "@react-three/fiber";
 import { useCallback, useMemo, useRef } from "react";
 import { Mesh } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
+import { SCENE_UNIFORMS } from "./scene-look";
 
 const SUN_DISTANCE = 86;
 
 const SUN_RADIUS = 2.4;
 
 /**
- * The sun (or moon) disc, kept at a fixed bearing from the camera so it lines
+ * The sun disc, kept at a fixed bearing from the camera so it lines
  * up with the baked halo. As real geometry it sets behind the karst and is
- * the light source the god rays stream from; clouds fade it out.
+ * the light source the god rays stream from.
  */
-export function SunDisc({
-  atmosphere,
-  onMesh,
-}: {
-  atmosphere: AtmosphereRuntime;
-  onMesh?: (mesh: Mesh | null) => void;
-}) {
+export function SunDisc({ onMesh }: { onMesh?: (mesh: Mesh | null) => void }) {
   const mesh = useRef<Mesh | null>(null);
   const uniforms = useMemo(
     () => ({
-      uCore: atmosphere.uniforms.discCore,
-      uEdge: atmosphere.uniforms.discEdge,
-      uOpacity: atmosphere.uniforms.discOpacity,
+      uCore: SCENE_UNIFORMS.discCore,
+      uEdge: SCENE_UNIFORMS.discEdge,
+      uOpacity: SCENE_UNIFORMS.discOpacity,
     }),
-    [atmosphere],
+    [],
   );
 
   const setMesh = useCallback(
@@ -42,7 +36,7 @@ export function SunDisc({
 
   useFrame((state) => {
     mesh.current?.position
-      .copy(atmosphere.uniforms.sunDir.value)
+      .copy(SCENE_UNIFORMS.sunDir.value)
       .multiplyScalar(SUN_DISTANCE)
       .add(state.camera.position);
   });

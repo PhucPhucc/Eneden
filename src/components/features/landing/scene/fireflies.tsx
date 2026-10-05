@@ -6,26 +6,18 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  type Points,
   ShaderMaterial,
   Vector3,
 } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { random } from "./plant-geometry";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { SUN_DIRECTION } from "./shaders";
 
 /** Fixed sun bearing, for laying out things that gather along it. */
 const sunBearing = new Vector3(...SUN_DIRECTION).normalize();
 
-export function Fireflies({
-  count,
-  atmosphere,
-}: {
-  count: number;
-  atmosphere: AtmosphereRuntime;
-}) {
-  const points = useRef<Points>(null);
+export function Fireflies({ count }: { count: number }) {
   const material = useRef<ShaderMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
 
@@ -56,23 +48,19 @@ export function Fireflies({
     () => ({
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
-      uIntensity: atmosphere.uniforms.fireflies,
+      uIntensity: SCENE_UNIFORMS.fireflies,
     }),
-    [atmosphere],
+    [],
   );
 
   useFrame((_, delta) => {
     if (!material.current) return;
     material.current.uniforms.uTime.value += delta;
     material.current.uniforms.uPixelRatio.value = dpr;
-    // Bright daylight and storms have no fireflies.
-    if (points.current) {
-      points.current.visible = atmosphere.uniforms.fireflies.value > 0.01;
-    }
   });
 
   return (
-    <points ref={points} geometry={geometry} frustumCulled={false}>
+    <points geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
         args={[{ uniforms }]}

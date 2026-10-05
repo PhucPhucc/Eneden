@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 
+import { COARSE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import type { RedListStatus } from "@/types/region";
 
 export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
@@ -34,7 +35,7 @@ export function splitWords(text: string) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/90 backdrop-blur">
+    <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/90 backdrop-blur pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none">
       <span className="size-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]" />
       {children}
     </p>
@@ -100,15 +101,25 @@ export function CountUp({ value }: { value: number }) {
   return <span ref={ref}>{display.toLocaleString()}</span>;
 }
 
-/** One word whose opacity follows scroll progress. */
+/**
+ * Touch devices skip animated `filter: blur`: re-blurring text on every
+ * scroll frame, over a live 3D scene, is what makes phones stutter.
+ */
+export function useSharpMotion() {
+  return useMediaQuery(COARSE_POINTER_QUERY);
+}
+
+/** One word whose opacity (and blur, with a fine pointer) follows scroll. */
 function ScrollWord({
   word,
   progress,
   range,
+  sharp,
 }: {
   word: string;
   progress: MotionValue<number>;
   range: [number, number];
+  sharp: boolean;
 }) {
   const opacity = useTransform(progress, range, [0.12, 1]);
   const blur = useTransform(progress, range, [6, 0]);
@@ -116,7 +127,10 @@ function ScrollWord({
 
   return (
     <motion.span
-      style={{ opacity, filter }}
+      // A new element once the pointer is known, so no blur from the
+      // hydration render lingers.
+      key={sharp ? "sharp" : "blurred"}
+      style={sharp ? { opacity } : { opacity, filter }}
       className="mr-[0.25em] inline-block"
     >
       {word}
@@ -137,6 +151,7 @@ export function ScrollRevealText({
 }) {
   const words = splitWords(text);
   const step = (to - from) / words.length;
+  const sharp = useSharpMotion();
 
   return (
     <>
@@ -146,6 +161,7 @@ export function ScrollRevealText({
           word={word}
           progress={progress}
           range={[from + step * index, from + step * (index + 1.5)]}
+          sharp={sharp}
         />
       ))}
     </>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { provinceGeo } from "@/data/map-geo";
+import { provinceGeo } from "@/data/province-geo";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { hydrateRegionAnimals } from "@/lib/catalog";
 import { buildDiscoveryPins, isPointInProvince } from "@/lib/map-discovery";

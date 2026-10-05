@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { provinceGeo } from "@/data/map-geo";
 import { MEKONG_DELTA_PROVINCE_NAMES } from "@/data/mekong-delta";
+import { provinceGeo } from "@/data/province-geo";
 
 import {
   MAP_CENTER,

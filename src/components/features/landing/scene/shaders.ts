@@ -1,6 +1,6 @@
 /**
- * Bearing of the sun (and moon) that the scene is composed around; its
- * height comes from the atmosphere (see atmosphere-runtime.ts).
+ * Bearing of the sun that the scene is composed around; its height is set in
+ * scene-look.ts.
  */
 export const SUN_DIRECTION: [number, number, number] = [0.42, 0.075, -1];
 
@@ -36,10 +36,9 @@ export const NOISE_GLSL = /* glsl */ `
 `;
 
 /**
- * Procedural sky, coloured by the atmosphere uniforms (see
- * atmosphere-runtime.ts). It is only evaluated to bake the panorama that the
- * sky dome and the water sample (see SKY_SAMPLE_GLSL), and re-baked while the
- * time of day or weather is changing.
+ * Procedural sky, coloured by the scene uniforms (see scene-look.ts). It is
+ * only evaluated once, to bake the panorama that the sky dome and the water
+ * sample (see SKY_SAMPLE_GLSL).
  */
 export const SKY_GLSL = /* glsl */ `
   uniform vec3 uSunDir;

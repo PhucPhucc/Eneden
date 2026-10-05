@@ -10,9 +10,9 @@ import {
   Vector4,
 } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { MAP_FOOTPRINT } from "./mekong-map";
 import { buildPlant, noise, type PlantKind, random } from "./plant-geometry";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SUN_DIRECTION } from "./shaders";
 
@@ -276,11 +276,9 @@ const fragmentShader = /* glsl */ `
 function PlantFieldMesh({
   field,
   progress,
-  atmosphere,
 }: {
   field: PlantField;
   progress: SectionProgressStore;
-  atmosphere: AtmosphereRuntime;
 }) {
   const material = useRef<ShaderMaterial>(null);
   const geometry = useMemo(
@@ -293,15 +291,15 @@ function PlantFieldMesh({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uSunDir: atmosphere.uniforms.sunDir,
-      uRim: atmosphere.uniforms.plantRim,
-      uHaze: atmosphere.uniforms.plantHaze,
-      uLight: atmosphere.uniforms.plantLight,
-      uHazeDensity: atmosphere.uniforms.plantHazeDensity,
+      uSunDir: SCENE_UNIFORMS.sunDir,
+      uRim: SCENE_UNIFORMS.plantRim,
+      uHaze: SCENE_UNIFORMS.plantHaze,
+      uLight: SCENE_UNIFORMS.plantLight,
+      uHazeDensity: SCENE_UNIFORMS.plantHazeDensity,
       uMapReveal: { value: 0 },
       uMapBox: { value: mapBox },
     }),
-    [atmosphere],
+    [],
   );
 
   // A callback ref re-places the instances whenever R3F (re)creates the mesh.
@@ -330,7 +328,7 @@ function PlantFieldMesh({
       <shaderMaterial
         ref={material}
         // Passed to the constructor: R3F copies a `uniforms` prop, which would
-        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        // detach the shared scene uniforms.
         args={[{ uniforms }]}
         side={DoubleSide}
         vertexShader={vertexShader}
@@ -344,11 +342,9 @@ function PlantFieldMesh({
 export function Vegetation({
   density,
   progress,
-  atmosphere,
 }: {
   density: number;
   progress: SectionProgressStore;
-  atmosphere: AtmosphereRuntime;
 }) {
   const fields = useMemo(() => plantFields(density), [density]);
 
@@ -359,7 +355,6 @@ export function Vegetation({
           key={`${field.kind}-${field.seed}`}
           field={field}
           progress={progress}
-          atmosphere={atmosphere}
         />
       ))}
     </>

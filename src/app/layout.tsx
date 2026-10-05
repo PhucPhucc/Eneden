@@ -5,39 +5,36 @@ import {
   Baloo_2,
   Be_Vietnam_Pro,
   EB_Garamond,
-  Geist,
   Geist_Mono,
 } from "next/font/google";
 
 import { siteUrl } from "@/lib/social-share";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
+/** Only the landing intro's loading counter uses it, so it is not preloaded. */
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
+// EB Garamond and Baloo 2 are variable fonts: one file per subset covers
+// every weight, instead of one preloaded file per weight.
 const ebGaramond = EB_Garamond({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-eb-garamond",
 });
 
+/** Static font: only the weights body text uses (400–700). */
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-be-vietnam",
 });
 
 /** Rounded face for playful UI (map, animal journal); set on <html> so it
- * also reaches portalled dialogs. Only downloaded where `font-cute` is used. */
+ * also reaches portalled dialogs. */
 const baloo = Baloo_2({
   subsets: ["latin", "vietnamese"],
-  weight: ["500", "600", "700", "800"],
   variable: "--font-baloo",
 });
 
@@ -56,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} ${ebGaramond.variable} ${beVietnamPro.variable} ${baloo.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${ebGaramond.variable} ${beVietnamPro.variable} ${baloo.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}

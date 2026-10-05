@@ -1,13 +1,7 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import {
   BackSide,
   ClampToEdgeWrapping,
@@ -23,18 +17,17 @@ import {
   WebGLRenderTarget,
 } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { SKY_BAKE_GLSL, SKY_SAMPLE_GLSL } from "./shaders";
 import { Water } from "./water";
 
 /**
  * Renders the procedural sky into an HDR panorama, so the dome and the water
  * reflection cost one texture fetch per pixel instead of evaluating cloud
- * noise every frame. It is re-baked only while the atmosphere is changing.
+ * noise every frame. The look never changes, so it is baked once.
  */
-function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
+function useBakedSky(width: number) {
   const gl = useThree((state) => state.gl);
-  const baked = useRef(-1);
 
   const target = useMemo(() => {
     const rt = new WebGLRenderTarget(width, width / 2, {
@@ -50,7 +43,7 @@ function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
   }, [width]);
 
   const bake = useMemo(() => {
-    const u = atmosphere.uniforms;
+    const u = SCENE_UNIFORMS;
     const material = new ShaderMaterial({
       uniforms: {
         uSunDir: u.sunDir,
@@ -86,7 +79,7 @@ function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
     scene.add(quad);
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
     return { scene, camera, quad, material };
-  }, [atmosphere]);
+  }, []);
 
   useEffect(
     () => () => {
@@ -96,24 +89,12 @@ function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
     [bake],
   );
 
-  const render = useCallback(() => {
+  useLayoutEffect(() => {
     const previous = gl.getRenderTarget();
     gl.setRenderTarget(target);
     gl.render(bake.scene, bake.camera);
     gl.setRenderTarget(previous);
-    baked.current = atmosphere.skyVersion;
-  }, [gl, target, bake, atmosphere]);
-
-  // Bake before the first frame, then again whenever the atmosphere moved.
-  useLayoutEffect(render, [render]);
-  // While easing, re-bake on every other frame to halve the cost; the final
-  // look is always baked.
-  const frame = useRef(0);
-  useFrame(() => {
-    frame.current += 1;
-    if (baked.current === atmosphere.skyVersion) return;
-    if (atmosphere.settled || frame.current % 2 === 0) render();
-  });
+  }, [gl, target, bake]);
 
   useEffect(() => () => target.dispose(), [target]);
 
@@ -124,22 +105,16 @@ function useBakedSky(width: number, atmosphere: AtmosphereRuntime) {
 export function SkyAndWater({
   skyResolution,
   reflectionScale,
-  atmosphere,
 }: {
   skyResolution: number;
   reflectionScale: number;
-  atmosphere: AtmosphereRuntime;
 }) {
-  const sky = useBakedSky(skyResolution, atmosphere);
+  const sky = useBakedSky(skyResolution);
 
   return (
     <>
       <Sky sky={sky} />
-      <Water
-        sky={sky}
-        reflectionScale={reflectionScale}
-        atmosphere={atmosphere}
-      />
+      <Water sky={sky} reflectionScale={reflectionScale} />
     </>
   );
 }
@@ -154,7 +129,7 @@ function Sky({ sky }: { sky: Texture }) {
         side={BackSide}
         depthWrite={false}
         // Passed to the constructor: R3F copies a `uniforms` prop, which would
-        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        // detach the shared scene uniforms.
         args={[{ uniforms }]}
         vertexShader={
           /* glsl */ `

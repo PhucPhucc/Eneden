@@ -11,7 +11,7 @@ import { motion, type MotionValue, useTransform } from "motion/react";
 import { useTranslations } from "next-intl";
 
 import { PinnedSection } from "./pinned-section";
-import { Eyebrow } from "./shared";
+import { Eyebrow, useSharpMotion } from "./shared";
 
 interface Threat {
   title: string;
@@ -26,11 +26,13 @@ function ThreatCard({
   index,
   isLast,
   progress,
+  sharp,
 }: {
   threat: Threat;
   index: number;
   isLast: boolean;
   progress: MotionValue<number>;
+  sharp: boolean;
 }) {
   const enter = 0.1 + index * STEP;
   const fade = enter + 0.22;
@@ -46,8 +48,10 @@ function ThreatCard({
 
   return (
     <motion.li
-      style={{ x, opacity, filter }}
-      className="flex gap-4 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur-md sm:p-5"
+      // A new element once the pointer is known, so no blur lingers.
+      key={sharp ? "sharp" : "blurred"}
+      style={sharp ? { x, opacity } : { x, opacity, filter }}
+      className="flex gap-4 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur-md sm:p-5 pointer-coarse:bg-black/60 pointer-coarse:backdrop-blur-none"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/80">
         <Icon className="size-5" aria-hidden />
@@ -72,6 +76,7 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
   // Fade the dimming in and out with the chapter: a static overlay slides in
   // with the sticky panel and reads as a hard black band between chapters.
   const dimOpacity = useTransform(progress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
+  const sharp = useSharpMotion();
 
   return (
     <div className="relative h-full">
@@ -101,6 +106,7 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
               index={index}
               isLast={index === threats.length - 1}
               progress={progress}
+              sharp={sharp}
             />
           ))}
         </ol>

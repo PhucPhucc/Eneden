@@ -8,17 +8,17 @@ import {
   Box3,
   BufferAttribute,
   BufferGeometry,
-  Color,
   type Group,
   Mesh,
   type MeshBasicMaterial,
   MeshStandardMaterial,
+  type Points,
   type ShaderMaterial,
   Vector3,
 } from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 
 export const CRANE_MODEL_URL = "/model3d/landing/seu-dau-do.glb";
@@ -29,7 +29,7 @@ const CRANE_HEIGHT = 2.3;
 /** Sun direction in view space and rim colour, shared by every crane material. */
 const rimUniforms = {
   uSunView: { value: new Vector3() },
-  uRimColor: { value: new Color(1.0, 0.6, 0.28) },
+  uRimColor: SCENE_UNIFORMS.craneRim,
 };
 
 /**
@@ -134,15 +134,14 @@ function buildCrane(source: Group, particleCount: number) {
 export function Crane({
   progress,
   particleCount,
-  atmosphere,
 }: {
   progress: SectionProgressStore;
   particleCount: number;
-  atmosphere: AtmosphereRuntime;
 }) {
   const { scene } = useGLTF(CRANE_MODEL_URL, DRACO_DECODER_PATH);
   const group = useRef<Group>(null);
   const modelRef = useRef<Group>(null);
+  const points = useRef<Points>(null);
   const pointsMaterial = useRef<ShaderMaterial>(null);
   const ripples = useRef<(Mesh | null)[]>([]);
   const dpr = useThree((state) => state.viewport.dpr);
@@ -175,9 +174,8 @@ export function Crane({
     const story = deriveSceneState(progress.values);
     const time = state.clock.elapsedTime;
     rimUniforms.uSunView.value
-      .copy(atmosphere.uniforms.sunDir.value)
+      .copy(SCENE_UNIFORMS.sunDir.value)
       .transformDirection(state.camera.matrixWorldInverse);
-    rimUniforms.uRimColor.value.copy(atmosphere.uniforms.craneRim.value);
 
     if (group.current) {
       group.current.position.x = aspect > 1 ? 1.4 : 0;
@@ -206,6 +204,9 @@ export function Crane({
       u.uOpacity.value = story.particleOpacity;
       u.uPixelRatio.value = dpr;
     }
+    // The particles only show while the crane dissolves; skip their vertex
+    // work for the rest of the page.
+    if (points.current) points.current.visible = story.particleOpacity > 0.01;
 
     ripples.current.forEach((ring, index) => {
       if (!ring) return;
@@ -220,11 +221,11 @@ export function Crane({
   return (
     <group ref={group}>
       <primitive ref={modelRef} object={model} />
-      <points geometry={particles} frustumCulled={false}>
+      <points ref={points} geometry={particles} frustumCulled={false}>
         <shaderMaterial
           ref={pointsMaterial}
           // Passed to the constructor: R3F copies a `uniforms` prop, which would
-          // detach the shared atmosphere scalars (e.g. rain) from their updates.
+          // detach the shared scene uniforms.
           args={[{ uniforms }]}
           transparent
           depthWrite={false}

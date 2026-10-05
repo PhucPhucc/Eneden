@@ -69,7 +69,7 @@ export function Footer() {
                 className="h-14 w-auto object-contain"
               />
             </Link>
-            <p className="mt-5 max-w-sm font-body text-sm font-light leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-sm font-body text-sm leading-relaxed text-muted-foreground">
               {t("tagline")}
             </p>
             <div

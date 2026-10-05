@@ -1,9 +1,8 @@
-import type { CountryCollection, ProvinceCollection } from "@/types/geo";
+import type { CountryCollection } from "@/types/geo";
 
 import neighborRaw from "./mekong-neighbors.json";
 import coastHaloRaw from "./vietnam-coast-halo.json";
 import outlineRaw from "./vietnam-outline.json";
-import provincesRaw from "./vietnam-provinces.json";
 
 interface NeighborFeature {
   type: "Feature";
@@ -32,7 +31,7 @@ export const countryGeo = outlineRaw as unknown as CountryCollection;
  * Filled bands raster far cheaper than wide strokes on the long coastline.
  */
 export const coastHaloGeo = coastHaloRaw as unknown as CountryCollection;
-export const provinceGeo = provincesRaw as unknown as ProvinceCollection;
+export { provinceGeo } from "./province-geo";
 export const neighborGeo = {
   type: "FeatureCollection",
   features: (neighborRaw as unknown as NeighborCollection).features.filter(

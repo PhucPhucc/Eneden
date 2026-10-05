@@ -1,5 +1,4 @@
 import { about } from "./about";
-import { atmosphere } from "./atmosphere";
 import { chatbot } from "./chatbot";
 import { common } from "./common";
 import { details } from "./details";
@@ -24,7 +23,6 @@ const messages = {
   nav,
   news,
   landing,
-  atmosphere,
   footer,
   details,
   matching,

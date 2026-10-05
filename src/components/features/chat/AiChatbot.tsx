@@ -129,7 +129,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             className={cn(
               "fixed inset-x-2 bottom-2 z-50 flex h-[min(680px,calc(100dvh-1rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl",
-              "border border-border/70 bg-background/90 text-foreground shadow-[0_24px_80px_-12px_rgb(0_0_0/0.55)] backdrop-blur-2xl",
+              "border border-border/70 bg-background/90 text-foreground shadow-[0_24px_80px_-12px_rgb(0_0_0/0.55)] backdrop-blur-2xl pointer-coarse:bg-background pointer-coarse:backdrop-blur-none",
               "sm:inset-x-auto sm:right-5 sm:bottom-30 sm:h-[min(620px,calc(100dvh-9rem))] sm:w-[400px]",
             )}
           >

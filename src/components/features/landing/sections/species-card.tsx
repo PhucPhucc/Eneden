@@ -10,6 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
@@ -326,11 +327,13 @@ export function SpeciesCard({
             cube ? { transform: halfDepth, borderRadius: radius } : undefined
           }
         >
-          <img
+          <Image
             src={animal.heroImage}
             alt={name}
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
+            fill
+            // Matches the card widths: 72vw on phones, then 300 / 340px.
+            sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 72vw"
+            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
           />
           <div
             aria-hidden

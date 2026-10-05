@@ -2,6 +2,7 @@
 
 import { BookOpen, Gamepad2, PawPrint, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Tooltip } from "radix-ui";
@@ -39,9 +40,11 @@ function AnimalPortrait({ src }: { src: string }) {
     <span className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-card text-primary shadow-[0_3px_0_oklch(0.45_0.1_150)]">
       {!loaded && <PawPrint aria-hidden className="size-10" />}
       {src && !failed ? (
-        <img
+        <Image
           src={src}
           alt=""
+          width={96}
+          height={96}
           className={`absolute inset-0 size-full object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
@@ -59,6 +62,11 @@ function SvgPortrait({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const inner = PORTRAIT_RADIUS - 3;
+  // SVG <image> cannot use next/image, but it can still load the resized copy
+  // from the image optimizer instead of the full-size original.
+  const resized = src
+    ? getImageProps({ src, alt: "", width: 96, height: 96 }).props.src
+    : "";
   return (
     <g aria-hidden>
       <circle
@@ -79,7 +87,7 @@ function SvgPortrait({ src }: { src: string }) {
       )}
       {src && !failed ? (
         <image
-          href={src}
+          href={resized}
           x={-inner}
           y={-inner}
           width={inner * 2}

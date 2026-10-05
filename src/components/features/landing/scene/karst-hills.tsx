@@ -3,8 +3,8 @@
 import { useCallback, useMemo } from "react";
 import { Color, type InstancedMesh, Object3D } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
 import { noise, random } from "./plant-geometry";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { NOISE_GLSL } from "./shaders";
 
 const hillDummy = new Object3D();
@@ -56,8 +56,7 @@ function KarstLayer({
   spread,
   color,
   haze,
-  atmosphere,
-}: (typeof HILL_LAYERS)[number] & { atmosphere: AtmosphereRuntime }) {
+}: (typeof HILL_LAYERS)[number]) {
   const placeHills = useCallback(
     (target: InstancedMesh | null) => {
       if (!target) return;
@@ -87,16 +86,16 @@ function KarstLayer({
   const uniforms = useMemo(
     () => ({
       uColor: { value: new Color(color) },
-      uMist: atmosphere.uniforms.hillMist,
-      uMistSun: atmosphere.uniforms.mistSun,
-      uRim: atmosphere.uniforms.hillRim,
-      uLift: atmosphere.uniforms.hillLift,
-      uHazeBoost: atmosphere.uniforms.hillHaze,
+      uMist: SCENE_UNIFORMS.hillMist,
+      uMistSun: SCENE_UNIFORMS.mistSun,
+      uRim: SCENE_UNIFORMS.hillRim,
+      uLift: SCENE_UNIFORMS.hillLift,
+      uHazeBoost: SCENE_UNIFORMS.hillHaze,
       uHaze: { value: haze },
-      uSunDir: atmosphere.uniforms.sunDir,
+      uSunDir: SCENE_UNIFORMS.sunDir,
       uSeed: { value: seed },
     }),
-    [color, haze, seed, atmosphere],
+    [color, haze, seed],
   );
 
   return (
@@ -166,11 +165,11 @@ function KarstLayer({
   );
 }
 
-export function KarstHills({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
+export function KarstHills() {
   return (
     <>
       {HILL_LAYERS.map((layer) => (
-        <KarstLayer key={layer.seed} {...layer} atmosphere={atmosphere} />
+        <KarstLayer key={layer.seed} {...layer} />
       ))}
     </>
   );

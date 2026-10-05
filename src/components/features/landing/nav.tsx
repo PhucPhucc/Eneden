@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FocusEvent, useEffect, useRef, useState } from "react";
 
+import { COARSE_POINTER_QUERY } from "@/hooks/use-media-query";
 import {
   getLocalizedPath,
   hasLocale,
@@ -67,13 +68,16 @@ export function Nav({
   const [focusWithin, setFocusWithin] = useState(false);
   const autoHidden = autoHide && scrollHidden && !mobileOpen && !focusWithin;
 
-  // Music is on by default, but the track is only requested after the page has
-  // finished loading so it never competes with page assets. Browsers that block
-  // autoplay start it on the visitor's first interaction instead.
+  // Music is on by default on desktop, but the track is only requested after
+  // the page has finished loading so it never competes with page assets.
+  // Browsers that block autoplay start it on the visitor's first interaction
+  // instead. Phones start muted: the track is 0.6–1.2 MB on mobile data and
+  // would begin downloading just as the visitor starts scrolling.
   const userPausedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
+    const startsMuted = window.matchMedia(COARSE_POINTER_QUERY).matches;
     const gestureEvents = ["pointerdown", "keydown", "touchstart"] as const;
 
     const startOnGesture = (event: Event) => {
@@ -95,7 +99,7 @@ export function Nav({
     };
 
     const tryAutoplay = async () => {
-      if (cancelled || userPausedRef.current) return;
+      if (cancelled || startsMuted || userPausedRef.current) return;
       const started = await playAudio();
       if (!started && !cancelled) {
         for (const event of gestureEvents) {
@@ -274,10 +278,12 @@ export function Nav({
         onBlurCapture={handleBlurCapture}
         className={cn(
           "fixed left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl -translate-x-1/2 rounded-3xl border transition-[top,background-color,border-color,box-shadow] duration-500 lg:w-[calc(100%-2rem)] lg:rounded-full",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150",
+          // Touch GPUs re-blur the live 3D scene every frame, so they get a
+          // denser tint instead of the glass.
+          "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150 pointer-coarse:backdrop-blur-none pointer-coarse:backdrop-saturate-100",
           scrolled || mobileOpen
-            ? "top-3 border-white/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)]"
-            : "top-4 border-white/[0.07] bg-background/45",
+            ? "top-3 border-white/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)] pointer-coarse:bg-background/95"
+            : "top-4 border-white/[0.07] bg-background/45 pointer-coarse:bg-background/70",
         )}
       >
         {showProgress && !autoHide && (

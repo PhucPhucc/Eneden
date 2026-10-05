@@ -15,25 +15,22 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import {
-  type AmbientLight,
-  type DirectionalLight,
-  type Fog,
-  type HemisphereLight,
-  type Mesh,
-  Vector3,
-} from "three";
+import { type Mesh, Vector3 } from "three";
 
-import type { AtmosphereParams } from "@/lib/atmosphere";
+import { useLandingIntroStore } from "@/store/landingIntroStore";
 
-import { AtmosphereRuntime } from "./atmosphere-runtime";
 import { Crane } from "./crane";
 import { Fireflies } from "./fireflies";
 import { ForegroundBlurEffect } from "./foreground-blur-effect";
 import { KarstHills } from "./karst-hills";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
 import { Mist } from "./mist";
-import { Rain } from "./rain";
+import {
+  ENVIRONMENT_COLORS,
+  SCENE_FOG,
+  SCENE_LIGHTS,
+  SCENE_UNIFORMS,
+} from "./scene-look";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
 import { SkyAndWater } from "./sky";
 import { StoryGradeEffect } from "./story-grade-effect";
@@ -42,30 +39,35 @@ import { Vegetation } from "./vegetation";
 
 export type QualityTier = "high" | "low";
 
+/**
+ * Scene detail is fixed for the visit: changing it rebuilds the crane, the
+ * reeds and the sky, which shows as a visible hitch.
+ */
+const DETAIL = {
+  high: { particles: 9000, vegetation: 1, fireflies: 70, sky: 2048 },
+  low: { particles: 3500, vegetation: 0.45, fireflies: 36, sky: 1024 },
+} as const;
+
+/** Render cost, which a struggling device can step down mid-visit. */
 const QUALITY = {
   high: {
-    particles: 9000,
-    vegetation: 1,
-    fireflies: 70,
     dpr: 1.5,
     msaa: 2,
-    sky: 2048,
     reflection: 0.5,
     depthOfField: true,
     godRays: true,
-    rain: 2400,
+    bloom: true,
+    /** Frame-rate cap; null renders every display frame. */
+    fps: null,
   },
   low: {
-    particles: 3500,
-    vegetation: 0.45,
-    fireflies: 36,
     dpr: 1.2,
     msaa: 0,
-    sky: 1024,
     reflection: 0,
     depthOfField: false,
     godRays: false,
-    rain: 1000,
+    bloom: false,
+    fps: 30,
   },
 } as const;
 
@@ -115,6 +117,51 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
   return null;
 }
 
+/**
+ * Drives an on-demand canvas at a capped frame rate: phones keep a steady
+ * 30 fps instead of heating up and throttling at 60.
+ */
+function FrameLimiter({ fps }: { fps: number }) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    const interval = 1000 / fps;
+    let last = 0;
+    let request = 0;
+    const loop = (now: number) => {
+      request = requestAnimationFrame(loop);
+      // A millisecond of slack so a 60 Hz display reliably hits every other frame.
+      if (now - last < interval - 1) return;
+      last = now;
+      invalidate();
+    };
+    request = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(request);
+  }, [fps, invalidate]);
+
+  return null;
+}
+
+/**
+ * Shader compiles, the crane decode and the intro all land in the first
+ * seconds, so frame rates then say nothing about the device. Judging them
+ * would drop the resolution for nothing and make the scene jump.
+ */
+const WARM_UP_MS = 2000;
+
+function useWarmedUp() {
+  const introDone = useLandingIntroStore((state) => state.phase === "done");
+  const [warmedUp, setWarmedUp] = useState(false);
+
+  useEffect(() => {
+    if (!introDone) return;
+    const timer = window.setTimeout(() => setWarmedUp(true), WARM_UP_MS);
+    return () => window.clearTimeout(timer);
+  }, [introDone]);
+
+  return warmedUp;
+}
+
 /** Forwards the asset loading progress (0–1) to the landing intro. */
 function ProgressReporter({
   onProgress,
@@ -145,6 +192,36 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+/** Frames skipped after the first render, while late uploads settle. */
+const CALIBRATE_SETTLE_MS = 700;
+const CALIBRATE_SAMPLE_MS = 1000;
+
+/**
+ * Measures the frame rate once, while the intro curtain still hides the
+ * scene, so the resolution is settled before anyone sees it. Changing it
+ * after the reveal makes the crane visibly jump.
+ */
+function Calibrate({ onResult }: { onResult: (fps: number) => void }) {
+  const start = useRef<number | null>(null);
+  const frames = useRef(0);
+  const done = useRef(false);
+
+  useFrame(() => {
+    if (done.current) return;
+    const now = performance.now();
+    start.current ??= now;
+    const elapsed = now - start.current - CALIBRATE_SETTLE_MS;
+    if (elapsed < 0) return;
+    frames.current += 1;
+    if (elapsed >= CALIBRATE_SAMPLE_MS) {
+      done.current = true;
+      onResult((frames.current * 1000) / elapsed);
+    }
+  });
+
+  return null;
+}
+
 /** Soft foreground grass; the blur fades out as the camera rises over the map. */
 function ForegroundBlur({ progress }: { progress: SectionProgressStore }) {
   const effect = useMemo(() => new ForegroundBlurEffect(), []);
@@ -158,13 +235,7 @@ function ForegroundBlur({ progress }: { progress: SectionProgressStore }) {
   return <primitive object={effect} />;
 }
 
-function Grade({
-  progress,
-  atmosphere,
-}: {
-  progress: SectionProgressStore;
-  atmosphere: AtmosphereRuntime;
-}) {
+function Grade({ progress }: { progress: SectionProgressStore }) {
   const effect = useMemo(() => new StoryGradeEffect(), []);
 
   useEffect(() => () => effect.dispose(), [effect]);
@@ -177,86 +248,46 @@ function Grade({
       grain: story.grain,
       aspect: state.size.width / state.size.height,
     });
-    const look = atmosphere.current;
-    effect.setAtmosphere({
-      shadows: look.gradeShadows,
-      highlights: look.gradeHighlights,
-      exposure: look.exposure,
-      flash: atmosphere.flash,
-    });
   });
 
   return <primitive object={effect} />;
 }
 
-const KEY_LIGHT_DISTANCE = 20;
+const { ambient, hemi, key, fill } = SCENE_LIGHTS;
 
-/**
- * The fog and lights, driven by the atmosphere. It also eases the atmosphere
- * every frame, before anything else reads it.
- */
-function AtmosphereLights({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
-  const fog = useRef<Fog>(null);
-  const ambient = useRef<AmbientLight>(null);
-  const hemi = useRef<HemisphereLight>(null);
-  const keyLight = useRef<DirectionalLight>(null);
-  const fillLight = useRef<DirectionalLight>(null);
+const keyLightPosition = SCENE_UNIFORMS.sunDir.value
+  .clone()
+  .multiplyScalar(key.distance);
 
-  useFrame((_, delta) => {
-    atmosphere.update(delta);
-    const look = atmosphere.current;
-    if (fog.current) {
-      fog.current.color.copy(atmosphere.fogColor);
-      fog.current.near = look.fogNear;
-      fog.current.far = look.fogFar;
-    }
-    if (ambient.current) {
-      ambient.current.color.copy(atmosphere.ambient);
-      ambient.current.intensity = look.ambientIntensity;
-    }
-    if (hemi.current) {
-      hemi.current.color.copy(atmosphere.hemiSky);
-      hemi.current.groundColor.copy(atmosphere.hemiGround);
-      hemi.current.intensity = look.hemiIntensity;
-    }
-    if (keyLight.current) {
-      keyLight.current.position
-        .copy(atmosphere.uniforms.sunDir.value)
-        .multiplyScalar(KEY_LIGHT_DISTANCE);
-      keyLight.current.color.copy(atmosphere.keyLight);
-      keyLight.current.intensity = look.keyIntensity;
-    }
-    if (fillLight.current) {
-      fillLight.current.color.copy(atmosphere.fillLight);
-      fillLight.current.intensity = look.fillIntensity;
-    }
-  }, -1);
-
+function Lights() {
   return (
     <>
-      <fog ref={fog} attach="fog" args={[atmosphere.fogColor, 40, 150]} />
-      <ambientLight ref={ambient} />
-      <hemisphereLight ref={hemi} />
-      <directionalLight ref={keyLight} />
-      <directionalLight ref={fillLight} position={[4, 3, 6]} />
+      <fog
+        attach="fog"
+        args={[SCENE_FOG.color, SCENE_FOG.near, SCENE_FOG.far]}
+      />
+      <ambientLight color={ambient.color} intensity={ambient.intensity} />
+      <hemisphereLight args={[hemi.sky, hemi.ground, hemi.intensity]} />
+      <directionalLight
+        color={key.color}
+        intensity={key.intensity}
+        position={keyLightPosition}
+      />
+      <directionalLight
+        color={fill.color}
+        intensity={fill.intensity}
+        position={[4, 3, 6]}
+      />
     </>
   );
-}
-
-function toHex([r, g, b]: AtmosphereParams["keyLight"]) {
-  const channel = (value: number) =>
-    Math.round(Math.min(1, Math.max(0, value)) * 255)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${channel(r)}${channel(g)}${channel(b)}`;
 }
 
 export default function LandingCanvas({
   progress,
   pins,
   onSelectPin,
-  tier,
-  atmosphere: look,
+  tier: deviceTier,
+  active,
   onReady,
   onProgress,
 }: {
@@ -264,84 +295,93 @@ export default function LandingCanvas({
   pins: MapPin[];
   onSelectPin: (slug: string) => void;
   tier: QualityTier;
-  /** Target time-of-day and weather look; the scene eases towards it. */
-  atmosphere: AtmosphereParams;
+  /** False while the scene is covered (e.g. by the footer): stop rendering. */
+  active: boolean;
   onReady: () => void;
   onProgress: (progress: number) => void;
 }) {
-  const quality = QUALITY[tier];
+  const detail = DETAIL[deviceTier];
+  // A device that cannot hold its frame rate even at 1x drops to the low
+  // tier's render cost for the rest of the visit.
+  const [downgraded, setDowngraded] = useState(false);
+  const quality = QUALITY[downgraded ? "low" : deviceTier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
   const [sunMesh, setSunMesh] = useState<Mesh | null>(null);
-  // Created once with the first look; later looks are eased towards.
-  const [atmosphere] = useState(() => new AtmosphereRuntime(look));
+  const capped = quality.fps !== null;
+  const warmedUp = useWarmedUp();
+  const [live, setLive] = useState(false);
+  const [calibrated, setCalibrated] = useState(false);
 
-  useEffect(() => atmosphere.setTarget(look), [atmosphere, look]);
+  // Below three quarters of the target rate, render at 1x. Fill rate
+  // dominates here, so 1x (less than half the pixels of 1.5x) roughly doubles
+  // the frame rate. One short sample is too noisy to also drop the effects;
+  // that is left to the PerformanceMonitor, which needs a sustained slump.
+  const calibrate = (fps: number) => {
+    if (fps < (quality.fps ?? 60) * 0.75) setDpr(1);
+    setCalibrated(true);
+    // The intro opens once the scene is ready, so report it only now.
+    onReady();
+  };
 
-  // The environment map is baked once, so re-bake it when the light changes.
-  const keyColor = toHex(look.keyLight);
-  const fillColor = toHex(look.fillLight);
-  const keyStrength = Math.round((look.keyIntensity / 2.4) * 10) / 10;
+  // Steps only go down: climbing back up would resize every render target
+  // again, which is the hitch this avoids.
+  const degrade = () => {
+    if (dpr > 1) setDpr(1);
+    else setDowngraded(true);
+  };
 
   return (
     <Canvas
+      frameloop={active ? (capped ? "demand" : "always") : "never"}
       dpr={[1, dpr]}
       camera={{ position: [0, 1.45, 6.8], fov: 42, near: 0.1, far: 200 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
     >
-      {/* Drop to 1x when frames suffer, restore when they recover; after
-          repeated flip-flops settle on 1x for good. */}
+      {active && quality.fps !== null ? (
+        <FrameLimiter fps={quality.fps} />
+      ) : null}
       <ProgressReporter onProgress={onProgress} />
-      <PerformanceMonitor
-        onIncline={() => setDpr(quality.dpr)}
-        onDecline={() => setDpr(1)}
-        flipflops={3}
-        onFallback={() => setDpr(1)}
-      />
-      <AtmosphereLights atmosphere={atmosphere} />
+      {live && !calibrated ? <Calibrate onResult={calibrate} /> : null}
+      {/* Should the device slow down later (e.g. a phone heating up), drop
+          to 1x, then to the low tier's render cost. */}
+      {warmedUp && !downgraded ? (
+        <PerformanceMonitor
+          // Judge a capped canvas against its cap, not the display rate.
+          bounds={capped ? () => [24, 29] : undefined}
+          onDecline={degrade}
+        />
+      ) : null}
+      <Lights />
 
       <CameraRig progress={progress} />
       <SkyAndWater
-        skyResolution={quality.sky}
+        skyResolution={detail.sky}
         reflectionScale={quality.reflection}
-        atmosphere={atmosphere}
       />
-      <SunDisc atmosphere={atmosphere} onMesh={setSunMesh} />
-      <KarstHills atmosphere={atmosphere} />
-      <Mist atmosphere={atmosphere} />
-      <Vegetation
-        density={quality.vegetation}
-        progress={progress}
-        atmosphere={atmosphere}
-      />
-      <Fireflies count={quality.fireflies} atmosphere={atmosphere} />
-      <Rain count={quality.rain} atmosphere={atmosphere} />
+      <SunDisc onMesh={setSunMesh} />
+      <KarstHills />
+      <Mist />
+      <Vegetation density={detail.vegetation} progress={progress} />
+      <Fireflies count={detail.fireflies} />
 
       <Suspense fallback={null}>
-        <Environment
-          key={`${keyColor}-${fillColor}-${keyStrength}`}
-          resolution={64}
-          frames={1}
-        >
+        <Environment resolution={64} frames={1}>
           <Lightformer
-            intensity={2.2 * keyStrength}
-            color={keyColor}
+            intensity={2.2}
+            color={ENVIRONMENT_COLORS.key}
             position={[-6, 2, -10]}
             scale={[14, 5, 1]}
           />
           <Lightformer
             intensity={0.8}
-            color={fillColor}
+            color={ENVIRONMENT_COLORS.fill}
             position={[6, 6, 6]}
             scale={[10, 10, 1]}
           />
         </Environment>
-        <Crane
-          progress={progress}
-          particleCount={quality.particles}
-          atmosphere={atmosphere}
-        />
+        <Crane progress={progress} particleCount={detail.particles} />
         <Preload all />
-        <ReadySignal onReady={onReady} />
+        <ReadySignal onReady={() => setLive(true)} />
       </Suspense>
 
       <MekongMap progress={progress} pins={pins} onSelectPin={onSelectPin} />
@@ -363,13 +403,19 @@ export default function LandingCanvas({
         ) : (
           <></>
         )}
-        <Bloom
-          mipmapBlur
-          luminanceThreshold={1}
-          luminanceSmoothing={0.2}
-          intensity={0.4}
-        />
-        <Grade progress={progress} atmosphere={atmosphere} />
+        {/* Its mip chain costs several full-screen passes, too many for a
+            phone GPU. */}
+        {quality.bloom ? (
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={1}
+            luminanceSmoothing={0.2}
+            intensity={0.4}
+          />
+        ) : (
+          <></>
+        )}
+        <Grade progress={progress} />
         <Vignette offset={0.3} darkness={0.55} />
       </EffectComposer>
     </Canvas>

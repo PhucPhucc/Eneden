@@ -18,7 +18,7 @@ import {
   Vector2,
 } from "three";
 
-import { provinceGeo } from "@/data/map-geo";
+import { provinceGeo } from "@/data/province-geo";
 
 import {
   projectedBounds,

@@ -54,7 +54,7 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
             className="fixed right-3 bottom-24 z-50 w-[min(16rem,calc(100vw-1.5rem))] origin-bottom-right sm:right-5 sm:bottom-30"
           >
-            <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-background/95 p-3 pr-8 text-sm leading-snug text-foreground shadow-xl backdrop-blur-xl">
+            <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-background/95 p-3 pr-8 text-sm leading-snug text-foreground shadow-xl backdrop-blur-xl pointer-coarse:backdrop-blur-none">
               <button
                 type="button"
                 onClick={handleOpen}

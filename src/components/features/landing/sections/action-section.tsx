@@ -46,7 +46,7 @@ function ActionCard({
   const y = useTransform(progress, [start, start + 0.08], [40, 0]);
   const Icon = action.icon;
   const href = action.href(locale);
-  const className = `group flex h-full items-start gap-3 rounded-2xl border border-white/15 bg-gradient-to-br ${action.accent} to-white/[0.03] p-4 backdrop-blur-xl transition-colors hover:border-white/35 sm:flex-col sm:gap-4 sm:p-5`;
+  const className = `group flex h-full items-start gap-3 rounded-2xl border border-white/15 bg-gradient-to-br ${action.accent} to-white/[0.03] p-4 backdrop-blur-xl transition-colors pointer-coarse:bg-black/50 pointer-coarse:backdrop-blur-none hover:border-white/35 sm:flex-col sm:gap-4 sm:p-5`;
   const content = (
     <>
       <Icon className="size-6 shrink-0" aria-hidden />

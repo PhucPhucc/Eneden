@@ -9,7 +9,16 @@ type Frame = (
   dt: number,
 ) => void;
 
-/** Sizes the canvas to its box (DPR capped) and draws every animation frame. */
+/**
+ * While paused (menus, results) nothing moves, so the scene only needs an
+ * occasional redraw, e.g. once a late image has loaded.
+ */
+const IDLE_REDRAW_MS = 250;
+
+/**
+ * Sizes the canvas to its box (DPR capped) and draws every animation frame
+ * while `running`, a few times a second otherwise.
+ */
 function startCanvasLoop(
   element: HTMLCanvasElement,
   frame: () => Frame,
@@ -19,6 +28,7 @@ function startCanvasLoop(
   if (!ctx) return () => {};
   let raf = 0;
   let last = performance.now();
+  let lastDraw = -Infinity;
   let width = 0;
   let height = 0;
   const resize = () => {
@@ -28,6 +38,8 @@ function startCanvasLoop(
     height = Math.max(1, Math.round(box.height * ratio));
     element.width = width;
     element.height = height;
+    // Resizing clears the canvas, so redraw on the next frame even if paused.
+    lastDraw = -Infinity;
   };
   resize();
   const observer = new ResizeObserver(resize);
@@ -35,9 +47,12 @@ function startCanvasLoop(
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    // Hidden tabs skip simulation entirely, so nothing happens off-screen.
-    if (!document.hidden) frame()(ctx, width, height, running ? dt : 0);
     raf = requestAnimationFrame(loop);
+    // Hidden tabs skip simulation entirely, so nothing happens off-screen.
+    if (document.hidden) return;
+    if (!running && now - lastDraw < IDLE_REDRAW_MS) return;
+    lastDraw = now;
+    frame()(ctx, width, height, running ? dt : 0);
   };
   raf = requestAnimationFrame(loop);
   return () => {

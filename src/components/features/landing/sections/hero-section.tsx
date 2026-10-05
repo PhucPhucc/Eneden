@@ -9,7 +9,13 @@ import { useRef } from "react";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { useTrackSection } from "../landing-progress";
-import { EASE_OUT_EXPO, Eyebrow, Magnetic, splitWords } from "./shared";
+import {
+  EASE_OUT_EXPO,
+  Eyebrow,
+  Magnetic,
+  splitWords,
+  useSharpMotion,
+} from "./shared";
 
 export function HeroSection() {
   const t = useTranslations("landing.hero");
@@ -21,6 +27,7 @@ export function HeroSection() {
   const words = splitWords(t("title"));
   // Hold the entrance until the intro starts handing over to the page.
   const revealed = useLandingIntroStore((state) => state.phase !== "loading");
+  const sharp = useSharpMotion();
 
   return (
     <section
@@ -62,6 +69,9 @@ export function HeroSection() {
                   duration: 1.1,
                   delay: 0.35 + index * 0.07,
                   ease: EASE_OUT_EXPO,
+                  // Touch devices drop the blur at once rather than animate
+                  // it while the 3D scene fades in.
+                  ...(sharp && { filter: { duration: 0 } }),
                 }}
               >
                 {word}
@@ -96,7 +106,7 @@ export function HeroSection() {
             <Magnetic>
               <a
                 href="#story"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15 pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none"
               >
                 {t("ctaStory")}
               </a>

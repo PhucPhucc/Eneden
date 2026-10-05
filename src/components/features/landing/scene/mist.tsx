@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { ShaderMaterial } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { NOISE_GLSL } from "./shaders";
 
 const MIST_BANKS = [
@@ -15,24 +15,18 @@ const MIST_BANKS = [
   { z: -6, y: 0.15, height: 0.55, opacity: 0.12 },
 ] as const;
 
-function MistBank({
-  z,
-  y,
-  height,
-  opacity,
-  atmosphere,
-}: (typeof MIST_BANKS)[number] & { atmosphere: AtmosphereRuntime }) {
+function MistBank({ z, y, height, opacity }: (typeof MIST_BANKS)[number]) {
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uOpacity: { value: opacity },
-      uDensity: atmosphere.uniforms.mistDensity,
-      uColor: atmosphere.uniforms.mist,
-      uSunColor: atmosphere.uniforms.mistSun,
-      uSunDir: atmosphere.uniforms.sunDir,
+      uDensity: SCENE_UNIFORMS.mistDensity,
+      uColor: SCENE_UNIFORMS.mist,
+      uSunColor: SCENE_UNIFORMS.mistSun,
+      uSunDir: SCENE_UNIFORMS.sunDir,
     }),
-    [opacity, atmosphere],
+    [opacity],
   );
 
   useFrame((_, delta) => {
@@ -92,11 +86,11 @@ function MistBank({
 }
 
 /** Drifting mist banks, from the karst bases down to a thin layer on the water. */
-export function Mist({ atmosphere }: { atmosphere: AtmosphereRuntime }) {
+export function Mist() {
   return (
     <>
       {MIST_BANKS.map((bank) => (
-        <MistBank key={bank.z} {...bank} atmosphere={atmosphere} />
+        <MistBank key={bank.z} {...bank} />
       ))}
     </>
   );

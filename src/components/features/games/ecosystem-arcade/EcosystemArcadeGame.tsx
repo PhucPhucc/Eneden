@@ -201,10 +201,19 @@ export function EcosystemArcadeGame({
     const canvas = canvasRef.current;
     if (!canvas || !assetsReady) return;
 
+    let lastIdleDraw = -Infinity;
     const render = (time: number) => {
       const context = canvas.getContext("2d");
       const images = imagesRef.current;
       if (!context || !images) return;
+      // Outside play nothing moves: redraw a few times a second, not 60.
+      if (phaseRef.current !== "playing") {
+        if (time - lastIdleDraw < 250) {
+          frameRef.current = requestAnimationFrame(render);
+          return;
+        }
+        lastIdleDraw = time;
+      }
       fitCanvas(canvas);
 
       const delta = Math.min(

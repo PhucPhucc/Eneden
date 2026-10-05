@@ -17,7 +17,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 
-import type { AtmosphereRuntime } from "./atmosphere-runtime";
+import { SCENE_UNIFORMS } from "./scene-look";
 import { NOISE_GLSL, SKY_SAMPLE_GLSL } from "./shaders";
 
 const UP = new Vector3(0, 1, 0);
@@ -102,7 +102,6 @@ const fragmentShader = /* glsl */ `
   uniform float uUseReflection;
   uniform vec3 uGlint;
   uniform float uGlintStrength;
-  uniform float uRain;
   varying vec3 vWorld;
   varying vec4 vReflect;
   ${SKY_SAMPLE_GLSL}
@@ -122,30 +121,6 @@ const fragmentShader = /* glsl */ `
     return s;
   }
 
-  // Raindrops: rings expanding from random spots on a grid of cells, each
-  // cell with its own phase so the surface is pocked unevenly. Returns the
-  // slope in xy and how bright the ring crest (and the impact dot) is in z.
-  vec3 rainCell(vec2 p, float scale, float offset) {
-    vec2 q = p * scale + offset;
-    vec2 cell = floor(q);
-    vec2 local = fract(q) - 0.5;
-    float seed = hash12(cell + offset);
-    vec2 centre = (vec2(hash12(cell + 3.1 + offset), hash12(cell + 7.7 + offset)) - 0.5) * 0.6;
-    float age = fract(uTime * (0.8 + seed * 0.7) + seed * 13.0);
-    float radius = age * 0.42;
-    vec2 d = local - centre;
-    float r = length(d);
-    float band = 1.0 - smoothstep(0.0, 0.05, abs(r - radius));
-    float fade = (1.0 - age) * (1.0 - age);
-    float wave = sin((r - radius) * 70.0) * band * fade;
-    float impact = (1.0 - smoothstep(0.0, 0.035, r)) * (1.0 - smoothstep(0.0, 0.08, age));
-    return vec3((d / max(r, 0.001)) * wave * 0.09, band * fade * 0.8 + impact);
-  }
-
-  vec3 rainSurface(vec2 p) {
-    return rainCell(p, 2.5, 0.0) + rainCell(p, 3.7, 17.3) * 0.8;
-  }
-
   // Wind-driven catspaw ripples: a finer, irregular layer on the swell.
   vec2 rippleSlope(vec2 p) {
     vec2 q = p * vec2(2.2, 4.4) + vec2(uTime * 0.35, uTime * 0.8);
@@ -158,10 +133,7 @@ const fragmentShader = /* glsl */ `
     float dist = length(vWorld.xz - cameraPosition.xz);
     // Ripples fade with distance so the far water reads as a clean mirror.
     float near = 1.0 - smoothstep(6.0, 28.0, dist);
-    vec2 slope = waveSlope(vWorld.xz) + rippleSlope(vWorld.xz) * (0.35 + near * 0.65) * (1.0 + uRain * 1.5);
-    vec3 drops = vec3(0.0);
-    if (uRain > 0.01) drops = rainSurface(vWorld.xz) * uRain * near;
-    slope += drops.xy;
+    vec2 slope = waveSlope(vWorld.xz) + rippleSlope(vWorld.xz) * (0.35 + near * 0.65);
     vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
     vec3 v = normalize(cameraPosition - vWorld);
     vec3 r = reflect(-v, n);
@@ -180,8 +152,7 @@ const fragmentShader = /* glsl */ `
     float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
     // Looking down near the lens the water turns dark and clear; towards
     // the horizon it becomes a bright mirror.
-    // Rain roughens the surface, so it mirrors a little less.
-    float mirrorAmount = clamp(fresnel * 1.3 + 0.2, 0.0, 0.94) * (1.0 - mud * 0.55) * (1.0 - min(uRain, 1.0) * 0.12);
+    float mirrorAmount = clamp(fresnel * 1.3 + 0.2, 0.0, 0.94) * (1.0 - mud * 0.55);
     vec3 col = mix(deep, reflection * 0.9, mirrorAmount);
 
     // Sun glint off the wave facets: a soft golden sheen plus a tight
@@ -204,9 +175,6 @@ const fragmentShader = /* glsl */ `
     col += uGlint * path * 0.32 * wet * uGlintStrength;
     col += mix(uGlint, vec3(1.0), 0.3) * core * (0.15 + sparkle * 5.0) * wet * uGlintStrength;
 
-    // Raindrop rings catch the light of the sky above.
-    col = mix(col, skyColor(normalize(vec3(-v.x, 0.35, -v.z))) * 1.15, clamp(drops.z, 0.0, 1.0) * 0.6);
-
     col = mix(col, skyColor(normalize(vec3(-v.x, 0.001, -v.z))), smoothstep(30.0, 80.0, dist));
 
     gl_FragColor = vec4(col, 1.0);
@@ -221,11 +189,9 @@ const fragmentShader = /* glsl */ `
 export function Water({
   sky,
   reflectionScale,
-  atmosphere,
 }: {
   sky: Texture;
   reflectionScale: number;
-  atmosphere: AtmosphereRuntime;
 }) {
   const mesh = useRef<Mesh>(null);
   const material = useRef<ShaderMaterial>(null);
@@ -254,10 +220,9 @@ export function Water({
 
   const uniforms = useMemo(
     () => ({
-      uSunDir: atmosphere.uniforms.sunDir,
-      uGlint: atmosphere.uniforms.waterGlint,
-      uGlintStrength: atmosphere.uniforms.waterGlintStrength,
-      uRain: atmosphere.uniforms.rain,
+      uSunDir: SCENE_UNIFORMS.sunDir,
+      uGlint: SCENE_UNIFORMS.waterGlint,
+      uGlintStrength: SCENE_UNIFORMS.waterGlintStrength,
       uTime: { value: 0 },
       uSky: { value: sky },
       uCrane: { value: new Vector2(1.4, 0) },
@@ -265,7 +230,7 @@ export function Water({
       uUseReflection: { value: renderTarget ? 1 : 0 },
       uTextureMatrix: { value: new Matrix4() },
     }),
-    [sky, renderTarget, atmosphere],
+    [sky, renderTarget],
   );
 
   useFrame((state, delta) => {
@@ -296,7 +261,7 @@ export function Water({
       <shaderMaterial
         ref={material}
         // Passed to the constructor: R3F copies a `uniforms` prop, which would
-        // detach the shared atmosphere scalars (e.g. rain) from their updates.
+        // detach the shared scene uniforms.
         args={[{ uniforms }]}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
