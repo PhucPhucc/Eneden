@@ -28,18 +28,16 @@ import type { AtmosphereParams } from "@/lib/atmosphere";
 
 import { AtmosphereRuntime } from "./atmosphere-runtime";
 import { Crane } from "./crane";
-import {
-  Fireflies,
-  KarstHills,
-  Mist,
-  SkyAndWater,
-  SunDisc,
-} from "./environment";
+import { Fireflies } from "./fireflies";
 import { ForegroundBlurEffect } from "./foreground-blur-effect";
+import { KarstHills } from "./karst-hills";
 import { MAP_ORIGIN, type MapPin, MekongMap } from "./mekong-map";
+import { Mist } from "./mist";
 import { Rain } from "./rain";
 import { deriveSceneState, type SectionProgressStore } from "./scene-progress";
+import { SkyAndWater } from "./sky";
 import { StoryGradeEffect } from "./story-grade-effect";
+import { SunDisc } from "./sun";
 import { Vegetation } from "./vegetation";
 
 export type QualityTier = "high" | "low";

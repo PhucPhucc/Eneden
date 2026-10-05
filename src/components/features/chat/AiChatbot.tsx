@@ -2,50 +2,31 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import {
-  ArrowUpIcon,
-  RotateCcwIcon,
-  SparklesIcon,
-  SquareIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
+import { ArrowUpIcon, RotateCcwIcon, SquareIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { type ChatMarkdownInline, parseChatMarkdown } from "./chat-markdown";
 import {
-  type ChatMascotMood,
   extractMessageText,
   getChatMascotMood,
-  getNextVisibleTextLength,
-  getVisibleTextLength,
   shouldShowAssistantLoading,
-  sliceTextByVisibleLength,
 } from "./chat-ui-state";
 import { ChatLauncher } from "./ChatLauncher";
+import { ChatMascot } from "./ChatMascot";
+import { TypewriterText } from "./ChatMessageText";
 import {
-  ChatMascot,
-  type ChatMascotHandle,
-  type MascotDirection,
-  type MascotReaction,
-} from "./ChatMascot";
+  AssistantAvatar,
+  AssistantLoadingBubble,
+  EmptyState,
+  ErrorNotice,
+  HeaderButton,
+  MASCOT_MOOD_POSE,
+} from "./ChatStates";
 
-const TYPEWRITER_INTERVAL_MS = 8;
-const TYPEWRITER_VISIBLE_STEP = 6;
 const SUGGESTION_KEYS = ["crane", "endangered", "conserve"] as const;
-
-const MASCOT_MOOD_POSE: Record<
-  ChatMascotMood,
-  { direction?: MascotDirection; reaction?: MascotReaction }
-> = {
-  idle: {},
-  thinking: { direction: "up-right" },
-  confused: { reaction: "dizzy" },
-};
 
 interface AiChatbotProps {
   initialOpen?: boolean;
@@ -303,132 +284,6 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
   );
 }
 
-type HeaderButtonProps = {
-  children: React.ReactNode;
-  label: string;
-  onClick: () => void;
-};
-
-function HeaderButton({ children, label, onClick }: HeaderButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-    >
-      {children}
-    </button>
-  );
-}
-
-type AssistantAvatarProps = {
-  thinking?: boolean;
-};
-
-function AssistantAvatar({ thinking = false }: AssistantAvatarProps) {
-  return (
-    <div className="relative mt-0.5 size-7 shrink-0 overflow-hidden rounded-full bg-primary/15 ring-1 ring-primary/25">
-      <ChatMascot
-        {...(thinking ? MASCOT_MOOD_POSE.thinking : MASCOT_MOOD_POSE.idle)}
-        track={false}
-        className="size-full"
-      />
-    </div>
-  );
-}
-
-type EmptyStateProps = {
-  boopLabel: string;
-  disabled: boolean;
-  hint: string;
-  onPick: (text: string) => void;
-  suggestions: readonly string[];
-  title: string;
-};
-
-function EmptyState({
-  boopLabel,
-  disabled,
-  hint,
-  onPick,
-  suggestions,
-  title,
-}: EmptyStateProps) {
-  const mascotRef = useRef<ChatMascotHandle>(null);
-
-  return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-5 text-center">
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="relative size-24"
-      >
-        <span
-          aria-hidden="true"
-          className="absolute inset-2 rounded-full bg-primary/20 blur-2xl"
-        />
-        <button
-          type="button"
-          onClick={() => mascotRef.current?.boop()}
-          aria-label={boopLabel}
-          title={boopLabel}
-          className="relative block size-full rounded-full outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
-        >
-          <ChatMascot ref={mascotRef} className="size-full drop-shadow-lg" />
-        </button>
-      </motion.div>
-      <p className="max-w-[18rem] font-heading text-xl leading-snug">{title}</p>
-      <div className="w-full space-y-2">
-        <p className="flex items-center justify-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          <SparklesIcon className="size-3.5" />
-          {hint}
-        </p>
-        {suggestions.map((suggestion) => (
-          <button
-            key={suggestion}
-            type="button"
-            disabled={disabled}
-            onClick={() => onPick(suggestion)}
-            className="w-full rounded-2xl border border-border/70 bg-card/60 px-4 py-2.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
-          >
-            {suggestion}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-type ErrorNoticeProps = {
-  message: string;
-  onRetry: () => void;
-  retryLabel: string;
-};
-
-function ErrorNotice({ message, onRetry, retryLabel }: ErrorNoticeProps) {
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-2.5 rounded-2xl border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm"
-    >
-      <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
-      <div className="flex-1 space-y-2">
-        <p>{message}</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium transition-colors hover:bg-muted"
-        >
-          <RotateCcwIcon className="size-3" />
-          {retryLabel}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function getLatestAssistantMessageId(
   messages: readonly { id: string; role: string }[],
 ): string | null {
@@ -438,168 +293,4 @@ function getLatestAssistantMessageId(
   }
 
   return null;
-}
-
-type TypewriterTextProps = {
-  animate: boolean;
-  onTextReveal: () => void;
-  renderMarkdown: boolean;
-  text: string;
-  textKey: string;
-};
-
-function TypewriterText({
-  animate,
-  onTextReveal,
-  renderMarkdown,
-  text,
-  textKey,
-}: TypewriterTextProps) {
-  if (!animate) {
-    return renderMarkdown ? <ChatMarkdownText text={text} /> : <>{text}</>;
-  }
-
-  return (
-    <AnimatedTypewriterText
-      key={textKey}
-      onTextReveal={onTextReveal}
-      renderMarkdown={renderMarkdown}
-      text={text}
-    />
-  );
-}
-
-type AnimatedTypewriterTextProps = {
-  onTextReveal: () => void;
-  renderMarkdown: boolean;
-  text: string;
-};
-
-function AnimatedTypewriterText({
-  onTextReveal,
-  renderMarkdown,
-  text,
-}: AnimatedTypewriterTextProps) {
-  const [visibleLength, setVisibleLength] = useState(0);
-  const targetLength = getVisibleTextLength(text);
-
-  useEffect(() => {
-    if (visibleLength >= targetLength) return;
-
-    const timer = window.setTimeout(() => {
-      setVisibleLength((currentLength) =>
-        getNextVisibleTextLength(currentLength, text, TYPEWRITER_VISIBLE_STEP),
-      );
-    }, TYPEWRITER_INTERVAL_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [targetLength, text, visibleLength]);
-
-  useEffect(() => {
-    onTextReveal();
-  }, [onTextReveal, visibleLength]);
-
-  const renderedText = sliceTextByVisibleLength(text, visibleLength);
-  const isTyping = visibleLength < targetLength;
-
-  return (
-    <>
-      {renderMarkdown ? <ChatMarkdownText text={renderedText} /> : renderedText}
-      {isTyping && (
-        <span
-          aria-hidden="true"
-          className="ml-0.5 inline-block h-3 w-1 animate-pulse rounded-full bg-current align-[-1px] opacity-60"
-        />
-      )}
-    </>
-  );
-}
-
-type ChatMarkdownTextProps = {
-  text: string;
-};
-
-function ChatMarkdownText({ text }: ChatMarkdownTextProps) {
-  const blocks = parseChatMarkdown(text);
-
-  return (
-    <div className="space-y-2 leading-relaxed">
-      {blocks.map((block, index) => {
-        if (block.type === "paragraph") {
-          return (
-            <p key={index} className="whitespace-pre-wrap">
-              {renderInlineMarkdown(block.children)}
-            </p>
-          );
-        }
-
-        if (block.type === "ordered-list") {
-          return (
-            <ol
-              key={index}
-              start={block.start}
-              className="list-decimal space-y-1 pl-5 marker:text-primary"
-            >
-              {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
-              ))}
-            </ol>
-          );
-        }
-
-        return (
-          <ul
-            key={index}
-            className="list-disc space-y-1 pl-5 marker:text-primary"
-          >
-            {block.items.map((item, itemIndex) => (
-              <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
-            ))}
-          </ul>
-        );
-      })}
-    </div>
-  );
-}
-
-function renderInlineMarkdown(parts: readonly ChatMarkdownInline[]) {
-  return parts.map((part, index) => {
-    if (part.type === "strong") {
-      return (
-        <strong key={index} className="font-semibold text-foreground">
-          {part.text}
-        </strong>
-      );
-    }
-
-    return part.text;
-  });
-}
-
-type AssistantLoadingBubbleProps = {
-  label: string;
-};
-
-function AssistantLoadingBubble({ label }: AssistantLoadingBubbleProps) {
-  return (
-    <div
-      className="flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md border border-border/60 bg-card px-4 py-3.5"
-      aria-label={label}
-      role="status"
-    >
-      {[0, 1, 2].map((index) => (
-        <motion.span
-          key={index}
-          className="size-1.5 rounded-full bg-primary"
-          animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
-          transition={{
-            duration: 1,
-            repeat: Infinity,
-            delay: index * 0.15,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-    </div>
-  );
 }

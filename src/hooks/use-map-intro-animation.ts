@@ -84,6 +84,40 @@ export function useMapIntroAnimation(
   const mapZoomConfig =
     isIntroPlaying && frozenIntroConfig ? frozenIntroConfig : zoomConfig;
 
+  const cancelPending = useCallback(() => {
+    if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+    animationRef.current?.stop();
+  }, []);
+
+  /** Tweens the map between positions, committing each step (and `onDone`) on the next frame. */
+  const runTween = useCallback(
+    (
+      from: MapPosition,
+      to: MapPosition,
+      config: MapZoomConfig,
+      duration: number,
+      onDone: () => void,
+    ) => {
+      cancelPending();
+      const nextFrame = (callback: () => void) => {
+        if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = requestAnimationFrame(callback);
+      };
+      animationRef.current = animate(0, 1, {
+        duration,
+        ease: INTRO_EASE,
+        onUpdate: (progress) =>
+          nextFrame(() =>
+            setAnimatedPosition(
+              interpolatePosition(from, to, progress, config),
+            ),
+          ),
+        onComplete: () => nextFrame(onDone),
+      });
+    },
+    [cancelPending],
+  );
+
   useEffect(() => {
     if (!isClient || !isLayoutReady || introComplete || skipIntro) return;
     if (introStartedRef.current) return;
@@ -92,43 +126,19 @@ export function useMapIntroAnimation(
     const config = zoomConfig;
     setFrozenIntroConfig(config);
 
-    const from = config.fullViewPosition;
-    const to = config.initialPosition;
-
-    if (rafIdRef.current !== null) {
-      cancelAnimationFrame(rafIdRef.current);
-    }
-    animationRef.current?.stop();
-
-    animationRef.current = animate(0, 1, {
-      duration: INTRO_DURATION_SECONDS,
-      ease: INTRO_EASE,
-      onUpdate: (progress) => {
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-        }
-        rafIdRef.current = requestAnimationFrame(() => {
-          setAnimatedPosition(interpolatePosition(from, to, progress, config));
-        });
+    runTween(
+      config.fullViewPosition,
+      config.initialPosition,
+      config,
+      INTRO_DURATION_SECONDS,
+      () => {
+        setAnimatedPosition(config.initialPosition);
+        setIntroComplete(true);
+        setFrozenIntroConfig(null);
       },
-      onComplete: () => {
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-        }
-        rafIdRef.current = requestAnimationFrame(() => {
-          setAnimatedPosition(config.initialPosition);
-          setIntroComplete(true);
-          setFrozenIntroConfig(null);
-        });
-      },
-    });
+    );
 
-    return () => {
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      animationRef.current?.stop();
-    };
+    return cancelPending;
     // Intro runs once; zoomConfig is captured when layout is first ready.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [introComplete, isClient, isLayoutReady, skipIntro]);
@@ -153,14 +163,11 @@ export function useMapIntroAnimation(
 
   /** Halts any intro or fly-to animation, leaving the map where it is. */
   const stopAnimation = useCallback(() => {
-    if (rafIdRef.current !== null) {
-      cancelAnimationFrame(rafIdRef.current);
-    }
-    animationRef.current?.stop();
+    cancelPending();
     setIsProgrammaticAnimating(false);
     setIntroComplete(true);
     setFrozenIntroConfig(null);
-  }, []);
+  }, [cancelPending]);
 
   const setMapPosition = useCallback(
     (nextPosition: MapPosition | null) => {
@@ -186,10 +193,7 @@ export function useMapIntroAnimation(
         : config.initialPosition;
       const startPos = position;
 
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      animationRef.current?.stop();
+      cancelPending();
       setIsProgrammaticAnimating(true);
       setIntroComplete(true);
       setFrozenIntroConfig(null);
@@ -201,32 +205,20 @@ export function useMapIntroAnimation(
         return;
       }
 
-      animationRef.current = animate(0, 1, {
-        duration,
-        ease: INTRO_EASE,
-        onUpdate: (progress) => {
-          if (rafIdRef.current !== null) {
-            cancelAnimationFrame(rafIdRef.current);
-          }
-          rafIdRef.current = requestAnimationFrame(() => {
-            setAnimatedPosition(
-              interpolatePosition(startPos, target, progress, config),
-            );
-          });
-        },
-        onComplete: () => {
-          if (rafIdRef.current !== null) {
-            cancelAnimationFrame(rafIdRef.current);
-          }
-          rafIdRef.current = requestAnimationFrame(() => {
-            setIsProgrammaticAnimating(false);
-            setUserPosition(target);
-            setAnimatedPosition(null);
-          });
-        },
+      runTween(startPos, target, config, duration, () => {
+        setIsProgrammaticAnimating(false);
+        setUserPosition(target);
+        setAnimatedPosition(null);
       });
     },
-    [mapZoomConfig, position, prefersReducedMotion, skipIntro],
+    [
+      cancelPending,
+      mapZoomConfig,
+      position,
+      prefersReducedMotion,
+      runTween,
+      skipIntro,
+    ],
   );
 
   return {

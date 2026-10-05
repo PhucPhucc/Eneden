@@ -8,8 +8,12 @@ import {
   createEcosystemScore,
   ecosystemMissionComplete,
   fitEcosystemWorld,
+  moveEntities,
+  movePlayer,
+  nearestEntity,
   shouldRelocateAfterInteraction,
   stageForEnergy,
+  WORLD_PADDING,
 } from "./ecosystem-arcade";
 
 const config = parseEcosystemArcadeConfig(buildMekongCrocGame().config);
@@ -124,4 +128,48 @@ test("mission requires adult prey, discoveries, and balance together", () => {
     ),
     false,
   );
+});
+
+test("movePlayer normalises input, stays inside the padded world and faces travel", () => {
+  const world = { worldWidth: 400, worldHeight: 300 };
+  const player = { x: 60, y: 150, angle: 0 };
+  movePlayer(player, -3, 0, world, 1);
+  assert.equal(player.x, WORLD_PADDING);
+  assert.equal(player.y, 150);
+  assert.equal(player.angle, Math.atan2(0, -1) + Math.PI / 2);
+
+  const still = { x: 100, y: 100, angle: 1 };
+  movePlayer(still, 0, 0, world, 1);
+  assert.deepEqual(still, { x: 100, y: 100, angle: 1 });
+});
+
+test("moveEntities bounces animals off the padded edge", () => {
+  const world = { worldWidth: 400, worldHeight: 300 };
+  const entity = {
+    id: 0,
+    speciesIndex: 0,
+    x: 340,
+    y: 150,
+    vx: 100,
+    vy: 0,
+    phase: 0,
+  };
+  moveEntities([entity], world, 0, 0.5);
+  assert.equal(entity.vx, -100);
+  assert.equal(entity.x, 400 - WORLD_PADDING);
+});
+
+test("nearestEntity picks the closest animal within reach", () => {
+  const at = (id: number, x: number) => ({
+    id,
+    speciesIndex: 0,
+    x,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    phase: 0,
+  });
+  const player = { x: 0, y: 0, angle: 0 };
+  assert.equal(nearestEntity([at(1, 50), at(2, 20)], player, 100)?.id, 2);
+  assert.equal(nearestEntity([at(1, 150)], player, 100), undefined);
 });

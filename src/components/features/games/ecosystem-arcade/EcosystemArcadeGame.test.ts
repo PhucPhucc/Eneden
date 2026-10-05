@@ -6,6 +6,10 @@ const source = readFileSync(
   new URL("./EcosystemArcadeGame.tsx", import.meta.url),
   "utf8",
 );
+const parts = readFileSync(
+  new URL("./ArcadeParts.tsx", import.meta.url),
+  "utf8",
+);
 
 test("both game outcomes redirect to the current animal information page", () => {
   assert.match(source, /if \(phase !== "result"\) return/);
@@ -15,6 +19,7 @@ test("both game outcomes redirect to the current animal information page", () =>
   );
   assert.match(
     source,
-    /<Link href=\{`\/\$\{locale\}\/animal\/\$\{animal\.slug\}`\}>/,
+    /animalHref=\{`\/\$\{locale\}\/animal\/\$\{animal\.slug\}`\}/,
   );
+  assert.match(parts, /<Link href=\{animalHref\}>/);
 });

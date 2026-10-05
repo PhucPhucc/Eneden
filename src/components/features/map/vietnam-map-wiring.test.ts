@@ -7,6 +7,10 @@ const mapSource = readFileSync(
   join(dirname(import.meta.filename), "VietnamMap.tsx"),
   "utf8",
 );
+const mapHooksSource = readFileSync(
+  join(dirname(import.meta.filename), "map-hooks.ts"),
+  "utf8",
+);
 const _introHookSource = readFileSync(
   join(
     dirname(import.meta.filename),
@@ -185,7 +189,7 @@ test("keeps react-simple-maps callbacks stable and never blocks input during ani
 
 test("treats a nearly still press on a province as a tap", () => {
   const provincesBlock = getGeographiesBlock("provinces");
-  assert.match(mapSource, /const TAP_SLOP_PX = 8;/);
+  assert.match(mapHooksSource, /const TAP_SLOP_PX = 8;/);
   assert.match(provincesBlock, /onPointerDown=\{[\s\S]*?provinceTap\.down\(/);
   assert.match(provincesBlock, /onPointerUp=\{[\s\S]*?provinceTap\.up\(/);
   assert.match(provincesBlock, /onClick=\{[\s\S]*?provinceTap\.click\(/);
