@@ -88,6 +88,14 @@ export const gamification = {
       title: "Community signal",
       description: "Share 3 different species.",
     },
+    "first-pledge": {
+      title: "First promise",
+      description: "Promise one small thing for wildlife.",
+    },
+    "delta-promise": {
+      title: "A promise to the delta",
+      description: "Make all three promises at the end of the landing story.",
+    },
     "passport-synced": {
       title: "Passport synced",
       description: "Sign in to keep your passport on every device.",

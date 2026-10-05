@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { getAchievementDefinition } from "@/data/gamification";
+import { getAchievementDefinition, type PledgeId } from "@/data/gamification";
 import type { JournalTaskId } from "@/lib/animal-journal";
 import {
   diffUnlocks,
@@ -42,6 +42,8 @@ interface UserStoreState {
   shareAnimal: (input: AnimalInput) => void;
   visitPark: (input: { parkSlug: string; name?: LocalizedName }) => void;
   visitRegion: (input: { regionSlug: string; name?: LocalizedName }) => void;
+  /** A promise from the landing page; it earns achievements, not stamps. */
+  makePledge: (pledge: PledgeId) => void;
   markPassportSynced: () => void;
   claimMilestones: (achievementIds: string[]) => void;
   replaceProgress: (progress: UserProgress) => void;
@@ -159,6 +161,8 @@ export const useUserStore = create<UserStoreState>()(
         set((state) =>
           applyEvents(state, () => [progressKeys.region(regionSlug)], { name }),
         ),
+      makePledge: (pledge) =>
+        set((state) => applyEvents(state, () => [progressKeys.pledge(pledge)])),
       markPassportSynced: () =>
         set((state) => applyEvents(state, () => [progressKeys.synced])),
       claimMilestones: (achievementIds) =>

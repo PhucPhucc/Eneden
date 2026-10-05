@@ -1,3 +1,4 @@
+import type { PledgeId } from "@/data/gamification";
 import type { JournalTaskId } from "@/lib/animal-journal";
 
 /** Per-species passport slots, in display order. */
@@ -35,6 +36,7 @@ export type CountMetric =
   | "sharedAnimals"
   | "visitedParks"
   | "visitedRegions"
+  | "pledges"
   | "synced";
 
 /** Metrics that need the Firestore catalog; claimed on the passport page. */
@@ -73,6 +75,7 @@ export type ProgressEvent =
   | { kind: "share"; animal: string }
   | { kind: "park"; park: string }
   | { kind: "region"; region: string }
+  | { kind: "pledge"; pledge: PledgeId }
   | { kind: "synced" }
   | { kind: "milestone"; achievementId: string };
 

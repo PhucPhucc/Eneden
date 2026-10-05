@@ -11,7 +11,9 @@ import {
   Handwritten,
   inkStamp,
   PaperCard,
+  Polaroid,
   StickerButton,
+  Tape,
   TapeCorners,
 } from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
@@ -47,8 +49,44 @@ function LinkMark() {
   );
 }
 
-/** The journal pages' footer: the back cover of the field notebook. */
-export function JournalFooter() {
+/**
+ * A postcard of the landing scene, pinned into the journal: the way back to
+ * the river at sunset where the story began.
+ */
+function Postcard({ locale, caption }: { locale: string; caption: string }) {
+  return (
+    <Link
+      href={`/${locale}`}
+      className="mt-8 block w-48 rotate-2 transition-transform hover:rotate-0 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <Polaroid
+        size="sm"
+        aspect="aspect-[4/3]"
+        caption={caption}
+        pins={
+          <Tape
+            size="sm"
+            className="-top-2.5 left-1/2 -translate-x-1/2 -rotate-3"
+          />
+        }
+      >
+        <Image
+          src="/journal/delta-sunset.webp"
+          alt=""
+          fill
+          sizes="192px"
+          className="object-cover"
+        />
+      </Polaroid>
+    </Link>
+  );
+}
+
+/**
+ * The journal pages' footer: the back cover of the field notebook. The
+ * landing page leaves out the postcard, which would only lead back to itself.
+ */
+export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
   const {
     t,
     logoAlt,
@@ -96,6 +134,9 @@ export function JournalFooter() {
                 {visitorCountLabel}
               </span>
             </p>
+            {postcard ? (
+              <Postcard locale={locale} caption={t("postcard")} />
+            ) : null}
           </div>
 
           <FooterColumn title={t("exploreTitle")}>

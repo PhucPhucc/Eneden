@@ -18,7 +18,7 @@ export const nav = {
           label: "Species Library",
         },
         {
-          href: "#action",
+          href: "#notebook",
           label: "Take Action",
         },
       ],

@@ -29,7 +29,7 @@ export function LanguageSwitcher({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "relative flex h-10 items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.04] p-1",
+        "relative flex h-10 items-center gap-0.5 rounded-full border border-foreground/10 bg-foreground/[0.04] p-1",
         fullWidth && "w-full",
       )}
     >

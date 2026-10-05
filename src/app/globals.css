@@ -2,7 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* `.light` re-opens the light theme inside a `.dark` page (e.g. the kraft
+   paper that closes the landing story), so `dark:` stops at its border. */
+@custom-variant dark (&:is(.dark *):not(:where(.light, .light *)));
 
 @theme inline {
   --color-background: var(--background);
@@ -96,7 +98,8 @@
    Tropical green + warm amber pastel
    Cảm giác: rừng nhiệt đới sáng, tươi mát, không quá chói
    ──────────────────────────────────────────────────────────────────────────*/
-:root {
+:root,
+.light {
   /* Surfaces */
   --background: oklch(0.99 0.008 145); /* trắng ngà xanh nhẹ */
   --foreground: oklch(0.18 0.04 145); /* xanh rừng đậm — thay black thuần */
@@ -214,7 +217,8 @@
    Dùng: bg-paper, bg-paper-card, border-paper-edge, text-ink, bg-tape, text-stamp,
    shadow-(--shadow-photo). Component: src/components/ui/journal, xem docs/design-system.md
    ──────────────────────────────────────────────────────────────────────────*/
-:root {
+:root,
+.light {
   --paper: oklch(0.955 0.03 85); /* giấy kraft nhạt */
   --paper-card: oklch(0.99 0.012 90); /* trang giấy trắng ngà */
   --paper-edge: oklch(0.82 0.05 75); /* mép giấy / viền nét đứt */
@@ -265,7 +269,8 @@
    Dùng trong component: <RedListBadge status="CR" />
    Ví dụ: bg-[var(--badge-cr-bg)] text-[var(--badge-cr-text)]
    ──────────────────────────────────────────────────────────────────────────*/
-:root {
+:root,
+.light {
   --badge-cr-bg: oklch(0.94 0.05 25); /* đỏ nhạt */
   --badge-cr-text: oklch(0.36 0.18 25); /* đỏ đậm */
 
@@ -347,7 +352,8 @@
 }
 
 /* Animal detail scrollytelling — vùng stage 3D tĩnh chờ model */
-:root {
+:root,
+.light {
   --surface-animal-stage: oklch(0.93 0.022 145);
 }
 

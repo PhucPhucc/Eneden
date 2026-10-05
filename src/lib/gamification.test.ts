@@ -33,6 +33,10 @@ test("progress key builders reject malformed slugs", () => {
   assert.throws(() => progressKeys.explore("seu_dau_do"));
   assert.throws(() => progressKeys.park("Tram Chim"));
   assert.throws(() => progressKeys.game("ca-cat", "a:b"));
+  assert.equal(
+    progressKeys.pledge("no-wildlife-products"),
+    "pledge:no-wildlife-products",
+  );
 });
 
 test("every builder round-trips through parseProgressEvent", () => {
@@ -45,6 +49,7 @@ test("every builder round-trips through parseProgressEvent", () => {
     progressKeys.share("ca-cat"),
     progressKeys.park("tram-chim"),
     progressKeys.region("ca-mau"),
+    progressKeys.pledge("responsible-travel"),
     progressKeys.synced,
     progressKeys.milestone("delta-atlas"),
   ];
@@ -67,6 +72,7 @@ test("parseProgressEvent rejects legacy and malformed strings", () => {
     "milestone:first-discovery", // count achievements are never milestones
     "milestone:unknown",
     "discover:ca-cat",
+    "pledge:plant-a-tree", // only the listed pledges count
   ]) {
     assert.equal(parseProgressEvent(key), null, key);
   }
@@ -194,4 +200,21 @@ test("journal completes only when every task the animal supports is done", () =>
     ],
     ["story"],
   );
+});
+
+test("pledges earn achievements but no passport stamp", () => {
+  const one = [progressKeys.pledge("report-wildlife-crime")];
+  const all = [
+    progressKeys.pledge("no-wildlife-products"),
+    progressKeys.pledge("report-wildlife-crime"),
+    progressKeys.pledge("responsible-travel"),
+  ];
+
+  assert.equal(stampKeyOf(one[0]), null);
+  assert.equal(getCountMetrics(all).pledges, 3);
+  assert.deepEqual(diffUnlocks([], one), {
+    stamps: [],
+    achievements: ["first-pledge"],
+  });
+  assert.ok(getUnlockedAchievementIds(all).includes("delta-promise"));
 });

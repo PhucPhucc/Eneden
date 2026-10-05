@@ -15,9 +15,8 @@ interface JournalSiteShellProps {
 }
 
 /**
- * A field-journal page inside the site chrome. The nav keeps the site's dark
- * glass look in its own `.dark` scope; the page and its footer stay on light
- * kraft paper.
+ * A field-journal page inside the site chrome: the nav is an inked paper
+ * strip, and the page and its footer sit on light kraft paper.
  */
 export function JournalSiteShell({
   children,
@@ -26,9 +25,7 @@ export function JournalSiteShell({
 }: JournalSiteShellProps) {
   return (
     <JournalPage>
-      <div className="dark">
-        <Nav {...navProps} />
-      </div>
+      <Nav tone="paper" {...navProps} />
       <main className={cn("pt-28 md:pt-32", className)}>{children}</main>
       <JournalFooter />
     </JournalPage>

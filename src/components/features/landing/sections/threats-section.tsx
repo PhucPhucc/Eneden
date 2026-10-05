@@ -8,7 +8,13 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { motion, type MotionValue, useTransform } from "motion/react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
+import { localize } from "@/lib/locale-text";
+import { useAllAnimals } from "@/lib/queries";
+import { facesAnyThreat } from "@/lib/threat-kinds";
+import type { AnimalThreatKind } from "@/types/animal";
 
 import { PinnedSection } from "./pinned-section";
 import { Eyebrow, useSharpMotion } from "./shared";
@@ -21,19 +27,39 @@ interface Threat {
 const ICONS: LucideIcon[] = [TriangleAlert, Trees, CloudRain, Factory];
 const STEP = 0.17;
 
+/** The species-page threat kinds each landing threat covers, in item order. */
+const THREAT_KINDS: readonly (readonly AnimalThreatKind[])[] = [
+  ["hunting", "trade"],
+  ["habitat-loss"],
+  ["climate"],
+  ["pollution"],
+];
+
+/** A few names are enough to make a threat concrete; more would crowd it. */
+const MAX_AFFECTED = 3;
+
+interface AffectedSpecies {
+  slug: string;
+  name: string;
+}
+
 function ThreatCard({
   threat,
   index,
   isLast,
   progress,
   sharp,
+  affected,
 }: {
   threat: Threat;
   index: number;
   isLast: boolean;
   progress: MotionValue<number>;
   sharp: boolean;
+  affected: AffectedSpecies[];
 }) {
+  const t = useTranslations("landing.threats");
+  const locale = useLocale();
   const enter = 0.1 + index * STEP;
   const fade = enter + 0.22;
   const x = useTransform(progress, [enter, enter + 0.1], [90, 0]);
@@ -63,6 +89,24 @@ function ThreatCard({
         <p className="mt-1 text-xs leading-relaxed text-pretty text-white/60 sm:text-sm">
           {threat.body}
         </p>
+        {affected.length ? (
+          // Pencilled tags, like notes in the margin, that open the species.
+          <ul
+            aria-label={t("affected")}
+            className="mt-3 flex flex-wrap gap-1.5"
+          >
+            {affected.map((species) => (
+              <li key={species.slug}>
+                <Link
+                  href={`/${locale}/animal/${species.slug}`}
+                  className="inline-flex rounded-full border border-dashed border-amber-200/40 px-2.5 py-0.5 font-cute text-xs text-amber-100/90 transition-colors hover:border-amber-200 hover:text-amber-50"
+                >
+                  {species.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </motion.li>
   );
@@ -70,7 +114,19 @@ function ThreatCard({
 
 function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
   const t = useTranslations("landing.threats");
+  const locale = useLocale();
   const threats = t.raw("items") as Threat[];
+  const { data: animals } = useAllAnimals();
+  const affectedBy = (index: number): AffectedSpecies[] => {
+    const kinds = THREAT_KINDS[index] ?? [];
+    return (animals ?? [])
+      .filter((animal) => facesAnyThreat(animal, kinds))
+      .slice(0, MAX_AFFECTED)
+      .map((animal) => ({
+        slug: animal.slug,
+        name: localize(animal, "name", locale),
+      }));
+  };
   const headOpacity = useTransform(progress, [0, 0.08, 0.92, 1], [0, 1, 1, 0]);
   const signalOpacity = useTransform(progress, [0.72, 0.82], [0, 1]);
   // Fade the dimming in and out with the chapter: a static overlay slides in
@@ -107,6 +163,7 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
               isLast={index === threats.length - 1}
               progress={progress}
               sharp={sharp}
+              affected={affectedBy(index)}
             />
           ))}
         </ol>
@@ -117,7 +174,7 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
 
 export function ThreatsSection() {
   return (
-    <PinnedSection section="threats" className="h-[320vh]">
+    <PinnedSection section="threats" className="h-[240vh] md:h-[320vh]">
       {(progress) => <ThreatsContent progress={progress} />}
     </PinnedSection>
   );

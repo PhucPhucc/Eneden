@@ -9,6 +9,18 @@ export const STAMP_SLOTS: readonly StampSlot[] = [
   "share",
 ];
 
+/**
+ * Small everyday actions a visitor can promise at the end of the landing
+ * story. Copy lives in `landing.pledges.<id>` messages.
+ */
+export const PLEDGE_IDS = [
+  "no-wildlife-products",
+  "report-wildlife-crime",
+  "responsible-travel",
+] as const;
+
+export type PledgeId = (typeof PLEDGE_IDS)[number];
+
 /** Rank thresholds by completion percent; `legend` needs every slot earned. */
 export const PASSPORT_RANKS = [
   { id: "seedling", minPercent: 0 },
@@ -106,6 +118,20 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     rarity: "rare",
     emoji: "📡",
     rule: { kind: "count", metric: "sharedAnimals", target: 3 },
+  },
+  {
+    id: "first-pledge",
+    category: "conservation",
+    rarity: "common",
+    emoji: "🤝",
+    rule: { kind: "count", metric: "pledges", target: 1 },
+  },
+  {
+    id: "delta-promise",
+    category: "conservation",
+    rarity: "rare",
+    emoji: "🌾",
+    rule: { kind: "count", metric: "pledges", target: PLEDGE_IDS.length },
   },
   {
     id: "passport-synced",

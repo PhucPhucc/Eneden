@@ -9,4 +9,5 @@ export const footer = {
   aboutTitle: "About Eneden",
   connectTitle: "Connect",
   backToTop: "Back to top",
+  postcard: "Back to the journey",
 } as const;

@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import { INK_SHADOW, Tape } from "@/components/ui/journal";
 import { useMapRegions } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 import { useImmersive } from "../landing-progress";
 import { PinnedSection } from "./pinned-section";
@@ -62,10 +64,18 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
         ) : null}
 
         <Magnetic className="mt-7">
+          {/* A note taped into the field journal: the way into the map. */}
           <Link
             href={`/${locale}/map`}
-            className="inline-flex items-center gap-2 rounded-full bg-teal-300 px-5 py-3 text-sm font-semibold text-teal-950 transition-colors hover:bg-teal-200"
+            className={cn(
+              "light relative inline-flex -rotate-2 items-center gap-2 rounded-md border-2 border-ink bg-paper-card px-5 py-3 font-cute text-base font-bold text-ink transition-transform hover:rotate-0",
+              INK_SHADOW.sm,
+            )}
           >
+            <Tape
+              size="sm"
+              className="-top-3 left-1/2 -translate-x-1/2 rotate-3"
+            />
             {t("cta")}
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
@@ -77,7 +87,12 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
 
 export function MapSection() {
   return (
-    <PinnedSection id="habitat" section="map" className="h-[260vh]" passThrough>
+    <PinnedSection
+      id="habitat"
+      section="map"
+      className="h-[190vh] md:h-[260vh]"
+      passThrough
+    >
       {(progress) => <MapContent progress={progress} />}
     </PinnedSection>
   );

@@ -1,86 +1,13 @@
 "use client";
 
-import { ArrowUpRight, type LucideIcon, PawPrint, Stamp } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { motion, type MotionValue, useTransform } from "motion/react";
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { useVisitorCount } from "@/components/providers/visitor-count-provider";
 
 import { PinnedSection } from "./pinned-section";
-import { CountUp, Eyebrow, Magnetic } from "./shared";
-
-const ACTIONS: {
-  key: "species" | "passport";
-  href: (locale: string) => string;
-  icon: LucideIcon;
-  accent: string;
-}[] = [
-  {
-    key: "species",
-    href: () => "#species-library",
-    icon: PawPrint,
-    accent: "from-emerald-300/30 text-emerald-200",
-  },
-  {
-    key: "passport",
-    href: (locale) => `/${locale}/passport`,
-    icon: Stamp,
-    accent: "from-amber-300/30 text-amber-200",
-  },
-];
-
-function ActionCard({
-  action,
-  index,
-  progress,
-}: {
-  action: (typeof ACTIONS)[number];
-  index: number;
-  progress: MotionValue<number>;
-}) {
-  const t = useTranslations("landing.action");
-  const locale = useLocale();
-  const start = 0.58 + index * 0.05;
-  const opacity = useTransform(progress, [start, start + 0.08], [0, 1]);
-  const y = useTransform(progress, [start, start + 0.08], [40, 0]);
-  const Icon = action.icon;
-  const href = action.href(locale);
-  const className = `group flex h-full items-start gap-3 rounded-2xl border border-white/15 bg-gradient-to-br ${action.accent} to-white/[0.03] p-4 backdrop-blur-xl transition-colors pointer-coarse:bg-black/50 pointer-coarse:backdrop-blur-none hover:border-white/35 sm:flex-col sm:gap-4 sm:p-5`;
-  const content = (
-    <>
-      <Icon className="size-6 shrink-0" aria-hidden />
-      <span className="flex-1">
-        <span className="flex items-center gap-1 text-base font-semibold text-white">
-          {t(`${action.key}.title`)}
-          <ArrowUpRight
-            className="size-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden
-          />
-        </span>
-        <span className="mt-1 hidden text-sm leading-relaxed text-pretty text-white/65 sm:block">
-          {t(`${action.key}.body`)}
-        </span>
-      </span>
-    </>
-  );
-
-  return (
-    <motion.li style={{ opacity, y }}>
-      <Magnetic strength={0.12} className="block h-full w-full">
-        {href.startsWith("#") ? (
-          <a href={href} className={className}>
-            {content}
-          </a>
-        ) : (
-          <Link href={href} className={className}>
-            {content}
-          </Link>
-        )}
-      </Magnetic>
-    </motion.li>
-  );
-}
+import { CountUp, Eyebrow } from "./shared";
 
 function ActionContent({ progress }: { progress: MotionValue<number> }) {
   const t = useTranslations("landing.action");
@@ -88,6 +15,7 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
   const headOpacity = useTransform(progress, [0.42, 0.55], [0, 1]);
   const headY = useTransform(progress, [0.42, 0.55], [30, 0]);
   const eyebrowOpacity = useTransform(progress, [0, 0.1], [0, 1]);
+  const nextOpacity = useTransform(progress, [0.6, 0.72], [0, 1]);
 
   return (
     <div className="relative h-full">
@@ -116,16 +44,18 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
             </p>
           </motion.div>
 
-          <ul className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2 sm:gap-4">
-            {ACTIONS.map((action, index) => (
-              <ActionCard
-                key={action.key}
-                action={action}
-                index={index}
-                progress={progress}
-              />
-            ))}
-          </ul>
+          {/* The notebook page below scrolls up over the scene. */}
+          <motion.a
+            href="#notebook"
+            style={{ opacity: nextOpacity }}
+            className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-amber-200/10 px-5 py-2.5 font-cute text-base font-semibold text-amber-100 transition-colors hover:bg-amber-200/20"
+          >
+            {t("next")}
+            <ArrowDown
+              className="size-4 motion-safe:animate-bounce"
+              aria-hidden
+            />
+          </motion.a>
 
           {visitors !== null ? (
             <motion.p
@@ -150,7 +80,11 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
 
 export function ActionSection() {
   return (
-    <PinnedSection id="action" section="action" className="h-[300vh]">
+    <PinnedSection
+      id="action"
+      section="action"
+      className="h-[220vh] md:h-[300vh]"
+    >
       {(progress) => <ActionContent progress={progress} />}
     </PinnedSection>
   );

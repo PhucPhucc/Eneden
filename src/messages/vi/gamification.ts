@@ -88,6 +88,14 @@ export const gamification = {
       title: "Tín hiệu cộng đồng",
       description: "Chia sẻ 3 loài khác nhau.",
     },
+    "first-pledge": {
+      title: "Lời hứa đầu tiên",
+      description: "Hứa một việc nhỏ để bảo vệ động vật hoang dã.",
+    },
+    "delta-promise": {
+      title: "Lời hứa với miền Tây",
+      description: "Hứa cả ba việc nhỏ ở cuối hành trình trang chủ.",
+    },
     "passport-synced": {
       title: "Hộ chiếu đã đồng bộ",
       description: "Đăng nhập để lưu hộ chiếu trên mọi thiết bị.",

@@ -75,6 +75,7 @@ const JOURNAL_FEATURES = [
   "news",
   "gamification",
   "about",
+  "landing/notebook",
 ];
 
 const JOURNAL_FILES = [

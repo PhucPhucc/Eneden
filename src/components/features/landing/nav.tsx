@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FocusEvent, useEffect, useRef, useState } from "react";
 
+import { INK_SHADOW } from "@/components/ui/journal";
 import { COARSE_POINTER_QUERY } from "@/hooks/use-media-query";
 import {
   getLocalizedPath,
@@ -38,7 +39,20 @@ interface NavProps {
    * or near the end of the page. The progress bar then pins to the viewport.
    */
   autoHide?: boolean;
+  /**
+   * `paper` draws the header as an inked paper strip for the field-journal
+   * pages; `glass` (default) suits the dark landing scene.
+   */
+  tone?: "glass" | "paper";
+  /**
+   * Id of a kraft-paper section; once it slides under the header, a glass
+   * header turns to paper too (the landing's closing notebook).
+   */
+  paperFrom?: string;
 }
+
+/** Bottom edge of the floating header, in px from the viewport top. */
+const HEADER_BOTTOM = 80;
 
 /** Fraction of the viewport height above the page end where the header stays. */
 const END_ZONE_RATIO = 0.6;
@@ -47,6 +61,8 @@ export function Nav({
   showProgress = false,
   introGate = false,
   autoHide = false,
+  tone = "glass",
+  paperFrom,
 }: NavProps) {
   const tNav = useTranslations("nav");
   const tLang = useTranslations("language");
@@ -65,6 +81,8 @@ export function Nav({
   const reduceMotion = !!useReducedMotion();
   const autoHideRef = useRef(initialHeaderAutoHideState);
   const [scrollHidden, setScrollHidden] = useState(false);
+  const [overPaper, setOverPaper] = useState(false);
+  const paper = tone === "paper" || overPaper;
   const [focusWithin, setFocusWithin] = useState(false);
   const autoHidden = autoHide && scrollHidden && !mobileOpen && !focusWithin;
 
@@ -215,6 +233,12 @@ export function Nav({
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 50);
+    if (paperFrom) {
+      const section = document.getElementById(paperFrom);
+      setOverPaper(
+        !!section && section.getBoundingClientRect().top < HEADER_BOTTOM,
+      );
+    }
     if (!autoHide) return;
 
     const viewport = window.innerHeight;
@@ -249,7 +273,7 @@ export function Nav({
           initial={{ opacity: 0 }}
           animate={{ opacity: headerVisible ? 1 : 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-white/[0.04]"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-foreground/[0.04]"
         >
           {progressFill}
         </motion.div>
@@ -278,18 +302,28 @@ export function Nav({
         onBlurCapture={handleBlurCapture}
         className={cn(
           "fixed left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-7xl -translate-x-1/2 rounded-3xl border transition-[top,background-color,border-color,box-shadow] duration-500 lg:w-[calc(100%-2rem)] lg:rounded-full",
-          // Touch GPUs re-blur the live 3D scene every frame, so they get a
-          // denser tint instead of the glass.
-          "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150 pointer-coarse:backdrop-blur-none pointer-coarse:backdrop-saturate-100",
-          scrolled || mobileOpen
-            ? "top-3 border-white/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)] pointer-coarse:bg-background/95"
-            : "top-4 border-white/[0.07] bg-background/45 pointer-coarse:bg-background/70",
+          scrolled || mobileOpen ? "top-3" : "top-4",
+          paper
+            ? // An inked paper strip; `light` re-opens the light theme when
+              // it sits inside the dark landing page.
+              cn(
+                "light border-2 border-ink bg-paper-card text-ink",
+                INK_SHADOW.md,
+              )
+            : cn(
+                // Touch GPUs re-blur the live 3D scene every frame, so they
+                // get a denser tint instead of the glass.
+                "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150 pointer-coarse:backdrop-blur-none pointer-coarse:backdrop-saturate-100",
+                scrolled || mobileOpen
+                  ? "border-foreground/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)] pointer-coarse:bg-background/95"
+                  : "border-foreground/[0.07] bg-background/45 pointer-coarse:bg-background/70",
+              ),
         )}
       >
         {showProgress && !autoHide && (
           <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]">
             <div className="absolute inset-x-6 bottom-0 h-[2px] lg:inset-x-10">
-              <div className="absolute inset-0 rounded-full bg-white/[0.06]" />
+              <div className="absolute inset-0 rounded-full bg-foreground/[0.06]" />
               {progressFill}
             </div>
           </div>
@@ -300,6 +334,7 @@ export function Nav({
           navLabel={tNav("mainLabel")}
           logoAlt={tNav("logoAlt")}
           logoVisible={logoVisible}
+          paper={paper}
           navLinks={navLinks}
           pathname={pathname}
           isLinkActive={isLinkActive}
@@ -318,6 +353,7 @@ export function Nav({
           navLabel={tNav("mainLabel")}
           logoAlt={tNav("logoAlt")}
           logoVisible={logoVisible}
+          paper={paper}
           navLinks={navLinks}
           mobileOpen={mobileOpen}
           setMobileOpen={setMobileOpen}

@@ -16,6 +16,8 @@ interface MobileMenuProps {
   navLabel: string;
   logoAlt: string;
   logoVisible: boolean;
+  /** The header is drawn as paper: use the logo made for light grounds. */
+  paper: boolean;
   navLinks: NavLink[];
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
@@ -37,7 +39,7 @@ interface MobileMenuProps {
 }
 
 const iconButtonClass =
-  "flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors duration-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "flex size-10 items-center justify-center rounded-full border border-foreground/10 bg-foreground/[0.04] text-muted-foreground transition-colors duration-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
 const PANEL_ID = "mobile-nav-panel";
 
@@ -46,6 +48,7 @@ export function MobileMenu({
   navLabel,
   logoAlt,
   logoVisible,
+  paper,
   navLinks,
   mobileOpen,
   setMobileOpen,
@@ -79,7 +82,11 @@ export function MobileMenu({
           className="flex shrink-0 items-center"
         >
           <Image
-            src="/eneden_logo_for_darkBG.avif"
+            src={
+              paper
+                ? "/eneden_logo_for_lightBG.avif"
+                : "/eneden_logo_for_darkBG.avif"
+            }
             alt={logoAlt}
             width={175}
             height={52}
@@ -155,7 +162,7 @@ export function MobileMenu({
             <nav
               aria-label={navLabel}
               data-orientation="vertical"
-              className="max-h-[calc(85dvh-3.5rem)] overflow-y-auto border-t border-white/10 px-3 pb-4 pt-3"
+              className="max-h-[calc(85dvh-3.5rem)] overflow-y-auto border-t border-foreground/10 px-3 pb-4 pt-3"
             >
               <ul className="space-y-1">
                 {navLinks.map((link, index) => {
@@ -173,7 +180,7 @@ export function MobileMenu({
                         href={href}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
-                          "flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium transition-colors duration-300 hover:bg-white/[0.06] hover:text-foreground",
+                          "flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium transition-colors duration-300 hover:bg-foreground/[0.06] hover:text-foreground",
                           active
                             ? "bg-accent/10 text-accent ring-1 ring-accent/25"
                             : "text-muted-foreground",
@@ -188,7 +195,7 @@ export function MobileMenu({
                         )}
                       </Link>
                       {link.children?.length ? (
-                        <ul className="ml-6 mt-1 mb-2 space-y-0.5 border-l border-white/10 pl-3">
+                        <ul className="ml-6 mt-1 mb-2 space-y-0.5 border-l border-foreground/10 pl-3">
                           {link.children.map((child) => (
                             <li key={child.href}>
                               <Link
@@ -196,7 +203,7 @@ export function MobileMenu({
                                 onClick={(e) =>
                                   handleChildClick(e, child.href, link.href)
                                 }
-                                className="block rounded-lg px-3 py-2 font-body text-sm text-muted-foreground/80 transition-colors duration-200 hover:bg-white/[0.04] hover:text-accent"
+                                className="block rounded-lg px-3 py-2 font-body text-sm text-muted-foreground/80 transition-colors duration-200 hover:bg-foreground/[0.04] hover:text-accent"
                               >
                                 {child.label}
                               </Link>
@@ -209,7 +216,7 @@ export function MobileMenu({
                 })}
               </ul>
 
-              <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+              <div className="mt-4 space-y-3 border-t border-foreground/10 pt-4">
                 <LanguageSwitcher
                   label={languageLabel}
                   value={currentLocale}
@@ -218,7 +225,7 @@ export function MobileMenu({
                   fullWidth
                 />
                 <Link
-                  href={`/${currentLocale}#action`}
+                  href={`/${currentLocale}#notebook`}
                   onClick={() => setMobileOpen(false)}
                   className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-accent font-body text-sm font-semibold text-accent-foreground shadow-[0_0_20px_rgba(232,184,74,0.25)] transition-all duration-300 hover:brightness-105"
                 >

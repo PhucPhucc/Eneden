@@ -37,6 +37,7 @@ export const landing = {
     eyebrow: "Chương 03 · Khi màu sắc phai đi",
     title: "Điều gì đang khiến chúng ngày càng khó gặp?",
     signal: "Sự biến mất thường bắt đầu rất lặng lẽ.",
+    affected: "Loài bị ảnh hưởng",
     items: [
       {
         title: "Săn bắt và buôn bán trái phép",
@@ -62,6 +63,7 @@ export const landing = {
     body: "Mỗi loài đều có một câu chuyện riêng: chúng sống ở đâu, ăn gì, có gì đặc biệt và đang gặp những nguy cơ nào. Chọn một người bạn và cùng ENEDEN tìm hiểu nhé.",
     count: "{count} loài trong Sách Đỏ",
     viewDetail: "Xem câu chuyện",
+    hasGame: "Có trò chơi",
     status: {
       EX: "Tuyệt chủng",
       EW: "Tuyệt chủng ngoài tự nhiên",
@@ -77,14 +79,51 @@ export const landing = {
     title: "Mọi chuyện vẫn có thể thay đổi.",
     body: "Chỉ cần chúng ta hiểu thêm một chút, quan tâm thêm một chút và biết cách hành động đúng, những loài này vẫn còn cơ hội tiếp tục sống trong tự nhiên.",
     closing: "Cùng ENEDEN giữ lại những sắc màu của miền Tây.",
-    species: {
-      title: "Đồng hành cùng một loài",
-      body: "Chọn một người bạn và tìm hiểu hành trình của chúng.",
-    },
-    passport: {
-      title: "Nhận Passport",
-      body: "Lưu lại những nơi bạn đã khám phá cùng ENEDEN.",
-    },
     visitors: "<n>{count}</n> người đã ghé thăm và cùng lan tỏa thông điệp",
+    next: "Lật sang trang sổ tay",
+  },
+  notebook: {
+    eyebrow: "Trang đầu tiên trong sổ tay",
+    title: "Ba việc nhỏ bạn có thể làm từ hôm nay",
+    body: "Không cần đi thật xa. Bảo vệ động vật hoang dã bắt đầu từ những lựa chọn rất nhỏ. Hứa với ENEDEN một việc, và lời hứa ấy sẽ được ghi vào Passport của bạn.",
+    promise: "Tôi hứa",
+    promised: "Đã hứa",
+    stamp: "Đã hứa",
+    passport: {
+      title: "Passport của bạn",
+      empty: "Hứa một việc để nhận thành tựu đầu tiên trong Passport.",
+      progress:
+        "Bạn đã giữ {count}/{total} lời hứa. Thành tựu đã được ghi vào Passport.",
+      cta: "Mở Passport",
+    },
+    doors: {
+      title: "Đi tiếp trong sổ tay",
+      map: {
+        title: "Bản đồ sự sống",
+        body: "Tìm dấu vết các loài trên khắp miền Tây.",
+      },
+      news: {
+        title: "Tin tức",
+        body: "Những câu chuyện bảo tồn mới nhất.",
+      },
+      about: {
+        title: "Về ENEDEN",
+        body: "Những người đứng sau cuốn sổ tay này.",
+      },
+    },
+  },
+  pledges: {
+    "no-wildlife-products": {
+      title: "Nói không với sản phẩm từ động vật hoang dã",
+      body: "Không mua, không dùng thịt rừng, thuốc hay đồ trang sức làm từ động vật hoang dã. Mỗi lần từ chối là bớt đi một lý do để săn bắt.",
+    },
+    "report-wildlife-crime": {
+      title: "Thấy là báo",
+      body: "Khi gặp bẫy, động vật bị nhốt hay bị rao bán, hãy ghi lại địa điểm và báo cho kiểm lâm hoặc chính quyền địa phương.",
+    },
+    "responsible-travel": {
+      title: "Đi chơi có trách nhiệm",
+      body: "Ở vườn quốc gia và khu bảo tồn: giữ khoảng cách, không cho thú ăn, không xả rác, không bẻ cây hái hoa.",
+    },
   },
 } as const;

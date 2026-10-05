@@ -23,6 +23,8 @@ interface DesktopMenuProps {
   navLabel: string;
   logoAlt: string;
   logoVisible: boolean;
+  /** The header is drawn as paper: use the logo made for light grounds. */
+  paper: boolean;
   navLinks: NavLink[];
   pathname: string;
   isLinkActive: (link: NavLink) => boolean;
@@ -41,7 +43,7 @@ interface DesktopMenuProps {
 }
 
 const linkClass =
-  "relative inline-flex h-10 items-center rounded-full px-4 font-body text-sm font-medium tracking-tight transition-colors duration-300 hover:bg-white/[0.06] hover:text-foreground focus:bg-transparent data-open:bg-white/[0.06]";
+  "relative inline-flex h-10 items-center rounded-full px-4 font-body text-sm font-medium tracking-tight transition-colors duration-300 hover:bg-foreground/[0.06] hover:text-foreground focus:bg-transparent data-open:bg-foreground/[0.06]";
 
 function ActivePill() {
   return (
@@ -59,6 +61,7 @@ export function DesktopMenu({
   navLabel,
   logoAlt,
   logoVisible,
+  paper,
   navLinks,
   pathname,
   isLinkActive,
@@ -82,7 +85,11 @@ export function DesktopMenu({
         className="flex shrink-0 items-center transition-opacity duration-300 hover:opacity-85"
       >
         <Image
-          src="/eneden_logo_for_darkBG.avif"
+          src={
+            paper
+              ? "/eneden_logo_for_lightBG.avif"
+              : "/eneden_logo_for_darkBG.avif"
+          }
           alt={logoAlt}
           width={215}
           height={64}
@@ -117,7 +124,7 @@ export function DesktopMenu({
                         {link.label}
                       </Link>
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="z-30 min-w-64 rounded-2xl! border border-white/10 bg-popover/95! p-2 shadow-2xl shadow-black/50 ring-0! backdrop-blur-2xl">
+                    <NavigationMenuContent className="z-30 min-w-64 rounded-2xl! border border-foreground/10 bg-popover/95! p-2 shadow-2xl shadow-black/50 ring-0! backdrop-blur-2xl">
                       <ul className="flex flex-col gap-0.5">
                         {link.children.map((child) => {
                           const childActive = pathname.startsWith(
@@ -129,7 +136,7 @@ export function DesktopMenu({
                               <NavigationMenuLink
                                 asChild
                                 className={cn(
-                                  "group/child flex items-center gap-3 rounded-xl px-3 py-2.5 font-body text-sm transition-colors duration-200 hover:bg-white/[0.06] hover:text-foreground",
+                                  "group/child flex items-center gap-3 rounded-xl px-3 py-2.5 font-body text-sm transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground",
                                   childActive
                                     ? "text-accent"
                                     : "text-muted-foreground",
@@ -183,7 +190,7 @@ export function DesktopMenu({
           aria-label={musicLabel}
           aria-pressed={isPlaying}
           title={musicLabel}
-          className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors duration-300 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="flex size-10 items-center justify-center rounded-full border border-foreground/10 bg-foreground/[0.04] text-muted-foreground transition-colors duration-300 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           {isPlaying ? (
             <Volume2 size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -198,7 +205,7 @@ export function DesktopMenu({
           onChange={handleLocaleChange}
         />
         <Link
-          href={`/${currentLocale}#action`}
+          href={`/${currentLocale}#notebook`}
           className="group ml-1 hidden h-10 items-center xl:inline-flex gap-1.5 rounded-full bg-accent pl-5 pr-4 font-body text-sm font-semibold text-accent-foreground shadow-[0_0_20px_rgba(232,184,74,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(232,184,74,0.45)] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {ctaLabel}

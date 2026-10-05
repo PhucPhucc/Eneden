@@ -1,4 +1,9 @@
-import { ACHIEVEMENTS, getAchievementDefinition } from "@/data/gamification";
+import {
+  ACHIEVEMENTS,
+  getAchievementDefinition,
+  PLEDGE_IDS,
+  type PledgeId,
+} from "@/data/gamification";
 import { JOURNAL_TASK_IDS, type JournalTaskId } from "@/lib/animal-journal";
 import { isOneOf, isSlug } from "@/lib/guards";
 import type {
@@ -19,6 +24,9 @@ const slug = (value: string, label: string): string => {
 const isJournalTaskId = (value: string): value is JournalTaskId =>
   isOneOf(JOURNAL_TASK_IDS, value);
 
+const isPledgeId = (value: string): value is PledgeId =>
+  isOneOf(PLEDGE_IDS, value);
+
 const SYNCED_KEY = "sync:passport";
 
 /** Builders for every progress event. They throw on malformed slugs. */
@@ -37,6 +45,10 @@ export const progressKeys = {
   share: (animal: string) => `share:${slug(animal, "animal")}`,
   park: (park: string) => `park:${slug(park, "park")}`,
   region: (region: string) => `region:${slug(region, "region")}`,
+  pledge: (pledge: PledgeId) => {
+    if (!isPledgeId(pledge)) throw new Error(`Invalid pledge: ${pledge}`);
+    return `pledge:${pledge}`;
+  },
   synced: SYNCED_KEY,
   milestone: (achievementId: string) =>
     `milestone:${slug(achievementId, "achievement")}`,
@@ -94,6 +106,8 @@ export const parseProgressEvent = (key: string): ProgressEvent | null => {
       return { kind, park: first };
     case "region":
       return { kind, region: first };
+    case "pledge":
+      return isPledgeId(first) ? { kind, pledge: first } : null;
     case "milestone":
       return isCatalogAchievementId(first)
         ? { kind, achievementId: first }
@@ -201,6 +215,7 @@ export const getCountMetrics = (
     sharedAnimals: 0,
     visitedParks: 0,
     visitedRegions: 0,
+    pledges: 0,
     synced: 0,
   };
 
@@ -229,6 +244,9 @@ export const getCountMetrics = (
         break;
       case "region":
         metrics.visitedRegions += 1;
+        break;
+      case "pledge":
+        metrics.pledges += 1;
         break;
       case "synced":
         metrics.synced = 1;

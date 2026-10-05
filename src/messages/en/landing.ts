@@ -37,6 +37,7 @@ export const landing = {
     eyebrow: "Chapter 03 · When colour fades",
     title: "What is making them harder to find?",
     signal: "Loss usually begins in silence.",
+    affected: "Species affected",
     items: [
       {
         title: "Poaching and illegal trade",
@@ -62,6 +63,7 @@ export const landing = {
     body: "Every species has its own story: where it lives, what it eats, what makes it special and what dangers it faces. Pick a friend and explore with ENEDEN.",
     count: "{count} Red List species",
     viewDetail: "Read their story",
+    hasGame: "Has a game",
     status: {
       EX: "Extinct",
       EW: "Extinct in the wild",
@@ -77,14 +79,51 @@ export const landing = {
     title: "Things can still change.",
     body: "If we understand a little more, care a little more and learn how to act the right way, these species still have a chance to keep living in the wild.",
     closing: "Let's keep the colours of the Mekong Delta alive with ENEDEN.",
-    species: {
-      title: "Walk alongside a species",
-      body: "Pick a friend and follow their journey.",
-    },
-    passport: {
-      title: "Get your Passport",
-      body: "Keep a record of the places you have explored with ENEDEN.",
-    },
     visitors: "<n>{count}</n> people have visited and shared the message",
+    next: "Turn to the notebook",
+  },
+  notebook: {
+    eyebrow: "The notebook's first page",
+    title: "Three small things you can do today",
+    body: "You don't have to travel far. Protecting wildlife starts with very small choices. Make ENEDEN a promise, and it will be written into your Passport.",
+    promise: "I promise",
+    promised: "Promised",
+    stamp: "Promised",
+    passport: {
+      title: "Your Passport",
+      empty: "Make a promise to earn your first Passport achievement.",
+      progress:
+        "You've kept {count}/{total} promises. The achievement is in your Passport.",
+      cta: "Open Passport",
+    },
+    doors: {
+      title: "Keep exploring the notebook",
+      map: {
+        title: "Map of life",
+        body: "Follow the species' tracks across the delta.",
+      },
+      news: {
+        title: "News",
+        body: "The latest conservation stories.",
+      },
+      about: {
+        title: "About ENEDEN",
+        body: "The people behind this notebook.",
+      },
+    },
+  },
+  pledges: {
+    "no-wildlife-products": {
+      title: "Say no to wildlife products",
+      body: "Don't buy or use bushmeat, medicine or jewellery made from wild animals. Every refusal takes away one more reason to hunt.",
+    },
+    "report-wildlife-crime": {
+      title: "See it, report it",
+      body: "If you find traps, caged animals or wildlife for sale, note the place and tell the forest rangers or local authorities.",
+    },
+    "responsible-travel": {
+      title: "Travel responsibly",
+      body: "In national parks and reserves: keep your distance, don't feed the animals, don't litter and don't pick plants or flowers.",
+    },
   },
 } as const;

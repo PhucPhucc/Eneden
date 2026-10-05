@@ -18,7 +18,7 @@ export const nav = {
           label: "Thư viện loài",
         },
         {
-          href: "#action",
+          href: "#notebook",
           label: "Hành động",
         },
       ],

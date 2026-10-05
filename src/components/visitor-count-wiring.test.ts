@@ -5,7 +5,7 @@ import test from "node:test";
 const readSource = (path: string): string =>
   readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the locale layout registers visits and both footers display the count", () => {
+test("the locale layout registers visits and the footer displays the count", () => {
   const layout = readSource("../app/[locale]/layout.tsx");
   const content = readSource("./features/landing/footer-content.tsx");
   const provider = readSource("./providers/visitor-count-provider.tsx");
@@ -14,16 +14,17 @@ test("the locale layout registers visits and both footers display the count", ()
   assert.match(provider, /fetch\("\/api\/visitors"/);
   assert.match(provider, /method: "POST"/);
   assert.match(content, /useVisitorCount\(\)/);
-  // The landing page keeps the dark footer; journal pages get the paper one.
-  for (const file of ["footer.tsx", "journal-footer.tsx"]) {
-    const footer = readSource(`./features/landing/${file}`);
-    assert.match(footer, /useFooterContent\(\)/, file);
-    assert.match(footer, /t\("visitorCount"\)/, file);
-    assert.match(footer, /\{visitorCountLabel\}/, file);
-  }
+  const footer = readSource("./features/landing/journal-footer.tsx");
+  assert.match(footer, /useFooterContent\(\)/);
+  assert.match(footer, /t\("visitorCount"\)/);
+  assert.match(footer, /\{visitorCountLabel\}/);
+  // The landing page and the journal pages share the paper footer.
   const shell = readSource("./features/landing/journal-site-shell.tsx");
-  assert.match(shell, /<JournalFooter \/>/);
-  assert.doesNotMatch(shell, /<Footer \/>/);
+  const landing = readSource("../app/[locale]/page.tsx");
+  for (const source of [shell, landing]) {
+    assert.match(source, /<JournalFooter[ />]/);
+    assert.doesNotMatch(source, /<Footer \/>/);
+  }
 });
 
 test("every website load increments the server-managed visitor count", () => {

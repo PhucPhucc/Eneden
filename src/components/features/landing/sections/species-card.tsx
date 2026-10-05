@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Gamepad2 } from "lucide-react";
 import {
   motion,
   type MotionValue,
@@ -15,7 +15,9 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 
+import { InkStamp, RED_LIST_STAMP_TONE } from "@/components/ui/journal";
 import { FINE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { hasPlayableGames } from "@/lib/animal-games";
 import type { Animal } from "@/types/animal";
 
 import { STATUS_STYLES } from "./shared";
@@ -199,6 +201,7 @@ export function SpeciesCard({
   const frame = useRef(0);
   const name = locale === "en" ? animal.nameEn : animal.nameVi;
   const style = STATUS_STYLES[animal.redListStatus];
+  const hasGame = hasPlayableGames(animal);
   const cube = finePointer && !reduceMotion;
   const [side, setSide] = useState<CubeSide>("right");
 
@@ -351,13 +354,25 @@ export function SpeciesCard({
           ) : null}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
-          <span
-            className={`absolute top-4 left-4 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${style.badge}`}
-          >
-            {animal.redListStatus}
-            {" · "}
-            {t(`status.${animal.redListStatus}`)}
+          {/* The same Red List stamp as the species page, on a scrap of
+              paper so it reads over any photo. */}
+          <span className="light absolute top-4 left-4 -rotate-3 rounded-md bg-paper-card px-1.5 py-1 shadow-md">
+            <InkStamp
+              size="sm"
+              tone={RED_LIST_STAMP_TONE[animal.redListStatus]}
+              className="text-[11px] font-bold tracking-wide"
+            >
+              {animal.redListStatus}
+              {" · "}
+              {t(`status.${animal.redListStatus}`)}
+            </InkStamp>
           </span>
+          {hasGame ? (
+            <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 font-cute text-xs font-bold text-accent-foreground shadow-md">
+              <Gamepad2 className="size-3.5" aria-hidden />
+              {t("hasGame")}
+            </span>
+          ) : null}
 
           <div className="absolute inset-x-0 bottom-0 p-5">
             <h3 className="font-heading text-2xl leading-tight text-white">
