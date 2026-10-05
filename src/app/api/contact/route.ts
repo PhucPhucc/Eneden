@@ -28,6 +28,39 @@ function jsonResponse(
   });
 }
 
+function errorResponse(
+  code: string,
+  message: string,
+  status: number,
+  extra?: { fieldErrors?: unknown; headers?: HeadersInit },
+) {
+  return jsonResponse(
+    {
+      success: false,
+      error: {
+        code,
+        message,
+        ...(extra?.fieldErrors ? { fieldErrors: extra.fieldErrors } : {}),
+      },
+    },
+    status,
+    extra?.headers,
+  );
+}
+
+const payloadTooLarge = () =>
+  errorResponse(
+    "PAYLOAD_TOO_LARGE",
+    "The contact submission is too large.",
+    413,
+  );
+const invalidJson = () =>
+  errorResponse(
+    "INVALID_JSON",
+    "The request body must contain valid JSON.",
+    400,
+  );
+
 function getContactClientKey(request: Request): string | null {
   const forwardedFor = request.headers
     .get("x-forwarded-for")
@@ -83,29 +116,15 @@ async function readBodyWithLimit(request: Request): Promise<string> {
 
 export async function POST(request: Request) {
   if (!acceptsJson(request)) {
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "UNSUPPORTED_MEDIA_TYPE",
-          message: "Content-Type must be application/json.",
-        },
-      },
+    return errorResponse(
+      "UNSUPPORTED_MEDIA_TYPE",
+      "Content-Type must be application/json.",
       415,
     );
   }
 
   if (declaredBodyIsTooLarge(request)) {
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "PAYLOAD_TOO_LARGE",
-          message: "The contact submission is too large.",
-        },
-      },
-      413,
-    );
+    return payloadTooLarge();
   }
 
   let rawBody: string;
@@ -113,44 +132,17 @@ export async function POST(request: Request) {
     rawBody = await readBodyWithLimit(request);
   } catch (error: unknown) {
     if (error instanceof PayloadTooLargeError) {
-      return jsonResponse(
-        {
-          success: false,
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "The contact submission is too large.",
-          },
-        },
-        413,
-      );
+      return payloadTooLarge();
     }
 
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "INVALID_JSON",
-          message: "The request body must contain valid JSON.",
-        },
-      },
-      400,
-    );
+    return invalidJson();
   }
 
   let payload: unknown;
   try {
     payload = JSON.parse(rawBody) as unknown;
   } catch {
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "INVALID_JSON",
-          message: "The request body must contain valid JSON.",
-        },
-      },
-      400,
-    );
+    return invalidJson();
   }
 
   const validation = validateContactSubmission(payload);
@@ -162,16 +154,11 @@ export async function POST(request: Request) {
   }
 
   if (!validation.ok) {
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Please check the submitted fields.",
-          fieldErrors: validation.fieldErrors,
-        },
-      },
+    return errorResponse(
+      "VALIDATION_ERROR",
+      "Please check the submitted fields.",
       400,
+      { fieldErrors: validation.fieldErrors },
     );
   }
 
@@ -182,16 +169,11 @@ export async function POST(request: Request) {
   if (clientKey) {
     const rateLimit = contactRateLimiter.consume(clientKey);
     if (!rateLimit.allowed) {
-      return jsonResponse(
-        {
-          success: false,
-          error: {
-            code: "RATE_LIMITED",
-            message: "Too many contact submissions. Please try again later.",
-          },
-        },
+      return errorResponse(
+        "RATE_LIMITED",
+        "Too many contact submissions. Please try again later.",
         429,
-        { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        { headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } },
       );
     }
   }
@@ -210,14 +192,9 @@ export async function POST(request: Request) {
     return jsonResponse({ success: true, id: document.id }, 201);
   } catch (error: unknown) {
     console.error("[Contact Submission Error]", error);
-    return jsonResponse(
-      {
-        success: false,
-        error: {
-          code: "SUBMISSION_FAILED",
-          message: "The contact submission could not be saved.",
-        },
-      },
+    return errorResponse(
+      "SUBMISSION_FAILED",
+      "The contact submission could not be saved.",
       500,
     );
   }

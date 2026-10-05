@@ -18,7 +18,9 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { configArray } from "@/lib/animal-games";
 import { getEarnedStampKeys } from "@/lib/gamification";
+import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
@@ -40,32 +42,12 @@ interface MatchingPair extends RawPair {
 
 const CELEBRATION_EMOJI = "🎉";
 
+// FireCMS may store the list as a JSON string or a numeric-key map.
 function parsePairs(config: Record<string, unknown>): MatchingPair[] {
-  let raw: unknown = config.pairs;
-
-  if (typeof raw === "string") {
-    try {
-      raw = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-  }
-
-  if (Array.isArray(raw)) {
-    return (raw as RawPair[]).map((p, i) => ({ ...p, id: i }));
-  }
-
-  // Firebase Console numeric-key map fallback
-  if (raw && typeof raw === "object") {
-    const entries = Object.entries(raw as Record<string, unknown>);
-    if (entries.length > 0 && entries.every(([k]) => !isNaN(Number(k)))) {
-      return entries
-        .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([, v], i) => ({ ...(v as RawPair), id: i }));
-    }
-  }
-
-  return [];
+  return (configArray(config.pairs) as RawPair[]).map((p, i) => ({
+    ...p,
+    id: i,
+  }));
 }
 
 function shuffleIndices(length: number): number[] {
@@ -221,7 +203,7 @@ export function MatchingGame({
   // ── Result screen ────────────────────────────────────────────────────────────
 
   if (finished) {
-    const animalName = locale === "vi" ? animal.nameVi : animal.nameEn;
+    const animalName = localize(animal, "name", locale);
     return (
       <motion.div
         initial={shouldReduce ? false : { opacity: 0, y: 20 }}
@@ -315,7 +297,7 @@ export function MatchingGame({
               className="col-span-2 grid grid-cols-2 gap-3 items-stretch"
             >
               <MatchCard
-                label={locale === "vi" ? pair.leftVi : pair.leftEn}
+                label={localize(pair, "left", locale)}
                 isMatched={matched.has(pair.id)}
                 isSelected={selectedLeft === pair.id}
                 isWrong={wrongLeft === pair.id}
@@ -323,7 +305,7 @@ export function MatchingGame({
                 onClick={() => handleLeftClick(pair.id)}
               />
               <MatchCard
-                label={locale === "vi" ? rightPair.rightVi : rightPair.rightEn}
+                label={localize(rightPair, "right", locale)}
                 isMatched={matched.has(rightId)}
                 isSelected={false}
                 isWrong={wrongRight === rightId}

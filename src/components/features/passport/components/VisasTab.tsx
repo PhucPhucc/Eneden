@@ -12,6 +12,7 @@ import {
   TILTS,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import type {
   PassportDashboard,
   PassportPark,
@@ -127,7 +128,7 @@ function VisaPage<T extends PassportPark | PassportRegion>({
             {visas.map((visa, index) => (
               <VisaStamp
                 key={visa.place.slug}
-                name={locale === "vi" ? visa.place.nameVi : visa.place.nameEn}
+                name={localize(visa.place, "name", locale)}
                 visited={visa.visited}
                 locked={!visa.counted}
                 href={href(visa)}

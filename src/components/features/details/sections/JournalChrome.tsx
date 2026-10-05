@@ -114,7 +114,3 @@ export function JournalMarkdown({
     </div>
   );
 }
-
-export function localized(locale: string, vi?: string, en?: string) {
-  return (locale === "vi" ? vi : en) ?? "";
-}

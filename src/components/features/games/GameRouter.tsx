@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { getAnimalGames, validateGameConfig } from "@/lib/animal-games";
+import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
@@ -174,10 +175,10 @@ export function GameRouter({
             >
               <Tape size="sm" className="-top-2.5 left-8 -rotate-6" />
               <JournalHeading level={2} size="card">
-                {locale === "vi" ? game.titleVi : game.titleEn}
+                {localize(game, "title", locale)}
               </JournalHeading>
               <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                {locale === "vi" ? game.descriptionVi : game.descriptionEn}
+                {localize(game, "description", locale)}
               </p>
               <span className="font-cute mt-auto pt-4 text-base font-bold text-primary">
                 {t("play")}

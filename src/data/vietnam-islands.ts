@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 
 export type IslandId = "hoang-sa" | "truong-sa";
 
@@ -176,5 +177,5 @@ export function getIslandName(
   island: { nameVi: string; nameEn: string },
   locale: Locale,
 ): string {
-  return locale === "vi" ? island.nameVi : island.nameEn;
+  return localize(island, "name", locale);
 }

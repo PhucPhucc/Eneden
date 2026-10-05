@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { useRegionBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 import { useUserStore } from "@/store/userStore";
@@ -34,7 +35,7 @@ function AnimalThumbnail({
   locale: Locale;
   onNavigate: (slug: string) => void;
 }) {
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
+  const name = localize(animal, "name", locale);
 
   return (
     <button
@@ -116,8 +117,7 @@ export function RegionSheet({ locale }: RegionSheetProps) {
     router.push(`/${locale}/animal/${slug}`);
   };
 
-  const regionName =
-    region && (locale === "vi" ? region.nameVi : region.nameEn);
+  const regionName = region && localize(region, "name", locale);
   const regionDescription =
     region &&
     (locale === "vi"

@@ -1,6 +1,7 @@
-export interface CountryName {
-  vi: string;
-  en: string;
+import { pickLocale } from "@/lib/locale-text";
+import type { LocalizedName } from "@/types/gamification";
+
+export interface CountryName extends LocalizedName {
   labelCoordinates?: [number, number];
 }
 
@@ -24,8 +25,7 @@ export const countryNames: Record<string, CountryName> = {
 
 export function getCountryName(name: string, locale: "vi" | "en"): string {
   const entry = countryNames[name];
-  if (!entry) return name;
-  return locale === "vi" ? entry.vi : entry.en;
+  return entry ? pickLocale(entry, locale) : name;
 }
 
 export function getCountryLabelCoordinates(

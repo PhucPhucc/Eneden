@@ -10,6 +10,7 @@ import {
   tiltAt,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import {
   filterSpecies,
   type PassportDashboard,
@@ -34,7 +35,7 @@ export function SpeciesTab({
   const regionNames = new Map(
     dashboard.regions.map(({ place }) => [
       place.slug,
-      locale === "vi" ? place.nameVi : place.nameEn,
+      localize(place, "name", locale),
     ]),
   );
 

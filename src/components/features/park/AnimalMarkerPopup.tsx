@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { stickerButton } from "@/components/ui/journal";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
 import type { ParkAnimalRecordWithPark } from "@/types/parkAnimalRecord";
@@ -32,24 +33,14 @@ export function AnimalMarkerPopup({
   locale,
 }: AnimalMarkerPopupProps) {
   const t = useTranslations("park");
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
-  const habitatNotes =
-    locale === "vi" ? record.habitatNotesVi : record.habitatNotesEn;
-  const description =
-    locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
+  const name = localize(animal, "name", locale);
+  const habitatNotes = localize(record, "habitatNotes", locale);
+  const description = localize(animal, "description", locale);
 
   const topFact =
     animal.facts && animal.facts.length > 0 ? animal.facts[0] : null;
-  const factTitle = topFact
-    ? locale === "vi"
-      ? topFact.titleVi
-      : topFact.titleEn
-    : null;
-  const factContent = topFact
-    ? locale === "vi"
-      ? topFact.contentVi
-      : topFact.contentEn
-    : null;
+  const factTitle = topFact ? localize(topFact, "title", locale) : null;
+  const factContent = topFact ? localize(topFact, "content", locale) : null;
 
   return (
     <div className="flex w-[285px] flex-col gap-2.5 text-ink sm:w-[320px]">

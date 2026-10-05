@@ -218,11 +218,10 @@ const compareSpecies = (left: SpeciesPage, right: SpeciesPage): number => {
   return left.animal.slug < right.animal.slug ? -1 : 1;
 };
 
-export const buildPassportDashboard = (
+const buildSpeciesPages = (
   events: readonly string[],
   catalog: PassportCatalog,
-): PassportDashboard => {
-  const eventSet = new Set(events);
+): SpeciesPage[] => {
   const stamps = getEarnedStampKeys(events);
   const mentioned = new Set(
     events.map(animalOf).filter((slug): slug is string => slug !== null),
@@ -237,7 +236,7 @@ export const buildPassportDashboard = (
     }
   }
 
-  const species = catalog.animals
+  return catalog.animals
     .map((animal) =>
       buildSpeciesPage(
         animal,
@@ -247,6 +246,51 @@ export const buildPassportDashboard = (
       ),
     )
     .sort(compareSpecies);
+};
+
+/** Count rules read event metrics; catalog rules stay unlocked once claimed. */
+const buildAchievements = (
+  events: readonly string[],
+  eventSet: ReadonlySet<string>,
+  catalogProgress: (
+    metric: CatalogMetric,
+    ruleTarget: number,
+  ) => [current: number, target: number],
+) => {
+  const metrics = getCountMetrics(events);
+  const pendingMilestones: string[] = [];
+
+  const achievements = ACHIEVEMENTS.map((definition): AchievementProgress => {
+    const { rule } = definition;
+
+    if (rule.kind === "count") {
+      const current = metrics[rule.metric];
+      return {
+        definition,
+        current,
+        target: rule.target,
+        unlocked: current >= rule.target,
+      };
+    }
+
+    const [current, target] = catalogProgress(rule.metric, rule.target);
+    // A target over an empty catalog never unlocks.
+    const met = target > 0 && current >= target;
+    const claimed = eventSet.has(`milestone:${definition.id}`);
+    if (met && !claimed) pendingMilestones.push(definition.id);
+
+    return { definition, current, target, unlocked: met || claimed };
+  });
+
+  return { achievements, pendingMilestones };
+};
+
+export const buildPassportDashboard = (
+  events: readonly string[],
+  catalog: PassportCatalog,
+): PassportDashboard => {
+  const eventSet = new Set(events);
+  const species = buildSpeciesPages(events, catalog);
 
   const parks = catalog.parks.map((park) => ({
     place: park,
@@ -274,49 +318,25 @@ export const buildPassportDashboard = (
   };
 
   const activeParks = parks.filter((visa) => visa.counted);
-  // [current, target]; "visit all" targets come from the catalog size.
-  const catalogProgress = (
-    metric: CatalogMetric,
-    ruleTarget: number,
-  ): [number, number] => {
-    switch (metric) {
-      case "completeSpeciesPages":
-        return [species.filter((page) => page.complete).length, ruleTarget];
-      case "visitedAllRegions":
-        return [regions.filter((visa) => visa.visited).length, regions.length];
-      case "visitedAllParks":
-        return [
-          activeParks.filter((visa) => visa.visited).length,
-          activeParks.length,
-        ];
-      case "completionPercent":
-        return [totals.percent, ruleTarget];
-    }
-  };
-  const metrics = getCountMetrics(events);
-  const pendingMilestones: string[] = [];
-
-  const achievements = ACHIEVEMENTS.map((definition): AchievementProgress => {
-    const { rule } = definition;
-
-    if (rule.kind === "count") {
-      const current = metrics[rule.metric];
-      return {
-        definition,
-        current,
-        target: rule.target,
-        unlocked: current >= rule.target,
-      };
-    }
-
-    const [current, target] = catalogProgress(rule.metric, rule.target);
-    // A target over an empty catalog never unlocks.
-    const met = target > 0 && current >= target;
-    const claimed = eventSet.has(`milestone:${definition.id}`);
-    if (met && !claimed) pendingMilestones.push(definition.id);
-
-    return { definition, current, target, unlocked: met || claimed };
-  });
+  const visitedCount = (visas: { visited: boolean }[]) =>
+    visas.filter((visa) => visa.visited).length;
+  // "Visit all" targets come from the catalog size.
+  const { achievements, pendingMilestones } = buildAchievements(
+    events,
+    eventSet,
+    (metric, ruleTarget) => {
+      switch (metric) {
+        case "completeSpeciesPages":
+          return [species.filter((page) => page.complete).length, ruleTarget];
+        case "visitedAllRegions":
+          return [visitedCount(regions), regions.length];
+        case "visitedAllParks":
+          return [visitedCount(activeParks), activeParks.length];
+        case "completionPercent":
+          return [totals.percent, ruleTarget];
+      }
+    },
+  );
 
   return {
     species,

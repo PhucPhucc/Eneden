@@ -1,4 +1,5 @@
-import { configArray, getAnimalGames, isRecord } from "@/lib/animal-games";
+import { configArray, getAnimalGames } from "@/lib/animal-games";
+import { isOneOf, isPositive, isRecord, isText } from "@/lib/guards";
 import type {
   Animal,
   AnimalActivity,
@@ -35,22 +36,16 @@ export const ANIMAL_THREAT_KINDS: readonly AnimalThreatKind[] = [
   "other",
 ];
 
-const text = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0;
-
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-
 /** Trimmed string, or undefined for blanks and non-strings. */
 export function optionalText(value: unknown): string | undefined {
-  return text(value) ? value.trim() : undefined;
+  return isText(value) ? value.trim() : undefined;
 }
 
 function oneOf<T extends string>(
   value: unknown,
   allowed: readonly T[],
 ): T | undefined {
-  return allowed.includes(value as T) ? (value as T) : undefined;
+  return isOneOf(allowed, value) ? value : undefined;
 }
 
 function compact<T extends object>(value: T): T {
@@ -62,9 +57,9 @@ function compact<T extends object>(value: T): T {
 export function parseAnimalProfile(value: unknown): AnimalProfile | undefined {
   if (!isRecord(value)) return undefined;
   const profile = compact<AnimalProfile>({
-    lengthCm: positive(value.lengthCm) ? value.lengthCm : undefined,
-    weightKg: positive(value.weightKg) ? value.weightKg : undefined,
-    lifespanYears: positive(value.lifespanYears)
+    lengthCm: isPositive(value.lengthCm) ? value.lengthCm : undefined,
+    weightKg: isPositive(value.weightKg) ? value.weightKg : undefined,
+    lifespanYears: isPositive(value.lifespanYears)
       ? value.lifespanYears
       : undefined,
     dietType: oneOf(value.dietType, ANIMAL_DIET_TYPES),
@@ -86,7 +81,7 @@ export function hasProfileContent(
 export function parseThreatCards(value: unknown): AnimalThreatCard[] {
   return configArray(value)
     .filter(isRecord)
-    .filter((card) => text(card.titleVi) && text(card.titleEn))
+    .filter((card) => isText(card.titleVi) && isText(card.titleEn))
     .map((card) =>
       compact<AnimalThreatCard>({
         kind: oneOf(card.kind, ANIMAL_THREAT_KINDS) ?? "other",
@@ -101,7 +96,7 @@ export function parseThreatCards(value: unknown): AnimalThreatCard[] {
 }
 
 function parseOption(value: unknown): AnimalQuickOption | null {
-  if (!isRecord(value) || !text(value.textVi) || !text(value.textEn))
+  if (!isRecord(value) || !isText(value.textVi) || !isText(value.textEn))
     return null;
   if (typeof value.correct !== "boolean") return null;
   return {
@@ -116,7 +111,11 @@ function parseOption(value: unknown): AnimalQuickOption | null {
  * correct answer. Explanations fall back to the game's `factReveal*` fields.
  */
 export function parseQuickQuestion(value: unknown): AnimalQuickQuestion | null {
-  if (!isRecord(value) || !text(value.questionVi) || !text(value.questionEn))
+  if (
+    !isRecord(value) ||
+    !isText(value.questionVi) ||
+    !isText(value.questionEn)
+  )
     return null;
   const rawOptions = configArray(value.options);
   if (rawOptions.length < 2 || rawOptions.length > 4) return null;
@@ -181,7 +180,7 @@ export function resolveQuickQuiz(
 
 export function hasFactContent(fact: AnimalFact): boolean {
   return [fact.titleVi, fact.titleEn, fact.contentVi, fact.contentEn].some(
-    text,
+    isText,
   );
 }
 

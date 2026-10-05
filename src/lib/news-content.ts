@@ -4,7 +4,6 @@ export const EMPTY_NEWS_CONTENT = JSON.stringify({
   version: 1,
   doc: { type: "doc", content: [{ type: "paragraph" }] },
 });
-export const NEWS_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const nodes = new Set([
   "doc",
   "paragraph",

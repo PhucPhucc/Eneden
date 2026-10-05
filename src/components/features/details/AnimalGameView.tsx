@@ -15,6 +15,7 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { useAnimalBySlug } from "@/lib/queries";
 
 interface AnimalGameViewProps {
@@ -76,7 +77,7 @@ export function AnimalGameView({ slug, locale, gameId }: AnimalGameViewProps) {
     );
   }
 
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
+  const name = localize(animal, "name", locale);
 
   return (
     <JournalPage className="px-3 py-6 sm:px-6 sm:py-10">

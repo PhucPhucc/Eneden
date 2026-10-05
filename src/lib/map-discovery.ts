@@ -1,6 +1,8 @@
 import { geoCentroid } from "d3-geo";
 
+import { projectMercator } from "@/data/map-zoom";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
+import { stringSeededRandom } from "@/lib/seeded-random";
 import type { ProvinceCollection, ProvinceFeature } from "@/types/geo";
 import type { Region, RegionAnimalSummary } from "@/types/region";
 
@@ -52,19 +54,6 @@ export function isPointInProvince(point: Point, feature: ProvinceFeature) {
   );
 }
 
-function seededRandom(seed: string) {
-  let state = 2166136261;
-  for (const character of seed) {
-    state = Math.imul(state ^ character.charCodeAt(0), 16777619);
-  }
-  return () => {
-    state += 0x6d2b79f5;
-    let value = Math.imul(state ^ (state >>> 15), 1 | state);
-    value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** All distances are CSS pixels at the initial exploration zoom, not degrees. */
 export interface DiscoveryLayoutOptions {
   projectionScale?: number;
@@ -94,15 +83,6 @@ interface ScreenObstacle {
 const DEFAULT_PROJECTION_SCALE = 8500;
 const MARKER_RADIUS = 18;
 const TARGET_SPACING = 48;
-
-// Same Mercator geometry as the map; translation does not affect distances.
-function project([lng, lat]: Point, scale: number): Point {
-  const radians = Math.PI / 180;
-  return [
-    lng * radians * scale,
-    -Math.log(Math.tan(Math.PI / 4 + (lat * radians) / 2)) * scale,
-  ];
-}
 
 function segmentDistance(point: Point, start: Point, end: Point) {
   const dx = end[0] - start[0];
@@ -135,8 +115,8 @@ function sampleInterior(
   const maxY = Math.max(...vertices.map(([, y]) => y));
   const rings = geometry
     .flat()
-    .map((ring) => ring.map((point) => project(point, scale)));
-  const random = seededRandom(seed);
+    .map((ring) => ring.map((point) => projectMercator(point, scale)));
+  const random = stringSeededRandom(seed);
   const candidates: Candidate[] = [];
   for (let attempt = 0; attempt < 16384 && candidates.length < 384; attempt++) {
     const coordinates: Point = [
@@ -144,7 +124,7 @@ function sampleInterior(
       minY + random() * (maxY - minY),
     ];
     if (!isPointInProvince(coordinates, feature)) continue;
-    const point = project(coordinates, scale);
+    const point = projectMercator(coordinates, scale);
     let clearance = Infinity;
     for (const ring of rings) {
       for (let i = 0; i < ring.length; i++) {
@@ -219,7 +199,7 @@ export function buildDiscoveryPins(
   }));
   const obstacles = [...labelObstacles, ...(options.obstacles ?? [])].map(
     (obstacle) => {
-      const point = project(obstacle.coordinates, scale);
+      const point = projectMercator(obstacle.coordinates, scale);
       return {
         point: [point[0], point[1] + (obstacle.offsetY ?? 0)] as Point,
         halfWidth: obstacle.width / 2,
@@ -245,7 +225,7 @@ export function buildDiscoveryPins(
     ].sort((a, b) => a.slug.localeCompare(b.slug, "en"));
     for (const animal of animals) {
       const id = discoveryId(region.slug, animal.slug);
-      const offset = Math.floor(seededRandom(id)() * pool.length);
+      const offset = Math.floor(stringSeededRandom(id)() * pool.length);
       const candidates = [...pool.slice(offset), ...pool.slice(0, offset)];
       const others = entries.map((entry) => entry.choice);
       let choice = candidates[0];

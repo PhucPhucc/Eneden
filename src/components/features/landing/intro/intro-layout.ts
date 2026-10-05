@@ -1,3 +1,5 @@
+import { clamp, clamp01 } from "@/lib/math";
+
 export interface IntroSignals {
   fontsReady: boolean;
   windowLoaded: boolean;
@@ -9,9 +11,7 @@ export interface IntroSignals {
 
 /** Weighted loading progress (0–1) from the readiness signals. */
 export function introProgress(signals: IntroSignals) {
-  const assets = signals.sceneReady
-    ? 1
-    : Math.min(Math.max(signals.sceneProgress, 0), 1);
+  const assets = signals.sceneReady ? 1 : clamp01(signals.sceneProgress);
 
   return (
     0.05 +
@@ -33,7 +33,7 @@ export function wavePolygon(
   phase: number,
   amplitude = 5,
 ) {
-  const clamped = Math.min(Math.max(level, 0), 1);
+  const clamped = clamp01(level);
   const surface = (1 - clamped) * 100;
   const amp = amplitude * Math.min(1, clamped * 5, (1 - clamped) * 5);
   const points: string[] = [];
@@ -41,7 +41,7 @@ export function wavePolygon(
   // Overshoot the box sideways so the clip edge never slices a glyph.
   for (let x = -10; x <= 110; x += 10) {
     const y = surface + amp * Math.sin(time * 2.6 + x * 0.09 + phase);
-    points.push(`${x}% ${Math.min(Math.max(y, -10), 110).toFixed(2)}%`);
+    points.push(`${x}% ${clamp(y, -10, 110).toFixed(2)}%`);
   }
   points.push("110% 110%", "-10% 110%");
 

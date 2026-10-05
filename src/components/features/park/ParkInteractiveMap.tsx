@@ -20,6 +20,7 @@ import { AnimalMarkerIcon } from "@/components/features/park/AnimalMarkerIcon";
 import { AnimalMarkerPopup } from "@/components/features/park/AnimalMarkerPopup";
 import { ChapterHeading, INK_SHADOW } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { buildParkMapMarkers } from "@/lib/park-map-markers";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
@@ -138,9 +139,7 @@ export function ParkInteractiveMap({
                   record={m.record}
                   zoneName={
                     m.zone
-                      ? locale === "vi"
-                        ? m.zone.nameVi
-                        : m.zone.nameEn
+                      ? localize(m.zone, "name", locale)
                       : t("interactiveMap.unknownZone")
                   }
                   locale={locale}

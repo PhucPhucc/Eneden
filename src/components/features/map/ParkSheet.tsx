@@ -19,6 +19,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { useParkBySlug } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 
@@ -63,9 +64,8 @@ export function ParkSheet({ locale }: ParkSheetProps) {
     router.push(`/${locale}/park/${park.slug}`);
   };
 
-  const parkName = park && (locale === "vi" ? park.nameVi : park.nameEn);
-  const parkDescription =
-    park && (locale === "vi" ? park.descriptionVi : park.descriptionEn);
+  const parkName = park && localize(park, "name", locale);
+  const parkDescription = park && localize(park, "description", locale);
 
   return (
     <Sheet open={!!selectedParkSlug} onOpenChange={handleOpenChange}>

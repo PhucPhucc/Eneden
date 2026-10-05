@@ -14,11 +14,10 @@ import {
   TapeCorners,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localized } from "@/lib/locale-text";
 import { toShareDescription } from "@/lib/social-share";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-
-import { localized } from "./JournalChrome";
 
 interface AnimalShareCardProps {
   animal: Animal;

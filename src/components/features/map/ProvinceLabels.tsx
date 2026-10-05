@@ -4,7 +4,7 @@ import { geoCentroid } from "d3-geo";
 import { useMemo } from "react";
 import { useMapContext } from "react-simple-maps";
 
-import { getProvinceLabelScreenSize } from "@/data/map-zoom";
+import { getLabelScreenSize } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getProvinceName } from "@/data/province-names";
 import type { Locale } from "@/i18n/config";
@@ -39,7 +39,7 @@ export function ProvinceLabels({
   );
   if (zoom < minZoom) return null;
 
-  const fontSize = getProvinceLabelScreenSize(zoom, uiScale);
+  const fontSize = getLabelScreenSize("province", zoom, uiScale);
 
   return (
     <g className="pointer-events-none select-none" data-province-labels="">

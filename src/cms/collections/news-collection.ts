@@ -4,9 +4,9 @@ import { NewsEditorField } from "@/cms/fields/NewsEditorField";
 import { NewsImageField } from "@/cms/fields/NewsImageField";
 import { assertNewsUploadsFinished } from "@/cms/news-uploads";
 import { getPartnerAccess } from "@/cms/partner-access";
+import { isSlug } from "@/lib/guards";
 import {
   hasNewsContent,
-  NEWS_SLUG_PATTERN,
   parseNewsContent,
   validateNewsPublication,
 } from "@/lib/news-content";
@@ -37,11 +37,7 @@ export const newsCollection = buildCollection<NewsArticle>({
       collection,
     }) => {
       assertNewsUploadsFinished();
-      if (
-        !entityId ||
-        entityId.length > 120 ||
-        !NEWS_SLUG_PATTERN.test(entityId)
-      )
+      if (!entityId || entityId.length > 120 || !isSlug(entityId))
         throw new Error(
           "Document ID phải là slug không dấu, chữ thường, số và dấu gạch ngang (tối đa 120 ký tự).",
         );

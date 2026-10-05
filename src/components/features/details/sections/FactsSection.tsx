@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 
 import { INK_SHADOW, stampSlam, Tape, tiltAt } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { AnimalFact } from "@/types/animal";
 
@@ -20,7 +21,6 @@ import {
   ChapterHeading,
   JournalMarkdown,
   JournalSection,
-  localized,
 } from "./JournalChrome";
 
 interface FactsSectionProps {

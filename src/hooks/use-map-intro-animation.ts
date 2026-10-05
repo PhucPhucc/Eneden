@@ -16,6 +16,7 @@ import {
   type MapPosition,
   type MapZoomConfig,
 } from "@/data/map-zoom";
+import { lerp } from "@/lib/math";
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -47,10 +48,6 @@ function usePrefersReducedMotion() {
     getSnapshotReducedMotion,
     getServerSnapshot,
   );
-}
-
-function lerp(start: number, end: number, progress: number) {
-  return start + (end - start) * progress;
 }
 
 function interpolatePosition(

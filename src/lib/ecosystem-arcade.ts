@@ -1,3 +1,4 @@
+import { clamp } from "@/lib/math";
 import type { EcosystemArcadeConfig, EcosystemSpecies } from "@/types/game";
 
 export interface EcosystemScore {
@@ -25,9 +26,6 @@ export function shouldRelocateAfterInteraction(
 ): boolean {
   return outcome === "caught";
 }
-
-const clamp = (value: number, minimum: number, maximum: number) =>
-  Math.min(maximum, Math.max(minimum, value));
 
 export function fitEcosystemWorld(
   canvasWidth: number,

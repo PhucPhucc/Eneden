@@ -12,7 +12,8 @@ import {
 } from "firebase/firestore";
 
 import { getDb } from "@/lib/firebase";
-import { NEWS_SLUG_PATTERN, validateNewsPublication } from "@/lib/news-content";
+import { isSlug } from "@/lib/guards";
+import { validateNewsPublication } from "@/lib/news-content";
 import type { NewsArticle } from "@/types/news";
 
 function newsCollection() {
@@ -74,7 +75,7 @@ export async function getPublishedNews(cursor: NewsCursor = null) {
 export async function getPublishedNewsBySlug(
   slug: string,
 ): Promise<NewsArticle | null> {
-  if (!NEWS_SLUG_PATTERN.test(slug)) return null;
+  if (!isSlug(slug)) return null;
   const result = await getDocsFromServer(
     query(
       newsCollection(),

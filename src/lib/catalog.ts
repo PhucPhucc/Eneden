@@ -1,43 +1,21 @@
 import { hasPlayableGames } from "@/lib/animal-games";
 import type { Animal } from "@/types/animal";
-import type { Region } from "@/types/region";
+import type { Region, RegionBase } from "@/types/region";
 
 export function hydrateAnimalRegions(
   animal: Animal,
-  regions: Omit<Region, "totalAnimals" | "animals">[],
+  regions: RegionBase[],
 ): Animal {
   return {
     ...animal,
     regions: regions
       .filter((region) => animal.regionSlugs.includes(region.slug))
-      .map(
-        ({
-          slug,
-          nameVi,
-          nameEn,
-          province,
-          lat,
-          lng,
-          heroImage,
-          descriptionVi,
-          descriptionEn,
-        }) => ({
-          slug,
-          nameVi,
-          nameEn,
-          province,
-          lat,
-          lng,
-          heroImage,
-          descriptionVi,
-          descriptionEn,
-        }),
-      ),
+      .map(({ animalSlugs: _slugs, ecoTours: _tours, ...summary }) => summary),
   };
 }
 
 export function hydrateRegionAnimals(
-  region: Omit<Region, "totalAnimals" | "animals">,
+  region: RegionBase,
   animals: Animal[],
 ): Region {
   const summaries = animals

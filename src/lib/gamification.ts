@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS, getAchievementDefinition } from "@/data/gamification";
 import { JOURNAL_TASK_IDS, type JournalTaskId } from "@/lib/animal-journal";
+import { isOneOf, isSlug } from "@/lib/guards";
 import type {
   CountMetric,
   ProgressEvent,
@@ -7,13 +8,8 @@ import type {
   UserProgress,
 } from "@/types/gamification";
 
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-export const isProgressSlug = (value: string): boolean =>
-  SLUG_PATTERN.test(value);
-
 const slug = (value: string, label: string): string => {
-  if (!isProgressSlug(value)) {
+  if (!isSlug(value)) {
     throw new Error(`Invalid ${label} slug: ${value}`);
   }
 
@@ -21,7 +17,7 @@ const slug = (value: string, label: string): string => {
 };
 
 const isJournalTaskId = (value: string): value is JournalTaskId =>
-  (JOURNAL_TASK_IDS as readonly string[]).includes(value);
+  isOneOf(JOURNAL_TASK_IDS, value);
 
 const SYNCED_KEY = "sync:passport";
 
@@ -75,7 +71,7 @@ export const parseProgressEvent = (key: string): ProgressEvent | null => {
 
   const [kind, first, second, ...rest] = key.split(":");
 
-  if (rest.length > 0 || !first || !isProgressSlug(first)) return null;
+  if (rest.length > 0 || !first || !isSlug(first)) return null;
 
   if (second !== undefined) {
     if (kind === "journal-task") {
@@ -83,7 +79,7 @@ export const parseProgressEvent = (key: string): ProgressEvent | null => {
         ? { kind, animal: first, task: second }
         : null;
     }
-    if (!isProgressSlug(second)) return null;
+    if (!isSlug(second)) return null;
     if (kind === "discover") return { kind, animal: first, region: second };
     if (kind === "game") return { kind, animal: first, gameId: second };
     return null;

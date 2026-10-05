@@ -10,7 +10,7 @@ import {
   clampZoom,
   computeMapZoomConfig,
   computeProvinceFitZoom,
-  getProvinceLabelScreenSize,
+  getLabelScreenSize,
 } from "./map-zoom";
 import { isMekongDeltaProvince } from "./mekong-delta";
 import { ISLAND_CENTROIDS } from "./vietnam-islands";
@@ -210,10 +210,10 @@ test("returns a finite positive projection scale for undersized viewports", () =
 });
 
 test("keeps province labels compact while scaling them gently with zoom", () => {
-  const overviewSize = getProvinceLabelScreenSize(1.5, 1);
-  const midZoomSize = getProvinceLabelScreenSize(4, 1);
-  const detailSize = getProvinceLabelScreenSize(14, 1);
-  const mobileDetailSize = getProvinceLabelScreenSize(14, 0.55);
+  const overviewSize = getLabelScreenSize("province", 1.5, 1);
+  const midZoomSize = getLabelScreenSize("province", 4, 1);
+  const detailSize = getLabelScreenSize("province", 14, 1);
+  const mobileDetailSize = getLabelScreenSize("province", 14, 0.55);
 
   assert.ok(overviewSize < midZoomSize);
   assert.ok(midZoomSize < detailSize);

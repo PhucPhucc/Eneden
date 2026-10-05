@@ -1,3 +1,5 @@
+import { isOneOf } from "@/lib/guards";
+
 /**
  * Post-merger Mekong Delta (ĐBSCL) province keys.
  *
@@ -20,5 +22,5 @@ export type MekongDeltaProvinceName =
 export function isMekongDeltaProvince(
   name: string,
 ): name is MekongDeltaProvinceName {
-  return (MEKONG_DELTA_PROVINCE_NAMES as readonly string[]).includes(name);
+  return isOneOf(MEKONG_DELTA_PROVINCE_NAMES, name);
 }

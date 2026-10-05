@@ -28,6 +28,8 @@ import {
   stageForEnergy,
 } from "@/lib/ecosystem-arcade";
 import { bindArcadeKeyboard } from "@/lib/ecosystem-arcade-input";
+import { localize } from "@/lib/locale-text";
+import { hashNoise } from "@/lib/seeded-random";
 import type {
   EcosystemArcadeConfig,
   EcosystemSpecies,
@@ -61,26 +63,21 @@ const PLAYER_SPEED = 235;
 const WORLD_PADDING = 54;
 const RESULT_REDIRECT_DELAY_MS = 2500;
 
-function seededNumber(seed: number) {
-  const value = Math.sin(seed * 12.9898) * 43758.5453;
-  return value - Math.floor(value);
-}
-
 function buildEntities(config: EcosystemArcadeConfig): MovingEntity[] {
   const speciesIndices = config.species.flatMap((species, index) =>
     species.role === "prey" ? [index, index] : [index],
   );
   return speciesIndices.map((speciesIndex, id) => {
-    const angle = seededNumber(id + 19) * Math.PI * 2;
-    const speed = 22 + seededNumber(id + 47) * 24;
+    const angle = hashNoise(id + 19) * Math.PI * 2;
+    const speed = 22 + hashNoise(id + 47) * 24;
     return {
       id,
       speciesIndex,
-      x: WORLD_PADDING + seededNumber(id + 7) * (config.worldWidth - 108),
-      y: WORLD_PADDING + seededNumber(id + 31) * (config.worldHeight - 108),
+      x: WORLD_PADDING + hashNoise(id + 7) * (config.worldWidth - 108),
+      y: WORLD_PADDING + hashNoise(id + 31) * (config.worldHeight - 108),
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      phase: seededNumber(id + 71) * Math.PI * 2,
+      phase: hashNoise(id + 71) * Math.PI * 2,
     };
   });
 }
@@ -230,10 +227,10 @@ export function EcosystemArcadeGame({
       const seed = performance.now() + entity.id * 23;
       entity.x =
         WORLD_PADDING +
-        seededNumber(seed) * (config.worldWidth - WORLD_PADDING * 2);
+        hashNoise(seed) * (config.worldWidth - WORLD_PADDING * 2);
       entity.y =
         WORLD_PADDING +
-        seededNumber(seed + 11) * (config.worldHeight - WORLD_PADDING * 2);
+        hashNoise(seed + 11) * (config.worldHeight - WORLD_PADDING * 2);
     },
     [config, showNotice],
   );
@@ -528,16 +525,16 @@ export function EcosystemArcadeGame({
   };
 
   const localizedName = (species: EcosystemSpecies) =>
-    locale === "vi" ? species.nameVi : species.nameEn;
+    localize(species, "name", locale);
   const localizedFact = (species: EcosystemSpecies) =>
-    locale === "vi" ? species.factVi : species.factEn;
+    localize(species, "fact", locale);
 
   return (
     <section className="overflow-hidden rounded-3xl border border-emerald-950/15 bg-[#dff6e5] text-emerald-950 shadow-[0_24px_70px_rgba(21,78,66,0.18)] dark:border-emerald-100/15 dark:bg-[#102d2a] dark:text-emerald-50">
       <div className="grid gap-3 border-b border-emerald-950/10 px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:px-5 dark:border-emerald-100/10">
         <div>
           <h2 className="font-display text-lg font-bold sm:text-xl">
-            {locale === "vi" ? game.titleVi : game.titleEn}
+            {localize(game, "title", locale)}
           </h2>
           <p className="text-xs text-emerald-950/70 dark:text-emerald-50/70">
             {t("location")}

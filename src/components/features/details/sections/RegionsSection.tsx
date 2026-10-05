@@ -14,10 +14,11 @@ import {
   tiltAt,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { AnimalRegion } from "@/types/animal";
 
-import { ChapterHeading, JournalSection, localized } from "./JournalChrome";
+import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface RegionsSectionProps {
   regions: AnimalRegion[];

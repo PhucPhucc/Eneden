@@ -4,6 +4,7 @@ import { Trees } from "lucide-react";
 import { Marker } from "react-simple-maps";
 
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import type { Park } from "@/types/park";
 
 /** Visual size in SVG user units (scaled by `labelScale` for constant screen size). */
@@ -29,7 +30,7 @@ export function ParkPin({
   uiScale = 1,
   onSelect,
 }: ParkPinProps) {
-  const label = locale === "vi" ? park.nameVi : park.nameEn;
+  const label = localize(park, "name", locale);
   const iconSize = Math.round(PIN_ICON_SIZE * uiScale);
   const labelFontSize = Math.max(8, Math.round(PIN_LABEL_FONT_SIZE * uiScale));
   const foreignWidth = Math.round(PIN_LABEL_WIDTH * uiScale);

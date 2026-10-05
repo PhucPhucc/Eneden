@@ -1,4 +1,5 @@
-import { nextRandom } from "@/lib/seeded-random";
+import { clamp } from "@/lib/math";
+import { seededRoller } from "@/lib/seeded-random";
 import type { ForestGuardianConfig, OtterTrigger } from "@/types/game";
 
 /** World units: the view is 100 units tall; the river scrolls along x. */
@@ -96,12 +97,8 @@ export function createRiver(
   const spec = config.stages[stage];
   const surface = surfaceY(spec.season);
   const length = otterStageLength(config, stage);
-  let next = seed;
-  const roll = () => {
-    let value: number;
-    [value, next] = nextRandom(next);
-    return value;
-  };
+  const random = seededRoller(seed);
+  const roll = random.roll;
   let id = 0;
   // Enough fish that a careful swimmer can meet the goal with room to spare.
   const fishes: Fish[] = [];
@@ -154,7 +151,7 @@ export function createRiver(
     boats,
     smokeZones,
     camera: { x: length * (0.35 + roll() * 0.3), seen: false },
-    seed: next,
+    seed: random.seed,
     events: [],
   };
 }
@@ -182,7 +179,7 @@ export function stepRiver(
     const delta = to - from;
     return from + Math.sign(delta) * Math.min(Math.abs(delta), SWIM_SPEED * dt);
   };
-  s.ox = Math.max(OTTER_MIN_X, Math.min(OTTER_MAX_X, move(s.ox, target.x)));
+  s.ox = clamp(move(s.ox, target.x), OTTER_MIN_X, OTTER_MAX_X);
   s.oy = Math.max(
     surface - 1,
     Math.min(RIVER_BOTTOM - 3, move(s.oy, target.y)),

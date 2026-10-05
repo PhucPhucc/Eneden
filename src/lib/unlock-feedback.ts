@@ -1,3 +1,4 @@
+import { pickLocale } from "@/lib/locale-text";
 import type { PassportTab } from "@/lib/passport-dashboard";
 import type { UnlockNotification } from "@/types/gamification";
 
@@ -51,11 +52,7 @@ export const getUnlockFeedbackMessage = (
   return {
     titleKey: `stamps.${unlock.kind}.title`,
     descriptionKey: `stamps.${unlock.kind}.description`,
-    name: unlock.name
-      ? locale === "vi"
-        ? unlock.name.vi
-        : unlock.name.en
-      : null,
+    name: unlock.name ? pickLocale(unlock.name, locale) : null,
   };
 };
 

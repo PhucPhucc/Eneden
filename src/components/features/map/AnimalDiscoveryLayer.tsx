@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Locale } from "@/i18n/config";
 import { hasProgressEvent, progressKeys } from "@/lib/gamification";
+import { localize } from "@/lib/locale-text";
 import type { DiscoveryPin } from "@/lib/map-discovery";
 import { useMapStore } from "@/store/mapStore";
 import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
@@ -114,8 +115,7 @@ export function AnimalDiscoveryLayer({
   } | null>(null);
   const triggerRef = useRef<Element | null>(null);
   const active = pins.find((pin) => pin.id === selection?.id);
-  const animalName =
-    active && (locale === "vi" ? active.animal.nameVi : active.animal.nameEn);
+  const animalName = active && localize(active.animal, "name", locale);
 
   const selectPin = (
     pin: DiscoveryPin,
@@ -145,8 +145,8 @@ export function AnimalDiscoveryLayer({
         const unlocked = hasProgressEvent(found, () =>
           progressKeys.discover(pin.animal.slug, pin.regionSlug),
         );
-        const name = locale === "vi" ? pin.animal.nameVi : pin.animal.nameEn;
-        const region = locale === "vi" ? pin.regionNameVi : pin.regionNameEn;
+        const name = localize(pin.animal, "name", locale);
+        const region = localize(pin, "regionName", locale);
         const label = unlocked
           ? t("unlockedPin", { name, region })
           : t("mysteryPin", { region });
@@ -299,7 +299,7 @@ export function AnimalDiscoveryLayer({
               </motion.div>
               <DialogHeader className="gap-3">
                 <p className="text-xs font-semibold tracking-wide text-primary">
-                  {locale === "vi" ? active.regionNameVi : active.regionNameEn}
+                  {localize(active, "regionName", locale)}
                 </p>
                 <DialogTitle className="text-2xl font-bold">
                   {t(selection?.first ? "found" : "rediscover", {

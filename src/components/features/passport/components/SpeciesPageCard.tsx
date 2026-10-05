@@ -16,6 +16,7 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import type { SpeciesPage } from "@/lib/passport-dashboard";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export function SpeciesPageCard({
 }) {
   const t = useTranslations("passport");
   const { animal } = page;
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
+  const name = localize(animal, "name", locale);
   const href = `/${locale}/animal/${animal.slug}`;
 
   return (

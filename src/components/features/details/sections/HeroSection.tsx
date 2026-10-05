@@ -26,10 +26,9 @@ import {
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { journalChapterAnchor } from "@/lib/animal-journal";
+import { localize, localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-
-import { localized } from "./JournalChrome";
 
 interface HeroSectionProps {
   animal: Animal;
@@ -54,7 +53,7 @@ function asTrend(value: string): Trend | null {
 
 export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
   const t = useTranslations("details");
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
+  const name = localize(animal, "name", locale);
   const tagline = localized(locale, animal.taglineVi, animal.taglineEn);
   const trend = animal.conservationTrend
     ? asTrend(animal.conservationTrend)

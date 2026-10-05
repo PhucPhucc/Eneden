@@ -25,7 +25,7 @@ import type {
   ParkAnimalRecord,
   ParkAnimalRecordWithPark,
 } from "@/types/parkAnimalRecord";
-import type { Region } from "@/types/region";
+import type { Region, RegionBase } from "@/types/region";
 
 function requireDb() {
   const db = getDb();
@@ -33,12 +33,9 @@ function requireDb() {
   return db;
 }
 
-function mapRegionDoc(
-  data: Record<string, unknown>,
-  animals: Animal[],
-): Region {
-  const base = {
-    slug: data.slug as string,
+function mapRegionDoc(data: Record<string, unknown>, slug: string): RegionBase {
+  return {
+    slug,
     nameVi: data.nameVi as string,
     nameEn: data.nameEn as string,
     province: data.province as string,
@@ -50,12 +47,11 @@ function mapRegionDoc(
     animalSlugs: (data.animalSlugs as string[]) ?? [],
     ecoTours: data.ecoTours as Region["ecoTours"],
   };
-  return hydrateRegionAnimals(base, animals);
 }
 
 function mapAnimalDoc(
   data: Record<string, unknown>,
-  regions: Omit<Region, "totalAnimals" | "animals">[],
+  regions: RegionBase[],
 ): Animal {
   const base: Animal = {
     slug: data.slug as string,
@@ -107,29 +103,9 @@ async function fetchAllAnimalsRaw(): Promise<Animal[]> {
   );
 }
 
-async function fetchAllRegionsRaw(): Promise<
-  Omit<Region, "totalAnimals" | "animals">[]
-> {
-  const db = requireDb();
-
-  const snap = await getDocs(collection(db, "regions"));
-
-  return snap.docs.map((d) => {
-    const data = d.data() as Record<string, unknown>;
-    return {
-      slug: d.id,
-      nameVi: data.nameVi as string,
-      nameEn: data.nameEn as string,
-      province: data.province as string,
-      lat: data.lat as number,
-      lng: data.lng as number,
-      heroImage: data.heroImage as string,
-      descriptionVi: data.descriptionVi as string,
-      descriptionEn: data.descriptionEn as string,
-      animalSlugs: (data.animalSlugs as string[]) ?? [],
-      ecoTours: data.ecoTours as Region["ecoTours"],
-    };
-  });
+async function fetchAllRegionsRaw(): Promise<RegionBase[]> {
+  const snap = await getDocs(collection(requireDb(), "regions"));
+  return snap.docs.map((d) => mapRegionDoc(d.data(), d.id));
 }
 
 export async function getRegionBySlug(slug: string): Promise<Region> {
@@ -138,7 +114,7 @@ export async function getRegionBySlug(slug: string): Promise<Region> {
   if (!snap.exists()) throw new CatalogError("not-found");
 
   const animals = await fetchAllAnimalsRaw();
-  return mapRegionDoc({ ...snap.data(), slug: snap.id }, animals);
+  return hydrateRegionAnimals(mapRegionDoc(snap.data(), snap.id), animals);
 }
 
 export async function getAnimalBySlug(slug: string): Promise<Animal> {

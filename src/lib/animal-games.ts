@@ -1,3 +1,10 @@
+import {
+  isFiniteNumber,
+  isPositive,
+  isRecord,
+  isSlug,
+  isText,
+} from "@/lib/guards";
 import type { Animal } from "@/types/animal";
 import {
   type AnimalGame,
@@ -22,23 +29,20 @@ export const GAME_TYPES: GameType[] = [
   "migration-journey",
   "forest-guardian",
 ];
+/** Types with a renderer in `GameRouter`; puzzle and sort are not built yet. */
+const PLAYABLE_GAME_TYPES: readonly GameType[] = [
+  "quiz",
+  "matching",
+  "ecosystem-arcade",
+  "migration-journey",
+  "forest-guardian",
+];
 /** Removed mechanics: entries still in Firestore are skipped, not fatal. */
 export const RETIRED_GAME_TYPES = ["photo-safari", "river-runner"];
-const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === "object" && !Array.isArray(value);
-const text = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0;
-const number = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number =>
-  number(value) && value > 0;
 const nonNegative = (value: unknown): value is number =>
-  number(value) && value >= 0;
-const id = (value: unknown): value is string =>
-  text(value) && idPattern.test(value);
+  isFiniteNumber(value) && value >= 0;
 export function mediaUrl(value: unknown): value is string {
-  if (!text(value)) return false;
+  if (!isText(value)) return false;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && url.hostname === "res.cloudinary.com";
@@ -47,7 +51,7 @@ export function mediaUrl(value: unknown): value is string {
   }
 }
 function sourceUrl(value: unknown): boolean {
-  if (!text(value)) return false;
+  if (!isText(value)) return false;
   try {
     return new URL(value).protocol === "https:";
   } catch {
@@ -61,25 +65,25 @@ function unique(items: { id: string }[]) {
 const ecosystemRoles = ["prey", "observe", "rival", "hazard"] as const;
 
 function localAssetUrl(value: unknown): value is string {
-  return text(value) && value.startsWith("/images/") && !value.includes("..");
+  return isText(value) && value.startsWith("/images/") && !value.includes("..");
 }
 
 function ecosystemSpecies(value: unknown): value is EcosystemSpecies {
   return (
     isRecord(value) &&
-    id(value.id) &&
-    text(value.nameVi) &&
-    text(value.nameEn) &&
-    text(value.scientificName) &&
+    isSlug(value.id) &&
+    isText(value.nameVi) &&
+    isText(value.nameEn) &&
+    isText(value.scientificName) &&
     ecosystemRoles.includes(value.role as (typeof ecosystemRoles)[number]) &&
     Number.isInteger(value.spriteIndex) &&
     Number(value.spriteIndex) >= 0 &&
     [1, 2, 3].includes(Number(value.minimumStage)) &&
     nonNegative(value.energy) &&
     nonNegative(value.points) &&
-    number(value.balanceImpact) &&
-    text(value.factVi) &&
-    text(value.factEn) &&
+    isFiniteNumber(value.balanceImpact) &&
+    isText(value.factVi) &&
+    isText(value.factEn) &&
     sourceUrl(value.sourceUrl)
   );
 }
@@ -90,16 +94,16 @@ export function parseEcosystemArcadeConfig(
   if (!isRecord(value))
     throw new Error("ecosystem-arcade: config must be an object");
   if (
-    !positive(value.durationSeconds) ||
+    !isPositive(value.durationSeconds) ||
     Number(value.durationSeconds) > 300 ||
-    !positive(value.worldWidth) ||
-    !positive(value.worldHeight) ||
+    !isPositive(value.worldWidth) ||
+    !isPositive(value.worldHeight) ||
     !(mediaUrl(value.arenaImageUrl) || localAssetUrl(value.arenaImageUrl)) ||
     !(mediaUrl(value.atlasImageUrl) || localAssetUrl(value.atlasImageUrl)) ||
     !Number.isInteger(value.atlasColumns) ||
-    !positive(value.atlasColumns) ||
+    !isPositive(value.atlasColumns) ||
     !Number.isInteger(value.atlasRows) ||
-    !positive(value.atlasRows) ||
+    !isPositive(value.atlasRows) ||
     !Array.isArray(value.playerSpriteIndices) ||
     value.playerSpriteIndices.length !== 3 ||
     !value.playerSpriteIndices.every(
@@ -107,13 +111,13 @@ export function parseEcosystemArcadeConfig(
     ) ||
     !Array.isArray(value.stageThresholds) ||
     value.stageThresholds.length !== 2 ||
-    !value.stageThresholds.every(positive) ||
+    !value.stageThresholds.every(isPositive) ||
     Number(value.stageThresholds[0]) >= Number(value.stageThresholds[1]) ||
     !Number.isInteger(value.adultPreyTarget) ||
-    !positive(value.adultPreyTarget) ||
+    !isPositive(value.adultPreyTarget) ||
     !Number.isInteger(value.targetDiscoveries) ||
-    !positive(value.targetDiscoveries) ||
-    !number(value.minimumBalance) ||
+    !isPositive(value.targetDiscoveries) ||
+    !isFiniteNumber(value.minimumBalance) ||
     Number(value.minimumBalance) < 0 ||
     Number(value.minimumBalance) > 100 ||
     !Array.isArray(value.species) ||
@@ -153,14 +157,14 @@ export function configArray(value: unknown): unknown[] {
 const integerIn = (value: unknown, min: number, max: number) =>
   Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
 const numberIn = (value: unknown, min: number, max: number) =>
-  number(value) && value >= min && value <= max;
+  isFiniteNumber(value) && value >= min && value <= max;
 const records = (value: unknown) => configArray(value).filter(isRecord);
 /** Cards are read mid-game, so the sentence must stay short. */
 export const MAX_CARD_TEXT = 200;
 const shortText = (value: unknown): value is string =>
-  text(value) && value.length <= MAX_CARD_TEXT;
+  isText(value) && value.length <= MAX_CARD_TEXT;
 const optionalId = (value: unknown) =>
-  value === undefined || value === null || value === "" || id(value);
+  value === undefined || value === null || value === "" || isSlug(value);
 
 function parseCards(
   value: unknown,
@@ -169,7 +173,7 @@ function parseCards(
 ): GameCard[] {
   const cards = records(value).map((c) => ({
     id: c.id,
-    trigger: text(c.trigger) ? c.trigger : undefined,
+    trigger: isText(c.trigger) ? c.trigger : undefined,
     titleVi: c.titleVi,
     titleEn: c.titleEn,
     textVi: c.textVi,
@@ -180,10 +184,10 @@ function parseCards(
     !cards.length ||
     !cards.every(
       (c) =>
-        id(c.id) &&
+        isSlug(c.id) &&
         (c.trigger === undefined || triggers.includes(String(c.trigger))) &&
-        text(c.titleVi) &&
-        text(c.titleEn) &&
+        isText(c.titleVi) &&
+        isText(c.titleEn) &&
         shortText(c.textVi) &&
         shortText(c.textEn) &&
         sourceUrl(c.sourceUrl),
@@ -208,7 +212,9 @@ function parseTakeaways(value: unknown, game: string): Takeaway[] {
   }));
   if (
     !takeaways.length ||
-    !takeaways.every((t) => id(t.id) && text(t.textVi) && text(t.textEn))
+    !takeaways.every(
+      (t) => isSlug(t.id) && isText(t.textVi) && isText(t.textEn),
+    )
   )
     throw new Error(`${game}: invalid takeaways`);
   const parsed = takeaways as Takeaway[];
@@ -224,56 +230,75 @@ const sceneries: CraneScenery[] = [
 ];
 const density = (value: unknown) => numberIn(value, 0, 1);
 
-export function parseMigrationJourneyConfig(
+/**
+ * Shared stage rules for the adventure games: 1–8 stages, unique slugs,
+ * bilingual names, 15–120 s, and an optional card that must exist.
+ * `fields` lists the game-specific keys; `check` validates them.
+ */
+function parseStages<T>(
   value: unknown,
-): MigrationJourneyConfig {
-  const game = "migration-journey";
-  if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
-  const cards = parseCards(value.cards, CRANE_TRIGGERS, game);
+  game: string,
+  cards: GameCard[],
+  fields: readonly string[],
+  check: (stage: Record<string, unknown>) => boolean,
+): T[] {
   const cardIds = new Set(cards.map((c) => c.id));
-  if (
-    !integerIn(value.flockSize, 2, 20) ||
-    !integerIn(value.minSurvivors, 1, Number(value.flockSize))
-  )
-    throw new Error(`${game}: invalid flock size or survivors`);
-  const stages = records(value.stages).map((s) => ({
+  const stages = records(value).map((s) => ({
     id: s.id,
     nameVi: s.nameVi,
     nameEn: s.nameEn,
-    scenery: s.scenery,
     seconds: s.seconds,
-    powerLines: s.powerLines,
-    poisonFields: s.poisonFields,
-    dryWetlands: s.dryWetlands,
-    sedgeFields: s.sedgeFields,
-    cardId: text(s.cardId) ? s.cardId : undefined,
+    ...Object.fromEntries(fields.map((field) => [field, s[field]])),
+    cardId: isText(s.cardId) ? s.cardId : undefined,
   }));
   if (
     stages.length < 1 ||
     stages.length > 8 ||
     !stages.every(
       (s) =>
-        id(s.id) &&
-        text(s.nameVi) &&
-        text(s.nameEn) &&
-        sceneries.includes(s.scenery as CraneScenery) &&
+        isSlug(s.id) &&
+        isText(s.nameVi) &&
+        isText(s.nameEn) &&
         numberIn(s.seconds, 15, 120) &&
-        [s.powerLines, s.poisonFields, s.dryWetlands].every(density) &&
-        numberIn(s.sedgeFields, 0.1, 1) &&
         optionalId(s.cardId) &&
-        (s.cardId === undefined || cardIds.has(String(s.cardId))),
+        (s.cardId === undefined || cardIds.has(String(s.cardId))) &&
+        check(s),
     )
   )
     throw new Error(`${game}: invalid stage`);
-  const config = {
+  if (!unique(stages as { id: string }[]))
+    throw new Error(`${game}: duplicate stage IDs`);
+  return stages as T[];
+}
+
+export function parseMigrationJourneyConfig(
+  value: unknown,
+): MigrationJourneyConfig {
+  const game = "migration-journey";
+  if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
+  const cards = parseCards(value.cards, CRANE_TRIGGERS, game);
+  if (
+    !integerIn(value.flockSize, 2, 20) ||
+    !integerIn(value.minSurvivors, 1, Number(value.flockSize))
+  )
+    throw new Error(`${game}: invalid flock size or survivors`);
+  const stages = parseStages<MigrationJourneyConfig["stages"][number]>(
+    value.stages,
+    game,
+    cards,
+    ["scenery", "powerLines", "poisonFields", "dryWetlands", "sedgeFields"],
+    (s) =>
+      sceneries.includes(s.scenery as CraneScenery) &&
+      [s.powerLines, s.poisonFields, s.dryWetlands].every(density) &&
+      numberIn(s.sedgeFields, 0.1, 1),
+  );
+  return {
     flockSize: value.flockSize,
     minSurvivors: value.minSurvivors,
     stages,
     cards,
     takeaways: parseTakeaways(value.takeaways, game),
   } as MigrationJourneyConfig;
-  if (!unique(config.stages)) throw new Error(`${game}: duplicate stage IDs`);
-  return config;
 }
 
 export function parseForestGuardianConfig(
@@ -282,46 +307,24 @@ export function parseForestGuardianConfig(
   const game = "forest-guardian";
   if (!isRecord(value)) throw new Error(`${game}: config must be an object`);
   const cards = parseCards(value.cards, OTTER_TRIGGERS, game);
-  const cardIds = new Set(cards.map((c) => c.id));
   if (!integerIn(value.hearts, 1, 9))
     throw new Error(`${game}: invalid hearts`);
-  const stages = records(value.stages).map((s) => ({
-    id: s.id,
-    nameVi: s.nameVi,
-    nameEn: s.nameEn,
-    season: s.season,
-    seconds: s.seconds,
-    fishGoal: s.fishGoal,
-    traps: s.traps,
-    poachers: s.poachers,
-    smoke: s.smoke,
-    cardId: text(s.cardId) ? s.cardId : undefined,
-  }));
-  if (
-    stages.length < 1 ||
-    stages.length > 8 ||
-    !stages.every(
-      (s) =>
-        id(s.id) &&
-        text(s.nameVi) &&
-        text(s.nameEn) &&
-        (s.season === "wet" || s.season === "dry") &&
-        numberIn(s.seconds, 15, 120) &&
-        integerIn(s.fishGoal, 1, 30) &&
-        [s.traps, s.poachers, s.smoke].every(density) &&
-        optionalId(s.cardId) &&
-        (s.cardId === undefined || cardIds.has(String(s.cardId))),
-    )
-  )
-    throw new Error(`${game}: invalid stage`);
-  const config = {
+  const stages = parseStages<ForestGuardianConfig["stages"][number]>(
+    value.stages,
+    game,
+    cards,
+    ["season", "fishGoal", "traps", "poachers", "smoke"],
+    (s) =>
+      (s.season === "wet" || s.season === "dry") &&
+      integerIn(s.fishGoal, 1, 30) &&
+      [s.traps, s.poachers, s.smoke].every(density),
+  );
+  return {
     hearts: value.hearts,
     stages,
     cards,
     takeaways: parseTakeaways(value.takeaways, game),
   } as ForestGuardianConfig;
-  if (!unique(config.stages)) throw new Error(`${game}: duplicate stage IDs`);
-  return config;
 }
 
 export function validateGameConfig(game: AnimalGame): void {
@@ -345,16 +348,16 @@ export function validateGameConfig(game: AnimalGame): void {
       !questions.every(
         (q) =>
           isRecord(q) &&
-          text(q.questionVi) &&
-          text(q.questionEn) &&
+          isText(q.questionVi) &&
+          isText(q.questionEn) &&
           Array.isArray(q.options) &&
           q.options.length >= 2 &&
           q.options.length <= 4 &&
           q.options.every(
             (o) =>
               isRecord(o) &&
-              text(o.textVi) &&
-              text(o.textEn) &&
+              isText(o.textVi) &&
+              isText(o.textEn) &&
               typeof o.correct === "boolean",
           ) &&
           q.options.filter((o) => isRecord(o) && o.correct).length === 1,
@@ -368,7 +371,8 @@ export function validateGameConfig(game: AnimalGame): void {
       !pairs.length ||
       !pairs.every(
         (p) =>
-          isRecord(p) && [p.leftVi, p.leftEn, p.rightVi, p.rightEn].every(text),
+          isRecord(p) &&
+          [p.leftVi, p.leftEn, p.rightVi, p.rightEn].every(isText),
       )
     )
       throw new Error("Invalid matching pairs");
@@ -383,11 +387,11 @@ export function parseGames(value: unknown): AnimalGame[] {
   const games = current.map((g): AnimalGame => {
     if (
       !isRecord(g) ||
-      !id(g.id) ||
+      !isSlug(g.id) ||
       !GAME_TYPES.includes(g.type as GameType) ||
       !Number.isInteger(g.version) ||
       typeof g.enabled !== "boolean" ||
-      ![g.titleVi, g.titleEn, g.descriptionVi, g.descriptionEn].every(text) ||
+      ![g.titleVi, g.titleEn, g.descriptionVi, g.descriptionEn].every(isText) ||
       !isRecord(g.config)
     )
       throw new Error("Invalid game definition");
@@ -451,16 +455,7 @@ export function getAnimalGames(animal: Animal): AnimalGame[] {
 export function hasPlayableGames(animal: Animal): boolean {
   try {
     return getAnimalGames(animal).some((game) => {
-      if (
-        !game.enabled ||
-        ![
-          "quiz",
-          "matching",
-          "ecosystem-arcade",
-          "migration-journey",
-          "forest-guardian",
-        ].includes(game.type)
-      )
+      if (!game.enabled || !PLAYABLE_GAME_TYPES.includes(game.type))
         return false;
       try {
         validateGameConfig(game);

@@ -32,3 +32,6 @@ export interface Region {
   totalAnimals: number;
   animals: RegionAnimalSummary[];
 }
+
+/** A region document before its animal summaries are hydrated. */
+export type RegionBase = Omit<Region, "totalAnimals" | "animals">;

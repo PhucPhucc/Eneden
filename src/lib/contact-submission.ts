@@ -1,3 +1,5 @@
+import { isOneOf, isRecord } from "@/lib/guards";
+
 export const CONTACT_REQUEST_MAX_BYTES = 16 * 1024;
 
 export const CONTACT_FIELD_LIMITS = {
@@ -54,10 +56,6 @@ export type ContactSubmissionValidation =
       fieldErrors: ContactFieldErrors;
     };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function readTextField(
   payload: Record<string, unknown>,
   field: ContactFormField,
@@ -99,7 +97,7 @@ function isValidEmail(value: string): boolean {
 }
 
 function isContactTopic(value: string): value is ContactTopic {
-  return (CONTACT_TOPICS as readonly string[]).includes(value);
+  return isOneOf(CONTACT_TOPICS, value);
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { GameType } from "@/types/game";
-import type { RedListStatus } from "@/types/region";
+import type { RedListStatus, RegionBase } from "@/types/region";
 
 export interface AnimalFact {
   titleVi: string;
@@ -55,17 +55,7 @@ export interface AnimalQuickQuestion {
   explanationEn?: string;
 }
 
-export interface AnimalRegion {
-  slug: string;
-  nameVi: string;
-  nameEn: string;
-  province: string;
-  lat: number;
-  lng: number;
-  heroImage: string;
-  descriptionVi: string;
-  descriptionEn: string;
-}
+export type AnimalRegion = Omit<RegionBase, "animalSlugs" | "ecoTours">;
 
 export interface Animal {
   slug: string;

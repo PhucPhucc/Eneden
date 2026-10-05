@@ -15,7 +15,9 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { configArray } from "@/lib/animal-games";
 import { getEarnedStampKeys } from "@/lib/gamification";
+import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
@@ -41,31 +43,9 @@ interface QuizGameProps {
   onComplete: () => void;
 }
 
+// FireCMS may store the list as a JSON string or a numeric-key map.
 function parseQuestions(config: Record<string, unknown>): QuizQuestion[] {
-  let raw: unknown = config.questions;
-
-  // FireCMS keyValue:true stores complex values as JSON strings
-  if (typeof raw === "string") {
-    try {
-      raw = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-  }
-
-  if (Array.isArray(raw)) return raw as QuizQuestion[];
-
-  // Firebase Console sometimes creates arrays as maps with numeric keys
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-    const entries = Object.entries(raw as Record<string, unknown>);
-    if (entries.length > 0 && entries.every(([k]) => !isNaN(Number(k)))) {
-      return entries
-        .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([, v]) => v as QuizQuestion);
-    }
-  }
-
-  return [];
+  return configArray(config.questions) as QuizQuestion[];
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
@@ -102,8 +82,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
   const isLastQuestion = index + 1 >= total;
   const isCorrect =
     selected !== null && (current.options[selected]?.correct ?? false);
-  const factReveal =
-    locale === "vi" ? current.factRevealVi : current.factRevealEn;
+  const factReveal = localize(current, "factReveal", locale);
 
   const handleAnswer = (optionIndex: number) => {
     if (phase !== "question") return;
@@ -137,7 +116,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
 
   if (phase === "result") {
     const passed = score >= Math.ceil(total * 0.6);
-    const animalName = locale === "vi" ? animal.nameVi : animal.nameEn;
+    const animalName = localize(animal, "name", locale);
 
     return (
       <motion.div
@@ -201,7 +180,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
     );
   }
 
-  const question = locale === "vi" ? current.questionVi : current.questionEn;
+  const question = localize(current, "question", locale);
 
   return (
     <PaperCard className="mx-auto max-w-2xl p-5 sm:p-8">
@@ -231,7 +210,7 @@ export function QuizGame({ animal, locale, onComplete }: QuizGameProps) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             {current.options.map((opt, i) => {
-              const label = locale === "vi" ? opt.textVi : opt.textEn;
+              const label = localize(opt, "text", locale);
               const letter = OPTION_LETTERS[i] ?? String(i + 1);
               const isSelected = selected === i;
               const showResult = phase === "reveal";

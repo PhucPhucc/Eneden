@@ -24,6 +24,7 @@ import {
   SKY_TOP,
   stepFlight,
 } from "@/lib/crane-flight";
+import { clamp } from "@/lib/math";
 import { randomSeed } from "@/lib/seeded-random";
 import type { GameCard, GameModuleProps } from "@/types/game";
 
@@ -175,7 +176,7 @@ export function CraneFlightGame({
       if (dt > 0 && phase === "play") {
         if (keys.current.up) target.current -= KEY_SPEED * dt;
         if (keys.current.down) target.current += KEY_SPEED * dt;
-        target.current = Math.max(SKY_TOP, Math.min(GROUND_Y, target.current));
+        target.current = clamp(target.current, SKY_TOP, GROUND_Y);
         const scaled = slow.current > 0 ? dt * 0.4 : dt;
         slow.current = Math.max(0, slow.current - dt);
         const before = state.current;

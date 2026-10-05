@@ -27,6 +27,7 @@ import {
   TapeCorners,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import {
   useAllAnimals,
   useParkAnimalRecords,
@@ -105,13 +106,11 @@ export function ParkDetailView({ slug, locale }: ParkDetailViewProps) {
     );
   }
 
-  const name = locale === "vi" ? park.nameVi : park.nameEn;
-  const description = locale === "vi" ? park.descriptionVi : park.descriptionEn;
+  const name = localize(park, "name", locale);
+  const description = localize(park, "description", locale);
   const visitorInfo = park.visitorInfo;
-  const howToVisit =
-    locale === "vi" ? visitorInfo.howToVisitVi : visitorInfo.howToVisitEn;
-  const ticketInfo =
-    locale === "vi" ? visitorInfo.ticketInfoVi : visitorInfo.ticketInfoEn;
+  const howToVisit = localize(visitorInfo, "howToVisit", locale);
+  const ticketInfo = localize(visitorInfo, "ticketInfo", locale);
 
   return (
     <JournalPage>

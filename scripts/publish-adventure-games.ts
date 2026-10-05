@@ -7,12 +7,12 @@ import { FieldValue } from "firebase-admin/firestore";
 import { buildOtterGuardianGame } from "../src/data/otter-guardian-game";
 import { buildSarusMigrationGame } from "../src/data/sarus-migration-game";
 import {
-  isRecord,
   parseGames,
   RETIRED_GAME_TYPES,
   validateGameConfig,
 } from "../src/lib/animal-games";
 import { getAdminDb } from "../src/lib/firebase-admin";
+import { isRecord } from "../src/lib/guards";
 import type { AnimalGame } from "../src/types/game";
 
 /**

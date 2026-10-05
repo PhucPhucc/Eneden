@@ -3,10 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useMapContext } from "react-simple-maps";
 
-import {
-  getIslandLabelScreenSize,
-  getSubIslandLabelScreenSize,
-} from "@/data/map-zoom";
+import { getLabelScreenSize } from "@/data/map-zoom";
 import {
   archipelagoes,
   getIslandName,
@@ -115,9 +112,9 @@ export function ArchipelagoLayer({
 }: ArchipelagoLayerProps) {
   const t = useTranslations("map.islands");
   const { projection } = useMapContext();
-  const titleSize = getIslandLabelScreenSize(zoom, uiScale);
+  const titleSize = getLabelScreenSize("island", zoom, uiScale);
   const subtitleSize = titleSize * 0.72;
-  const islandLabelSize = getSubIslandLabelScreenSize(zoom, uiScale);
+  const islandLabelSize = getLabelScreenSize("subIsland", zoom, uiScale);
   const seaLabelSize =
     Math.min(30, 12 + Math.log2(Math.max(1, zoom)) * 4) * uiScale;
   const seaPoint = projection(EAST_SEA_LABEL_COORDINATES);

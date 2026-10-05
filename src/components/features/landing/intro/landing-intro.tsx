@@ -14,6 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { hashNoise } from "@/lib/seeded-random";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { floatPose, introProgress, wavePolygon } from "./intro-layout";
@@ -40,8 +41,7 @@ const SCROLL_KEYS = new Set([
 
 /** Deterministic pseudo-random in [0, 1) so SSR and client agree. */
 function seeded(index: number, salt: number) {
-  const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
-  return Math.round((value - Math.floor(value)) * 1000) / 1000;
+  return Math.round(hashNoise(index, salt) * 1000) / 1000;
 }
 
 const FIREFLIES = Array.from({ length: 28 }, (_, index) => ({

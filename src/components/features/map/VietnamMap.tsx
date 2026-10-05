@@ -48,14 +48,14 @@ import {
   clampPosition,
   computeMapZoomConfig,
   computeProvinceFitZoom,
-  getCountryLabelScreenSize,
+  getLabelScreenSize,
   getMapUiScale,
-  getProvinceLabelScreenSize,
 } from "@/data/map-zoom";
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { useMapIntroAnimation } from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import { buildDiscoveryPins } from "@/lib/map-discovery";
 import { useMapRegions, useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
@@ -170,7 +170,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
       buildDiscoveryPins(regions ?? [], provinces, {
         projectionScale:
           zoomConfig.projection.scale * zoomConfig.initialPosition.zoom,
-        labelFontSize: getProvinceLabelScreenSize(
+        labelFontSize: getLabelScreenSize(
+          "province",
           zoomConfig.initialPosition.zoom,
           getMapUiScale(width),
         ),
@@ -349,7 +350,8 @@ export function VietnamMap({ locale }: VietnamMapProps) {
                   countryRawName,
                   centroid,
                 );
-                const countryLabelScreenSize = getCountryLabelScreenSize(
+                const countryLabelScreenSize = getLabelScreenSize(
+                  "country",
                   visibleZoom,
                   uiScale,
                 );
@@ -540,9 +542,7 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         ? t("hint")
         : t("empty");
   const selectedRegionName = selectedProvinceFeature
-    ? locale === "vi"
-      ? selectedProvinceFeature.properties.nameVi
-      : selectedProvinceFeature.properties.nameEn
+    ? localize(selectedProvinceFeature.properties, "name", locale)
     : undefined;
 
   if (!hasMeasured) {

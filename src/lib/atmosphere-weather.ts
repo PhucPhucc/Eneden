@@ -1,4 +1,5 @@
 import { weatherFromWmoCode, type WeatherKind } from "@/lib/atmosphere";
+import { isRecord } from "@/lib/guards";
 
 /**
  * Live weather for the landing scene, fetched server-side from Open-Meteo
@@ -71,10 +72,6 @@ export function forecastUrl(lat: number, lng: number) {
     timezone: "auto",
   });
   return `https://api.open-meteo.com/v1/forecast?${params}`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 export function parseForecast(body: unknown): LiveWeather | null {

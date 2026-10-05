@@ -1,4 +1,5 @@
-import { nextRandom } from "@/lib/seeded-random";
+import { clamp } from "@/lib/math";
+import { seededRoller } from "@/lib/seeded-random";
 import type { CraneTrigger, MigrationJourneyConfig } from "@/types/game";
 
 /** World units: the view is 100 units tall; x grows along the route. */
@@ -70,12 +71,8 @@ export function generateStage(
   const spec = config.stages[stage];
   const length = stageLength(config, stage);
   const obstacles: CraneObstacle[] = [];
-  let next = seed;
-  const roll = () => {
-    let value: number;
-    [value, next] = nextRandom(next);
-    return value;
-  };
+  const random = seededRoller(seed);
+  const roll = random.roll;
   const weights: [CraneObstacleKind, number][] = [
     ["power-line", spec.powerLines],
     ["poison-field", spec.poisonFields],
@@ -114,7 +111,7 @@ export function generateStage(
     sinceSedge = kind === "sedge" ? 0 : sinceSedge + width + gap;
     x += width + gap;
   }
-  return { obstacles, seed: next };
+  return { obstacles, seed: random.seed };
 }
 
 export function createFlight(
@@ -177,7 +174,7 @@ export function stepFlight(
     s.y = Math.max(GROUND_Y - 22, s.y - CLIMB_SPEED * 0.6 * dt);
     if (s.timer <= 0) s.status = "flying";
   } else {
-    const goal = Math.max(SKY_TOP, Math.min(GROUND_Y, targetY));
+    const goal = clamp(targetY, SKY_TOP, GROUND_Y);
     const delta = goal - s.y;
     s.y += Math.sign(delta) * Math.min(Math.abs(delta), CLIMB_SPEED * dt);
   }

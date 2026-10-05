@@ -2,6 +2,7 @@ import { geoBounds } from "d3-geo";
 
 import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { ISLAND_CENTROIDS } from "@/data/vietnam-islands";
+import { clamp } from "@/lib/math";
 import type {
   CountryCollection,
   ProvinceCollection,
@@ -47,31 +48,56 @@ function fromMercatorY(y: number): number {
   return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / DEGREES_TO_RADIANS;
 }
 
+/** Unscaled Mercator point; screen y grows downward, hence the flip. */
+export function projectMercator(
+  [lng, lat]: [number, number],
+  scale: number,
+): [number, number] {
+  return [lng * DEGREES_TO_RADIANS * scale, -toMercatorY(lat) * scale];
+}
+
+type Bounds = [[number, number], [number, number]];
+
+function mercatorExtent([[minLng, minLat], [maxLng, maxLat]]: Bounds) {
+  return {
+    minX: minLng * DEGREES_TO_RADIANS,
+    maxX: maxLng * DEGREES_TO_RADIANS,
+    minY: toMercatorY(minLat),
+    maxY: toMercatorY(maxLat),
+  };
+}
+
+/** Largest projection scale at which `bounds` fit inside the padded viewport. */
+function fitScale(
+  bounds: Bounds,
+  width: number,
+  height: number,
+  padding: number,
+): number {
+  const { minX, maxX, minY, maxY } = mercatorExtent(bounds);
+  const usableWidth = toPositiveFinite(width - padding * 2);
+  const usableHeight = toPositiveFinite(height - padding * 2);
+  return Math.min(
+    usableWidth / toPositiveFinite(maxX - minX),
+    usableHeight / toPositiveFinite(maxY - minY),
+  );
+}
+
 function fitBoundsProjection(
-  bounds: [[number, number], [number, number]],
+  bounds: Bounds,
   width: number,
   height: number,
   padding = 48,
 ): ProjectionConfig {
-  const [[minLng, minLat], [maxLng, maxLat]] = bounds;
-  const minX = minLng * DEGREES_TO_RADIANS;
-  const maxX = maxLng * DEGREES_TO_RADIANS;
-  const minY = toMercatorY(minLat);
-  const maxY = toMercatorY(maxLat);
+  const { minX, maxX, minY, maxY } = mercatorExtent(bounds);
   const center: [number, number] = [
     (minX + maxX) / 2 / DEGREES_TO_RADIANS,
     fromMercatorY((minY + maxY) / 2),
   ];
-
-  const usableWidth = toPositiveFinite(width - padding * 2);
-  const usableHeight = toPositiveFinite(height - padding * 2);
-  const xSpan = toPositiveFinite(maxX - minX);
-  const ySpan = toPositiveFinite(maxY - minY);
-  const scale = toPositiveFinite(
-    Math.min(usableWidth / xSpan, usableHeight / ySpan),
-  );
-
-  return { center, scale };
+  return {
+    center,
+    scale: toPositiveFinite(fitScale(bounds, width, height, padding)),
+  };
 }
 
 function getFeatureSpan(feature: ProvinceFeature): number {
@@ -91,9 +117,7 @@ function roundZoom(zoom: number): number {
   return Math.round(zoom * 1000) / 1000;
 }
 
-function getFullViewBounds(
-  regionalBounds: [[number, number], [number, number]],
-): [[number, number], [number, number]] {
+function getFullViewBounds(regionalBounds: Bounds): Bounds {
   const islandLngs = ISLAND_CENTROIDS.map(([lng]) => lng);
   const islandLats = ISLAND_CENTROIDS.map(([, lat]) => lat);
 
@@ -116,52 +140,24 @@ export function getMapUiScale(viewportWidth: number): number {
   return 1;
 }
 
-/** Returns the final on-screen province label size before inverse map scaling. */
-export function getProvinceLabelScreenSize(
+const LABEL_SIZES = {
+  province: { base: 7.5, perZoomStep: 1.0, max: 14.0 },
+  country: { base: 8.5, perZoomStep: 1.1, max: 16.0 },
+  island: { base: 8.5, perZoomStep: 1.1, max: 15.0 },
+  subIsland: { base: 7.0, perZoomStep: 0.9, max: 12.5 },
+} as const;
+
+export type MapLabelKind = keyof typeof LABEL_SIZES;
+
+/** Final on-screen label size (before inverse map scaling): grows per zoom doubling, capped. */
+export function getLabelScreenSize(
+  kind: MapLabelKind,
   zoom: number,
   uiScale: number,
 ): number {
-  const safeZoom = Math.max(1, zoom);
-  const zoomAdjustedSize = 7.5 + Math.log2(safeZoom) * 1.0;
-  const readableResponsiveScale = Math.max(0.85, uiScale);
-
-  return Math.min(14.0, zoomAdjustedSize) * readableResponsiveScale;
-}
-
-/** Returns the final on-screen country label size before inverse map scaling. */
-export function getCountryLabelScreenSize(
-  zoom: number,
-  uiScale: number,
-): number {
-  const safeZoom = Math.max(1, zoom);
-  const zoomAdjustedSize = 8.5 + Math.log2(safeZoom) * 1.1;
-  const readableResponsiveScale = Math.max(0.85, uiScale);
-
-  return Math.min(16.0, zoomAdjustedSize) * readableResponsiveScale;
-}
-
-/** Returns the final on-screen island (Hoàng Sa / Trường Sa) label size. */
-export function getIslandLabelScreenSize(
-  zoom: number,
-  uiScale: number,
-): number {
-  const safeZoom = Math.max(1, zoom);
-  const zoomAdjustedSize = 8.5 + Math.log2(safeZoom) * 1.1;
-  const readableResponsiveScale = Math.max(0.85, uiScale);
-
-  return Math.min(15.0, zoomAdjustedSize) * readableResponsiveScale;
-}
-
-/** Returns the final on-screen sub-island label size. */
-export function getSubIslandLabelScreenSize(
-  zoom: number,
-  uiScale: number,
-): number {
-  const safeZoom = Math.max(1, zoom);
-  const zoomAdjustedSize = 7.0 + Math.log2(safeZoom) * 0.9;
-  const readableResponsiveScale = Math.max(0.85, uiScale);
-
-  return Math.min(12.5, zoomAdjustedSize) * readableResponsiveScale;
+  const { base, perZoomStep, max } = LABEL_SIZES[kind];
+  const zoomAdjustedSize = base + Math.log2(Math.max(1, zoom)) * perZoomStep;
+  return Math.min(max, zoomAdjustedSize) * Math.max(0.85, uiScale);
 }
 
 /** Use each province's largest landmass to center the closer phone view. */
@@ -190,7 +186,7 @@ export function computeMapZoomConfig(
   const regionalBounds = geoBounds({
     type: "FeatureCollection",
     features: [...provinces.features, ...neighbors.features],
-  }) as [[number, number], [number, number]];
+  }) as Bounds;
 
   const fullViewBounds = getFullViewBounds(regionalBounds);
 
@@ -201,7 +197,7 @@ export function computeMapZoomConfig(
   const deltaBounds = geoBounds({
     type: "FeatureCollection",
     features: deltaFeatures,
-  }) as [[number, number], [number, number]];
+  }) as Bounds;
 
   const regionalLngSpan = regionalBounds[1][0] - regionalBounds[0][0];
   const deltaLngSpan = deltaBounds[1][0] - deltaBounds[0][0];
@@ -261,7 +257,7 @@ export function computeMapZoomConfig(
 }
 
 export function clampZoom(zoom: number, minZoom: number, maxZoom: number) {
-  return Math.min(maxZoom, Math.max(minZoom, zoom));
+  return clamp(zoom, minZoom, maxZoom);
 }
 
 export function clampPosition(
@@ -282,20 +278,11 @@ export function computeProvinceFitZoom(
   viewportHeight: number,
   padding = 96,
 ): number {
-  const [[minLng, minLat], [maxLng, maxLat]] = geoBounds(feature);
-
-  const minX = minLng * DEGREES_TO_RADIANS;
-  const maxX = maxLng * DEGREES_TO_RADIANS;
-
-  const minY = toMercatorY(minLat);
-  const maxY = toMercatorY(maxLat);
-
-  const xSpan = toPositiveFinite(maxX - minX);
-  const ySpan = toPositiveFinite(maxY - minY);
-
-  const usableWidth = toPositiveFinite(viewportWidth - padding * 2);
-  const usableHeight = toPositiveFinite(viewportHeight - padding * 2);
-
-  const fitScale = Math.min(usableWidth / xSpan, usableHeight / ySpan);
-  return roundZoom(fitScale / projectionScale);
+  const scale = fitScale(
+    geoBounds(feature),
+    viewportWidth,
+    viewportHeight,
+    padding,
+  );
+  return roundZoom(scale / projectionScale);
 }

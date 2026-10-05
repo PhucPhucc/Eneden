@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { ATMOSPHERE_PRESETS } from "@/data/atmosphere-presets";
+
 import {
   applyWeather,
-  ATMOSPHERE_PRESETS,
   atmosphereDistance,
   atmosphereForSun,
   lerpAtmosphere,

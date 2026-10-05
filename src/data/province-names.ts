@@ -1,13 +1,11 @@
-export interface ProvinceName {
-  vi: string;
-  en: string;
-}
+import { pickLocale } from "@/lib/locale-text";
+import type { LocalizedName } from "@/types/gamification";
 
 /**
  * Post-merger administrative units (34 provinces/cities, effective 1 July 2025).
  * Keys match `properties.name` in `vietnam-provinces.json`.
  */
-export const provinceNames: Record<string, ProvinceName> = {
+export const provinceNames: Record<string, LocalizedName> = {
   "An Giang": { vi: "An Giang", en: "An Giang" },
   "Bắc Ninh": { vi: "Bắc Ninh", en: "Bac Ninh" },
   "Cao Bằng": { vi: "Cao Bằng", en: "Cao Bang" },
@@ -46,6 +44,5 @@ export const provinceNames: Record<string, ProvinceName> = {
 
 export function getProvinceName(name: string, locale: "vi" | "en"): string {
   const entry = provinceNames[name];
-  if (!entry) return name;
-  return locale === "vi" ? entry.vi : entry.en;
+  return entry ? pickLocale(entry, locale) : name;
 }

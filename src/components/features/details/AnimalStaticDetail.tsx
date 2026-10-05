@@ -11,7 +11,6 @@ import { FactsSection } from "@/components/features/details/sections/FactsSectio
 import { GallerySection } from "@/components/features/details/sections/GallerySection";
 import { HeroSection } from "@/components/features/details/sections/HeroSection";
 import { JournalChecklist } from "@/components/features/details/sections/JournalChecklist";
-import { localized } from "@/components/features/details/sections/JournalChrome";
 import { JournalTabs } from "@/components/features/details/sections/JournalTabs";
 import { ProfileSection } from "@/components/features/details/sections/ProfileSection";
 import { QuickQuizSection } from "@/components/features/details/sections/QuickQuizSection";
@@ -38,6 +37,7 @@ import {
   hasProgressEvent,
   progressKeys,
 } from "@/lib/gamification";
+import { localize, localized } from "@/lib/locale-text";
 import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
 
@@ -64,9 +64,8 @@ export function AnimalStaticDetail({
   const syncJournal = useUserStore((state) => state.syncJournal);
   const shareAnimal = useUserStore((state) => state.shareAnimal);
 
-  const name = locale === "vi" ? animal.nameVi : animal.nameEn;
-  const description =
-    locale === "vi" ? animal.descriptionVi : animal.descriptionEn;
+  const name = localize(animal, "name", locale);
+  const description = localize(animal, "description", locale);
   const story = localized(locale, animal.storyVi, animal.storyEn);
   const journal = useMemo(() => describeJournal(animal), [animal]);
   const chapterIndex = (chapter: JournalChapterId) =>

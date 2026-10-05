@@ -37,10 +37,11 @@ import {
   SIZE_REFERENCES,
   type SizeReferenceId,
 } from "@/lib/animal-journal";
+import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { AnimalActivity, AnimalProfile } from "@/types/animal";
 
-import { ChapterHeading, JournalSection, localized } from "./JournalChrome";
+import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface ProfileSectionProps {
   profile: AnimalProfile;

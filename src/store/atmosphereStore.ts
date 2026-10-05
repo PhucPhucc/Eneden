@@ -8,6 +8,7 @@ import {
   type WeatherKind,
 } from "@/lib/atmosphere";
 import { roundCoordinate } from "@/lib/atmosphere-weather";
+import { isRecord } from "@/lib/guards";
 
 /**
  * Where the landing sky takes its real-world time and weather from:
@@ -36,10 +37,6 @@ const DEFAULT_PREFERENCES: AtmospherePreferences = {
   timeOverride: null,
   weatherOverride: null,
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function normalizePlace(value: unknown): AtmospherePlace | null {
   if (!isRecord(value)) return null;
