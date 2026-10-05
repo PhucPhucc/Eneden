@@ -4,12 +4,13 @@
 
 Firestore là nguồn nội dung duy nhất. `Animal.games` được kiểm tra lúc đọc và khi lưu trong FireCMS. Không import `scripts/` hoặc dữ liệu test vào ứng dụng.
 
-- `/vi/animal/seu-dau-do/game/sarus-migration` và `/vi/animal/rai-ca-long-mui/game/otter-forest-guardian`: đường dẫn ổn định của hai game nhập vai. Thay `/vi/` bằng `/en/` để đổi ngôn ngữ. Một game bật thì `/game` mở trực tiếp, nhiều game thì hiện danh sách.
+- `/vi/animal/seu-dau-do/game/sarus-migration` và `/vi/animal/rai-ca-long-mui/game/otter-forest-guardian`: đường dẫn ổn định của hai game nhập vai (Sếu, Rái cá). Thay `/vi/` bằng `/en/` để đổi ngôn ngữ. Một game bật thì `/game` mở trực tiếp, nhiều game thì hiện danh sách.
 - `GameRouter.tsx`: registry tải module khi cần; giao diện nhận `animal`, `game`, `locale`, `onComplete`.
 - `animal-games.ts`: kiểm tra dữ liệu/CMS, chuyển đổi `miniGame` cũ, bỏ qua loại game đã ngừng (`RETIRED_GAME_TYPES`).
 - `crane-flight.ts`, `otter-river.ts`: luật chơi thuần, có seed (sinh chặng, va chạm, sự kiện), không phụ thuộc DOM hoặc tài khoản.
-- `src/components/features/games/crane-flight/`, `otter-river/`: vẽ cảnh bằng Canvas 2D (parallax, hoạt ảnh con vật) và điều khiển chuột, phím, cảm ứng. `adventure/` chứa phần dùng chung: vòng lặp canvas, thẻ kiến thức, sổ tay cuối màn, nút giữ.
-- `src/data/sarus-migration-game.ts`, `src/data/otter-guardian-game.ts`: nội dung phát hành (chặng, thẻ kiến thức có nguồn, hành động thực tế). Chỉ script phát hành và test đọc các file này.
+- `src/components/features/games/crane-flight/`, `otter-river/`: vẽ cảnh bằng Canvas 2D (parallax, hoạt ảnh con vật) và điều khiển chuột, phím, cảm ứng. `adventure/` chứa phần dùng chung: vòng lặp canvas (`use-game-canvas`), máy trạng thái và hàng đợi thẻ kiến thức (`use-adventure`), khung HUD/overlay (`AdventureFrame`), sổ tay cuối màn, nút giữ.
+- `ecosystem-arcade.ts` (lib) chứa luật chơi và mô phỏng của arcade cá sấu; `ecosystem-arcade/` có renderer canvas (`ecosystem-renderer.ts`) và các panel (`ArcadeParts.tsx`).
+- `src/data/sarus-migration-game.ts`, `src/data/otter-guardian-game.ts`, `src/data/mekong-croc-game.ts`: nội dung phát hành (chặng, thẻ kiến thức có nguồn, hành động thực tế). Chỉ script phát hành và test đọc các file này.
 
 Chưa có `games` (hoặc null) thì dùng `miniGame` cũ; `games: []` nghĩa là không có game. Không xóa `miniGame` khi triển khai.
 
@@ -54,6 +55,12 @@ node --import tsx --env-file=.env.local scripts/publish-adventure-games.ts --res
 
 Restore từ chối nếu các trường đã bị sửa sau khi phát hành. Không cần thay Firebase rules/indexes.
 
+Game cá sấu (`ecosystem-arcade`, tài liệu `Crocodylus porosus`) dùng script riêng với cùng ba chế độ `--inspect`, `--publish`, `--restore`:
+
+```sh
+node --import tsx --env-file=.env.local scripts/publish-mekong-croc-game.ts --inspect
+```
+
 ## Cấu hình Ecosystem arcade trong CMS
 
 Chọn `ecosystem-arcade`, version `1`. Các trường có nhãn **Arcade** cho phép chỉnh thời gian, kích thước thế giới, ảnh sân chơi/atlas, số hàng/cột atlas, ba sprite nhân vật, hai ngưỡng trưởng thành, số mồi sau trưởng thành, số loài cần nhận biết và cân bằng tối thiểu. Khai báo từng loài cùng vai trò, sprite, năng lượng, điểm, tác động cân bằng và kiến thức VI/EN có nguồn.
@@ -67,17 +74,7 @@ Upload tài nguyên mới lên Cloudinary rồi dán URL HTTPS vào CMS. Đườ
 1. Bổ sung `GameType` và giá trị tương ứng trong `GAME_TYPES`/enum CMS.
 2. Định nghĩa config, viết validator và thêm trường CMS. Không dùng `any` hay chỉ ép kiểu dữ liệu từ Firestore.
 3. Tạo component theo `GameModuleProps`; gọi `onComplete()` khi người chơi thực sự hoàn thành. Không tự tạo tem quiz hay ghi user progress từ engine.
-4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Cập nhật danh sách loại hỗ trợ trong `hasPlayableGames` để catalog/bản đồ nhận biết game mới.
-5. Thêm bản dịch VI/EN và test hành vi; đăng ký test mới trong `package.json`.
-
-Khi thắng, `GameRouter` ghi sự kiện Passport `game:<animalSlug>:<gameId>` (adapter cũ dùng `gameId` là `legacy-quiz`/`legacy-matching`), nên hai game cùng loại vẫn độc lập và chơi lại không cộng trùng. Mọi game của một loài cùng đóng một tem Game trên trang hộ chiếu của loài đó, và đều được tính vào thành tựu `first-game`/`game-ranger`.
-
-## Thêm một loại game mới
-
-1. Bổ sung `GameType` và giá trị tương ứng trong `GAME_TYPES`/enum CMS.
-2. Định nghĩa config, viết validator và thêm trường CMS. Không dùng `any` hay chỉ ép kiểu dữ liệu từ Firestore.
-3. Tạo component theo `GameModuleProps`; gọi `onComplete()` khi người chơi thực sự hoàn thành. Không tự tạo tem quiz hay ghi user progress từ engine.
-4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Cập nhật danh sách loại hỗ trợ trong `hasPlayableGames` để catalog/bản đồ nhận biết game mới.
+4. Đăng ký module trong `gameModules`, chọn `content` hoặc `immersive`, dùng dynamic import và validator. Thêm loại mới vào `PLAYABLE_GAME_TYPES` (`animal-games.ts`) để catalog/bản đồ nhận biết game mới.
 5. Thêm bản dịch VI/EN và test hành vi; đăng ký test mới trong `package.json`.
 
 Khi thắng, `GameRouter` ghi sự kiện Passport `game:<animalSlug>:<gameId>` (adapter cũ dùng `gameId` là `legacy-quiz`/`legacy-matching`), nên hai game cùng loại vẫn độc lập và chơi lại không cộng trùng. Mọi game của một loài cùng đóng một tem Game trên trang hộ chiếu của loài đó, và đều được tính vào thành tựu `first-game`/`game-ranger`.

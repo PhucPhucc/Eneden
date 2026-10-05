@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Eneden is a bilingual (vi/en) educational site about Mekong Delta wildlife: a single Next.js 16 / React 19 app at the repo root, source in `src/`.
 
-**Do not use:** the `FE/` and `BE/` directories (legacy, still on disk), pnpm/yarn, or the old Express/Prisma backend.
+**Do not use:** pnpm/yarn or the old Express/Prisma backend (the legacy `FE/`/`BE/` copies have been removed).
 
 ## Commands
 
@@ -36,6 +36,7 @@ Admin scripts: `npm run cms:set-admin` / `cms:set-partner` set FireCMS custom cl
 - **Data flow:** Firestore is the only catalog source; there is no seed data and no fallback. The flow is `src/lib/firebase.ts` (client SDK) → `src/lib/firestore.ts` (raw getters) → `src/lib/catalog.ts` (hydrating animal↔region relations) → `src/lib/queries.ts` (TanStack Query hooks with key factories). UI must handle empty, not-found, and error states (`src/components/ui/catalog-feedback`). Server-only code uses `src/lib/firebase-admin.ts`. Fixtures in `tests/fixtures/` must never be imported into app code.
 - **CMS:** FireCMS v3 is embedded at `src/app/(cms)/cms/admin`. Collection configs live in `src/cms/collections/`, and admin/partner access is based on custom claims. Media goes to Cloudinary, and only URLs are stored in Firestore. `docs/firebase-catalog.md` describes the expected document shapes.
 - **API routes (`src/app/api/`):** `chat` streams the Gemini chatbot, with its system prompt built from Red List animals in `src/lib/ai.ts`. `contact` is rate-limited. `atmosphere` serves weather data. `visitors` serves the visitor counter. There is no payment or donation flow; sponsorship was removed.
+- **Shared helpers:** reuse `src/lib/guards.ts` (runtime type guards, slug check), `locale-text.ts` (`localize(entry, "name", locale)` for `*Vi`/`*En` fields), `math.ts` (`clamp`/`lerp`/`smoothstep`) and `seeded-random.ts` instead of re-implementing them. Media-query hooks live in `src/hooks/use-media-query.ts`.
 - **Client state:** Zustand stores live in `src/store/`: `userStore` holds Passport progress (including map pin discoveries), `mapStore` holds map selection state. Progress sync to Firestore goes through `src/lib/user-progress-sync.ts` and `progress-save-queue.ts`.
 - **Passport:** progress is one set of event strings (schema v3, `users/{uid}.events`). `src/lib/gamification.ts` builds and validates events and derives catalog-free achievements (so unlock toasts work on any page); `src/lib/passport-dashboard.ts` combines events with the Firestore catalog into species pages, park/province visas, completion rank and catalog milestones. Achievements are defined in `src/data/gamification.ts`, with copy in `messages/*/gamification.ts`.
 - **Field-journal design system:** the animal page's look (kraft paper, tape, ink, stamps) lives in `src/components/ui/journal/` (`JournalPage`, `JournalSection`, `ChapterHeading`, `PaperCard`, `StickerButton`, `Polaroid`, …) with tokens in `globals.css`. Use it rather than hand-writing ink shadows; see `docs/design-system.md`.

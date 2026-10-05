@@ -93,8 +93,6 @@ Eneden/
 └── AGENTS.md
 ```
 
-> **Lưu ý:** Nếu còn thư mục `FE/` hoặc `BE/` — đó là bản sao cũ trước khi flatten repo. Chỉ làm việc với `src/` ở root.
-
 ---
 
 ## Routes chính
