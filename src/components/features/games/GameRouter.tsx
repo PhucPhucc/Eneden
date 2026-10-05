@@ -52,6 +52,19 @@ const EcosystemArcade = dynamic(
   { ssr: false, loading: Loading },
 );
 
+const JournalScaffold = dynamic(
+  () =>
+    import("./JournalGameScaffold").then(
+      (module) => module.JournalGameScaffold,
+    ),
+  { loading: Loading },
+);
+
+const Typing = dynamic(
+  () => import("./TypingGame").then((module) => module.TypingGame),
+  { loading: Loading },
+);
+
 interface GameModule {
   layout: "content" | "immersive";
   validate: (game: AnimalGame) => void;
@@ -59,6 +72,21 @@ interface GameModule {
 }
 /** New mechanics integrate here; new scenarios are authored entirely in FireCMS. */
 export const gameModules: Partial<Record<GameType, GameModule>> = {
+  "path-home": {
+    layout: "content",
+    validate: validateGameConfig,
+    Component: (props) => <JournalScaffold {...props} />,
+  },
+  "habitat-builder": {
+    layout: "content",
+    validate: validateGameConfig,
+    Component: (props) => <JournalScaffold {...props} />,
+  },
+  typing: {
+    layout: "content",
+    validate: validateGameConfig,
+    Component: Typing,
+  },
   quiz: {
     layout: "content",
     validate: validateGameConfig,

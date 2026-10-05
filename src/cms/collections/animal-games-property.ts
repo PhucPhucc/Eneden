@@ -1,7 +1,10 @@
-import type { Property } from "@firecms/core";
+import type { NumberProperty, Property } from "@firecms/core";
 
 const string = (name: string): Property => ({ dataType: "string", name });
-const numeric = (name: string): Property => ({ dataType: "number", name });
+const numeric = (name: string): NumberProperty => ({
+  dataType: "number",
+  name,
+});
 const array = (
   name: string,
   properties: Record<string, Property>,
@@ -27,6 +30,9 @@ export const animalGamesProperty = {
           "migration-journey": "Migration journey — sếu bay di cư",
           "forest-guardian": "Forest guardian — rái cá bơi kênh rạch U Minh",
           "ecosystem-arcade": "Ecosystem arcade — cân bằng sinh thái",
+          "path-home": "Đường nhỏ về nhà (khung thử nghiệm)",
+          "habitat-builder": "Một góc nhà xanh (khung thử nghiệm)",
+          typing: "Typing — gõ chữ cùng cò ốc",
           quiz: "Quiz",
           matching: "Matching",
           puzzle: "Puzzle (chưa hỗ trợ)",
@@ -49,7 +55,60 @@ export const animalGamesProperty = {
         description:
           "Migration journey và forest guardian dùng stages, cards (thẻ kiến thức 1 câu) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs.",
         properties: {
-          durationSeconds: numeric("Arcade — thời gian lượt chơi (1–300 giây)"),
+          fallSpeed: {
+            ...numeric("Cò ốc — tốc độ rơi (% chiều cao/giây)"),
+            description: "1–20. Mặc định 5; số càng lớn chữ rơi càng nhanh.",
+            validation: { min: 1, max: 20, integer: true },
+          },
+          spawnIntervalMs: {
+            ...numeric("Cò ốc — khoảng cách xuất hiện từ (mili giây)"),
+            description:
+              "500–10000. Mặc định 2400 (2,4 giây); tối đa 3 thẻ cùng lúc.",
+            validation: { min: 500, max: 10000, integer: true },
+          },
+          durationSeconds: numeric(
+            "Arcade/Typing — thời gian (typing: 15–300 giây)",
+          ),
+          targetScore: {
+            ...numeric("Typing — điểm mục tiêu"),
+            description:
+              "Mặc định 50. Đúng +10, chọn sai −5; không nhân điểm theo combo.",
+          },
+          companionImageUrl: {
+            ...string("Typing — ảnh con vật (tuỳ chọn)"),
+            description:
+              "URL HTTPS Cloudinary, PNG/WebP nền trong suốt; chưa có ảnh sẽ dùng sticker dấu chân.",
+          },
+          typingWords: array("Typing — từ và kiến thức", {
+            id: string("ID từ (tuỳ chọn)"),
+            word: string("Từ VI (tối đa 40 ký tự)"),
+            wordEn: string("Word EN (max 40 characters)"),
+            category: {
+              dataType: "string",
+              name: "Nhóm",
+              enumValues: {
+                habitat: "Nơi sống",
+                food: "Thức ăn",
+                behavior: "Tập tính",
+                threat: "Mối đe doạ",
+                misc: "Khác",
+              },
+            },
+            isValidForAnimal: {
+              dataType: "boolean",
+              name: "Từ đúng với cò ốc",
+              description:
+                "Bật = từ đúng (+10 điểm). Tắt = từ sai (−5 điểm). Phải có ít nhất một từ đúng.",
+              validation: { required: true },
+            },
+            factVi: string("Giải thích VI (bắt buộc, kể cả từ sai)"),
+            factEn: string("Explanation EN (required, including distractors)"),
+            sourceUrl: {
+              dataType: "string",
+              name: "Nguồn HTTPS (tuỳ chọn)",
+              url: true,
+            },
+          }),
           worldWidth: numeric("Arcade — chiều rộng thế giới"),
           worldHeight: numeric("Arcade — chiều cao thế giới"),
           arenaImageUrl: {

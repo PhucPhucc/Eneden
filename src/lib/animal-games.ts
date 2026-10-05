@@ -5,6 +5,7 @@ import {
   isSlug,
   isText,
 } from "@/lib/guards";
+import { parseTypingGameConfig } from "@/lib/typing-game";
 import type { Animal } from "@/types/animal";
 import {
   type AnimalGame,
@@ -21,6 +22,9 @@ import {
 } from "@/types/game";
 
 export const GAME_TYPES: GameType[] = [
+  "path-home",
+  "habitat-builder",
+  "typing",
   "quiz",
   "matching",
   "puzzle",
@@ -31,6 +35,9 @@ export const GAME_TYPES: GameType[] = [
 ];
 /** Types with a renderer in `GameRouter`; puzzle and sort are not built yet. */
 const PLAYABLE_GAME_TYPES: readonly GameType[] = [
+  "path-home",
+  "habitat-builder",
+  "typing",
   "quiz",
   "matching",
   "ecosystem-arcade",
@@ -329,6 +336,14 @@ export function parseForestGuardianConfig(
 
 export function validateGameConfig(game: AnimalGame): void {
   if (game.version !== 1) throw new Error("Unsupported game config version");
+  if (game.type === "path-home" || game.type === "habitat-builder") {
+    if (!isRecord(game.config)) throw new Error("Invalid scaffold config");
+    return;
+  }
+  if (game.type === "typing") {
+    parseTypingGameConfig(game.config);
+    return;
+  }
   if (game.type === "migration-journey") {
     parseMigrationJourneyConfig(game.config);
     return;

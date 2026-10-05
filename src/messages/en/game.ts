@@ -1,4 +1,121 @@
 export const game = {
+  scaffold: {
+    badge: "Nature game journal",
+    start: "Start playing",
+    reset: "Reset",
+    back: "Back to instructions",
+    notice:
+      "Interaction scaffold: try the controls. Win conditions, scoring and rewards will be added in the next stage.",
+    palette: "Choose an item",
+    item1: "Trees",
+    item2: "Water",
+    item3: "Shelter",
+    erase: "Remove",
+    rotateCell: "Cell {number}, orientation {value}: press to rotate",
+    placeCell: "Cell {number}, item {value}: press to place",
+    path: {
+      title: "A little path home",
+      intro:
+        "Rotate the paths on a paper map to prepare a way home for your little companion.",
+      one: "1. Find the start and home",
+      two: "2. Tap a tile to rotate",
+      three: "3. Arrange your route",
+      board: "The way home",
+    },
+    habitat: {
+      title: "A little green home",
+      intro:
+        "Choose tree, water and shelter stickers to build a little home for your companion.",
+      one: "1. Choose an item",
+      two: "2. Tap a plot to place it",
+      three: "3. Remove and rearrange",
+      board: "Your little home",
+    },
+  },
+  typing: {
+    eyebrow: "Little wildlife word helpers",
+    intro:
+      "Help {name} collect suitable words for a nature journal. Type a word and send its letters flying up to the card!",
+    steps: {
+      read: {
+        title: "{number}. Read and choose",
+        body: "Read the falling cards. Choose a word that fits this animal; let unsuitable words pass.",
+      },
+      type: {
+        title: "{number}. Type the whole word",
+        body: "Enter the word below. Accented and unaccented letters both work.",
+      },
+      send: {
+        title: "{number}. Send your letters",
+        body: "Press Enter or Send. Each letter flies from your little companion to the card.",
+      },
+    },
+    rulesTitle: "A few little rules",
+    rules: {
+      goal: "Reach {score} points in {seconds} seconds to finish.",
+      points:
+        "Suitable word: +10 points. Unsuitable word: −5 points, with a minimum of 0. Streaks do not multiply points.",
+      missed:
+        "Missing a suitable word resets your streak, with no point penalty. Letting unsuitable words pass is fine.",
+      accents:
+        "No matching card? Edit and resend without a penalty. Card colours do not reveal the answer.",
+    },
+    practice: "Try one word",
+    start: "Start playing",
+    practiceHint: "Type “{word}” and send. No timer or progress rewards.",
+    practiceDone: "You have got the hang of it!",
+    practiceDoneBody:
+      "Your letters reached the card! Now try finding suitable words in a full round.",
+    won: "A new journal memory!",
+    tryAgain: "Let’s try another round!",
+    passportSaved:
+      "You reached the goal. Progress is recorded in your Passport on this device; sign in to sync it.",
+    tryAgainBody:
+      "Everything you learned is here. Read your notes, then try reaching the goal again.",
+    score: "Points",
+    correct: "Correct words",
+    missed: "Missed words",
+    combo: "Streak",
+    time: "Time",
+    notebook: "Today’s discoveries",
+    emptyNotebook: "Try another round to unlock your first notes.",
+    suitable: "Fits this animal",
+    unsuitable: "Does not fit this animal",
+    source: "Read source",
+    again: "Play again",
+    passport: "Open Passport",
+    back: "Animal journal",
+    goal: "Collect suitable words to reach {score} points.",
+    pause: "Pause",
+    resume: "Resume",
+    paused: "Take a little break",
+    pausedHint: "The timer and flying letters are paused.",
+    unlimited: "Take your time",
+    seconds: "{count}s",
+    scoreValue: "{score} / {target}",
+    progress: "Goal progress",
+    arena: "Playfield with falling word cards",
+    sending: "Receiving letters",
+    categories: {
+      habitat: "Habitat",
+      food: "Food",
+      behavior: "Behaviour",
+      threat: "Threat",
+      misc: "Discover",
+    },
+    inputLabel: "Type your word here",
+    placeholder: "Which word fits your companion?",
+    send: "Send",
+    inputHint:
+      "Enter to send · Accents optional · Keep typing while letters fly",
+    feedback: {
+      correct: "That’s right! +10 points",
+      incorrect: "This word does not fit · −5 points, minimum 0",
+      unmatched: "No matching card — check your word",
+      missed: "A suitable word fell past — start a new streak",
+    },
+    ready: "Read the cards with {name}! Your nature notes will appear here.",
+  },
   adventure: {
     start: "Start",
     pause: "Pause",
