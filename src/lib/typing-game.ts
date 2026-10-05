@@ -1,4 +1,6 @@
 import type { Locale } from "@/i18n/config";
+import { isOneOf, isRecord, isText } from "@/lib/guards";
+import { clamp01, lerp } from "@/lib/math";
 
 export const TYPING_CATEGORIES = [
   "habitat",
@@ -38,10 +40,8 @@ export function normalizeTypingInput(value: string): string {
     .trim();
 }
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 function text(value: unknown, max: number): string {
-  if (typeof value !== "string" || !value.trim() || value.trim().length > max)
+  if (!isText(value) || value.trim().length > max)
     throw new Error("typing: missing or oversized text");
   return value.trim();
 }
@@ -76,10 +76,10 @@ function httpsUrl(value: unknown, cloudinary = false): string | undefined {
 
 /** Accept legacy CMS JSON/map arrays, but never coerce booleans or bad numbers. */
 export function parseTypingGameConfig(value: unknown): TypingConfig {
-  if (!record(value)) throw new Error("typing: config must be an object");
+  if (!isRecord(value)) throw new Error("typing: config must be an object");
   let raw: unknown = value.typingWords;
   if (typeof raw === "string") raw = JSON.parse(raw);
-  if (record(raw) && Object.keys(raw).every((key) => /^\d+$/.test(key)))
+  if (isRecord(raw) && Object.keys(raw).every((key) => /^\d+$/.test(key)))
     raw = Object.entries(raw)
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([, word]) => word);
@@ -89,7 +89,7 @@ export function parseTypingGameConfig(value: unknown): TypingConfig {
   const seenEn = new Set<string>();
   const ids = new Set<string>();
   const typingWords = raw.map((entry, index): TypingWord => {
-    if (!record(entry) || typeof entry.isValidForAnimal !== "boolean")
+    if (!isRecord(entry) || typeof entry.isValidForAnimal !== "boolean")
       throw new Error("typing: isValidForAnimal must be a boolean");
     const word = text(entry.word, 40);
     const wordEn = text(entry.wordEn, 40);
@@ -102,13 +102,13 @@ export function parseTypingGameConfig(value: unknown): TypingConfig {
     seenEn.add(en);
     ids.add(id);
     const category = entry.category == null ? "misc" : entry.category;
-    if (!TYPING_CATEGORIES.includes(category as TypingCategory))
+    if (!isOneOf(TYPING_CATEGORIES, category))
       throw new Error("typing: unknown category");
     return {
       id,
       word,
       wordEn,
-      category: category as TypingCategory,
+      category,
       isValidForAnimal: entry.isValidForAnimal,
       factVi: text(entry.factVi, 400),
       factEn: text(entry.factEn, 400),
@@ -336,11 +336,11 @@ export function letterPosition(
   x: number,
   y: number,
 ) {
-  const progress = Math.max(0, Math.min(1, (elapsed - index * 35) / 550));
+  const progress = clamp01((elapsed - index * 35) / 550);
   const eased = 1 - Math.pow(1 - progress, 3);
   return {
-    x: 50 + (x - 50) * eased,
-    y: 89 + (y + 5 - 89) * eased,
+    x: lerp(50, x, eased),
+    y: lerp(89, y + 5, eased),
     offset: (index - (count - 1) / 2) * 7 * (1 - eased),
     visible: elapsed >= index * 35 && progress < 1,
   };
