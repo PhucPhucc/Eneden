@@ -148,13 +148,6 @@ export function nextStage(config: MigrationJourneyConfig, state: CraneState) {
   });
 }
 
-export function obstacleUnder(state: CraneState) {
-  return state.obstacles.find(
-    (o) =>
-      o.kind !== "power-line" && state.x >= o.x && state.x <= o.x + o.width,
-  );
-}
-
 /** Advance the simulation. `targetY` is where the player wants the leader. */
 export function stepFlight(
   config: MigrationJourneyConfig,

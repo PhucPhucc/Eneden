@@ -131,7 +131,6 @@ test("media cannot modify other collections; partners and visitors cannot write 
   for (const path of [
     "animals",
     "regions",
-    "products",
     "parks",
     "parkAnimalRecords",
     "contactSubmissions",

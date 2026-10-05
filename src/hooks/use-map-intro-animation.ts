@@ -109,7 +109,6 @@ export function useMapIntroAnimation(
   const positionRef = useRef<MapPosition | null>(null);
 
   const [isProgrammaticAnimating, setIsProgrammaticAnimating] = useState(false);
-  const isProgrammaticAnimatingRef = useRef(false);
 
   const isIntroPlaying = !introComplete && !skipIntro;
 
@@ -189,7 +188,6 @@ export function useMapIntroAnimation(
       cancelAnimationFrame(rafIdRef.current);
     }
     animationRef.current?.stop();
-    isProgrammaticAnimatingRef.current = false;
     setIsProgrammaticAnimating(false);
     setIntroComplete(true);
     setFrozenIntroConfig(null);
@@ -223,13 +221,11 @@ export function useMapIntroAnimation(
         cancelAnimationFrame(rafIdRef.current);
       }
       animationRef.current?.stop();
-      isProgrammaticAnimatingRef.current = true;
       setIsProgrammaticAnimating(true);
       setIntroComplete(true);
       setFrozenIntroConfig(null);
 
       if (skipIntro || prefersReducedMotion) {
-        isProgrammaticAnimatingRef.current = false;
         setIsProgrammaticAnimating(false);
         setUserPosition(target);
         setAnimatedPosition(null);
@@ -254,7 +250,6 @@ export function useMapIntroAnimation(
             cancelAnimationFrame(rafIdRef.current);
           }
           rafIdRef.current = requestAnimationFrame(() => {
-            isProgrammaticAnimatingRef.current = false;
             setIsProgrammaticAnimating(false);
             setUserPosition(target);
             setAnimatedPosition(null);
@@ -274,16 +269,4 @@ export function useMapIntroAnimation(
     animateToPosition,
     stopAnimation,
   };
-}
-
-export function getSafeZoom(zoom: number, minZoom = 0.1) {
-  if (!Number.isFinite(zoom) || zoom <= 0) {
-    return minZoom;
-  }
-
-  return zoom;
-}
-
-export function getStrokeWidth(baseWidth: number, zoom: number) {
-  return baseWidth / getSafeZoom(zoom);
 }

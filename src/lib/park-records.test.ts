@@ -118,7 +118,6 @@ test("park markers read only Firestore records and use the document ID", async (
 test("empty collections stay empty without synthetic animals, regions, parks, or records", async () => {
   const { queries, calls } = loadQueries({ empty: true });
   assert.equal((await queries.getAllAnimals()).length, 0);
-  assert.equal((await queries.getRandomAnimals()).length, 0);
   assert.equal((await queries.getParks()).length, 0);
   assert.equal((await queries.getParkAnimalRecordsForPark(park)).length, 0);
   const detail = await queries.getAnimalBySlug(animal.slug);
@@ -130,7 +129,6 @@ test("all catalog reads reject missing Firebase configuration", async () => {
   const { queries, calls } = loadQueries({ configured: false });
   for (const read of [
     () => queries.getAllAnimals(),
-    () => queries.getRandomAnimals(),
     () => queries.getAnimalBySlug(animal.slug),
     () => queries.getRegionBySlug(region.slug),
     () => queries.getParks(),

@@ -4,7 +4,6 @@ export const atmosphere = {
   description:
     "Bầu trời đồng bằng đổi theo giờ và thời tiết thật nơi bạn ở. Bạn cũng có thể tự chọn.",
   live: "Thực tế",
-  liveHint: "Theo dữ liệu thật",
   timeLabel: "Thời điểm",
   weatherLabel: "Thời tiết",
   locationLabel: "Vị trí",

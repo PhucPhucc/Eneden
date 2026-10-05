@@ -28,7 +28,6 @@ export function useMapRegions() {
 
 export const animalKeys = {
   all: ["animals"] as const,
-  random: (limit: number) => ["animals", "random", limit] as const,
   detail: (slug: string) => ["animals", slug] as const,
 };
 
@@ -44,13 +43,6 @@ export function useRegionBySlug(slug: string | null) {
     queryKey: regionKeys.detail(slug ?? ""),
     queryFn: async () => (await loadFirestore()).getRegionBySlug(slug!),
     enabled: !!slug,
-  });
-}
-
-export function useRandomAnimals(limit = 6) {
-  return useQuery({
-    queryKey: animalKeys.random(limit),
-    queryFn: async () => (await loadFirestore()).getRandomAnimals(limit),
   });
 }
 

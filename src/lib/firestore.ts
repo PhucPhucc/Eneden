@@ -33,15 +33,6 @@ function requireDb() {
   return db;
 }
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 function mapRegionDoc(
   data: Record<string, unknown>,
   animals: Animal[],
@@ -159,11 +150,6 @@ export async function getAnimalBySlug(slug: string): Promise<Animal> {
   return mapAnimalDoc({ ...snap.data(), slug: snap.id }, regions);
 }
 
-export async function getRandomAnimals(limit = 6): Promise<Animal[]> {
-  const all = await fetchAllAnimalsRaw();
-  return shuffle(all).slice(0, Math.min(limit, all.length));
-}
-
 export async function getAllAnimals(): Promise<Animal[]> {
   return fetchAllAnimalsRaw();
 }
@@ -191,21 +177,15 @@ function mapParkDoc(data: Record<string, unknown>): Park {
     nameEn: data.nameEn as string,
     type: data.type as Park["type"],
     partnerOrgName: data.partnerOrgName as string,
-    partnerOrgLogoUrl: data.partnerOrgLogoUrl as string | undefined,
     regionSlug: data.regionSlug as string,
     lat: data.lat as number,
     lng: data.lng as number,
     heroImage: data.heroImage as string,
-    illustratedMapImage: data.illustratedMapImage as string,
     descriptionVi: data.descriptionVi as string,
     descriptionEn: data.descriptionEn as string,
     zones: (data.zones as Park["zones"]) ?? [],
     animalSlugs: (data.animalSlugs as string[]) ?? [],
     visitorInfo: (data.visitorInfo as Park["visitorInfo"]) ?? {},
-    onlineInteraction:
-      (data.onlineInteraction as Park["onlineInteraction"]) ?? {
-        virtualTourEnabled: false,
-      },
     ecoTours: (data.ecoTours as Park["ecoTours"]) ?? [],
     status: (data.status as Park["status"]) ?? "active",
   };
@@ -220,8 +200,6 @@ function mapParkAnimalRecordDoc(
     animalSlug: data.animalSlug as string,
     zoneId: data.zoneId as string | undefined,
     populationCount: (data.populationCount as number) ?? 0,
-    populationHistory:
-      (data.populationHistory as ParkAnimalRecord["populationHistory"]) ?? [],
     growthBreakdown: data.growthBreakdown as
       ParkAnimalRecord["growthBreakdown"] | undefined,
     healthStatus: data.healthStatus as ParkAnimalRecord["healthStatus"],

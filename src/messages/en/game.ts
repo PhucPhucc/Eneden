@@ -98,7 +98,6 @@ export const game = {
   scoreFail: "Keep going! Read more about this species and try again.",
   playAgain: "Play again",
   backToDetail: "Back to species",
-  optionLabels: ["A", "B", "C", "D"],
   stampAdded: '🎖️ "{name}" stamp added to your Passport',
   typeComingSoon: 'Game type "{type}" coming soon.',
   ecosystem: {

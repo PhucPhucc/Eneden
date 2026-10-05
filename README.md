@@ -116,7 +116,7 @@ Locale: `vi` (mặc định), `en`.
 
 - Config CLI: `firebase.json`, `firestore.rules`, `storage.rules` ở **root repo**
 - Client SDK: `src/lib/firebase.ts`
-- CMS: FireCMS tại `/cms/admin` — collections `animals`, `regions`, `products`, `parks`, `parkAnimalRecords`, `contactSubmissions`
+- CMS: FireCMS tại `/cms/admin` — collections `animals`, `regions`, `parks`, `parkAnimalRecords`, `contactSubmissions`
 - Deploy rules: `npm run firebase:deploy:rules` (cần `firebase login` trước)
 - Media nội dung: upload lên Cloudinary và lưu URL trong Firestore. Script `firebase:deploy` tổng quát vẫn gồm Storage; không dùng script đó khi chỉ muốn deploy Firestore rules.
 - `ParkAnimalManagementCard` được giữ cho đợt phát triển sau, chưa nối vào UI. Bản đồ vườn hiện chỉ tải hồ sơ loài, không tải lịch sử sightings.

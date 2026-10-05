@@ -321,54 +321,6 @@
   }
 }
 
-/* ─── Fog layer animation (landing page) ────────────────────────────────────
-   Tăng opacity nhẹ hơn bản gốc để phù hợp nền sáng
-   ──────────────────────────────────────────────────────────────────────────*/
-.fog-layer {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 300%;
-  height: 100%;
-  background:
-    radial-gradient(
-      circle at 20% 50%,
-      oklch(0.78 0.08 145 / 0.06) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 60%,
-      oklch(0.85 0.1 80 / 0.04) 0%,
-      transparent 50%
-    );
-  animation: drift 60s linear infinite;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.dark .fog-layer {
-  background:
-    radial-gradient(
-      circle at 20% 50%,
-      oklch(0.35 0.07 145 / 0.08) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 60%,
-      oklch(0.45 0.09 80 / 0.05) 0%,
-      transparent 50%
-    );
-}
-
-@keyframes drift {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(33.33%);
-  }
-}
-
 /* ─── Custom scrollbar ───────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;
@@ -394,128 +346,13 @@
   background: oklch(0.4 0.07 145);
 }
 
-/* ─── Gradient tokens ────────────────────────────────────────────────────────
-   Dùng trực tiếp: background: var(--gradient-hero)
-   Hoặc Tailwind arbitrary: bg-[var(--gradient-hero)]
-
-   Nhóm 1 — Trang / Hero & Background
-   Nhóm 2 — UI Component
-   Nhóm 3 — Accent & Data
-   ──────────────────────────────────────────────────────────────────────────*/
+/* Animal detail scrollytelling — vùng stage 3D tĩnh chờ model */
 :root {
-  /* Nhóm 1 — Trang */
-
-  /* Nền hero section, section đầu scrollytelling (xanh pastel → amber nhạt) */
-  --gradient-hero: linear-gradient(
-    160deg,
-    oklch(0.94 0.04 145) 0%,
-    oklch(0.88 0.08 80) 100%
-  );
-
-  /* Overlay tối giữa landing — act cảnh báo, số liệu mạnh */
-  --gradient-scrolly-dark: linear-gradient(
-    180deg,
-    oklch(0.18 0.04 145) 0%,
-    oklch(0.12 0.02 145) 60%,
-    oklch(0.1 0.03 80) 100%
-  );
-
-  /* Animal detail scrollytelling — vùng stage 3D tĩnh chờ model */
   --surface-animal-stage: oklch(0.93 0.022 145);
-
-  /* Animal hero overlay — tán rừng đậm phủ lên ảnh từ dưới lên */
-  --gradient-canopy: linear-gradient(
-    180deg,
-    oklch(0.3 0.09 145) 0%,
-    oklch(0.18 0.05 145) 100%
-  );
-
-  /* Nhóm 2 — UI Component */
-
-  /* AnimalCard hover state (xanh lá nhạt → amber nhạt) */
-  --gradient-card-hover: linear-gradient(
-    135deg,
-    oklch(0.96 0.02 145) 0%,
-    oklch(0.93 0.06 80) 100%
-  );
-
-  /* RegionPanel & tooltip trên map — glass morphism nhẹ */
-  --gradient-glass: linear-gradient(
-    135deg,
-    oklch(0.98 0.012 145 / 0.72) 0%,
-    oklch(0.95 0.03 80 / 0.52) 100%
-  );
-
-  /* Overlay phủ dưới ảnh hero loài — text đọc được trên ảnh */
-  --gradient-fade-up: linear-gradient(
-    180deg,
-    transparent 0%,
-    oklch(0.15 0.025 145 / 0.85) 100%
-  );
-
-  /* Nhóm 3 — Accent & Data */
-
-  /* Highlight vùng sông nước / wetland trên bản đồ */
-  --gradient-wetland: linear-gradient(
-    135deg,
-    oklch(0.72 0.12 175) 0%,
-    oklch(0.55 0.1 145) 100%
-  );
-
-  /* CTA section, mini game intro banner (amber → cam ấm) */
-  --gradient-sunset: linear-gradient(
-    135deg,
-    oklch(0.88 0.12 80) 0%,
-    oklch(0.7 0.18 35) 100%
-  );
-
-  /* Legend heatmap mật độ loài nguy cấp trên bản đồ (xanh → vàng → đỏ) */
-  --gradient-map-heat: linear-gradient(
-    90deg,
-    oklch(0.9 0.05 145) 0%,
-    oklch(0.75 0.12 100) 40%,
-    oklch(0.58 0.2 35) 100%
-  );
-
-  /* Badge CR gradient — Cực kỳ nguy cấp */
-  --gradient-badge-cr: linear-gradient(
-    90deg,
-    oklch(0.88 0.12 25) 0%,
-    oklch(0.8 0.16 35) 100%
-  );
 }
 
-/* Dark mode overrides — chỉ các gradient bị ảnh hưởng bởi nền tối */
 .dark {
-  /* Hero: tối hơn, vẫn giữ tone xanh → amber */
-  --gradient-hero: linear-gradient(
-    160deg,
-    oklch(0.25 0.04 145) 0%,
-    oklch(0.29 0.07 80) 100%
-  );
-
   --surface-animal-stage: oklch(0.24 0.03 145);
-
-  /* Glass: nền tối trong suốt hơn */
-  --gradient-glass: linear-gradient(
-    135deg,
-    oklch(0.26 0.03 145 / 0.75) 0%,
-    oklch(0.24 0.04 80 / 0.55) 100%
-  );
-
-  /* Card hover: tối hơn một chút */
-  --gradient-card-hover: linear-gradient(
-    135deg,
-    oklch(0.27 0.03 145) 0%,
-    oklch(0.3 0.05 80) 100%
-  );
-
-  /* Wetland sáng lên trên nền tối */
-  --gradient-wetland: linear-gradient(
-    135deg,
-    oklch(0.6 0.14 175) 0%,
-    oklch(0.5 0.11 145) 100%
-  );
 }
 
 /* ─── Leaflet Interactive Map Custom Theme Overrides ──────────────────────── */

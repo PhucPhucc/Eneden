@@ -43,7 +43,6 @@ export const map = {
   panel: {
     loading: "Loading...",
     errorTitle: "Unable to load data",
-    errorDescription: "Please try again later.",
     speciesCount:
       "{count, plural, =0 {No species recorded} one {# endangered species} other {# endangered species}}",
     noAnimals: "No species have been recorded in this region yet.",
@@ -55,7 +54,6 @@ export const map = {
   parkPanel: {
     loading: "Loading...",
     errorTitle: "Unable to load data",
-    errorDescription: "Please try again later.",
     speciesCount:
       "{count, plural, =0 {No species recorded} one {# species under conservation} other {# species under conservation}}",
     viewParkMap: "View park map",

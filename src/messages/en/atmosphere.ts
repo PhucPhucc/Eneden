@@ -4,7 +4,6 @@ export const atmosphere = {
   description:
     "The delta sky follows the real time and weather where you are. You can also pick your own.",
   live: "Live",
-  liveHint: "Real-world data",
   timeLabel: "Time of day",
   weatherLabel: "Weather",
   locationLabel: "Location",

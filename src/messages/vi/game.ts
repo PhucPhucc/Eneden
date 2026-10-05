@@ -97,7 +97,6 @@ export const game = {
   scoreFail: "Cố lên! Đọc thêm về loài này và thử lại nhé.",
   playAgain: "Chơi lại",
   backToDetail: "Về trang loài",
-  optionLabels: ["A", "B", "C", "D"],
   stampAdded: '🎖️ Tem "{name}" đã được thêm vào Passport',
   typeComingSoon: 'Loại game "{type}" sắp ra mắt.',
   ecosystem: {

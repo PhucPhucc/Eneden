@@ -96,17 +96,6 @@ export const parkAnimalRecordsCollection = buildCollection({
       name: "Số lượng cá thể",
       validation: { required: true, min: 0 },
     },
-    populationHistory: {
-      dataType: "array",
-      name: "Lịch sử kiểm kê",
-      of: {
-        dataType: "map",
-        properties: {
-          date: { dataType: "date", name: "Ngày kiểm kê" },
-          count: { dataType: "number", name: "Số lượng" },
-        },
-      },
-    },
     growthBreakdown: {
       dataType: "map",
       name: "Cơ cấu sinh trưởng",

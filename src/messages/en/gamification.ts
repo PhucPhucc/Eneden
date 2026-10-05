@@ -6,7 +6,6 @@ export const gamification = {
     close: "Close",
     viewAchievements: "View achievements",
     viewPassport: "View passport",
-    moreQueued: "{count} more notifications",
     share: "Share achievement",
   },
   stamps: {

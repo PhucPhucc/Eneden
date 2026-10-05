@@ -20,7 +20,6 @@ export {
   Chip,
   chip,
   IconBadge,
-  iconBadge,
   InkStamp,
   inkStamp,
   RubberStamp,
@@ -35,7 +34,6 @@ export {
   NotebookPage,
   PaperCard,
   paperCard,
-  STAT_TINTS,
   statTile,
   STICKY_NOTE,
 } from "./surfaces";

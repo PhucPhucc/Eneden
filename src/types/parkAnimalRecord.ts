@@ -17,11 +17,6 @@ export interface FeedingProgram {
   foodSourceEn?: string;
 }
 
-export interface PopulationSnapshot {
-  date: string;
-  count: number;
-}
-
 /**
  * Hồ sơ quản lý vận hành 1 loài tại 1 vườn cụ thể — dữ liệu do đối tác cập nhật
  * định kỳ qua CMS. Tách biệt với `Animal` (nội dung biên tập toàn cầu).
@@ -33,8 +28,6 @@ export interface ParkAnimalRecord {
   animalSlug: string;
   zoneId?: string;
   populationCount: number;
-  /** Lịch sử kiểm kê định kỳ để vẽ xu hướng */
-  populationHistory: PopulationSnapshot[];
   growthBreakdown?: GrowthBreakdown;
   healthStatus: HealthStatus;
   healthNotesVi?: string;

@@ -53,15 +53,6 @@ export const parksCollection = buildCollection({
       name: "Tổ chức đối tác",
       validation: { required: true },
     },
-    partnerOrgLogoUrl: {
-      dataType: "string",
-      name: "Logo đối tác",
-      storage: {
-        storagePath: (context: { values: Record<string, unknown> }) =>
-          `eneden/parks/${(context.values.slug as string) || "new"}`,
-        acceptedFiles: ["image/*"],
-      },
-    },
     regionSlug: {
       dataType: "string",
       name: "Region slug",
@@ -88,18 +79,6 @@ export const parksCollection = buildCollection({
       },
       validation: { required: true },
     },
-    illustratedMapImage: {
-      dataType: "string",
-      name: "Bản đồ minh hoạ vườn (isometric)",
-      description:
-        "Ảnh minh hoạ isometric/3D tĩnh của vườn — dùng làm nền cho hotspot khu vực trên trang /park/[slug]",
-      storage: {
-        storagePath: (context: { values: Record<string, unknown> }) =>
-          `eneden/parks/${(context.values.slug as string) || "new"}/map`,
-        acceptedFiles: ["image/*"],
-      },
-      validation: { required: true },
-    },
     descriptionVi: {
       dataType: "string",
       name: "Description (VI)",
@@ -119,14 +98,6 @@ export const parksCollection = buildCollection({
           id: { dataType: "string", name: "Zone ID" },
           nameVi: { dataType: "string", name: "Name (VI)" },
           nameEn: { dataType: "string", name: "Name (EN)" },
-          hotspot: {
-            dataType: "map",
-            name: "Hotspot (% trên ảnh minh hoạ — legacy)",
-            properties: {
-              xPct: { dataType: "number", name: "X (%)" },
-              yPct: { dataType: "number", name: "Y (%)" },
-            },
-          },
           center: {
             dataType: "map",
             name: "Toạ độ GPS trung tâm zone",
@@ -173,18 +144,6 @@ export const parksCollection = buildCollection({
           dataType: "number",
           name: "Ước tính khách/tháng",
           description: "Số liệu tham khảo do đối tác tự khai báo",
-        },
-      },
-    },
-    onlineInteraction: {
-      dataType: "map",
-      name: "Tương tác online",
-      properties: {
-        virtualTourEnabled: { dataType: "boolean", name: "Có virtual tour" },
-        liveChatContext: {
-          dataType: "string",
-          name: "Ngữ cảnh cho AI Chatbot",
-          multiline: true,
         },
       },
     },

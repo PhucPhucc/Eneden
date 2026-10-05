@@ -43,7 +43,6 @@ export const map = {
   panel: {
     loading: "Đang tải...",
     errorTitle: "Không thể tải dữ liệu",
-    errorDescription: "Vui lòng thử lại sau.",
     speciesCount:
       "{count, plural, =0 {Chưa có loài nào} other {# loài quý hiếm}}",
     noAnimals: "Chưa có loài nào được ghi nhận tại khu vực này.",
@@ -55,7 +54,6 @@ export const map = {
   parkPanel: {
     loading: "Đang tải...",
     errorTitle: "Không thể tải dữ liệu",
-    errorDescription: "Vui lòng thử lại sau.",
     speciesCount:
       "{count, plural, =0 {Chưa có loài nào} other {# loài đang được bảo tồn}}",
     viewParkMap: "Xem bản đồ vườn",

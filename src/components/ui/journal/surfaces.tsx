@@ -73,7 +73,7 @@ export function NotebookPage({
 export const STICKY_NOTE = "relative bg-tape p-5 text-ink shadow-md";
 
 /** Tints that rotate across a row of stat tiles. */
-export const STAT_TINTS = [
+const STAT_TINTS = [
   "bg-secondary",
   "bg-muted",
   "bg-paper-card",

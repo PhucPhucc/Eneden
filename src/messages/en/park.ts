@@ -12,9 +12,6 @@ export const park = {
     rescue_center: "Rescue Center",
     eco_reserve: "Eco Reserve",
   },
-  zonesTitle: "Zones within the park",
-  selectZoneHint:
-    "Select a zone on the map to see which species live there and their current management status.",
   visitorInfoTitle: "Visitor Information",
   openHours: "Opening hours",
   estimatedVisitors:
@@ -33,27 +30,5 @@ export const park = {
     estimatedPopulation: "Estimated population",
     individuals: "birds",
     viewAnimalDetail: "Explore species details",
-  },
-  management: {
-    population: "Population count",
-    adult: "Adult",
-    juvenile: "Juvenile",
-    threats: "Threats in this area",
-    food: "Feeding program",
-    habitat: "Habitat",
-    lastSighting: "Latest sighting",
-    noSighting: "No camera-trap sighting recorded yet.",
-    lastUpdated: "Last updated",
-    health: {
-      healthy: "Healthy",
-      monitoring: "Monitoring",
-      needs_rescue: "Needs rescue",
-      rescued: "Rescued",
-    },
-    sightingStatus: {
-      confirmed: "Confirmed",
-      not_found: "Not found",
-      injured: "Injured",
-    },
   },
 } as const;

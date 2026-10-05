@@ -6,7 +6,6 @@ export const gamification = {
     close: "Đóng",
     viewAchievements: "Xem thành tựu",
     viewPassport: "Xem hộ chiếu",
-    moreQueued: "Còn {count} thông báo",
     share: "Chia sẻ thành tựu",
   },
   stamps: {
