@@ -1,3 +1,4 @@
+import { parseTypingGameConfig } from "@/lib/typing-game";
 import type { Animal } from "@/types/animal";
 import {
   type AnimalGame,
@@ -14,6 +15,9 @@ import {
 } from "@/types/game";
 
 export const GAME_TYPES: GameType[] = [
+  "path-home",
+  "habitat-builder",
+  "typing",
   "quiz",
   "matching",
   "puzzle",
@@ -326,6 +330,14 @@ export function parseForestGuardianConfig(
 
 export function validateGameConfig(game: AnimalGame): void {
   if (game.version !== 1) throw new Error("Unsupported game config version");
+  if (game.type === "path-home" || game.type === "habitat-builder") {
+    if (!isRecord(game.config)) throw new Error("Invalid scaffold config");
+    return;
+  }
+  if (game.type === "typing") {
+    parseTypingGameConfig(game.config);
+    return;
+  }
   if (game.type === "migration-journey") {
     parseMigrationJourneyConfig(game.config);
     return;
@@ -459,6 +471,9 @@ export function hasPlayableGames(animal: Animal): boolean {
           "ecosystem-arcade",
           "migration-journey",
           "forest-guardian",
+          "path-home",
+          "habitat-builder",
+          "typing",
         ].includes(game.type)
       )
         return false;

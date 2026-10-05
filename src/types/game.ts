@@ -8,7 +8,10 @@ export type GameType =
   | "sort"
   | "ecosystem-arcade"
   | "migration-journey"
-  | "forest-guardian";
+  | "forest-guardian"
+  | "path-home"
+  | "habitat-builder"
+  | "typing";
 
 export interface AnimalGame {
   id: string;

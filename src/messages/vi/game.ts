@@ -1,4 +1,121 @@
 export const game = {
+  scaffold: {
+    badge: "Sổ tay trò chơi",
+    start: "Bắt đầu chơi",
+    reset: "Làm lại",
+    back: "Về hướng dẫn",
+    notice:
+      "Khung tương tác: bạn có thể thử thao tác. Luật thắng, chấm điểm và phần thưởng sẽ được bổ sung ở bước tiếp theo.",
+    palette: "Chọn vật phẩm",
+    item1: "Cây xanh",
+    item2: "Nước",
+    item3: "Nơi trú",
+    erase: "Thu hồi",
+    rotateCell: "Ô {number}, hướng {value}: nhấn để xoay",
+    placeCell: "Ô {number}, vật phẩm {value}: nhấn để đặt",
+    path: {
+      title: "Đường nhỏ về nhà",
+      intro:
+        "Xoay những mảnh đường trên bản đồ giấy, chuẩn bị một lối đi cho bạn nhỏ về nhà.",
+      one: "1. Nhìn điểm đầu và ngôi nhà",
+      two: "2. Chạm từng ô để xoay",
+      three: "3. Sắp xếp đường đi của bạn",
+      board: "Bản đồ đường về",
+    },
+    habitat: {
+      title: "Một góc nhà xanh",
+      intro:
+        "Chọn những sticker cây xanh, nước và nơi trú để dựng một góc nhà cho bạn nhỏ.",
+      one: "1. Chọn một vật phẩm",
+      two: "2. Chạm ô đất để đặt",
+      three: "3. Thu hồi và sắp xếp lại",
+      board: "Góc nhà của bạn",
+    },
+  },
+  typing: {
+    eyebrow: "Gõ chữ cùng bạn nhỏ",
+    intro:
+      "Cùng {name} sưu tầm những từ đúng vào sổ tay thiên nhiên. Gõ xong, gửi chữ bay lên đón chiếc thẻ!",
+    steps: {
+      read: {
+        title: "{number}. Đọc và chọn",
+        body: "Đọc thẻ đang rơi. Chọn từ đúng về loài; bỏ qua từ không phù hợp.",
+      },
+      type: {
+        title: "{number}. Gõ trọn từ",
+        body: "Nhập từ vào ô bên dưới. Gõ có dấu hoặc không dấu đều được.",
+      },
+      send: {
+        title: "{number}. Gửi chữ bay lên",
+        body: "Nhấn Enter hoặc Gửi. Từng chữ sẽ bay từ bạn nhỏ lên ghép vào thẻ.",
+      },
+    },
+    rulesTitle: "Luật chơi nhỏ xíu",
+    rules: {
+      goal: "Đạt {score} điểm trong {seconds} giây để hoàn thành.",
+      points:
+        "Chọn đúng: +10 điểm. Chọn từ không phù hợp: −5 điểm, thấp nhất là 0. Chuỗi đúng không nhân điểm.",
+      missed:
+        "Bỏ lỡ từ đúng: mất chuỗi, không trừ điểm. Bỏ qua từ sai: không bị phạt.",
+      accents:
+        "Chưa khớp từ nào? Sửa lại rồi gửi, không mất điểm. Màu thẻ không bật mí đáp án.",
+    },
+    practice: "Chơi thử một từ",
+    start: "Bắt đầu chơi",
+    practiceHint: "Thử gõ “{word}” rồi gửi. Không tính giờ hay thành tích.",
+    practiceDone: "Bạn đã biết cách chơi rồi!",
+    practiceDoneBody:
+      "Chữ đã bay tới thẻ! Giờ hãy thử nhận ra những từ phù hợp trong một lượt chơi thật.",
+    won: "Một trang sổ tay mới!",
+    tryAgain: "Thêm một lượt nữa nhé!",
+    passportSaved:
+      "Bạn đã đạt mục tiêu. Tiến độ được ghi vào Passport trên thiết bị; đăng nhập để đồng bộ.",
+    tryAgainBody:
+      "Những điều vừa học vẫn ở đây. Đọc lại rồi thử chinh phục mục tiêu nhé.",
+    score: "Điểm",
+    correct: "Từ đúng",
+    missed: "Bỏ lỡ",
+    combo: "Chuỗi đúng",
+    time: "Thời gian",
+    notebook: "Những điều vừa khám phá",
+    emptyNotebook: "Chơi thêm một lượt để mở những ghi chú đầu tiên.",
+    suitable: "Phù hợp với loài",
+    unsuitable: "Không phù hợp với loài",
+    source: "Xem nguồn",
+    again: "Chơi lại",
+    passport: "Mở Passport",
+    back: "Về sổ tay loài",
+    goal: "Thu thập từ đúng để đạt {score} điểm.",
+    pause: "Tạm dừng",
+    resume: "Chơi tiếp",
+    paused: "Nghỉ một chút nhé",
+    pausedHint: "Thời gian và chữ đang bay đều đã dừng.",
+    unlimited: "Thoải mái",
+    seconds: "{count}s",
+    scoreValue: "{score} / {target}",
+    progress: "Tiến độ mục tiêu",
+    arena: "Sân chơi các thẻ từ đang rơi",
+    sending: "Đang nhận chữ",
+    categories: {
+      habitat: "Nơi sống",
+      food: "Thức ăn",
+      behavior: "Tập tính",
+      threat: "Mối đe doạ",
+      misc: "Khám phá",
+    },
+    inputLabel: "Gõ từ ở đây",
+    placeholder: "Từ nào hợp với bạn nhỏ?",
+    send: "Gửi",
+    inputHint:
+      "Enter để gửi · Có dấu hoặc không dấu · Gõ tiếp trong lúc chữ bay",
+    feedback: {
+      correct: "Đúng rồi! +10 điểm",
+      incorrect: "Từ này chưa phù hợp · −5 điểm, tối thiểu 0",
+      unmatched: "Chưa khớp thẻ nào — kiểm tra lại nhé",
+      missed: "Một từ đúng đã rơi mất — chuỗi bắt đầu lại",
+    },
+    ready: "Cùng {name} đọc thẻ nhé! Ghi chú kiến thức sẽ xuất hiện ở đây.",
+  },
   adventure: {
     start: "Bắt đầu",
     pause: "Tạm dừng",
