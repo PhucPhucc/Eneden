@@ -1,33 +1,33 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { convertToModelMessages, isStepCount, streamText } from "ai";
 import { NextResponse } from "next/server";
 
-import { getAiSystemPrompt } from "@/lib/ai-catalog";
+import { buildPageContextPrompt, buildSystemPrompt } from "@/lib/ai";
+import { getAiCatalog } from "@/lib/ai-catalog";
+import {
+  CHAT_IMAGE_MAX_BYTES,
+  chatRateLimiters,
+  consumeChatQuota,
+  parseChatRequest,
+  UNKNOWN_CLIENT_KEY,
+} from "@/lib/chat-request";
+import { createChatTools } from "@/lib/chat-tools";
+import { getClientKey } from "@/lib/client-key";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MAX_BODY_BYTES = 64 * 1024;
-const MAX_MESSAGES = 20;
+function errorResponse(
+  error: string,
+  status: number,
+  extra?: { code?: string; headers?: HeadersInit },
+) {
+  const headers = new Headers(extra?.headers);
+  headers.set("Cache-Control", "no-store");
 
-function errorResponse(error: string, status: number) {
-  return NextResponse.json({ error }, { status });
-}
-
-function hasValidMessageShape(value: unknown): value is UIMessage[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.length <= MAX_MESSAGES &&
-    value.every(
-      (message) =>
-        typeof message === "object" &&
-        message !== null &&
-        "role" in message &&
-        typeof message.role === "string" &&
-        "parts" in message &&
-        Array.isArray(message.parts),
-    )
+  return NextResponse.json(
+    { error, ...(extra?.code ? { code: extra.code } : {}) },
+    { status, headers },
   );
 }
 
@@ -38,41 +38,61 @@ export async function POST(req: Request) {
   }
 
   const contentLength = Number(req.headers.get("content-length") ?? 0);
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+  if (Number.isFinite(contentLength) && contentLength > CHAT_IMAGE_MAX_BYTES) {
     return errorResponse("Request body is too large.", 413);
   }
 
+  let rawBody: string;
   let payload: unknown;
   try {
-    payload = await req.json();
+    rawBody = await req.text();
+    payload = JSON.parse(rawBody) as unknown;
   } catch {
     return errorResponse("Request body must be valid JSON.", 400);
   }
 
-  if (
-    typeof payload !== "object" ||
-    payload === null ||
-    !("messages" in payload) ||
-    !hasValidMessageShape(payload.messages)
-  ) {
-    return errorResponse("Invalid chat messages.", 400);
-  }
+  const parsed = parseChatRequest(payload, Buffer.byteLength(rawBody));
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
 
-  if (JSON.stringify(payload.messages).length > MAX_BODY_BYTES) {
-    return errorResponse("Request body is too large.", 413);
+  const { messages, locale, context, hasImage } = parsed.value;
+  const quota = consumeChatQuota(
+    chatRateLimiters,
+    getClientKey(req) ?? UNKNOWN_CLIENT_KEY,
+    hasImage,
+  );
+  if (!quota.allowed) {
+    return errorResponse("Too many chat requests. Try again later.", 429, {
+      code: "RATE_LIMITED",
+      headers: { "Retry-After": String(quota.retryAfterSeconds) },
+    });
   }
 
   try {
     const google = createGoogleGenerativeAI({ apiKey });
-    const [system, messages] = await Promise.all([
-      getAiSystemPrompt(),
-      convertToModelMessages(payload.messages),
+    const [catalog, modelMessages] = await Promise.all([
+      getAiCatalog(),
+      convertToModelMessages(messages),
     ]);
+    const system = [
+      buildSystemPrompt(catalog, locale),
+      buildPageContextPrompt(context, catalog, locale),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
     const result = streamText({
       model: google("gemini-2.5-flash"),
       system,
-      messages,
+      messages: modelMessages,
+      tools: createChatTools(catalog, locale),
+      stopWhen: isStepCount(3),
+      // Gemini 2.5 counts thinking tokens toward the output cap, so the
+      // thinking budget is capped too to leave room for the answer.
+      maxOutputTokens: 1536,
+      providerOptions: {
+        google: { thinkingConfig: { thinkingBudget: 512 } },
+      },
+      abortSignal: req.signal,
     });
 
     return result.toUIMessageStreamResponse();

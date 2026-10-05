@@ -1,8 +1,17 @@
 import type { ChatStatus } from "ai";
 
+import { RED_LIST_SEVERITY } from "@/data/red-list";
+import type { AnimalCardOutput, ParkCardOutput } from "@/lib/chat-tools";
+import { isOneOf, isRecord, isSlug, isText } from "@/lib/guards";
+
 export type ChatUiMessagePart = {
   type: string;
   text?: string;
+  state?: string;
+  output?: unknown;
+  toolCallId?: string;
+  mediaType?: string;
+  url?: string;
 };
 
 export type ChatUiMessage = {
@@ -11,13 +20,90 @@ export type ChatUiMessage = {
   parts: readonly ChatUiMessagePart[];
 };
 
+/** Text parts joined; a tool step between them starts a new paragraph. */
 export function extractMessageText(message: ChatUiMessage): string {
-  return message.parts
-    .filter((part): part is ChatUiMessagePart & { text: string } => {
-      return part.type === "text" && typeof part.text === "string";
-    })
-    .map((part) => part.text)
-    .join("");
+  let text = "";
+  let newStep = false;
+
+  for (const part of message.parts) {
+    if (part.type === "step-start") {
+      newStep = text.length > 0;
+    } else if (part.type === "text" && typeof part.text === "string") {
+      text += (newStep ? "\n\n" : "") + part.text;
+      newStep = false;
+    }
+  }
+
+  return text;
+}
+
+type FoundCard<T> = Extract<T, { found: true }>;
+
+export type ChatToolCard =
+  | ({ kind: "animal"; id: string } & Omit<
+      FoundCard<AnimalCardOutput>,
+      "found"
+    >)
+  | ({ kind: "park"; id: string } & Omit<FoundCard<ParkCardOutput>, "found">);
+
+const TOOL_KINDS = {
+  "tool-showAnimalCard": "animal",
+  "tool-showPark": "park",
+} as const;
+
+/** Species/park cards the assistant asked to show, once their lookup finished. */
+export function extractToolCards(message: ChatUiMessage): ChatToolCard[] {
+  const cards: ChatToolCard[] = [];
+  const seen = new Set<string>();
+
+  for (const [index, part] of message.parts.entries()) {
+    const kind = TOOL_KINDS[part.type as keyof typeof TOOL_KINDS];
+    const output = part.output;
+    if (!kind || part.state !== "output-available" || !isRecord(output)) {
+      continue;
+    }
+    if (output.found !== true || !isSlug(output.slug) || !isText(output.name)) {
+      continue;
+    }
+
+    const key = `${kind}:${output.slug}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const id = part.toolCallId ?? `${key}:${index}`;
+    const heroImage =
+      typeof output.heroImage === "string" ? output.heroImage : "";
+
+    if (kind === "park") {
+      cards.push({ kind, id, slug: output.slug, name: output.name, heroImage });
+    } else if (
+      typeof output.scientificName === "string" &&
+      isOneOf(RED_LIST_SEVERITY, output.redListStatus)
+    ) {
+      cards.push({
+        kind,
+        id,
+        slug: output.slug,
+        name: output.name,
+        heroImage,
+        scientificName: output.scientificName,
+        redListStatus: output.redListStatus,
+      });
+    }
+  }
+
+  return cards;
+}
+
+/** Photos attached to a message, as displayable URLs. */
+export function extractImageUrls(message: ChatUiMessage): string[] {
+  return message.parts.flatMap((part) =>
+    part.type === "file" &&
+    part.mediaType?.startsWith("image/") &&
+    typeof part.url === "string"
+      ? [part.url]
+      : [],
+  );
 }
 
 export function shouldShowAssistantLoading(

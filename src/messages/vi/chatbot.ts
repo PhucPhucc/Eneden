@@ -22,4 +22,26 @@ export const chatbot = {
     endangered: "Có những loài nào nguy cấp? ⚠️",
     conserve: "Làm thế nào để bảo tồn? 💚",
   },
+  rateLimited:
+    "Bạn đang hỏi hơi nhanh. Nghỉ một chút rồi thử lại sau vài phút nhé!",
+  welcomeContext: "Bạn đang xem {name}. Hỏi mình bất cứ điều gì nhé!",
+  suggestionsAnimal: {
+    habitat: "{name} sống ở đâu? 🌿",
+    threats: "{name} đang gặp mối đe dọa gì? ⚠️",
+    help: "Mình có thể làm gì để giúp {name}? 💚",
+  },
+  suggestionsPark: {
+    species: "Ở {name} có những loài nào? 🐾",
+    visit: "Làm sao để tham quan {name}? 🧭",
+  },
+  openAnimal: "Mở trang loài",
+  openPark: "Xem trang vườn",
+  attachImage: "Gửi ảnh để nhận diện loài",
+  removeImage: "Bỏ ảnh",
+  pendingImage: "Ảnh sắp gửi",
+  sentImage: "Ảnh bạn đã gửi",
+  identifyPrompt: "Đây là loài gì?",
+  imageTooLarge: "Ảnh quá lớn. Hãy chọn ảnh dưới 15MB.",
+  imageUnreadable: "Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG khác.",
+  imageDisclaimer: "Ảnh chỉ dùng để nhận diện và không được lưu lại.",
 } as const;

@@ -22,4 +22,27 @@ export const chatbot = {
     endangered: "Which species are endangered? ⚠️",
     conserve: "How can I help conserve? 💚",
   },
+  rateLimited:
+    "You're asking a little fast. Take a short break and try again in a few minutes!",
+  welcomeContext: "You're viewing {name}. Ask me anything!",
+  suggestionsAnimal: {
+    habitat: "Where does the {name} live? 🌿",
+    threats: "What threatens the {name}? ⚠️",
+    help: "How can I help the {name}? 💚",
+  },
+  suggestionsPark: {
+    species: "Which species live in {name}? 🐾",
+    visit: "How do I visit {name}? 🧭",
+  },
+  openAnimal: "Open species page",
+  openPark: "View park page",
+  attachImage: "Send a photo to identify a species",
+  removeImage: "Remove photo",
+  pendingImage: "Photo to send",
+  sentImage: "Photo you sent",
+  identifyPrompt: "What species is this?",
+  imageTooLarge: "That photo is too large. Pick one under 15MB.",
+  imageUnreadable: "Couldn't read that photo. Try another JPG or PNG.",
+  imageDisclaimer:
+    "Photos are only used for identification and are not stored.",
 } as const;

@@ -1,8 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
+import { getClientKey } from "@/lib/client-key";
 import { contactRateLimiter } from "@/lib/contact-rate-limit";
 import {
   CONTACT_REQUEST_MAX_BYTES,
@@ -60,17 +61,6 @@ const invalidJson = () =>
     "The request body must contain valid JSON.",
     400,
   );
-
-function getContactClientKey(request: Request): string | null {
-  const forwardedFor = request.headers
-    .get("x-forwarded-for")
-    ?.split(",", 1)[0]
-    ?.trim();
-  const address = forwardedFor || request.headers.get("x-real-ip")?.trim();
-  if (!address) return null;
-
-  return createHash("sha256").update(address).digest("hex");
-}
 
 function acceptsJson(request: Request): boolean {
   const contentType = request.headers.get("content-type");
@@ -165,7 +155,7 @@ export async function POST(request: Request) {
   // A lightweight per-instance brake for repeated valid submissions. Vercel
   // may run multiple instances, so durable abuse protection should still use
   // an edge/shared limiter or bot challenge if traffic requires it.
-  const clientKey = getContactClientKey(request);
+  const clientKey = getClientKey(request);
   if (clientKey) {
     const rateLimit = contactRateLimiter.consume(clientKey);
     if (!rateLimit.allowed) {

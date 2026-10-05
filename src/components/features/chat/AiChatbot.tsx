@@ -2,15 +2,34 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { ArrowUpIcon, RotateCcwIcon, SquareIcon, XIcon } from "lucide-react";
+import {
+  ArrowUpIcon,
+  ImagePlusIcon,
+  RotateCcwIcon,
+  SquareIcon,
+  XIcon,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CHAT_MAX_USER_TEXT_CHARS } from "@/lib/chat-request";
+import { localize } from "@/lib/locale-text";
+import { useAnimalBySlug, useParkBySlug } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
+import { getChatPageContext } from "./chat-context";
 import {
+  CHAT_IMAGE_MAX_FILE_BYTES,
+  resizeImageFile,
+  withoutEarlierFiles,
+} from "./chat-image";
+import {
+  extractImageUrls,
   extractMessageText,
+  extractToolCards,
   getChatMascotMood,
   shouldShowAssistantLoading,
 } from "./chat-ui-state";
@@ -25,8 +44,18 @@ import {
   HeaderButton,
   MASCOT_MOOD_POSE,
 } from "./ChatStates";
+import { ChatToolCard } from "./ChatToolCard";
 
 const SUGGESTION_KEYS = ["crane", "endangered", "conserve"] as const;
+const ANIMAL_SUGGESTION_KEYS = ["habitat", "threats", "help"] as const;
+const PARK_SUGGESTION_KEYS = ["species", "visit"] as const;
+
+const chatTransport = new DefaultChatTransport({
+  api: "/api/chat",
+  prepareSendMessagesRequest: ({ id, messages, body }) => ({
+    body: { ...body, id, messages: withoutEarlierFiles(messages) },
+  }),
+});
 
 interface AiChatbotProps {
   initialOpen?: boolean;
@@ -34,10 +63,16 @@ interface AiChatbotProps {
 
 export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
   const t = useTranslations("chatbot");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const pageContext = getChatPageContext(pathname);
   const [open, setOpen] = useState(initialOpen);
   const [input, setInput] = useState("");
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     messages,
     sendMessage,
@@ -47,14 +82,35 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
     regenerate,
     clearError,
     setMessages,
-  } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
-  });
+  } = useChat({ transport: chatTransport });
+  // Sent with every request so the answer follows the page the visitor is on.
+  const requestOptions = { body: { locale, context: pageContext } };
+
+  const animalQuery = useAnimalBySlug(
+    pageContext?.kind === "animal" ? pageContext.slug : "",
+  );
+  const parkQuery = useParkBySlug(
+    pageContext?.kind === "park" ? pageContext.slug : null,
+  );
+  const pageEntry =
+    pageContext?.kind === "animal" ? animalQuery.data : parkQuery.data;
+  const pageName = pageEntry ? localize(pageEntry, "name", locale) : "";
+  const suggestions = !pageName
+    ? SUGGESTION_KEYS.map((key) => t(`suggestions.${key}`))
+    : pageContext?.kind === "animal"
+      ? ANIMAL_SUGGESTION_KEYS.map((key) =>
+          t(`suggestionsAnimal.${key}`, { name: pageName }),
+        )
+      : PARK_SUGGESTION_KEYS.map((key) =>
+          t(`suggestionsPark.${key}`, { name: pageName }),
+        );
+  const isRateLimited = error?.message.includes("RATE_LIMITED") ?? false;
 
   const latestAssistantMessageId = getLatestAssistantMessageId(messages);
   const showAssistantLoading = shouldShowAssistantLoading(status, messages);
   const isBusy = status === "submitted" || status === "streaming";
-  const canSend = status === "ready" && input.trim().length > 0;
+  const canSend =
+    status === "ready" && (input.trim().length > 0 || pendingImage !== null);
   const mascotMood = getChatMascotMood(status);
 
   const scrollToLatestMessage = useCallback(() => {
@@ -85,9 +141,40 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
 
   const submitText = (value: string) => {
     const text = value.trim();
-    if (!text || status !== "ready") return;
-    sendMessage({ text });
+    if ((!text && !pendingImage) || status !== "ready") return;
+    if (pendingImage) {
+      void sendMessage(
+        {
+          text: text || t("identifyPrompt"),
+          files: [{ type: "file", mediaType: "image/jpeg", url: pendingImage }],
+        },
+        requestOptions,
+      );
+    } else {
+      void sendMessage({ text }, requestOptions);
+    }
     setInput("");
+    setPendingImage(null);
+    setImageError(null);
+  };
+
+  const handleImagePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (file.size > CHAT_IMAGE_MAX_FILE_BYTES) {
+      setImageError(t("imageTooLarge"));
+      return;
+    }
+
+    try {
+      setPendingImage(await resizeImageFile(file));
+      setImageError(null);
+      inputRef.current?.focus();
+    } catch {
+      setImageError(t("imageUnreadable"));
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -107,12 +194,14 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
     clearError();
     setMessages([]);
     setInput("");
+    setPendingImage(null);
+    setImageError(null);
     inputRef.current?.focus();
   };
 
   const handleRetry = () => {
     clearError();
-    void regenerate();
+    void regenerate(requestOptions);
   };
 
   return (
@@ -170,11 +259,13 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
               {messages.length === 0 ? (
                 <EmptyState
                   boopLabel={t("boopMascot")}
-                  title={t("welcome")}
+                  title={
+                    pageName
+                      ? t("welcomeContext", { name: pageName })
+                      : t("welcome")
+                  }
                   hint={t("suggestionsTitle")}
-                  suggestions={SUGGESTION_KEYS.map((key) =>
-                    t(`suggestions.${key}`),
-                  )}
+                  suggestions={suggestions}
                   disabled={status !== "ready"}
                   onPick={submitText}
                 />
@@ -182,11 +273,19 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                 <div className="space-y-4">
                   {messages.map((message) => {
                     const text = extractMessageText(message);
+                    const cards = extractToolCards(message);
+                    const images = extractImageUrls(message);
                     const isAssistant = message.role === "assistant";
                     const shouldAnimate =
                       isAssistant && message.id === latestAssistantMessageId;
 
-                    if (isAssistant && !text.trim()) return null;
+                    if (
+                      !text.trim() &&
+                      cards.length === 0 &&
+                      images.length === 0
+                    ) {
+                      return null;
+                    }
 
                     return (
                       <motion.div
@@ -202,19 +301,46 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                         {isAssistant && <AssistantAvatar />}
                         <div
                           className={cn(
-                            "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                            isAssistant
-                              ? "rounded-tl-md border border-border/60 bg-card text-card-foreground"
-                              : "rounded-br-md bg-primary whitespace-pre-wrap text-primary-foreground shadow-sm",
+                            "flex max-w-[85%] min-w-0 flex-col gap-2",
+                            isAssistant ? "items-start" : "items-end",
                           )}
                         >
-                          <TypewriterText
-                            animate={shouldAnimate}
-                            onTextReveal={scrollToLatestMessage}
-                            renderMarkdown={isAssistant}
-                            text={text}
-                            textKey={message.id}
-                          />
+                          {images.map((url) => (
+                            <Image
+                              key={url}
+                              src={url}
+                              alt={t("sentImage")}
+                              width={160}
+                              height={160}
+                              unoptimized
+                              className="size-40 rounded-2xl rounded-br-md object-cover shadow-sm"
+                            />
+                          ))}
+                          {text.trim() && (
+                            <div
+                              className={cn(
+                                "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                                isAssistant
+                                  ? "rounded-tl-md border border-border/60 bg-card text-card-foreground"
+                                  : "rounded-br-md bg-primary whitespace-pre-wrap text-primary-foreground shadow-sm",
+                              )}
+                            >
+                              <TypewriterText
+                                animate={shouldAnimate}
+                                onTextReveal={scrollToLatestMessage}
+                                renderMarkdown={isAssistant}
+                                text={text}
+                                textKey={message.id}
+                              />
+                            </div>
+                          )}
+                          {cards.length > 0 && (
+                            <div className="flex w-64 max-w-full flex-col gap-2">
+                              {cards.map((card) => (
+                                <ChatToolCard key={card.id} card={card} />
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     );
@@ -227,7 +353,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   )}
                   {error && (
                     <ErrorNotice
-                      message={t("error")}
+                      message={isRateLimited ? t("rateLimited") : t("error")}
                       retryLabel={t("retry")}
                       onRetry={handleRetry}
                     />
@@ -240,10 +366,58 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
               onSubmit={handleSubmit}
               className="border-t border-border/60 bg-background/60 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
+              {pendingImage && (
+                <div className="mb-2 flex items-center gap-3">
+                  <div className="relative">
+                    <Image
+                      src={pendingImage}
+                      alt={t("pendingImage")}
+                      width={56}
+                      height={56}
+                      unoptimized
+                      className="size-14 rounded-xl object-cover ring-1 ring-border"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPendingImage(null)}
+                      aria-label={t("removeImage")}
+                      className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background"
+                    >
+                      <XIcon className="size-3" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t("imageDisclaimer")}
+                  </p>
+                </div>
+              )}
+              {imageError && (
+                <p role="alert" className="mb-2 text-xs text-destructive">
+                  {imageError}
+                </p>
+              )}
               <div className="flex items-end gap-2 rounded-2xl border border-border bg-card px-3 py-2 transition-colors focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => void handleImagePick(e)}
+                />
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label={t("attachImage")}
+                  title={t("attachImage")}
+                  className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50"
+                >
+                  <ImagePlusIcon className="size-4" />
+                </button>
                 <textarea
                   ref={inputRef}
                   rows={1}
+                  maxLength={CHAT_MAX_USER_TEXT_CHARS}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleInputKeyDown}
