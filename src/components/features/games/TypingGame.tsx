@@ -10,6 +10,8 @@ import {
   Play,
   RotateCcw,
   Sparkles,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -17,6 +19,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   type FormEvent,
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -45,12 +48,82 @@ import {
   letterPosition,
   parseTypingGameConfig,
   submitTypingWord,
+  type TypingConfig,
   type TypingRun,
+  type TypingSound,
+  typingSoundFor,
 } from "@/lib/typing-game";
 import { cn } from "@/lib/utils";
 import type { GameModuleProps } from "@/types/game";
 
 const laneX = (lane: number) => 17 + lane * 33;
+
+/** Built-in chirps used when the CMS has no uploaded sound for that outcome. */
+const fallbackTones: Record<TypingSound, [number, number][]> = {
+  correct: [
+    [660, 0],
+    [990, 0.09],
+  ],
+  incorrect: [
+    [220, 0],
+    [165, 0.11],
+  ],
+};
+
+let toneContext: AudioContext | null = null;
+
+function playFallbackTone(sound: TypingSound) {
+  if (typeof AudioContext === "undefined") return;
+  toneContext ??= new AudioContext();
+  const audio = toneContext;
+  void audio.resume().catch(() => undefined);
+  for (const [frequency, delay] of fallbackTones[sound]) {
+    const start = audio.currentTime + delay;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = sound === "correct" ? "triangle" : "square";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.16);
+  }
+}
+
+/** Uploaded CMS clips win; outcomes without one fall back to a short tone. */
+function useTypingSounds(config: TypingConfig, muted: boolean) {
+  const clips = useRef<Partial<Record<TypingSound, HTMLAudioElement>>>({});
+
+  useEffect(() => {
+    const loaded: Partial<Record<TypingSound, HTMLAudioElement>> = {};
+    for (const [sound, url] of [
+      ["correct", config.correctSoundUrl],
+      ["incorrect", config.incorrectSoundUrl],
+    ] as const) {
+      if (!url) continue;
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      loaded[sound] = audio;
+    }
+    clips.current = loaded;
+    return () => {
+      for (const audio of Object.values(loaded)) audio.pause();
+    };
+  }, [config.correctSoundUrl, config.incorrectSoundUrl]);
+
+  return useCallback(
+    (sound: TypingSound) => {
+      if (muted) return;
+      const clip = clips.current[sound];
+      if (!clip) return playFallbackTone(sound);
+      clip.currentTime = 0;
+      void clip.play().catch(() => undefined);
+    },
+    [muted],
+  );
+}
 
 /** All progress is recorded by GameRouter through onComplete, never by this view. */
 export function TypingGame({
@@ -73,6 +146,9 @@ export function TypingGame({
   const completionSent = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
+  const [muted, setMuted] = useState(false);
+  const playSound = useTypingSounds(config, muted);
+  const lastSoundSerial = useRef(0);
   const name = locale === "vi" ? animal.nameVi : animal.nameEn;
   const title = locale === "vi" ? game.titleVi : game.titleEn;
   const example = config.typingWords.find((word) => word.isValidForAnimal)!;
@@ -84,6 +160,7 @@ export function TypingGame({
 
   function start(practice: boolean) {
     completionSent.current = false;
+    lastSoundSerial.current = 0;
     composing.current = false;
     setInput("");
     publish(createTypingRun(config, practice));
@@ -95,6 +172,14 @@ export function TypingGame({
     if (run?.status === "finished")
       resultRef.current?.focus({ preventScroll: true });
   }, [run?.status, run?.practice]);
+
+  const feedbackSerial = run?.feedback?.serial ?? 0;
+  useEffect(() => {
+    if (!feedbackSerial || feedbackSerial === lastSoundSerial.current) return;
+    lastSoundSerial.current = feedbackSerial;
+    const sound = typingSoundFor(runRef.current?.feedback ?? null);
+    if (sound) playSound(sound);
+  }, [feedbackSerial, playSound]);
 
   useEffect(() => {
     if (!run || !hasWonTypingRun(run, config) || completionSent.current) return;
@@ -337,6 +422,19 @@ export function TypingGame({
             })}
           </p>
         </div>
+        <StickerIconButton
+          aria-label={t(muted ? "soundOn" : "soundOff")}
+          onClick={() => {
+            setMuted((value) => !value);
+            inputRef.current?.focus({ preventScroll: true });
+          }}
+        >
+          {muted ? (
+            <VolumeX className="size-4" />
+          ) : (
+            <Volume2 className="size-4" />
+          )}
+        </StickerIconButton>
         <StickerIconButton
           aria-label={t(run.status === "paused" ? "resume" : "pause")}
           onClick={togglePause}

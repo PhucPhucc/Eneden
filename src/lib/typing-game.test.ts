@@ -16,6 +16,7 @@ import {
   parseTypingGameConfig,
   submitTypingWord,
   type TypingRun,
+  typingSoundFor,
 } from "@/lib/typing-game";
 import { useUserStore } from "@/store/userStore";
 import type { Animal } from "@/types/animal";
@@ -290,4 +291,45 @@ test("typing follows the catalog registry and Passport's per-game event contract
   } finally {
     useUserStore.setState(previous, true);
   }
+});
+
+test("CMS correct and incorrect sounds accept only Cloudinary HTTPS audio", () => {
+  const correct =
+    "https://res.cloudinary.com/eneden/video/upload/games/typing/ting.mp3";
+  const incorrect =
+    "https://res.cloudinary.com/eneden/video/upload/games/typing/bup.wav";
+  const custom = parseTypingGameConfig({
+    ...raw,
+    correctSoundUrl: correct,
+    incorrectSoundUrl: incorrect,
+  });
+  assert.equal(custom.correctSoundUrl, correct);
+  assert.equal(custom.incorrectSoundUrl, incorrect);
+  const empty = parseTypingGameConfig({
+    ...raw,
+    correctSoundUrl: "",
+    incorrectSoundUrl: null,
+  });
+  assert.equal(empty.correctSoundUrl, undefined);
+  assert.equal(empty.incorrectSoundUrl, undefined);
+  for (const invalid of [
+    { correctSoundUrl: "https://example.com/ting.mp3" },
+    { incorrectSoundUrl: "http://res.cloudinary.com/eneden/bup.mp3" },
+    { correctSoundUrl: "not a url" },
+  ])
+    assert.throws(() => parseTypingGameConfig({ ...raw, ...invalid }));
+});
+
+test("only the player's own entries trigger the correct or incorrect sound", () => {
+  assert.equal(typingSoundFor(null), null);
+  assert.equal(typingSoundFor({ serial: 1, kind: "correct" }), "correct");
+  assert.equal(typingSoundFor({ serial: 2, kind: "incorrect" }), "incorrect");
+  assert.equal(typingSoundFor({ serial: 3, kind: "unmatched" }), "incorrect");
+  assert.equal(typingSoundFor({ serial: 4, kind: "missed" }), null);
+  let run = createTypingRun(config);
+  run = submitTypingWord(run, "nope", "vi");
+  assert.equal(typingSoundFor(run.feedback), "incorrect");
+  run = submitTypingWord(run, "ca", "vi");
+  run = tick(run, 700);
+  assert.equal(typingSoundFor(run.feedback), "correct");
 });

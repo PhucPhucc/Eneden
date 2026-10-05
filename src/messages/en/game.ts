@@ -90,6 +90,8 @@ export const game = {
     resume: "Resume",
     paused: "Take a little break",
     pausedHint: "The timer and flying letters are paused.",
+    soundOn: "Turn sound on",
+    soundOff: "Turn sound off",
     unlimited: "Take your time",
     seconds: "{count}s",
     scoreValue: "{score} / {target}",
