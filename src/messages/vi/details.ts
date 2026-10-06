@@ -54,6 +54,9 @@ export const details = {
       regions: "Nơi sống",
       gallery: "Album",
       checklist: "Hành động",
+      guide: "Cẩm nang",
+      ecology: "Vai trò",
+      status: "Bảo tồn",
     },
     cover: {
       eyebrow: "Sổ tay thám hiểm · Hồ sơ loài",
@@ -61,6 +64,7 @@ export const details = {
       listen: "Nghe tiếng gọi",
       stopListening: "Tắt tiếng gọi",
       photoCaption: "Ảnh thực địa",
+      photoBy: "Ảnh: {author}",
     },
     profile: {
       title: "Hồ sơ loài",
@@ -115,6 +119,11 @@ export const details = {
       marginNote: "Ghi chú bên lề",
       scientific: "Tên khoa học",
       livesIn: "Có mặt ở {count} vùng",
+      taxonomy: "Phân loại",
+      taxonClass: "Lớp",
+      taxonOrder: "Bộ",
+      taxonFamily: "Họ",
+      subspecies: "Phân loài tại Việt Nam",
     },
     model: {
       eyebrow: "Kính lúp 3D",
@@ -142,6 +151,41 @@ export const details = {
       retry: "Làm lại",
       playFull: "Chơi game đầy đủ",
     },
+    guide: {
+      title: "Cẩm nang thực địa",
+      hint: "Nhận dạng, thức ăn, nơi ở và cách loài này nuôi con.",
+      identification: "Đặc điểm nhận dạng",
+      diet: "Chúng ăn gì?",
+      habitat: "Chúng sống ở đâu?",
+      reproduction: "Chúng sinh sản như thế nào?",
+    },
+    ecology: {
+      title: "Vai trò trong hệ sinh thái",
+      hint: "Vì sao thiên nhiên cần loài này.",
+    },
+    status: {
+      title: "Tình trạng bảo tồn",
+      hint: "Đánh giá toàn cầu và mức bảo vệ tại Việt Nam.",
+      iucn: "IUCN toàn cầu",
+      iucnYear: "Đánh giá năm {year}",
+      vnRedBook: "Sách Đỏ Việt Nam",
+      vnRedBookEdition: "Ấn bản {year}",
+      decree: "Nhóm bảo vệ (NĐ 84/2021)",
+      decreeGroups: {
+        IB: "Nhóm IB",
+        IIB: "Nhóm IIB",
+      },
+      decreeHint: "Cấm săn bắt, nuôi nhốt, buôn bán trái phép",
+      cites: "CITES",
+      citesAppendix: {
+        I: "Phụ lục I",
+        II: "Phụ lục II",
+        III: "Phụ lục III",
+      },
+      citesHint: "Kiểm soát buôn bán quốc tế",
+      differs:
+        "Đánh giá toàn cầu và tại Việt Nam khác nhau: một loài còn khá phổ biến trên thế giới vẫn có thể rất hiếm ở nước ta.",
+    },
     threats: {
       title: "Mối nguy & bạn làm được gì",
       hint: "Mỗi mối nguy đều có một việc nhỏ bạn có thể làm để giúp.",
@@ -161,6 +205,8 @@ export const details = {
       hint: "Những vùng đất bạn có thể bắt gặp loài này.",
       openMap: "Xem trên bản đồ",
       postmark: "ĐBSCL",
+      world: "Trên thế giới",
+      mekong: "Tại Đồng bằng sông Cửu Long",
     },
     gallery: {
       title: "Album thực địa",
@@ -172,6 +218,12 @@ export const details = {
       next: "Ảnh sau",
       close: "Đóng",
       counter: "{index}/{total}",
+      photoBy: "Ảnh: {author}",
+      credits: "Ảnh: {authors}",
+    },
+    sources: {
+      title: "Nguồn tham khảo",
+      hint: "Tư liệu nhóm Eneden đã dùng cho trang này.",
     },
     checklist: {
       title: "Trang cuối sổ tay",

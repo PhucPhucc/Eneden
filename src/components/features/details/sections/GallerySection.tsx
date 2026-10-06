@@ -15,12 +15,14 @@ import {
   TILTS,
 } from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
+import type { AnimalImageCredit } from "@/types/animal";
 
 import { GalleryLightbox } from "./GalleryLightbox";
 import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface GallerySectionProps {
   galleryImages: string[];
+  credits?: AnimalImageCredit[];
   name: string;
   index: number;
   onOpened: () => void;
@@ -28,6 +30,7 @@ interface GallerySectionProps {
 
 export function GallerySection({
   galleryImages,
+  credits = [],
   name,
   index,
   onOpened,
@@ -36,6 +39,20 @@ export function GallerySection({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (!galleryImages.length) return null;
+
+  const photoCaption = (src: string, imageIndex: number) => {
+    const author = credits.find((credit) => credit.imageUrl === src)?.author;
+    return author
+      ? t("photoBy", { author })
+      : t("caption", { name, index: imageIndex + 1 });
+  };
+  const albumAuthors = [
+    ...new Set(
+      credits
+        .filter((credit) => !credit.imageUrl)
+        .map((credit) => credit.author),
+    ),
+  ];
 
   return (
     <JournalSection chapter="gallery">
@@ -81,12 +98,17 @@ export function GallerySection({
                 />
               </span>
               <span className="font-cute mt-2 block truncate text-sm text-ink/80">
-                {t("caption", { name, index: imageIndex + 1 })}
+                {photoCaption(src, imageIndex)}
               </span>
             </button>
           </motion.li>
         ))}
       </ul>
+      {albumAuthors.length ? (
+        <p className="mt-8 text-sm text-ink/60">
+          {t("credits", { authors: albumAuthors.join(", ") })}
+        </p>
+      ) : null}
       <GalleryLightbox
         images={galleryImages}
         name={name}

@@ -13,6 +13,7 @@ import {
   parseQuickQuiz,
   parseThreatCards,
 } from "@/lib/animal-journal";
+import { parseAnimalResearch } from "@/lib/animal-research";
 import {
   CatalogError,
   hydrateAnimalRegions,
@@ -70,8 +71,8 @@ function mapAnimalDoc(
     galleryImages: (data.galleryImages as string[]) ?? [],
     descriptionVi: data.descriptionVi as string,
     descriptionEn: data.descriptionEn as string,
-    storyVi: data.storyVi as string,
-    storyEn: data.storyEn as string,
+    storyVi: (data.storyVi as string | undefined) ?? "",
+    storyEn: (data.storyEn as string | undefined) ?? "",
     threats: (data.threats as string[]) ?? [],
     threatCards: parseThreatCards(data.threatCards),
     facts: (data.facts as Animal["facts"]) ?? [],
@@ -86,6 +87,7 @@ function mapAnimalDoc(
     population: (data.population as string) ?? null,
     regionSlugs: (data.regionSlugs as string[]) ?? [],
     greenEnergyScore: data.greenEnergyScore as number | undefined,
+    ...parseAnimalResearch(data),
     regions: [],
   };
   return hydrateAnimalRegions(base, regions);

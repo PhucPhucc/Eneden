@@ -12,6 +12,9 @@ import {
   STICKY_NOTE,
   Tape,
 } from "@/components/ui/journal";
+import type { Locale } from "@/i18n/config";
+import { localized } from "@/lib/locale-text";
+import type { AnimalSubspecies, AnimalTaxonomy } from "@/types/animal";
 
 import {
   ChapterHeading,
@@ -23,6 +26,9 @@ interface StorySectionProps {
   description: string;
   story: string;
   scientificName: string;
+  taxonomy?: AnimalTaxonomy;
+  subspecies?: AnimalSubspecies;
+  locale: Locale;
   habitat?: string;
   regionCount: number;
   index: number;
@@ -33,6 +39,9 @@ export function StorySection({
   description,
   story,
   scientificName,
+  taxonomy,
+  subspecies,
+  locale,
   habitat,
   regionCount,
   index,
@@ -41,6 +50,16 @@ export function StorySection({
   const t = useTranslations("details");
   const endRef = useRef<HTMLDivElement>(null);
   const reachedEnd = useInView(endRef, { once: true, amount: 1 });
+  const ranks = (
+    [
+      ["taxonClass", taxonomy?.class],
+      ["taxonOrder", taxonomy?.order],
+      ["taxonFamily", taxonomy?.family],
+    ] as const
+  ).filter(([, taxon]) => taxon);
+  const subspeciesName = subspecies
+    ? localized(locale, subspecies.nameVi, subspecies.nameEn)
+    : "";
 
   useEffect(() => {
     if (reachedEnd) onVisit();
@@ -99,6 +118,42 @@ export function StorySection({
               </dt>
               <dd className="italic">{scientificName}</dd>
             </div>
+            {subspecies ? (
+              <div>
+                <dt className="font-semibold text-ink/60">
+                  {t("journal.story.subspecies")}
+                </dt>
+                <dd>
+                  <span className="italic">{subspecies.scientific}</span>
+                  {subspeciesName ? (
+                    <span className="block">{subspeciesName}</span>
+                  ) : null}
+                </dd>
+              </div>
+            ) : null}
+            {ranks.length ? (
+              <div>
+                <dt className="font-semibold text-ink/60">
+                  {t("journal.story.taxonomy")}
+                </dt>
+                {ranks.map(([rank, taxon]) => {
+                  const common = localized(locale, taxon?.vi, taxon?.en);
+                  return (
+                    <dd key={rank}>
+                      {t(`journal.story.${rank}`)}
+                      {": "}
+                      <span className="italic">{taxon?.scientific}</span>
+                      {common ? (
+                        <span className="text-ink/70">
+                          {" · "}
+                          {common}
+                        </span>
+                      ) : null}
+                    </dd>
+                  );
+                })}
+              </div>
+            ) : null}
             {habitat ? (
               <div>
                 <dt className="font-semibold text-ink/60">

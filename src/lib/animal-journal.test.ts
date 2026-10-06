@@ -201,6 +201,35 @@ test("describeJournal only lists chapters and tasks the data supports", () => {
   assert.equal(rich.facts.length, 1);
 });
 
+test("describeJournal adds research chapters without adding tasks", () => {
+  const row = {
+    labelVi: "Mỏ",
+    labelEn: "Bill",
+    valueVi: "Dài",
+    valueEn: "Long",
+  };
+  const outline = describeJournal({
+    ...base,
+    reproduction: [row],
+    ecologicalRoles: [row],
+    protection: { vnRedBook: "EN" },
+    worldDistribution: [row],
+  });
+  assert.deepEqual(outline.chapters, [
+    "cover",
+    "story",
+    "guide",
+    "ecology",
+    "status",
+    "regions",
+    "checklist",
+  ]);
+  assert.deepEqual(outline.tasks, ["story"]);
+
+  const empty = describeJournal({ ...base, protection: {}, reproduction: [] });
+  assert.deepEqual(empty.chapters, ["cover", "story", "checklist"]);
+});
+
 test("journalProgress counts only applicable tasks", () => {
   const done = new Set(["story", "sound"] as const);
   assert.deepEqual(journalProgress(["story", "facts"], done), {

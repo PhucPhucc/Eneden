@@ -79,6 +79,67 @@ test("describes the species page the visitor is on", () => {
   assert.match(context, /What you can do: Support the reserve/);
 });
 
+test("adds research fields and Vietnam status to the species context", () => {
+  const studied: Animal = {
+    ...crane,
+    redListStatus: "LC",
+    taxonomy: { class: { scientific: "Aves", vi: "Chim", en: "Birds" } },
+    subspecies: { scientific: "Grus testus sharpii" },
+    reproduction: [
+      {
+        labelVi: "Số trứng",
+        labelEn: "Clutch",
+        valueVi: "1–2 trứng",
+        valueEn: "1–2 eggs",
+      },
+    ],
+    mekongDistribution: [
+      {
+        regionSlug: "dong-thap",
+        provinceVi: "Đồng Tháp",
+        provinceEn: "Dong Thap",
+        siteVi: "Tràm Chim",
+        siteEn: "Tram Chim National Park",
+      },
+    ],
+    protection: {
+      vnRedBook: "CR",
+      vnRedBookEdition: 2024,
+      decreeGroup: "IB",
+      cites: "I",
+      noteEn: "Rare in Vietnam.",
+    },
+  };
+  const context = buildPageContextPrompt(
+    { kind: "animal", slug: "test-crane" },
+    { animals: [studied], parks: [] },
+    "en",
+  );
+  assert.match(
+    context,
+    /In Vietnam: Vietnam Red Data Book 2024: CR · Decree 84\/2021 group IB · CITES I/,
+  );
+  assert.match(context, /In Vietnam: Rare in Vietnam\./);
+  assert.match(context, /Classification: Aves \(Birds\)/);
+  assert.match(context, /Subspecies: Grus testus sharpii/);
+  assert.match(context, /Breeding:\n {2}- Clutch: 1–2 eggs/);
+  assert.match(
+    context,
+    /Mekong Delta sites: Dong Thap \(Tram Chim National Park\)/,
+  );
+});
+
+test("lists the Vietnam status in the Red List entry", () => {
+  const prompt = buildSystemPrompt(
+    {
+      animals: [{ ...crane, protection: { vnRedBook: "EN" } }],
+      parks: [],
+    },
+    "vi",
+  );
+  assert.match(prompt, /- Tại Việt Nam: Sách Đỏ VN: EN/);
+});
+
 test("describes the park page with its species and zones", () => {
   const context = buildPageContextPrompt(
     { kind: "park", slug: "test-park" },

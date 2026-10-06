@@ -41,14 +41,15 @@ export function optionalText(value: unknown): string | undefined {
   return isText(value) ? value.trim() : undefined;
 }
 
-function oneOf<T extends string>(
+export function oneOf<T extends string>(
   value: unknown,
   allowed: readonly T[],
 ): T | undefined {
   return isOneOf(allowed, value) ? value : undefined;
 }
 
-function compact<T extends object>(value: T): T {
+/** Drops `undefined` keys so Firestore-style records stay minimal. */
+export function compact<T extends object>(value: T): T {
   return Object.fromEntries(
     Object.entries(value).filter(([, entry]) => entry !== undefined),
   ) as T;
@@ -236,9 +237,12 @@ export type JournalChapterId =
   | "cover"
   | "profile"
   | "story"
+  | "guide"
   | "facts"
   | "quiz"
+  | "ecology"
   | "threats"
+  | "status"
   | "regions"
   | "gallery"
   | "checklist";
@@ -262,7 +266,32 @@ export interface JournalOutline {
   quiz: AnimalQuickQuestion[];
 }
 
-/** Which chapters and checklist tasks this animal's data can support. */
+/** Field-guide tables: identification, diet, habitat and breeding rows. */
+export function hasFieldGuide(
+  animal: Pick<
+    Animal,
+    "identification" | "dietDetails" | "habitatDetails" | "reproduction"
+  >,
+): boolean {
+  return [
+    animal.identification,
+    animal.dietDetails,
+    animal.habitatDetails,
+    animal.reproduction,
+  ].some((rows) => !!rows?.length);
+}
+
+export function hasProtectionContent(
+  protection: Animal["protection"],
+): protection is NonNullable<Animal["protection"]> {
+  return !!protection && Object.keys(compact(protection)).length > 0;
+}
+
+/**
+ * Which chapters and checklist tasks this animal's data can support. The
+ * research chapters (guide, ecology, status) add no tasks: Passport validates
+ * journal events against JOURNAL_TASK_IDS.
+ */
 export function describeJournal(animal: Animal): JournalOutline {
   const facts = animal.facts.filter(hasFactContent);
   const quiz = resolveQuickQuiz(animal);
@@ -276,10 +305,18 @@ export function describeJournal(animal: Animal): JournalOutline {
   const chapters: JournalChapterId[] = ["cover"];
   if (hasProfile) chapters.push("profile");
   chapters.push("story");
+  if (hasFieldGuide(animal)) chapters.push("guide");
   if (facts.length) chapters.push("facts");
   if (quiz.length) chapters.push("quiz");
+  if (animal.ecologicalRoles?.length) chapters.push("ecology");
   if (hasThreats) chapters.push("threats");
-  if (animal.regions.length) chapters.push("regions");
+  if (hasProtectionContent(animal.protection)) chapters.push("status");
+  if (
+    animal.regions.length ||
+    animal.worldDistribution?.length ||
+    animal.mekongDistribution?.length
+  )
+    chapters.push("regions");
   if (animal.galleryImages.length) chapters.push("gallery");
   chapters.push("checklist");
 

@@ -7,14 +7,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ModelViewer3D } from "@/components/features/animal/ModelViewer3D";
 import { ActionSection } from "@/components/features/details/sections/ActionSection";
 import { AnimalShareCard } from "@/components/features/details/sections/AnimalShareCard";
+import { EcologySection } from "@/components/features/details/sections/EcologySection";
 import { FactsSection } from "@/components/features/details/sections/FactsSection";
+import { FieldGuideSection } from "@/components/features/details/sections/FieldGuideSection";
 import { GallerySection } from "@/components/features/details/sections/GallerySection";
 import { HeroSection } from "@/components/features/details/sections/HeroSection";
 import { JournalChecklist } from "@/components/features/details/sections/JournalChecklist";
 import { JournalTabs } from "@/components/features/details/sections/JournalTabs";
 import { ProfileSection } from "@/components/features/details/sections/ProfileSection";
+import { ProtectionSection } from "@/components/features/details/sections/ProtectionSection";
 import { QuickQuizSection } from "@/components/features/details/sections/QuickQuizSection";
 import { RegionsSection } from "@/components/features/details/sections/RegionsSection";
+import { SourcesSection } from "@/components/features/details/sections/SourcesSection";
 import { StorySection } from "@/components/features/details/sections/StorySection";
 import { ThreatsSection } from "@/components/features/details/sections/ThreatsSection";
 import { ShareDialog } from "@/components/features/share/ShareDialog";
@@ -190,6 +194,9 @@ export function AnimalStaticDetail({
         description={description}
         story={story}
         scientificName={animal.scientificName}
+        taxonomy={animal.taxonomy}
+        subspecies={animal.subspecies}
+        locale={locale}
         habitat={localized(
           locale,
           animal.profile?.habitatVi,
@@ -226,6 +233,17 @@ export function AnimalStaticDetail({
         </section>
       )}
 
+      {journal.chapters.includes("guide") ? (
+        <FieldGuideSection
+          identification={animal.identification}
+          diet={animal.dietDetails}
+          habitat={animal.habitatDetails}
+          reproduction={animal.reproduction}
+          locale={locale}
+          index={chapterIndex("guide")}
+        />
+      ) : null}
+
       <FactsSection
         facts={journal.facts}
         locale={locale}
@@ -239,6 +257,13 @@ export function AnimalStaticDetail({
         index={chapterIndex("quiz")}
         onComplete={complete.quiz}
       />
+      {animal.ecologicalRoles?.length ? (
+        <EcologySection
+          roles={animal.ecologicalRoles}
+          locale={locale}
+          index={chapterIndex("ecology")}
+        />
+      ) : null}
       <ThreatsSection
         threats={animal.threats}
         threatCards={animal.threatCards ?? []}
@@ -246,17 +271,29 @@ export function AnimalStaticDetail({
         index={chapterIndex("threats")}
         onHelpOpened={complete.threats}
       />
+      {animal.protection && journal.chapters.includes("status") ? (
+        <ProtectionSection
+          redListStatus={animal.redListStatus}
+          protection={animal.protection}
+          locale={locale}
+          index={chapterIndex("status")}
+        />
+      ) : null}
       <RegionsSection
         regions={animal.regions}
+        world={animal.worldDistribution}
+        mekong={animal.mekongDistribution}
         locale={locale}
         index={chapterIndex("regions")}
       />
       <GallerySection
         galleryImages={animal.galleryImages}
+        credits={animal.imageCredits}
         name={name}
         index={chapterIndex("gallery")}
         onOpened={complete.gallery}
       />
+      <SourcesSection sources={animal.sources ?? []} />
       <JournalChecklist
         tasks={journal.tasks}
         done={done}

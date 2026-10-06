@@ -1,12 +1,19 @@
 "use client";
 
-import { ArrowRightIcon, MapIcon, MapPinIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  EarthIcon,
+  MapIcon,
+  MapPinIcon,
+  NavigationIcon,
+} from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import {
+  Chip,
   JournalHeading,
   paperCard,
   revealUp,
@@ -16,24 +23,33 @@ import {
 import type { Locale } from "@/i18n/config";
 import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
-import type { AnimalRegion } from "@/types/animal";
+import type {
+  AnimalInfoRow,
+  AnimalMekongSite,
+  AnimalRegion,
+} from "@/types/animal";
 
+import { InfoRowsCard } from "./InfoRowsCard";
 import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface RegionsSectionProps {
   regions: AnimalRegion[];
+  world?: AnimalInfoRow[];
+  mekong?: AnimalMekongSite[];
   locale: Locale;
   index: number;
 }
 
 export function RegionsSection({
   regions,
+  world = [],
+  mekong = [],
   locale,
   index,
 }: RegionsSectionProps) {
   const t = useTranslations("details");
 
-  if (!regions.length) return null;
+  if (!regions.length && !world.length && !mekong.length) return null;
 
   return (
     <JournalSection chapter="regions">
@@ -44,6 +60,38 @@ export function RegionsSection({
         title={t("regions")}
         hint={t("journal.regions.hint")}
       />
+      {mekong.length ? (
+        <motion.div {...revealUp({ y: 16 })} className="mb-8">
+          <h3 className="font-cute mb-3 flex items-center gap-2 text-xl font-bold text-primary">
+            <NavigationIcon className="size-5" aria-hidden />
+            {t("journal.regions.mekong")}
+          </h3>
+          <ul className="flex flex-wrap gap-2">
+            {mekong.map((site, siteIndex) => (
+              <li key={`${site.provinceVi}-${siteIndex}`}>
+                <Chip>
+                  <MapPinIcon className="size-4 text-stamp" aria-hidden />
+                  <span className="font-semibold">
+                    {localized(locale, site.provinceVi, site.provinceEn)}
+                  </span>
+                  <span className="text-ink/70">
+                    {localized(locale, site.siteVi, site.siteEn)}
+                  </span>
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      ) : null}
+      {world.length ? (
+        <InfoRowsCard
+          title={t("journal.regions.world")}
+          icon={EarthIcon}
+          rows={world}
+          locale={locale}
+          className="mb-8"
+        />
+      ) : null}
       <ul className="grid gap-6 sm:grid-cols-2">
         {regions.map((region, regionIndex) => {
           const description = localized(

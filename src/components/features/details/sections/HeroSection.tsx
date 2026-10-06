@@ -55,6 +55,9 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
   const t = useTranslations("details");
   const name = localize(animal, "name", locale);
   const tagline = localized(locale, animal.taglineVi, animal.taglineEn);
+  const heroAuthor = animal.imageCredits?.find(
+    (credit) => credit.imageUrl === animal.heroImage,
+  )?.author;
   const trend = animal.conservationTrend
     ? asTrend(animal.conservationTrend)
     : null;
@@ -88,7 +91,9 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
           <figcaption className="font-cute mt-3 flex items-center justify-between gap-2 px-1 text-ink">
             <span className="text-lg font-semibold">{name}</span>
             <span className="text-xs text-ink/60">
-              {t("journal.cover.photoCaption")}
+              {heroAuthor
+                ? t("journal.cover.photoBy", { author: heroAuthor })
+                : t("journal.cover.photoCaption")}
             </span>
           </figcaption>
         </motion.figure>

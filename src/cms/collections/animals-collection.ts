@@ -2,8 +2,50 @@ import { buildCollection } from "@firecms/core";
 
 import { parseGames, validateGameConfig } from "@/lib/animal-games";
 import { validateQuickQuiz } from "@/lib/animal-journal";
+import { validateAnimalResearch } from "@/lib/animal-research";
 
 import { animalGamesProperty } from "./animal-games-property";
+
+const infoRow = (name: string, description: string) => ({
+  dataType: "array" as const,
+  name,
+  description,
+  of: {
+    dataType: "map" as const,
+    properties: {
+      labelVi: {
+        dataType: "string" as const,
+        name: "Nhãn (VI)",
+        validation: { required: true },
+      },
+      labelEn: {
+        dataType: "string" as const,
+        name: "Label (EN)",
+        validation: { required: true },
+      },
+      valueVi: {
+        dataType: "string" as const,
+        name: "Nội dung (VI)",
+        validation: { required: true },
+      },
+      valueEn: {
+        dataType: "string" as const,
+        name: "Content (EN)",
+        validation: { required: true },
+      },
+    },
+  },
+});
+
+const taxon = (name: string) => ({
+  dataType: "map" as const,
+  name,
+  properties: {
+    scientific: { dataType: "string" as const, name: "Tên khoa học" },
+    vi: { dataType: "string" as const, name: "Tên (VI)" },
+    en: { dataType: "string" as const, name: "Name (EN)" },
+  },
+});
 
 const redListStatus = {
   EX: "Extinct",
@@ -35,6 +77,7 @@ export const animalsCollection = buildCollection({
           validateGameConfig(game);
       }
       validateQuickQuiz(values.quickQuiz);
+      validateAnimalResearch(values);
       return values;
     },
   },
@@ -79,7 +122,9 @@ export const animalsCollection = buildCollection({
     },
     redListStatus: {
       dataType: "string",
-      name: "IUCN status",
+      name: "IUCN status (toàn cầu)",
+      description:
+        "Phân hạng IUCN toàn cầu mới nhất. Phân hạng Sách Đỏ Việt Nam nhập ở Protection → Sách Đỏ VN.",
       enumValues: redListStatus,
       validation: { required: true },
     },
@@ -236,6 +281,149 @@ export const animalsCollection = buildCollection({
         },
         habitatVi: { dataType: "string", name: "Nơi ở (VI)" },
         habitatEn: { dataType: "string", name: "Habitat (EN)" },
+      },
+    },
+    taxonomy: {
+      dataType: "map",
+      name: "Phân loại",
+      properties: {
+        class: taxon("Lớp"),
+        order: taxon("Bộ"),
+        family: taxon("Họ"),
+      },
+    },
+    subspecies: {
+      dataType: "map",
+      name: "Phân loài tại Việt Nam",
+      properties: {
+        scientific: { dataType: "string", name: "Tên khoa học" },
+        nameVi: { dataType: "string", name: "Tên (VI)" },
+        nameEn: { dataType: "string", name: "Name (EN)" },
+      },
+    },
+    identification: infoRow(
+      "Đặc điểm nhận dạng",
+      "Mỗi dòng: đặc điểm (ví dụ 'Mỏ') → mô tả.",
+    ),
+    dietDetails: infoRow("Chúng ăn gì?", "Mỗi dòng: nhóm thức ăn → chi tiết."),
+    habitatDetails: infoRow(
+      "Chúng sống ở đâu?",
+      "Mỗi dòng: môi trường sống → mô tả.",
+    ),
+    reproduction: infoRow(
+      "Chúng sinh sản như thế nào?",
+      "Mỗi dòng: đặc điểm → thông tin.",
+    ),
+    worldDistribution: infoRow(
+      "Phân bố trên thế giới",
+      "Mỗi dòng: khu vực → quốc gia.",
+    ),
+    mekongDistribution: {
+      dataType: "array",
+      name: "Phân bố tại ĐBSCL",
+      description:
+        "Địa điểm cụ thể theo tỉnh (chỉ để hiển thị). Region slug phải trùng một document trong regions. Danh sách này KHÔNG tự cập nhật Region slugs: thêm tỉnh ở Region slugs và ở animalSlugs của region tương ứng.",
+      of: {
+        dataType: "map",
+        properties: {
+          regionSlug: { dataType: "string", name: "Region slug" },
+          provinceVi: {
+            dataType: "string",
+            name: "Tỉnh (VI)",
+            validation: { required: true },
+          },
+          provinceEn: {
+            dataType: "string",
+            name: "Province (EN)",
+            validation: { required: true },
+          },
+          siteVi: {
+            dataType: "string",
+            name: "Khu vực (VI)",
+            validation: { required: true },
+          },
+          siteEn: {
+            dataType: "string",
+            name: "Site (EN)",
+            validation: { required: true },
+          },
+        },
+      },
+    },
+    ecologicalRoles: infoRow(
+      "Vai trò trong hệ sinh thái",
+      "Mỗi dòng: vai trò → ý nghĩa.",
+    ),
+    protection: {
+      dataType: "map",
+      name: "Protection — tình trạng tại Việt Nam",
+      properties: {
+        iucnYear: {
+          dataType: "number",
+          name: "Năm đánh giá IUCN",
+          validation: { positive: true },
+        },
+        vnRedBook: {
+          dataType: "string",
+          name: "Sách Đỏ VN",
+          enumValues: redListStatus,
+        },
+        vnRedBookEdition: {
+          dataType: "number",
+          name: "Ấn bản Sách Đỏ (năm)",
+          validation: { positive: true },
+        },
+        decreeGroup: {
+          dataType: "string",
+          name: "Nhóm theo NĐ 06/2019 & 84/2021",
+          enumValues: { IB: "Nhóm IB", IIB: "Nhóm IIB" },
+        },
+        cites: {
+          dataType: "string",
+          name: "Phụ lục CITES",
+          enumValues: { I: "Phụ lục I", II: "Phụ lục II", III: "Phụ lục III" },
+        },
+        noteVi: { dataType: "string", name: "Ghi chú (VI)" },
+        noteEn: { dataType: "string", name: "Note (EN)" },
+      },
+    },
+    sources: {
+      dataType: "array",
+      name: "Nguồn tham khảo",
+      of: {
+        dataType: "map",
+        properties: {
+          label: {
+            dataType: "string",
+            name: "Tên nguồn",
+            validation: { required: true },
+          },
+          url: {
+            dataType: "string",
+            name: "URL (https)",
+            url: true,
+            validation: { required: true },
+          },
+        },
+      },
+    },
+    imageCredits: {
+      dataType: "array",
+      name: "Credit ảnh",
+      description:
+        "Để trống Image URL nếu credit áp dụng cho cả bộ ảnh. Image URL phải trùng URL trong Hero image / Gallery.",
+      of: {
+        dataType: "map",
+        properties: {
+          imageUrl: { dataType: "string", name: "Image URL", url: true },
+          author: {
+            dataType: "string",
+            name: "Tác giả",
+            validation: { required: true },
+          },
+          sourceUrl: { dataType: "string", name: "Nguồn ảnh", url: true },
+          license: { dataType: "string", name: "Giấy phép" },
+        },
       },
     },
     quickQuiz: {

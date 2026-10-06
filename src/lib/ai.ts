@@ -1,8 +1,8 @@
 import { AT_RISK_STATUSES } from "@/data/red-list";
 import type { Locale } from "@/i18n/config";
 import type { ChatPageContext } from "@/lib/chat-request";
-import { localize } from "@/lib/locale-text";
-import type { Animal } from "@/types/animal";
+import { localize, localized } from "@/lib/locale-text";
+import type { Animal, AnimalInfoRow } from "@/types/animal";
 import type { Park } from "@/types/park";
 
 export interface AiCatalog {
@@ -21,6 +21,7 @@ const COPY = {
 QUY TẮC:
 - Chỉ trả lời dựa trên dữ liệu bên dưới. Nếu không có thông tin, nói rõ "Tôi chưa có dữ liệu về loài này trong hệ thống Eneden."
 - Không bịa số liệu quần thể hay phân bố ngoài dữ liệu.
+- "IUCN" là đánh giá toàn cầu; "Tại Việt Nam" là Sách Đỏ Việt Nam và mức bảo vệ theo luật. Khi hai đánh giá khác nhau, nói rõ cả hai.
 - Trả lời ngắn gọn, thân thiện, mặc định bằng tiếng Việt; nếu người dùng viết bằng ngôn ngữ khác thì trả lời bằng ngôn ngữ đó.
 - Khuyến khích bảo tồn, không khuyến khích săn bắt, nuôi nhốt hay buôn bán động vật hoang dã.
 
@@ -62,6 +63,18 @@ CÔNG CỤ:
     openHours: "Giờ mở cửa",
     tickets: "Vé",
     howToVisit: "Cách đến",
+    vnStatus: "Tại Việt Nam",
+    vnRedBook: "Sách Đỏ VN",
+    decree: "NĐ 84/2021 nhóm",
+    taxonomy: "Phân loại",
+    subspecies: "Phân loài",
+    identification: "Nhận dạng",
+    dietDetails: "Thức ăn chi tiết",
+    habitatDetails: "Nơi sống chi tiết",
+    reproduction: "Sinh sản",
+    worldRange: "Phân bố thế giới",
+    mekongSites: "Địa điểm ở ĐBSCL",
+    roles: "Vai trò sinh thái",
   },
   en: {
     intro:
@@ -73,6 +86,7 @@ CÔNG CỤ:
 RULES:
 - Answer only from the data below. If it has nothing on the topic, say "I don't have data on that species in Eneden yet."
 - Never invent population or range figures beyond the data.
+- "IUCN" is the global assessment; "In Vietnam" is the Vietnam Red Data Book and legal protection. When they differ, mention both.
 - Keep answers short and friendly, in English by default; if the visitor writes in another language, answer in that language.
 - Encourage conservation; never encourage hunting, keeping or trading wildlife.
 
@@ -114,6 +128,18 @@ PHOTOS FROM THE VISITOR:
     openHours: "Opening hours",
     tickets: "Tickets",
     howToVisit: "Getting there",
+    vnStatus: "In Vietnam",
+    vnRedBook: "Vietnam Red Data Book",
+    decree: "Decree 84/2021 group",
+    taxonomy: "Classification",
+    subspecies: "Subspecies",
+    identification: "Identification",
+    dietDetails: "Diet details",
+    habitatDetails: "Habitat details",
+    reproduction: "Breeding",
+    worldRange: "World range",
+    mekongSites: "Mekong Delta sites",
+    roles: "Ecological roles",
   },
 } as const;
 
@@ -144,11 +170,56 @@ function factLines(animal: Animal, locale: Locale): string[] {
   );
 }
 
+/** Indented `label: value` lines under a heading, or nothing. */
+function rowLines(
+  heading: string,
+  rows: AnimalInfoRow[] = [],
+  locale: Locale,
+): string[] {
+  if (rows.length === 0) return [];
+  return [
+    `- ${heading}:`,
+    ...rows.map(
+      (row) =>
+        `  - ${localize(row, "label", locale)}: ${localize(row, "value", locale)}`,
+    ),
+  ];
+}
+
+/** e.g. "Sách Đỏ VN 2024: EN · NĐ 84/2021 nhóm IIB · CITES II". */
+function vnStatusText(animal: Animal, copy: Copy): string {
+  const protection = animal.protection;
+  if (!protection) return "";
+  return [
+    protection.vnRedBook &&
+      `${copy.vnRedBook}${protection.vnRedBookEdition ? ` ${protection.vnRedBookEdition}` : ""}: ${protection.vnRedBook}`,
+    protection.decreeGroup && `${copy.decree} ${protection.decreeGroup}`,
+    protection.cites && `CITES ${protection.cites}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function taxonomyText(animal: Animal, locale: Locale): string {
+  return [
+    animal.taxonomy?.class,
+    animal.taxonomy?.order,
+    animal.taxonomy?.family,
+  ]
+    .filter((taxon) => taxon !== undefined)
+    .map((taxon) => {
+      const common = localized(locale, taxon.vi, taxon.en);
+      return common ? `${taxon.scientific} (${common})` : taxon.scientific;
+    })
+    .join(" › ");
+}
+
 function redListEntry(animal: Animal, locale: Locale, copy: Copy): string {
   return [
     `## ${localize(animal, "name", locale)} (${animal.scientificName})`,
     ...line(copy.otherName, localize(animal, "name", otherLocale(locale))),
     `- IUCN: ${animal.redListStatus}`,
+    ...line(copy.vnStatus, vnStatusText(animal, copy)),
     ...line(copy.description, localize(animal, "description", locale)),
     ...line(copy.threats, threatTitles(animal, locale)),
     `- ${copy.facts}:`,
@@ -214,6 +285,13 @@ function animalContext(animal: Animal, locale: Locale, copy: Copy): string {
     `${copy.viewingAnimal}: ${name} (${animal.scientificName})`,
     copy.deixis(name),
     `- IUCN: ${animal.redListStatus}`,
+    ...line(copy.vnStatus, vnStatusText(animal, copy)),
+    ...line(
+      copy.vnStatus,
+      animal.protection && localize(animal.protection, "note", locale),
+    ),
+    ...line(copy.taxonomy, taxonomyText(animal, locale)),
+    ...line(copy.subspecies, animal.subspecies?.scientific),
     ...line(copy.tagline, localize(animal, "tagline", locale)),
     ...line(copy.description, localize(animal, "description", locale)),
     ...line(copy.population, animal.population),
@@ -230,6 +308,21 @@ function animalContext(animal: Animal, locale: Locale, copy: Copy): string {
         .map((region) => localize(region, "name", locale))
         .join(", "),
     ),
+    ...rowLines(copy.identification, animal.identification, locale),
+    ...rowLines(copy.dietDetails, animal.dietDetails, locale),
+    ...rowLines(copy.habitatDetails, animal.habitatDetails, locale),
+    ...rowLines(copy.reproduction, animal.reproduction, locale),
+    ...rowLines(copy.worldRange, animal.worldDistribution, locale),
+    ...line(
+      copy.mekongSites,
+      (animal.mekongDistribution ?? [])
+        .map(
+          (site) =>
+            `${localize(site, "province", locale)} (${localize(site, "site", locale)})`,
+        )
+        .join("; "),
+    ),
+    ...rowLines(copy.roles, animal.ecologicalRoles, locale),
     ...(threatCards.length > 0
       ? [`- ${copy.threats}:`, ...threatCards]
       : line(copy.threats, animal.threats.join("; "))),

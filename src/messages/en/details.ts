@@ -54,6 +54,9 @@ export const details = {
       regions: "Home",
       gallery: "Album",
       checklist: "Act",
+      guide: "Field guide",
+      ecology: "Role",
+      status: "Protection",
     },
     cover: {
       eyebrow: "Explorer's journal · Species file",
@@ -61,6 +64,7 @@ export const details = {
       listen: "Hear its call",
       stopListening: "Stop the call",
       photoCaption: "Field photo",
+      photoBy: "Photo: {author}",
     },
     profile: {
       title: "Species profile",
@@ -116,6 +120,11 @@ export const details = {
       marginNote: "Margin note",
       scientific: "Scientific name",
       livesIn: "Found in {count} areas",
+      taxonomy: "Classification",
+      taxonClass: "Class",
+      taxonOrder: "Order",
+      taxonFamily: "Family",
+      subspecies: "Subspecies in Vietnam",
     },
     model: {
       eyebrow: "3D magnifier",
@@ -143,6 +152,41 @@ export const details = {
       retry: "Try again",
       playFull: "Play the full game",
     },
+    guide: {
+      title: "Field guide",
+      hint: "How to recognise it, what it eats, where it lives and how it raises young.",
+      identification: "How to recognise it",
+      diet: "What does it eat?",
+      habitat: "Where does it live?",
+      reproduction: "How does it breed?",
+    },
+    ecology: {
+      title: "Role in the ecosystem",
+      hint: "Why nature needs this species.",
+    },
+    status: {
+      title: "Conservation status",
+      hint: "The global assessment and protection in Vietnam.",
+      iucn: "Global IUCN",
+      iucnYear: "Assessed {year}",
+      vnRedBook: "Vietnam Red Data Book",
+      vnRedBookEdition: "{year} edition",
+      decree: "Protection group (Decree 84/2021)",
+      decreeGroups: {
+        IB: "Group IB",
+        IIB: "Group IIB",
+      },
+      decreeHint: "Illegal hunting, keeping and trading are banned",
+      cites: "CITES",
+      citesAppendix: {
+        I: "Appendix I",
+        II: "Appendix II",
+        III: "Appendix III",
+      },
+      citesHint: "International trade is controlled",
+      differs:
+        "The global and Vietnamese assessments differ: a species still common worldwide can be very rare in Vietnam.",
+    },
     threats: {
       title: "Threats & how you can help",
       hint: "Every threat comes with a small thing you can do to help.",
@@ -162,6 +206,8 @@ export const details = {
       hint: "Places where you might spot this species.",
       openMap: "View on the map",
       postmark: "Mekong",
+      world: "Around the world",
+      mekong: "In the Mekong Delta",
     },
     gallery: {
       title: "Field album",
@@ -173,6 +219,12 @@ export const details = {
       next: "Next photo",
       close: "Close",
       counter: "{index}/{total}",
+      photoBy: "Photo: {author}",
+      credits: "Photos: {authors}",
+    },
+    sources: {
+      title: "Sources",
+      hint: "Material the Eneden team used for this page.",
     },
     checklist: {
       title: "Last page of the journal",
