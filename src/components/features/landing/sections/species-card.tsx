@@ -4,8 +4,8 @@ import { ArrowUpRight, Gamepad2 } from "lucide-react";
 import {
   motion,
   type MotionValue,
-  useMotionTemplate,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
@@ -31,9 +31,9 @@ type CubeBox = {
   /** Corner radius (px): rounded at rest, square once the box turns. */
   radius: MotionValue<number>;
   /**
-   * Hides every face but the photo while the box is at rest: before the first
-   * hover it has no depth yet, so the side faces would collapse to their
-   * padding and show as strips across the card.
+   * Hides every face but the photo until the box starts to turn: flat, the
+   * side faces would collapse to their padding and show as strips across the
+   * card.
    */
   visibility: MotionValue<"visible" | "hidden">;
 };
@@ -74,8 +74,9 @@ const TILT = 14;
 const DRIFT = 0.06;
 
 /**
- * One side of the W×H×D box. Left/right faces are D wide and top/bottom faces
- * are D tall, centred on the card and pushed out to its edge. Only the faces on
+ * One side of the W×H×D box. The photo face sits at z = 0 and the box extends
+ * behind it, so its centre is D/2 deep. Left/right faces are D wide and
+ * top/bottom faces are D tall, centred on the card and pushed out to its edge. Only the faces on
  * the axis being flipped (sized like the card) carry the full detail; the other
  * pair shows just the status.
  */
@@ -101,7 +102,8 @@ function CubeFace({
   const span = horizontal ? box.width : box.height;
   const offset = useTransform(() => (span.get() - box.depth.get()) / 2);
   const transform = useTransform(
-    () => `${SIDE_PLACEMENT[side]} translateZ(${span.get() / 2}px)`,
+    () =>
+      `translateZ(${-box.depth.get() / 2}px) ${SIDE_PLACEMENT[side]} translateZ(${span.get() / 2}px)`,
   );
 
   return (
@@ -166,7 +168,7 @@ function CubeBack({ animal, box }: { animal: Animal; box: CubeBox }) {
   const style = STATUS_STYLES[animal.redListStatus];
   const transform = useTransform(
     box.depth,
-    (value) => `rotateY(180deg) translateZ(${value / 2}px)`,
+    (value) => `translateZ(${-value}px) rotateY(180deg)`,
   );
 
   return (
@@ -204,6 +206,11 @@ export function SpeciesCard({
   const hasGame = hasPlayableGames(animal);
   const cube = finePointer && !reduceMotion;
   const [side, setSide] = useState<CubeSide>("right");
+  // The box (side faces, 3D context) only exists from the first hover until
+  // it has settled back, so a gallery of resting cards scrolls as flat
+  // photos instead of dozens of hidden 3D layers.
+  const [turning, setTurning] = useState(false);
+  const engaged = useRef(false);
 
   // The flip turns the box 90° toward the entry edge; tilt and drift then
   // follow the cursor on top of it, in screen space.
@@ -236,22 +243,39 @@ export function SpeciesCard({
     radius,
     visibility,
   };
-  const halfDepth = useTransform(
-    depth,
-    (value) => `translateZ(${value / 2}px)`,
-  );
-  const pushBack = useTransform(depth, (value) => -value / 2);
-  // Shrink mid-turn so the leading edge stays inside the card footprint.
-  const scale = useTransform(() => {
+  // The box turns about its centre, D/2 behind the photo. The photo face
+  // itself never moves, so the box at rest is the identity and folding it
+  // away (transform: none, no compositor layer) cannot jump.
+  const origin = useTransform(depth, (value) => `50% 50% ${-value / 2}px`);
+  const transform = useTransform(() => {
+    if (depth.get() <= 0) return "none";
+    // Shrink mid-turn so the leading edge stays inside the card footprint.
     const turn = Math.abs(flipX.get()) + Math.abs(flipY.get());
-    return 1 - 0.12 * Math.sin((Math.min(turn, 90) * Math.PI) / 90);
+    const scale = 1 - 0.12 * Math.sin((Math.min(turn, 90) * Math.PI) / 90);
+    return `translate(${driftX.get()}px, ${driftY.get()}px) scale(${scale}) rotateX(${tiltX.get()}deg) rotateY(${tiltY.get()}deg) rotateX(${flipX.get()}deg) rotateY(${flipY.get()}deg)`;
   });
-  const transform = useMotionTemplate`translate3d(${driftX}px, ${driftY}px, ${pushBack}px) scale(${scale}) rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotateX(${flipX}deg) rotateY(${flipY}deg)`;
+  const springs = [flipX, flipY, tiltX, tiltY, driftX, driftY];
+  const motionLeft = useTransform(() =>
+    springs.reduce((sum, value) => sum + Math.abs(value.get()), 0),
+  );
+
+  // Once the springs are back at rest after the cursor left, fold the box
+  // away again.
+  const foldWhenSettled = (left: number) => {
+    if (engaged.current || left > 0.01) return;
+    for (const value of springs) value.jump(0);
+    depth.set(0);
+    setTurning(false);
+  };
+
+  useMotionValueEvent(motionLeft, "change", foldWhenSettled);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const flipTo = (next: CubeSide, rect: DOMRect) => {
     const horizontal = isHorizontal(next);
+    engaged.current = true;
+    setTurning(true);
     // Settle the other axis first so the face never jumps between edges.
     if (horizontal) flipX.jump(0);
     else flipY.jump(0);
@@ -264,9 +288,10 @@ export function SpeciesCard({
   };
 
   const reset = () => {
-    for (const value of [flipX, flipY, tiltX, tiltY, driftX, driftY]) {
-      value.set(0);
-    }
+    engaged.current = false;
+    for (const value of springs) value.set(0);
+    // Nothing left to animate (e.g. a focus and blur in one frame).
+    foldWhenSettled(motionLeft.get());
   };
 
   // Glare follows the cursor through CSS variables written once per frame, so
@@ -275,7 +300,7 @@ export function SpeciesCard({
     if (!finePointer) return;
     const { clientX, clientY } = event;
     const rect = event.currentTarget.getBoundingClientRect();
-    if (cube) {
+    if (cube && engaged.current) {
       const px = (clientX - rect.left) / rect.width - 0.5;
       const py = (clientY - rect.top) / rect.height - 0.5;
       tiltX.set(-py * 2 * TILT);
@@ -318,17 +343,15 @@ export function SpeciesCard({
         cube && flipTo("right", event.currentTarget.getBoundingClientRect())
       }
       onBlur={reset}
-      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 rounded-3xl perspective-[1200px] sm:w-[300px] lg:w-[340px] ${index % 2 ? "md:translate-y-10" : ""}`}
+      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 rounded-3xl sm:w-[300px] ${turning ? "perspective-[1200px]" : ""} lg:w-[340px] ${index % 2 ? "md:translate-y-10" : ""}`}
     >
       <motion.div
-        style={cube ? { transform } : undefined}
-        className="absolute inset-0 transform-3d"
+        style={cube ? { transform, transformOrigin: origin } : undefined}
+        className={`absolute inset-0 ${turning ? "transform-3d" : ""}`}
       >
         <motion.div
-          className={`absolute inset-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 shadow-2xl backface-hidden ${style.ring}`}
-          style={
-            cube ? { transform: halfDepth, borderRadius: radius } : undefined
-          }
+          className={`absolute inset-0 overflow-hidden rounded-3xl border-2 bg-zinc-900 ${turning ? "backface-hidden" : ""} ${style.ring}`}
+          style={cube ? { borderRadius: radius } : undefined}
         >
           <Image
             src={animal.heroImage}
@@ -336,7 +359,7 @@ export function SpeciesCard({
             fill
             // Matches the card widths: 72vw on phones, then 300 / 340px.
             sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 72vw"
-            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
+            className="object-cover"
           />
           <div
             aria-hidden
@@ -390,7 +413,7 @@ export function SpeciesCard({
             </span>
           </div>
         </motion.div>
-        {cube ? (
+        {cube && turning ? (
           <>
             <CubeBack animal={animal} box={box} />
             {SIDES.map((face) => (

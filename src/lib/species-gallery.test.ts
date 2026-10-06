@@ -26,7 +26,7 @@ test("falls back to every species when none is at risk", () => {
   assert.equal(picked.length, 1);
 });
 
-test("caps the gallery at twelve cards", () => {
+test("caps the gallery at six cards", () => {
   const many = Array.from({ length: 20 }, (_, i) => animal(`a${i}`, "EN"));
-  assert.equal(pickGallerySpecies(many).length, 12);
+  assert.equal(pickGallerySpecies(many).length, 6);
 });

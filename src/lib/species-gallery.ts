@@ -1,7 +1,8 @@
 import { AT_RISK_STATUSES, RED_LIST_SEVERITY } from "@/data/red-list";
 import type { Animal } from "@/types/animal";
 
-const MAX_CARDS = 12;
+/** Kept short: every card lengthens the pinned horizontal scroll. */
+const MAX_CARDS = 6;
 
 export function pickGallerySpecies(animals: Animal[]) {
   const redListed = animals.filter((animal) =>

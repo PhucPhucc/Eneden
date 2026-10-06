@@ -288,6 +288,7 @@ export default function LandingCanvas({
   onSelectPin,
   tier: deviceTier,
   active,
+  held,
   onReady,
   onProgress,
 }: {
@@ -297,6 +298,11 @@ export default function LandingCanvas({
   tier: QualityTier;
   /** False while the scene is covered (e.g. by the footer): stop rendering. */
   active: boolean;
+  /**
+   * A section covers the scene while nothing in it changes: keep the last
+   * frame and redraw only when the canvas resizes.
+   */
+  held: boolean;
   onReady: () => void;
   onProgress: (progress: number) => void;
 }) {
@@ -332,19 +338,20 @@ export default function LandingCanvas({
 
   return (
     <Canvas
-      frameloop={active ? (capped ? "demand" : "always") : "never"}
+      frameloop={!active ? "never" : held || capped ? "demand" : "always"}
       dpr={[1, dpr]}
       camera={{ position: [0, 1.45, 6.8], fov: 42, near: 0.1, far: 200 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
     >
-      {active && quality.fps !== null ? (
+      {active && !held && quality.fps !== null ? (
         <FrameLimiter fps={quality.fps} />
       ) : null}
       <ProgressReporter onProgress={onProgress} />
       {live && !calibrated ? <Calibrate onResult={calibrate} /> : null}
       {/* Should the device slow down later (e.g. a phone heating up), drop
-          to 1x, then to the low tier's render cost. */}
-      {warmedUp && !downgraded ? (
+          to 1x, then to the low tier's render cost. Unmounted while held, so
+          the paused stretch never reads as a slump. */}
+      {warmedUp && !downgraded && !held ? (
         <PerformanceMonitor
           // Judge a capped canvas against its cap, not the display rate.
           bounds={capped ? () => [24, 29] : undefined}
