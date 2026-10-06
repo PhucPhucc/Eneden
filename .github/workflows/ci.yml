@@ -1,11 +1,23 @@
 # CI on every pull request and push; CD to the VPS only for green pushes to
 # main. Setup and required secrets/variables: docs/deploy-vps.md.
+#
+#   check ─┐
+#   build ─┴─▶ deploy (main only)
+#
+# check and build run in parallel. build runs `next build` on the runner (with
+# node_modules and .next/cache restored from the Actions cache) and packages
+# the standalone output into the image, so Docker does no npm work.
 name: CI/CD
 
 on:
   pull_request:
   push:
     branches: [main]
+    # Docs-only pushes need no build or deploy. Pull requests always run so
+    # required status checks never wait on a skipped workflow.
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +30,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   HUSKY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
   check:
@@ -27,70 +40,105 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - id: setup
+        uses: ./.github/actions/setup
+
+      # ESLint and Prettier compare file contents and tsc compares file hashes,
+      # so caches restored from an older commit only re-check what changed.
+      - uses: actions/cache@v6
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          path: |
+            .cache
+            tsconfig.tsbuildinfo
+          key: checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - run: npm ci --no-audit --no-fund
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run format:check
-      - run: npm test
+      # Each check runs even if an earlier one failed, so one run reports
+      # every failure.
+      - name: Lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run lint -- --cache --cache-strategy content --cache-location .cache/eslint/
 
-  # The Docker build runs `npm run build`, so it doubles as the build check.
-  # Pull requests only build; pushes to main also publish the image.
-  image:
-    name: Build image
-    needs: check
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run typecheck
+
+      - name: Format
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run format:check -- --cache --cache-strategy content --cache-location .cache/prettier
+
+      - name: Test
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm test
+
+  # Pull requests build the app and the image; pushes to main also publish
+  # the image as sha-<commit>. deploy moves `latest` once the site is healthy.
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
     env:
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     outputs:
-      name: ${{ steps.image.outputs.name }}
+      image: ${{ steps.image.outputs.name }}
     steps:
       - uses: actions/checkout@v7
 
       - id: image
         run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: ./.github/actions/setup
 
+      - id: next-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # NEXT_PUBLIC_* are inlined into the client bundle here, not at runtime.
+      - name: Build Next.js
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME }}
+          NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+
+      - name: Build image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${{ steps.image.outputs.name }}:sha-${GITHUB_SHA}" .
+
+      - name: Push image
+        if: env.PUBLISH == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+          docker push "${{ steps.image.outputs.name }}:sha-${GITHUB_SHA}"
+
+      # Only main writes the build cache; pull requests reuse main's.
       - if: env.PUBLISH == 'true'
-        uses: docker/login-action@v4
+        uses: actions/cache/save@v6
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: ${{ env.PUBLISH == 'true' }}
-          tags: |
-            ${{ steps.image.outputs.name }}:latest
-            ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          build-args: |
-            NEXT_PUBLIC_FIREBASE_API_KEY=${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
-            NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-            NEXT_PUBLIC_FIREBASE_PROJECT_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-            NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-            NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-            NEXT_PUBLIC_FIREBASE_APP_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
-            NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
-            NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${{ secrets.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME }}
-            NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=${{ secrets.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
-            NEXT_PUBLIC_SITE_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          path: .next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
   deploy:
     name: Deploy to VPS
-    needs: image
+    needs: [check, build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -102,38 +150,67 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      packages: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: deploy
+
+      # One multiplexed SSH connection serves every later step. Set the
+      # VPS_KNOWN_HOSTS secret to pin the host key; without it the key is
+      # trusted on first use each run.
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -T 15 -p "$VPS_PORT" "$VPS_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            Port $VPS_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            ControlMaster auto
+            ControlPath ~/.ssh/cm-%C
+            ControlPersist 5m
+          EOF
 
       - name: Copy compose files
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          source: deploy/docker-compose.yml,deploy/Caddyfile
-          target: /opt/eneden
-          strip_components: 1
+        run: tar -C deploy -cf - docker-compose.yml Caddyfile | ssh vps 'tar -C /opt/eneden -xf -'
 
-      # --wait fails the job if the app container does not become healthy.
+      # Deploys this commit's image, not `latest`, so a newer build cannot
+      # slip in. --wait fails the job if app does not become healthy.
       - name: Pull and restart
-        uses: appleboy/ssh-action@v1
-        env:
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          envs: GHCR_USER,GHCR_TOKEN
-          script: |
-            set -e
-            cd /opt/eneden
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            docker compose pull app
-            docker logout ghcr.io
-            docker compose up -d --remove-orphans --wait --wait-timeout 120
-            docker image prune -f
+        run: |
+          # shellcheck disable=SC2029 # the image name expands on the runner on purpose
+          printf '%s' "$GHCR_TOKEN" | ssh vps "docker login $REGISTRY -u $GITHUB_ACTOR --password-stdin"
+          # shellcheck disable=SC2029
+          ssh vps "ENEDEN_IMAGE=$IMAGE:sha-$GITHUB_SHA bash -s" <<'EOF'
+          set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          cd /opt/eneden
+          docker compose pull app
+          docker compose up -d --remove-orphans --wait --wait-timeout 120
+          docker image prune -f
+          EOF
+
+      # `latest` always names the last image that deployed healthy.
+      - name: Tag latest
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:sha-$GITHUB_SHA"

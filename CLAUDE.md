@@ -27,7 +27,7 @@ Run a single test file with `node --import tsx --test src/lib/gamification.test.
 
 Before reporting work done, run tests, lint, typecheck, format:check, and build. Say which checks were blocked and why.
 
-Deploy: Docker image on a VPS behind Caddy, built and shipped by `.github/workflows/ci.yml` (CI on every PR/push, CD on green `main`). `NEXT_PUBLIC_*` are build args, so changing one needs a rebuild. See `docs/deploy-vps.md`.
+Deploy: Docker image on a VPS behind Caddy, built and shipped by `.github/workflows/ci.yml` (CI on every PR/push, CD on green `main`). CI runs `next build` on the runner and the `Dockerfile` only packages `.next/standalone`; `NEXT_PUBLIC_*` are inlined at that build step, so changing one needs a rebuild. See `docs/deploy-vps.md`.
 
 Admin scripts: `npm run cms:set-admin` / `cms:set-partner` set FireCMS custom claims. `npm run firebase:deploy:rules` deploys only the Firestore rules.
 

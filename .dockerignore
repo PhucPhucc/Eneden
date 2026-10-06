@@ -1,22 +1,12 @@
-# Secrets must never enter the build context.
-.env*
-!.env.example
-firebase-adminsdk.json
-*-firebase-adminsdk-*.json
-deploy/.env
+# The image only packages the prebuilt standalone app (see Dockerfile), so
+# the context is an allowlist.
+*
+!public
+!.next/standalone
+!.next/static
 
-.git
-.github
-.husky
-.cursor
-.cache
-.next
-node_modules
-coverage
-tests
-docs
-characters
-*.log
-tsconfig.tsbuildinfo
-Dockerfile
-.dockerignore
+# Secrets must never enter the build context. `next build` copies .env and
+# .env.production into the standalone output.
+**/.env*
+**/firebase-adminsdk.json
+**/*-firebase-adminsdk-*.json

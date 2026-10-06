@@ -3,16 +3,20 @@
 Site chạy trên VPS bằng Docker: container `app` (Next.js standalone, cổng 3000 nội bộ) đứng sau `caddy` (cổng 80/443, tự cấp và gia hạn HTTPS).
 
 ```
-PR / push ─▶ check: lint, typecheck, format:check, test (Node theo .nvmrc)
-               └─▶ image: docker build (chạy npm run build) ── PR dừng ở đây
-                     └─▶ (chỉ push main) đẩy ghcr.io/phucphucc/eneden:{latest,sha-…}
-                           └─▶ deploy: SSH vào VPS, copy compose + Caddyfile, pull, up -d --wait
+PR / push ─┬─▶ check: lint, typecheck, format:check, test (Node theo .nvmrc)
+           └─▶ build: next build trên runner → docker build ── PR dừng ở đây
+                 └─▶ (chỉ push main) đẩy ghcr.io/phucphucc/eneden:sha-…
+check + build xanh trên main ─▶ deploy: SSH vào VPS, copy compose + Caddyfile,
+                                pull đúng sha-…, up -d --wait, rồi gắn tag latest
 ```
 
-- `Dockerfile`: build 3 tầng, image chạy bằng user `node`.
+- `check` và `build` chạy song song. `node_modules`, `.next/cache` và cache của ESLint/Prettier/tsc được lưu trong Actions cache, nên lần chạy sau chỉ làm lại phần đã đổi. Chỉ `main` ghi `.next/cache`; PR dùng lại cache của `main`.
+- `Dockerfile`: chỉ đóng gói bản standalone đã build sẵn (`.next/standalone`, `.next/static`, `public`), image chạy bằng user `node`. Docker không cài npm hay build gì.
+- `.github/actions/setup`: composite action dùng chung cho `check` và `build` (Node theo `.nvmrc`, khôi phục `node_modules`, chỉ `npm ci` khi lockfile đổi).
 - `deploy/docker-compose.yml`, `deploy/Caddyfile`: được workflow copy sang `/opt/eneden` mỗi lần deploy.
-- `.github/workflows/ci.yml`: workflow **CI/CD**. Job `deploy` chỉ chạy khi `check` và `image` đều xanh trên `main`, dùng environment `production`, và báo lỗi nếu container `app` không lên `healthy` trong 120 giây. Bấm tay được ở tab Actions (Run workflow).
-- Nên bật branch protection cho `main` (Settings → Branches), bắt buộc check **Lint, typecheck, format, test** và **Build image** pass trước khi merge PR.
+- `.github/workflows/ci.yml`: workflow **CI/CD**. Job `deploy` chỉ chạy khi `check` và `build` đều xanh trên `main`, dùng environment `production`, deploy đúng image `sha-<commit>` của lần chạy đó và báo lỗi nếu container `app` không lên `healthy` trong 120 giây. Tag `latest` chỉ được dời sang image mới sau khi deploy thành công. Bấm tay được ở tab Actions (Run workflow).
+- Push chỉ đổi `docs/**` hoặc file `*.md` lên `main` không chạy workflow (PR thì luôn chạy).
+- Nên bật branch protection cho `main` (Settings → Branches), bắt buộc check **Lint, typecheck, format, test** và **Build** pass trước khi merge PR.
 
 ## Bí mật nằm ở đâu
 
@@ -20,6 +24,7 @@ PR / push ─▶ check: lint, typecheck, format:check, test (Node theo .nvmrc)
 | ------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------- |
 | `NEXT_PUBLIC_*` (Firebase web, Cloudinary)                   | GitHub → Settings → Secrets          | Được nhúng vào bundle lúc build (vốn công khai) |
 | `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT` (tuỳ chọn) | GitHub → Settings → Secrets          | Để Actions SSH vào VPS                          |
+| `VPS_KNOWN_HOSTS` (tuỳ chọn, nên có)                         | GitHub → Settings → Secrets          | Ghim host key của VPS                           |
 | `AI_MODEL_API_KEY`, `DOMAIN`                                 | `/opt/eneden/.env` trên VPS          | Chỉ server cần, không rời VPS                   |
 | Service account Firebase Admin                               | `/opt/eneden/firebase-adminsdk.json` | Mount read-only vào container                   |
 
@@ -60,18 +65,24 @@ Thêm Secrets cần quyền **admin** trên repo GitHub. `AI_MODEL_API_KEY` và 
 
    Hoặc trên web: Settings → Secrets and variables → Actions → New repository secret, dán toàn bộ nội dung `cat ~/.ssh/eneden-deploy` (gồm cả dòng `-----BEGIN…` và `-----END…`).
 
+   Nên ghim host key để workflow không tin bừa máy chủ mỗi lần chạy (bỏ qua thì workflow tự `ssh-keyscan`):
+
+   ```bash
+   ssh-keyscan <IP_VPS> | gh secret set VPS_KNOWN_HOSTS --repo PhucPhucc/Eneden
+   ```
+
 3. Mở firewall cổng 22, 80, 443 (`ufw allow OpenSSH && ufw allow 80,443/tcp && ufw allow 443/udp && ufw enable`).
 4. Tạo file bí mật:
 
    ```bash
    cd /opt/eneden
    nano .env              # điền theo mẫu deploy/.env.example
-   chmod 600 .env
+   chown deploy:deploy .env && chmod 600 .env
    # copy firebase-adminsdk.json từ máy cá nhân: scp firebase-adminsdk.json deploy@VPS:/opt/eneden/
    chown 1000:1000 firebase-adminsdk.json && chmod 600 firebase-adminsdk.json
    ```
 
-   Container chạy bằng uid 1000 (`node`), nên file service account phải thuộc uid 1000.
+   Container chạy bằng uid 1000 (`node`), nên file service account phải thuộc uid 1000. Còn `.env` do lệnh `docker compose` của user `deploy` đọc, nên phải thuộc `deploy`; nếu tạo bằng root mà quên `chown`, bước deploy sẽ lỗi `open /opt/eneden/.env: permission denied`.
 
 5. Lưu `NEXT_PUBLIC_*` thành Secrets của repo (cần admin), từ máy có `.env.local`:
 
@@ -108,11 +119,11 @@ docker compose logs -f app        # log Next.js
 docker compose logs -f caddy      # log HTTPS/proxy
 ```
 
-Rollback: đặt `ENEDEN_IMAGE=ghcr.io/phucphucc/eneden:sha-<commit đầy đủ>` trong `.env`, rồi `docker compose up -d`. Xoá dòng đó để quay về `latest`.
+Rollback: trong tab Actions, mở run **CI/CD** của commit cũ còn tốt, bấm **Re-run** job **Deploy to VPS**. Job deploy lại đúng image `sha-<commit>` đó và dời `latest` về nó. Làm tay trên VPS thì `ENEDEN_IMAGE=ghcr.io/phucphucc/eneden:sha-<commit đầy đủ> docker compose up -d`. Lần deploy kế tiếp từ Actions luôn ghi đè lựa chọn này, kể cả khi `ENEDEN_IMAGE` nằm trong `.env`.
 
 Đổi `AI_MODEL_API_KEY`: sửa `.env`, rồi `docker compose up -d` (không cần build lại). Đổi bất kỳ `NEXT_PUBLIC_*` nào: sửa Secret trên GitHub và chạy lại workflow, vì giá trị nằm sẵn trong image.
 
-Build thử ở máy cá nhân: `docker build --build-arg NEXT_PUBLIC_FIREBASE_API_KEY=… -t eneden:local .`.
+Build thử ở máy cá nhân: `npm run build && docker build -t eneden:local .` (`next build` đọc `NEXT_PUBLIC_*` từ `.env.local`; `.dockerignore` chặn mọi file `.env*` lọt vào image).
 
 ## Lưu ý
 
