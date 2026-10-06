@@ -4,6 +4,14 @@ import { RotateCcwIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef } from "react";
 
+import {
+  INK_SHADOW,
+  stickerButton,
+  stickerIconButton,
+  tiltAt,
+} from "@/components/ui/journal";
+import { cn } from "@/lib/utils";
+
 import { type ChatMascotMood } from "./chat-ui-state";
 import {
   ChatMascot,
@@ -16,16 +24,23 @@ type HeaderButtonProps = {
   children: React.ReactNode;
   label: string;
   onClick: () => void;
+  /** Close buttons spin on hover instead of lifting. */
+  spin?: boolean;
 };
 
-export function HeaderButton({ children, label, onClick }: HeaderButtonProps) {
+export function HeaderButton({
+  children,
+  label,
+  onClick,
+  spin = false,
+}: HeaderButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+      className={stickerIconButton({ size: "sm", raised: !spin })}
     >
       {children}
     </button>
@@ -38,7 +53,7 @@ type AssistantAvatarProps = {
 
 export function AssistantAvatar({ thinking = false }: AssistantAvatarProps) {
   return (
-    <div className="relative mt-0.5 size-7 shrink-0 overflow-hidden rounded-full bg-primary/15 ring-1 ring-primary/25">
+    <div className="relative mt-0.5 size-8 shrink-0 -rotate-6 rounded-full border-2 border-ink bg-accent">
       <ChatMascot
         {...(thinking ? MASCOT_MOOD_POSE.thinking : MASCOT_MOOD_POSE.idle)}
         track={false}
@@ -76,7 +91,10 @@ export function EmptyState({
       >
         <span
           aria-hidden="true"
-          className="absolute inset-2 rounded-full bg-primary/20 blur-2xl"
+          className={cn(
+            "absolute inset-1 rounded-full border-2 border-ink bg-accent",
+            INK_SHADOW.sm,
+          )}
         />
         <button
           type="button"
@@ -88,22 +106,31 @@ export function EmptyState({
           <ChatMascot ref={mascotRef} className="size-full drop-shadow-lg" />
         </button>
       </motion.div>
-      <p className="max-w-[18rem] font-heading text-xl leading-snug">{title}</p>
-      <div className="w-full space-y-2">
-        <p className="flex items-center justify-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          <SparklesIcon className="size-3.5" />
+      <p className="max-w-[18rem] font-display text-2xl leading-snug font-bold text-ink">
+        {title}
+      </p>
+      <div className="w-full space-y-2.5">
+        <p className="flex items-center justify-center gap-1.5 font-cute text-sm font-semibold tracking-wide text-stamp uppercase">
+          <SparklesIcon aria-hidden="true" className="size-3.5" />
           {hint}
         </p>
-        {suggestions.map((suggestion) => (
-          <button
+        {suggestions.map((suggestion, index) => (
+          <motion.button
             key={suggestion}
             type="button"
             disabled={disabled}
             onClick={() => onPick(suggestion)}
-            className="w-full rounded-2xl border border-border/70 bg-card/60 px-4 py-2.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 + index * 0.06 }}
+            className={cn(
+              stickerButton({ shape: "block" }),
+              "font-normal hover:bg-accent/40",
+              tiltAt(index),
+            )}
           >
             {suggestion}
-          </button>
+          </motion.button>
         ))}
       </div>
     </div>
@@ -124,15 +151,18 @@ export function ErrorNotice({
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-2xl border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm"
+      className={cn(
+        "flex items-start gap-2.5 rounded-2xl border-2 border-(--badge-cr-text) bg-(--badge-cr-bg) px-3.5 py-3 text-sm text-(--badge-cr-text)",
+        INK_SHADOW.xs,
+      )}
     >
-      <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+      <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
       <div className="flex-1 space-y-2">
         <p>{message}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium transition-colors hover:bg-muted"
+          className={cn(stickerButton({ size: "sm" }), "text-xs")}
         >
           <RotateCcwIcon className="size-3" />
           {retryLabel}
@@ -149,14 +179,20 @@ type AssistantLoadingBubbleProps = {
 export function AssistantLoadingBubble({ label }: AssistantLoadingBubbleProps) {
   return (
     <div
-      className="flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md border border-border/60 bg-card px-4 py-3.5"
+      className={cn(
+        "flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md border-2 border-ink bg-paper-card px-4 py-3.5",
+        INK_SHADOW.xs,
+      )}
       aria-label={label}
       role="status"
     >
       {[0, 1, 2].map((index) => (
         <motion.span
           key={index}
-          className="size-1.5 rounded-full bg-primary"
+          className={cn(
+            "size-2 rounded-full",
+            LOADING_DOT_TONES[index % LOADING_DOT_TONES.length],
+          )}
           animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
           transition={{
             duration: 1,
@@ -169,6 +205,8 @@ export function AssistantLoadingBubble({ label }: AssistantLoadingBubbleProps) {
     </div>
   );
 }
+
+const LOADING_DOT_TONES = ["bg-primary", "bg-accent", "bg-stamp"] as const;
 
 export const MASCOT_MOOD_POSE: Record<
   ChatMascotMood,

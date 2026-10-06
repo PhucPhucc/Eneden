@@ -5,6 +5,8 @@ import { DefaultChatTransport } from "ai";
 import {
   ArrowUpIcon,
   ImagePlusIcon,
+  LeafIcon,
+  PencilLineIcon,
   RotateCcwIcon,
   SquareIcon,
   XIcon,
@@ -15,6 +17,13 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  DASHED_RULE,
+  INK_SHADOW,
+  journalHeading,
+  polaroid,
+  TapeCorners,
+} from "@/components/ui/journal";
 import { CHAT_MAX_USER_TEXT_CHARS } from "@/lib/chat-request";
 import { localize } from "@/lib/locale-text";
 import { useAnimalBySlug, useParkBySlug } from "@/lib/queries";
@@ -49,6 +58,11 @@ import { ChatToolCard } from "./ChatToolCard";
 const SUGGESTION_KEYS = ["crane", "endangered", "conserve"] as const;
 const ANIMAL_SUGGESTION_KEYS = ["habitat", "threats", "help"] as const;
 const PARK_SUGGESTION_KEYS = ["species", "visit"] as const;
+
+const SEND_BUTTON = cn(
+  "mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-ink transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-90 active:shadow-none",
+  INK_SHADOW.xs,
+);
 
 const chatTransport = new DefaultChatTransport({
   api: "/api/chat",
@@ -209,35 +223,77 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
       <AnimatePresence>
         {open && (
           <motion.div
+            key="chat-overlay"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-ink/35 backdrop-blur-[2px]"
+          />
+        )}
+        {open && (
+          <motion.div
+            key="chat-panel"
             role="dialog"
+            aria-modal="true"
             aria-label={t("title")}
             data-lenis-prevent
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            initial={{ opacity: 0, y: 32, scale: 0.9, rotate: 2 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, y: 24, scale: 0.92, rotate: 2 }}
+            transition={{ type: "spring", stiffness: 360, damping: 26 }}
             className={cn(
-              "fixed inset-x-2 bottom-2 z-50 flex h-[min(680px,calc(100dvh-1rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl",
-              "border border-border/70 bg-background/90 text-foreground shadow-[0_24px_80px_-12px_rgb(0_0_0/0.55)] backdrop-blur-2xl pointer-coarse:bg-background pointer-coarse:backdrop-blur-none",
+              "light fixed inset-x-2 bottom-2 z-50 flex h-[min(680px,calc(100dvh-1rem))] origin-bottom-right flex-col rounded-3xl",
+              "border-2 border-ink bg-paper bg-(image:--gradient-kraft) bg-size-[18px_18px] text-ink",
+              INK_SHADOW.lg,
               "sm:inset-x-auto sm:right-5 sm:bottom-30 sm:h-[min(620px,calc(100dvh-9rem))] sm:w-[400px]",
             )}
           >
-            <header className="flex items-center gap-3 border-b border-border/60 bg-linear-to-br from-primary/25 via-primary/5 to-transparent px-4 py-3">
-              <div className="relative size-11 shrink-0 rounded-full bg-primary/15 ring-1 ring-primary/30">
+            <TapeCorners size="sm" />
+            <header
+              className={cn(
+                "relative flex items-center gap-3 rounded-t-[1.4rem] border-b-2 bg-paper-card px-4 pt-4 pb-3",
+                DASHED_RULE,
+              )}
+            >
+              <div
+                className={cn(
+                  "relative size-12 shrink-0 -rotate-6 rounded-full border-2 border-ink bg-accent",
+                  INK_SHADOW.xs,
+                )}
+              >
                 <ChatMascot
                   {...MASCOT_MOOD_POSE[mascotMood]}
                   className="size-full"
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-emerald-400"
+                  className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-ink bg-primary"
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-heading text-lg leading-tight font-semibold">
+                <p
+                  className={cn(
+                    journalHeading({ size: "small" }),
+                    "truncate leading-tight",
+                  )}
+                >
                   {t("title")}
                 </p>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="flex items-center gap-1.5 truncate font-cute text-sm text-ink/70">
+                  {isBusy ? (
+                    <PencilLineIcon
+                      aria-hidden="true"
+                      className="size-3.5 animate-wiggle text-primary motion-reduce:animate-none"
+                    />
+                  ) : (
+                    <LeafIcon
+                      aria-hidden="true"
+                      className="size-3.5 text-primary"
+                    />
+                  )}
                   {isBusy ? t("typing") : t("status")}
                 </p>
               </div>
@@ -246,7 +302,11 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   <RotateCcwIcon className="size-4" />
                 </HeaderButton>
               )}
-              <HeaderButton label={t("close")} onClick={() => setOpen(false)}>
+              <HeaderButton
+                label={t("close")}
+                onClick={() => setOpen(false)}
+                spin
+              >
                 <XIcon className="size-4" />
               </HeaderButton>
             </header>
@@ -290,9 +350,13 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                     return (
                       <motion.div
                         key={message.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 28,
+                        }}
                         className={cn(
                           "flex gap-2.5",
                           isAssistant ? "justify-start" : "justify-end",
@@ -306,23 +370,31 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                           )}
                         >
                           {images.map((url) => (
-                            <Image
+                            <div
                               key={url}
-                              src={url}
-                              alt={t("sentImage")}
-                              width={160}
-                              height={160}
-                              unoptimized
-                              className="size-40 rounded-2xl rounded-br-md object-cover shadow-sm"
-                            />
+                              className={cn(
+                                polaroid({ size: "sm" }),
+                                "rotate-2",
+                              )}
+                            >
+                              <Image
+                                src={url}
+                                alt={t("sentImage")}
+                                width={160}
+                                height={160}
+                                unoptimized
+                                className="size-36 object-cover"
+                              />
+                            </div>
                           ))}
                           {text.trim() && (
                             <div
                               className={cn(
-                                "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                                "rounded-2xl border-2 border-ink px-3.5 py-2.5 text-sm leading-relaxed",
+                                INK_SHADOW.xs,
                                 isAssistant
-                                  ? "rounded-tl-md border border-border/60 bg-card text-card-foreground"
-                                  : "rounded-br-md bg-primary whitespace-pre-wrap text-primary-foreground shadow-sm",
+                                  ? "rounded-tl-md bg-paper-card text-ink"
+                                  : "rounded-br-md bg-primary whitespace-pre-wrap text-primary-foreground",
                               )}
                             >
                               <TypewriterText
@@ -364,39 +436,45 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
 
             <form
               onSubmit={handleSubmit}
-              className="border-t border-border/60 bg-background/60 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              className={cn(
+                "rounded-b-[1.4rem] border-t-2 bg-paper-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+                DASHED_RULE,
+              )}
             >
               {pendingImage && (
-                <div className="mb-2 flex items-center gap-3">
-                  <div className="relative">
+                <div className="mb-3 flex items-center gap-3">
+                  <div className="relative -rotate-3">
                     <Image
                       src={pendingImage}
                       alt={t("pendingImage")}
                       width={56}
                       height={56}
                       unoptimized
-                      className="size-14 rounded-xl object-cover ring-1 ring-border"
+                      className="size-14 rounded-xl border-2 border-ink object-cover"
                     />
                     <button
                       type="button"
                       onClick={() => setPendingImage(null)}
                       aria-label={t("removeImage")}
-                      className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background"
+                      className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-ink bg-stamp text-paper-card transition-transform hover:rotate-90"
                     >
                       <XIcon className="size-3" />
                     </button>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="font-cute text-sm text-ink/70">
                     {t("imageDisclaimer")}
                   </p>
                 </div>
               )}
               {imageError && (
-                <p role="alert" className="mb-2 text-xs text-destructive">
+                <p
+                  role="alert"
+                  className="mb-2 font-cute text-sm text-(--badge-cr-text)"
+                >
                   {imageError}
                 </p>
               )}
-              <div className="flex items-end gap-2 rounded-2xl border border-border bg-card px-3 py-2 transition-colors focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15">
+              <div className="flex items-end gap-2 rounded-2xl border-2 border-ink bg-paper px-2 py-1.5 transition-shadow focus-within:ring-4 focus-within:ring-primary/25">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -410,7 +488,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   onClick={() => fileInputRef.current?.click()}
                   aria-label={t("attachImage")}
                   title={t("attachImage")}
-                  className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50"
+                  className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-ink/70 transition-all hover:-rotate-12 hover:bg-accent hover:text-ink disabled:opacity-50"
                 >
                   <ImagePlusIcon className="size-4" />
                 </button>
@@ -423,13 +501,13 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   onKeyDown={handleInputKeyDown}
                   placeholder={t("placeholder")}
                   aria-label={t("placeholder")}
-                  className="field-sizing-content max-h-32 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+                  className="field-sizing-content max-h-32 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-base text-ink outline-none placeholder:text-ink/60 sm:text-sm"
                 />
                 {isBusy ? (
                   <button
                     type="button"
                     onClick={() => stop()}
-                    className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-transform active:scale-90"
+                    className={cn(SEND_BUTTON, "bg-stamp text-paper-card")}
                     aria-label={t("stop")}
                   >
                     <SquareIcon className="size-3 fill-current" />
@@ -438,14 +516,17 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
                   <button
                     type="submit"
                     disabled={!canSend}
-                    className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all active:scale-90 disabled:bg-muted disabled:text-muted-foreground"
+                    className={cn(
+                      SEND_BUTTON,
+                      "bg-primary text-primary-foreground disabled:border-paper-edge disabled:bg-paper-card disabled:text-ink/50 disabled:shadow-none",
+                    )}
                     aria-label={t("send")}
                   >
                     <ArrowUpIcon className="size-4" />
                   </button>
                 )}
               </div>
-              <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              <p className="mt-2 text-center font-cute text-xs text-ink/70">
                 {t("disclaimer")}
               </p>
             </form>

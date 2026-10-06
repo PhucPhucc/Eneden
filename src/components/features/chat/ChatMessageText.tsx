@@ -139,7 +139,7 @@ function renderInlineMarkdown(parts: readonly ChatMarkdownInline[]) {
   return parts.map((part, index) => {
     if (part.type === "strong") {
       return (
-        <strong key={index} className="font-semibold text-foreground">
+        <strong key={index} className="font-semibold text-ink">
           {part.text}
         </strong>
       );

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { INK_SHADOW, stickerIconButton, Tape } from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
 
 import { ChatMascot, type ChatMascotHandle } from "./ChatMascot";
@@ -48,17 +49,23 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
       <AnimatePresence>
         {showGreeting && !open && (
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 12, scale: 0.9, rotate: 0 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: -2 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="fixed right-3 bottom-24 z-50 w-[min(16rem,calc(100vw-1.5rem))] origin-bottom-right sm:right-5 sm:bottom-30"
+            className="light fixed right-3 bottom-24 z-50 w-[min(16rem,calc(100vw-1.5rem))] origin-bottom-right sm:right-5 sm:bottom-30"
           >
-            <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-background/95 p-3 pr-8 text-sm leading-snug text-foreground shadow-xl backdrop-blur-xl pointer-coarse:backdrop-blur-none">
+            <div
+              className={cn(
+                "relative rounded-2xl rounded-br-md border-2 border-ink bg-paper-card p-3 pr-10 text-ink",
+                INK_SHADOW.sm,
+              )}
+            >
+              <Tape size="sm" className="-top-2.5 left-6 -rotate-6" />
               <button
                 type="button"
                 onClick={handleOpen}
-                className="text-left outline-none focus-visible:underline"
+                className="text-left font-cute text-base leading-snug outline-none focus-visible:underline"
               >
                 {t("greeting")}
               </button>
@@ -67,7 +74,10 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
                 onClick={dismissGreeting}
                 aria-label={t("dismissGreeting")}
                 title={t("dismissGreeting")}
-                className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+                className={cn(
+                  stickerIconButton({ raised: false }),
+                  "absolute top-1.5 right-1.5 size-7 border-transparent bg-transparent hover:border-ink",
+                )}
               >
                 <XIcon className="size-3.5" />
               </button>
@@ -104,7 +114,7 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
         {!open && (
           <span
             aria-hidden="true"
-            className="absolute top-3 right-3 size-3.5 rounded-full border-2 border-background bg-emerald-400"
+            className="absolute top-3 right-3 size-4 rounded-full border-2 border-ink bg-primary"
           />
         )}
       </button>
