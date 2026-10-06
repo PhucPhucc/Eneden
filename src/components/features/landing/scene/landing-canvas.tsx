@@ -20,6 +20,7 @@ import { type Mesh, Vector3 } from "three";
 import { useLandingIntroStore } from "@/store/landingIntroStore";
 
 import { Crane } from "./crane";
+import { useIsSafari } from "./device";
 import { Fireflies } from "./fireflies";
 import { ForegroundBlurEffect } from "./foreground-blur-effect";
 import { KarstHills } from "./karst-hills";
@@ -55,7 +56,17 @@ const QUALITY = {
     msaa: 2,
     reflection: 0.5,
     depthOfField: true,
-    godRays: true,
+    godRaySamples: 48,
+    bloom: true,
+  },
+  // A capable Mac on Safari: the same look, minus the costs WebKit pays most
+  // for (multisampled targets, a long god-ray march, Retina-size buffers).
+  safari: {
+    dpr: 1.25,
+    msaa: 0,
+    reflection: 0.5,
+    depthOfField: true,
+    godRaySamples: 24,
     bloom: true,
   },
   low: {
@@ -63,10 +74,19 @@ const QUALITY = {
     msaa: 0,
     reflection: 0,
     depthOfField: false,
-    godRays: false,
+    godRaySamples: 0,
     bloom: false,
   },
 } as const;
+
+function renderQuality(
+  tier: QualityTier,
+  safari: boolean,
+  downgraded: boolean,
+) {
+  if (downgraded || tier === "low") return QUALITY.low;
+  return safari ? QUALITY.safari : QUALITY.high;
+}
 
 const tmpPosition = new Vector3();
 const tmpTarget = new Vector3();
@@ -276,10 +296,14 @@ export default function LandingCanvas({
   // A device that cannot hold its frame rate even at 1x drops to the low
   // tier's render cost for the rest of the visit.
   const [downgraded, setDowngraded] = useState(false);
-  const quality = QUALITY[downgraded ? "low" : deviceTier];
+  const safari = useIsSafari();
+  const quality = renderQuality(deviceTier, safari, downgraded);
   const [dpr, setDpr] = useState<number>(quality.dpr);
   const [sunMesh, setSunMesh] = useState<Mesh | null>(null);
   const warmedUp = useWarmedUp();
+  const markSceneDegraded = useLandingIntroStore(
+    (state) => state.markSceneDegraded,
+  );
   const [live, setLive] = useState(false);
   const [calibrated, setCalibrated] = useState(false);
 
@@ -295,8 +319,10 @@ export default function LandingCanvas({
   };
 
   // Steps only go down: climbing back up would resize every render target
-  // again, which is the hitch this avoids.
+  // again, which is the hitch this avoids. The first step also drops the
+  // page's glass blur, which re-blurs this canvas every frame.
   const degrade = () => {
+    markSceneDegraded();
     if (dpr > 1) setDpr(1);
     else setDowngraded(true);
   };
@@ -353,10 +379,10 @@ export default function LandingCanvas({
       <EffectComposer multisampling={quality.msaa} autoClear={false}>
         {quality.depthOfField ? <ForegroundBlur progress={progress} /> : <></>}
         {/* Soft shafts of light streaming past the karst and reeds. */}
-        {quality.godRays && sunMesh ? (
+        {quality.godRaySamples > 0 && sunMesh ? (
           <GodRays
             sun={sunMesh}
-            samples={48}
+            samples={quality.godRaySamples}
             density={0.92}
             decay={0.94}
             weight={0.32}

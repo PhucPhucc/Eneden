@@ -77,7 +77,7 @@ function ThreatCard({
       // A new element once the pointer is known, so no blur lingers.
       key={sharp ? "sharp" : "blurred"}
       style={sharp ? { x, opacity } : { x, opacity, filter }}
-      className="flex gap-4 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur-md sm:p-5 pointer-coarse:bg-black/60 pointer-coarse:backdrop-blur-none"
+      className="flex gap-4 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur-md sm:p-5 lite:bg-black/60 lite:backdrop-blur-none"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/80">
         <Icon className="size-5" aria-hidden />

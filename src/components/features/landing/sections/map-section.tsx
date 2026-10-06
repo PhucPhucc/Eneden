@@ -30,7 +30,7 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
     <div className="pointer-events-none mx-auto flex h-full max-w-7xl items-end px-4 pb-10 sm:px-8 md:items-center md:pb-0">
       <motion.div
         style={{ opacity, x }}
-        className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-6 backdrop-blur-xl sm:p-8 pointer-coarse:bg-black/70 pointer-coarse:backdrop-blur-none"
+        className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-6 backdrop-blur-xl sm:p-8 lite:bg-black/70 lite:backdrop-blur-none"
       >
         <Eyebrow>{t("eyebrow")}</Eyebrow>
         <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-4xl">

@@ -311,12 +311,12 @@ export function Nav({
                 INK_SHADOW.md,
               )
             : cn(
-                // Touch GPUs re-blur the live 3D scene every frame, so they
-                // get a denser tint instead of the glass.
-                "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150 pointer-coarse:backdrop-blur-none pointer-coarse:backdrop-saturate-100",
+                // Re-blurring the live 3D scene every frame is too much for
+                // touch GPUs and Safari, so `lite` gets a denser tint instead.
+                "shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl backdrop-saturate-150 lite:backdrop-blur-none lite:backdrop-saturate-100",
                 scrolled || mobileOpen
-                  ? "border-foreground/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)] pointer-coarse:bg-background/95"
-                  : "border-foreground/[0.07] bg-background/45 pointer-coarse:bg-background/70",
+                  ? "border-foreground/10 bg-background/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-12px_rgba(0,0,0,0.6)] lite:bg-background/95"
+                  : "border-foreground/[0.07] bg-background/45 lite:bg-background/70",
               ),
         )}
       >

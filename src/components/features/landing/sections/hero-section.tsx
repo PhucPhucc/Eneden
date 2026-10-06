@@ -69,7 +69,7 @@ export function HeroSection() {
                   duration: 1.1,
                   delay: 0.35 + index * 0.07,
                   ease: EASE_OUT_EXPO,
-                  // Touch devices drop the blur at once rather than animate
+                  // Lite devices drop the blur at once rather than animate
                   // it while the 3D scene fades in.
                   ...(sharp && { filter: { duration: 0 } }),
                 }}
@@ -106,7 +106,7 @@ export function HeroSection() {
             <Magnetic>
               <a
                 href="#story"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15 pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15 lite:bg-black/30 lite:backdrop-blur-none"
               >
                 {t("ctaStory")}
               </a>

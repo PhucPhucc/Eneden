@@ -2,6 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+import { COARSE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { useLandingIntroStore } from "@/store/landingIntroStore";
+
 import type { QualityTier } from "./landing-canvas";
 
 let webglSupport: boolean | undefined;
@@ -55,4 +58,37 @@ export function useQualityTier() {
     readTier,
     () => "low",
   );
+}
+
+/**
+ * Safari, desktop or mobile. Chromium, Firefox and Edge on iOS also say
+ * "Safari" but add their own token. Every iOS browser runs WebKit anyway;
+ * those already take the touch path.
+ */
+export function isSafari(userAgent: string) {
+  return (
+    /safari/i.test(userAgent) &&
+    !/chrome|chromium|crios|fxios|edgios|edg\/|opr\/|android/i.test(userAgent)
+  );
+}
+
+/** `false` during SSR / first paint, then whether this is Safari. */
+export function useIsSafari() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => isSafari(navigator.userAgent),
+    () => false,
+  );
+}
+
+/**
+ * Whether the page should drop its glass blur and blurred text motion over
+ * the live scene: touch devices, Safari (WebKit re-blurs a changing canvas
+ * slowly), or a device whose scene has already had to step down.
+ */
+export function useLiteEffects() {
+  const coarse = useMediaQuery(COARSE_POINTER_QUERY);
+  const safari = useIsSafari();
+  const degraded = useLandingIntroStore((state) => state.sceneDegraded);
+  return coarse || safari || degraded;
 }
