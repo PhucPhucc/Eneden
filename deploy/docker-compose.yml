@@ -1,0 +1,47 @@
+# Runs on the VPS from /opt/eneden (docs/deploy-vps.md).
+# GitHub Actions copies this file and the Caddyfile there on every deploy;
+# .env and firebase-adminsdk.json are created by hand and never leave the VPS.
+
+services:
+  app:
+    image: ${ENEDEN_IMAGE:-ghcr.io/phucphucc/eneden:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-adminsdk.json
+    volumes:
+      - ./firebase-adminsdk.json:/run/secrets/firebase-adminsdk.json:ro
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/vi').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

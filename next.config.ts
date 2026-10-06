@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the Docker image (see Dockerfile).
+  output: "standalone",
   reactCompiler: true,
   // Keep local production checks within a predictable memory budget; Vercel
   // build machines scale RAM with vCPUs, so let Next pick the worker count there.
