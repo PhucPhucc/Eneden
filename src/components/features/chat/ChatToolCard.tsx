@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
+import { INK_SHADOW } from "@/components/ui/journal";
 import { RedListBadge } from "@/components/ui/RedListBadge";
+import { cn } from "@/lib/utils";
 
 import type { ChatToolCard as ChatToolCardData } from "./chat-ui-state";
 
@@ -18,9 +20,12 @@ export function ChatToolCard({ card }: { card: ChatToolCardData }) {
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-2 pr-3 text-card-foreground transition-colors hover:border-primary/50 hover:bg-primary/5"
+      className={cn(
+        "group flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper-card p-2 pr-3 text-ink transition-transform hover:-translate-y-0.5 hover:bg-accent/30",
+        INK_SHADOW.sm,
+      )}
     >
-      <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary">
+      <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-ink bg-accent text-ink">
         {card.heroImage ? (
           <Image
             src={card.heroImage}
@@ -36,17 +41,17 @@ export function ChatToolCard({ card }: { card: ChatToolCardData }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{card.name}</p>
         {card.kind === "animal" ? (
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-ink/70">
             <RedListBadge status={card.redListStatus} />
             <span className="truncate italic">{card.scientificName}</span>
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground">{t("openPark")}</p>
+          <p className="font-cute text-sm text-ink/70">{t("openPark")}</p>
         )}
       </div>
       <ChevronRightIcon
         aria-label={card.kind === "animal" ? t("openAnimal") : t("openPark")}
-        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        className="size-4 shrink-0 text-ink/70 transition-transform group-hover:translate-x-0.5"
       />
     </Link>
   );
