@@ -14,7 +14,7 @@ import { useAllAnimals } from "@/lib/queries";
 import { pickGallerySpecies } from "@/lib/species-gallery";
 import type { Animal } from "@/types/animal";
 
-import { useHoldSceneWhilePinned, useTrackSection } from "../landing-progress";
+import { useTrackSection } from "../landing-progress";
 import { Eyebrow } from "./shared";
 import { SpeciesCard } from "./species-card";
 
@@ -92,9 +92,6 @@ export function SpeciesSection() {
   const species = animals ? pickGallerySpecies(animals) : [];
 
   const ready = !isLoading && !error && species.length > 0;
-  // The scene behind the gallery is already grey and still; rendering it
-  // under the sliding cards only costs frames.
-  useHoldSceneWhilePinned(progress, ready);
 
   return (
     <section

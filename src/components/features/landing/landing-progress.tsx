@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type MotionValue,
-  useMotionValue,
-  useMotionValueEvent,
-  useScroll,
-} from "motion/react";
+import { useMotionValue, useMotionValueEvent, useScroll } from "motion/react";
 import {
   createContext,
   type ReactNode,
@@ -27,8 +22,6 @@ export const PINNED_OFFSET: ScrollOffset = ["start start", "end end"];
 
 const LandingProgressContext = createContext<SectionProgressStore | null>(null);
 const ImmersiveContext = createContext(false);
-const SceneHeldContext = createContext(false);
-const SetSceneHeldContext = createContext<(held: boolean) => void>(() => {});
 
 /**
  * `immersive` is false when the 3D scene is off (reduced motion, no WebGL);
@@ -42,16 +35,11 @@ export function LandingProgressProvider({
   children: ReactNode;
 }) {
   const [progress] = useState(() => new SectionProgressStore());
-  const [sceneHeld, setSceneHeld] = useState(false);
 
   return (
     <LandingProgressContext.Provider value={progress}>
       <ImmersiveContext.Provider value={immersive}>
-        <SetSceneHeldContext.Provider value={setSceneHeld}>
-          <SceneHeldContext.Provider value={sceneHeld}>
-            {children}
-          </SceneHeldContext.Provider>
-        </SetSceneHeldContext.Provider>
+        {children}
       </ImmersiveContext.Provider>
     </LandingProgressContext.Provider>
   );
@@ -100,32 +88,4 @@ export function useTrackSection(
   }, [mirrored, progress, scrollYProgress, section]);
 
   return mirrored;
-}
-
-/**
- * True while a pinned section covers the scene at a point where the story
- * does not move it, so the canvas can keep its last frame instead of
- * rendering under the section.
- */
-export function useSceneHeld() {
-  return useContext(SceneHeldContext);
-}
-
-const isPinned = (progress: number) => progress > 0 && progress < 1;
-
-/** Holds the scene still while `progress` is inside its pinned range. */
-export function useHoldSceneWhilePinned(
-  progress: MotionValue<number>,
-  enabled: boolean,
-) {
-  const setSceneHeld = useContext(SetSceneHeldContext);
-
-  useMotionValueEvent(progress, "change", (value) =>
-    setSceneHeld(enabled && isPinned(value)),
-  );
-
-  useEffect(() => {
-    setSceneHeld(enabled && isPinned(progress.get()));
-    return () => setSceneHeld(false);
-  }, [enabled, progress, setSceneHeld]);
 }

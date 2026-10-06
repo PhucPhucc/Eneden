@@ -57,8 +57,6 @@ const QUALITY = {
     depthOfField: true,
     godRays: true,
     bloom: true,
-    /** Frame-rate cap; null renders every display frame. */
-    fps: null,
   },
   low: {
     dpr: 1.2,
@@ -67,7 +65,6 @@ const QUALITY = {
     depthOfField: false,
     godRays: false,
     bloom: false,
-    fps: 30,
   },
 } as const;
 
@@ -113,31 +110,6 @@ function CameraRig({ progress }: { progress: SectionProgressStore }) {
     lookAt.current.lerp(heroTarget, k);
     camera.lookAt(lookAt.current);
   });
-
-  return null;
-}
-
-/**
- * Drives an on-demand canvas at a capped frame rate: phones keep a steady
- * 30 fps instead of heating up and throttling at 60.
- */
-function FrameLimiter({ fps }: { fps: number }) {
-  const invalidate = useThree((state) => state.invalidate);
-
-  useEffect(() => {
-    const interval = 1000 / fps;
-    let last = 0;
-    let request = 0;
-    const loop = (now: number) => {
-      request = requestAnimationFrame(loop);
-      // A millisecond of slack so a 60 Hz display reliably hits every other frame.
-      if (now - last < interval - 1) return;
-      last = now;
-      invalidate();
-    };
-    request = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(request);
-  }, [fps, invalidate]);
 
   return null;
 }
@@ -288,7 +260,6 @@ export default function LandingCanvas({
   onSelectPin,
   tier: deviceTier,
   active,
-  held,
   onReady,
   onProgress,
 }: {
@@ -298,11 +269,6 @@ export default function LandingCanvas({
   tier: QualityTier;
   /** False while the scene is covered (e.g. by the footer): stop rendering. */
   active: boolean;
-  /**
-   * A section covers the scene while nothing in it changes: keep the last
-   * frame and redraw only when the canvas resizes.
-   */
-  held: boolean;
   onReady: () => void;
   onProgress: (progress: number) => void;
 }) {
@@ -313,7 +279,6 @@ export default function LandingCanvas({
   const quality = QUALITY[downgraded ? "low" : deviceTier];
   const [dpr, setDpr] = useState<number>(quality.dpr);
   const [sunMesh, setSunMesh] = useState<Mesh | null>(null);
-  const capped = quality.fps !== null;
   const warmedUp = useWarmedUp();
   const [live, setLive] = useState(false);
   const [calibrated, setCalibrated] = useState(false);
@@ -323,7 +288,7 @@ export default function LandingCanvas({
   // the frame rate. One short sample is too noisy to also drop the effects;
   // that is left to the PerformanceMonitor, which needs a sustained slump.
   const calibrate = (fps: number) => {
-    if (fps < (quality.fps ?? 60) * 0.75) setDpr(1);
+    if (fps < 60 * 0.75) setDpr(1);
     setCalibrated(true);
     // The intro opens once the scene is ready, so report it only now.
     onReady();
@@ -338,25 +303,17 @@ export default function LandingCanvas({
 
   return (
     <Canvas
-      frameloop={!active ? "never" : held || capped ? "demand" : "always"}
+      frameloop={active ? "always" : "never"}
       dpr={[1, dpr]}
       camera={{ position: [0, 1.45, 6.8], fov: 42, near: 0.1, far: 200 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
     >
-      {active && !held && quality.fps !== null ? (
-        <FrameLimiter fps={quality.fps} />
-      ) : null}
       <ProgressReporter onProgress={onProgress} />
       {live && !calibrated ? <Calibrate onResult={calibrate} /> : null}
       {/* Should the device slow down later (e.g. a phone heating up), drop
-          to 1x, then to the low tier's render cost. Unmounted while held, so
-          the paused stretch never reads as a slump. */}
-      {warmedUp && !downgraded && !held ? (
-        <PerformanceMonitor
-          // Judge a capped canvas against its cap, not the display rate.
-          bounds={capped ? () => [24, 29] : undefined}
-          onDecline={degrade}
-        />
+          to 1x, then to the low tier's render cost. */}
+      {warmedUp && !downgraded ? (
+        <PerformanceMonitor onDecline={degrade} />
       ) : null}
       <Lights />
 

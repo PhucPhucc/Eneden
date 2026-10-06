@@ -20,7 +20,6 @@ import { useLandingIntroStore } from "@/store/landingIntroStore";
 import {
   LandingProgressProvider,
   useLandingProgress,
-  useSceneHeld,
 } from "./landing-progress";
 import { useQualityTier, useWebGLSupport } from "./scene/device";
 import type { MapPin } from "./scene/mekong-map";
@@ -65,7 +64,6 @@ function LenisIntroGate() {
  */
 function SceneLayer({ visible }: { visible: boolean }) {
   const progress = useLandingProgress();
-  const held = useSceneHeld();
   const tier = useQualityTier();
   const router = useRouter();
   const locale = useLocale();
@@ -107,7 +105,6 @@ function SceneLayer({ visible }: { visible: boolean }) {
         tier={tier}
         // Keep rendering until the first frames are in, or the intro waits.
         active={visible || !ready}
-        held={ready && held}
         onReady={() => {
           setReady(true);
           markSceneReady();
