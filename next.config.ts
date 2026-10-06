@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // Keep local production checks within a predictable memory budget; Vercel
   // build machines scale RAM with vCPUs, so let Next pick the worker count there.
-  experimental: process.env.VERCEL ? {} : { cpus: 4 },
+  // experimental: process.env.VERCEL ? {} : { cpus: 4 },
   images: {
     remotePatterns: [
       {
