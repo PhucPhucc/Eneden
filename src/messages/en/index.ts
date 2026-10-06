@@ -7,6 +7,7 @@ import { game } from "./game";
 import { gamification } from "./gamification";
 import { landing } from "./landing";
 import { language } from "./language";
+import { library } from "./library";
 import { map } from "./map";
 import { matching } from "./matching";
 import { metadata } from "./metadata";
@@ -23,6 +24,7 @@ const messages = {
   nav,
   news,
   landing,
+  library,
   footer,
   details,
   matching,

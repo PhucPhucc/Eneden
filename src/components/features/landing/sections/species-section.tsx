@@ -1,24 +1,105 @@
 "use client";
 
+import { ArrowUpRight, PawPrint } from "lucide-react";
 import {
   motion,
   type MotionValue,
   useMotionValue,
   useTransform,
 } from "motion/react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import {
+  INK_SHADOW,
+  paperCard,
+  stickerButton,
+  Tape,
+} from "@/components/ui/journal";
+import { AT_RISK_STATUSES } from "@/data/red-list";
 import { useAllAnimals } from "@/lib/queries";
 import { pickGallerySpecies } from "@/lib/species-gallery";
+import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
 
 import { useTrackSection } from "../landing-progress";
-import { Eyebrow } from "./shared";
+import { Eyebrow, Magnetic } from "./shared";
 import { SpeciesCard } from "./species-card";
 
-function Intro({ count }: { count?: number }) {
+/** A note taped into the field journal: the way into the species library. */
+function ExploreLink({ total }: { total: number }) {
+  const t = useTranslations("landing.species");
+  const locale = useLocale();
+
+  return (
+    <Magnetic className="mt-7">
+      <Link
+        href={`/${locale}/animal`}
+        className={cn(
+          "group light relative inline-flex -rotate-2 items-center gap-2 rounded-md border-2 border-ink bg-paper-card px-5 py-3 font-cute text-base font-bold text-ink transition-transform hover:rotate-0",
+          INK_SHADOW.sm,
+        )}
+      >
+        <Tape size="sm" className="-top-3 left-1/2 -translate-x-1/2 rotate-3" />
+        <PawPrint
+          className="size-5 text-primary motion-safe:group-hover:animate-wiggle"
+          aria-hidden
+        />
+        {t("explore", { count: total })}
+        <ArrowUpRight
+          className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden
+        />
+      </Link>
+    </Magnetic>
+  );
+}
+
+/** Last stop of the gallery: a kraft page that opens the whole library. */
+function MoreCard({ total }: { total: number }) {
+  const t = useTranslations("landing.species.more");
+  const locale = useLocale();
+
+  return (
+    <Link
+      href={`/${locale}/animal`}
+      className={cn(
+        paperCard({ radius: "3xl", shadow: "lg" }),
+        "group light flex aspect-[3/4] w-[72vw] shrink-0 rotate-2 flex-col items-center justify-center gap-5 bg-paper bg-(image:--gradient-kraft) bg-size-[18px_18px] p-8 text-center transition-transform hover:-translate-y-1 hover:rotate-0 sm:w-[300px] lg:w-[340px]",
+      )}
+    >
+      <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
+      <span
+        className={cn(
+          "flex size-20 -rotate-6 items-center justify-center rounded-full border-2 border-ink bg-accent text-ink",
+          INK_SHADOW.sm,
+        )}
+      >
+        <PawPrint
+          className="size-10 motion-safe:animate-wiggle motion-reduce:animate-none"
+          aria-hidden
+        />
+      </span>
+      <span className="font-cute text-sm font-semibold tracking-wide text-stamp uppercase">
+        {t("eyebrow")}
+      </span>
+      <span className="font-display text-3xl leading-tight font-bold text-balance text-ink">
+        {t("title")}
+      </span>
+      <span className="text-sm leading-relaxed text-pretty text-ink/70">
+        {t("body", { count: total })}
+      </span>
+      <span className={stickerButton({ tone: "primary", size: "lg" })}>
+        {t("cta")}
+        <ArrowUpRight className="size-4" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+function Intro({ count, total }: { count?: number; total?: number }) {
   const t = useTranslations("landing.species");
 
   return (
@@ -35,16 +116,21 @@ function Intro({ count }: { count?: number }) {
           {t("count", { count })}
         </p>
       ) : null}
+      {total ? <ExploreLink total={total} /> : null}
     </div>
   );
 }
 
 function Gallery({
   species,
+  redListCount,
+  total,
   progress,
   onMeasure,
 }: {
   species: Animal[];
+  redListCount: number;
+  total: number;
   progress: MotionValue<number>;
   onMeasure: (distance: number) => void;
 }) {
@@ -76,10 +162,11 @@ function Gallery({
       style={{ x }}
       className="flex h-full w-max items-center gap-6 px-4 sm:gap-8 sm:px-8 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
     >
-      <Intro count={species.length} />
+      <Intro count={redListCount} total={total} />
       {species.map((animal, index) => (
         <SpeciesCard key={animal.slug} animal={animal} index={index} />
       ))}
+      <MoreCard total={total} />
     </motion.div>
   );
 }
@@ -90,6 +177,10 @@ export function SpeciesSection() {
   const { data: animals, error, isLoading, refetch } = useAllAnimals();
   const [distance, setDistance] = useState(0);
   const species = animals ? pickGallerySpecies(animals) : [];
+  // Counted over the whole catalog: the gallery only shows the first few.
+  const redListCount =
+    animals?.filter((animal) => AT_RISK_STATUSES.includes(animal.redListStatus))
+      .length ?? 0;
 
   const ready = !isLoading && !error && species.length > 0;
 
@@ -105,6 +196,8 @@ export function SpeciesSection() {
         <div className="sticky top-0 h-svh overflow-hidden">
           <Gallery
             species={species}
+            redListCount={redListCount}
+            total={animals?.length ?? 0}
             progress={progress}
             onMeasure={setDistance}
           />

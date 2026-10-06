@@ -64,6 +64,13 @@ export const landing = {
     count: "{count} Red List species",
     viewDetail: "Read their story",
     hasGame: "Has a game",
+    explore: "Explore all {count} species",
+    more: {
+      eyebrow: "There's more!",
+      title: "The whole family is waiting.",
+      body: "Visit the species library to meet all {count} wild friends of the Mekong Delta.",
+      cta: "Explore now",
+    },
     status: {
       EX: "Extinct",
       EW: "Extinct in the wild",

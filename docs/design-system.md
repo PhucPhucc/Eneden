@@ -13,6 +13,7 @@ Ngôn ngữ thiết kế của trang chi tiết loài, đóng gói để dùng l
   - `about/`
   - `gamification/UnlockFeedback.tsx` (thông báo mở tem)
   - `share/ShareDialog.tsx`
+  - `library/`: thư viện tất cả loài (`/animal`), mở từ nút ở chương 4 trang chủ
   - `landing/notebook/`: trang sổ tay khép lại câu chuyện trang chủ (ba lời hứa, Passport, lối vào các trang khác)
 - Trang chủ (`landing/`) giữ cảnh 3D tối, nhưng mượn các mảnh sổ tay để nối với phần còn lại: con dấu Sách Đỏ trên thẻ loài và số liệu, ghi chú dán băng keo dẫn sang bản đồ, chip loài bị ảnh hưởng ở chương mối đe doạ. Cuối trang, tờ giấy kraft trượt lên che cảnh như cuốn sổ được mở ra (xem "Vùng sáng trong trang tối").
 - Bản đồ ĐBSCL (`map/`) vẫn giữ phong cách riêng.
