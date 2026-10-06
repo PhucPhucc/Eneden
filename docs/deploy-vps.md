@@ -3,24 +3,27 @@
 Site chạy trên VPS bằng Docker: container `app` (Next.js standalone, cổng 3000 nội bộ) đứng sau `caddy` (cổng 80/443, tự cấp và gia hạn HTTPS).
 
 ```
-push main ─▶ GitHub Actions: build image ─▶ ghcr.io/phucphucc/eneden:{latest,sha-…}
-                              └─▶ SSH vào VPS: copy compose + Caddyfile, docker compose pull && up -d
+PR / push ─▶ check: lint, typecheck, format:check, test (Node theo .nvmrc)
+               └─▶ image: docker build (chạy npm run build) ── PR dừng ở đây
+                     └─▶ (chỉ push main) đẩy ghcr.io/phucphucc/eneden:{latest,sha-…}
+                           └─▶ deploy: SSH vào VPS, copy compose + Caddyfile, pull, up -d --wait
 ```
 
 - `Dockerfile`: build 3 tầng, image chạy bằng user `node`.
 - `deploy/docker-compose.yml`, `deploy/Caddyfile`: được workflow copy sang `/opt/eneden` mỗi lần deploy.
-- `.github/workflows/deploy.yml`: chạy khi push `main` hoặc bấm tay (Run workflow).
+- `.github/workflows/ci.yml`: workflow **CI/CD**. Job `deploy` chỉ chạy khi `check` và `image` đều xanh trên `main`, dùng environment `production`, và báo lỗi nếu container `app` không lên `healthy` trong 120 giây. Bấm tay được ở tab Actions (Run workflow).
+- Nên bật branch protection cho `main` (Settings → Branches), bắt buộc check **Lint, typecheck, format, test** và **Build image** pass trước khi merge PR.
 
 ## Bí mật nằm ở đâu
 
-| Giá trị                                                      | Nơi lưu                              | Lý do                                          |
-| ------------------------------------------------------------ | ------------------------------------ | ---------------------------------------------- |
-| `NEXT_PUBLIC_*` (Firebase web, Cloudinary)                   | GitHub → Settings → Variables        | Được nhúng vào bundle lúc build, vốn công khai |
-| `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT` (tuỳ chọn) | GitHub → Settings → Secrets          | Để Actions SSH vào VPS                         |
-| `AI_MODEL_API_KEY`, `DOMAIN`                                 | `/opt/eneden/.env` trên VPS          | Chỉ server cần, không rời VPS                  |
-| Service account Firebase Admin                               | `/opt/eneden/firebase-adminsdk.json` | Mount read-only vào container                  |
+| Giá trị                                                      | Nơi lưu                              | Lý do                                           |
+| ------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------- |
+| `NEXT_PUBLIC_*` (Firebase web, Cloudinary)                   | GitHub → Settings → Secrets          | Được nhúng vào bundle lúc build (vốn công khai) |
+| `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT` (tuỳ chọn) | GitHub → Settings → Secrets          | Để Actions SSH vào VPS                          |
+| `AI_MODEL_API_KEY`, `DOMAIN`                                 | `/opt/eneden/.env` trên VPS          | Chỉ server cần, không rời VPS                   |
+| Service account Firebase Admin                               | `/opt/eneden/firebase-adminsdk.json` | Mount read-only vào container                   |
 
-Thêm Variables/Secrets cần quyền **admin** trên repo GitHub.
+Thêm Secrets cần quyền **admin** trên repo GitHub. `AI_MODEL_API_KEY` và service account **không** cần lưu trên GitHub; workflow không đọc chúng.
 
 ## Cài VPS lần đầu (Ubuntu/Debian)
 
@@ -70,8 +73,24 @@ Thêm Variables/Secrets cần quyền **admin** trên repo GitHub.
 
    Container chạy bằng uid 1000 (`node`), nên file service account phải thuộc uid 1000.
 
-5. Trỏ DNS: bản ghi `A` cho `@` và `www` về IP VPS. Nếu dùng Cloudflare, để **DNS only** (mây xám) lần đầu để Caddy lấy được chứng chỉ; nếu bật proxy, IP thật của người dùng nằm ở `CF-Connecting-IP` chứ không phải `X-Forwarded-For`.
-6. Chạy workflow **Deploy to VPS** (push `main` hoặc Run workflow).
+5. Lưu `NEXT_PUBLIC_*` thành Secrets của repo (cần admin), từ máy có `.env.local`:
+
+   ```bash
+   grep -E '^NEXT_PUBLIC_(FIREBASE|CLOUDINARY)_' .env.local > /tmp/eneden-vars.env
+   echo 'NEXT_PUBLIC_SITE_URL=https://eneden.id.vn' >> /tmp/eneden-vars.env
+   gh secret set -f /tmp/eneden-vars.env --repo PhucPhucc/Eneden
+   rm /tmp/eneden-vars.env
+   ```
+
+6. Push `main` (hoặc Run workflow **CI/CD** trên `main`). Khi xong, trên VPS `docker compose ps` phải thấy `app` ở trạng thái `(healthy)`. Log của `caddy` báo lỗi chứng chỉ ở bước này là bình thường, vì domain vẫn đang trỏ về Vercel.
+7. Trỏ DNS sang VPS. Nameserver của `eneden.id.vn` hiện là Vercel DNS, nên sửa trong Vercel:
+   - Project → Settings → Domains: gỡ `eneden.id.vn` và `www.eneden.id.vn` khỏi project.
+   - Vercel → Domains → `eneden.id.vn` → DNS Records: thêm `A` cho `@` và `www` về IP VPS (giữ nguyên các bản ghi MX/TXT khác nếu có).
+   - Chờ DNS đổi (TTL 30 phút), xem `docker compose logs -f caddy` tới khi có `certificate obtained successfully`. Nếu Caddy đã ngừng thử, chạy `docker compose restart caddy`.
+
+   Nếu sau này chuyển DNS sang Cloudflare, để **DNS only** (mây xám) để Caddy lấy được chứng chỉ; nếu bật proxy, IP thật của người dùng nằm ở `CF-Connecting-IP` chứ không phải `X-Forwarded-For`.
+
+8. Trong Vercel project → Settings → Git: Disconnect để push không còn build song song trên Vercel. Giữ project vài ngày làm đường lui (gắn lại domain là quay về Vercel), sau đó mới xoá. Đừng xoá cả domain khỏi tài khoản Vercel khi nameserver còn trỏ về Vercel DNS.
 
 ## Vận hành
 
@@ -84,7 +103,7 @@ docker compose logs -f caddy      # log HTTPS/proxy
 
 Rollback: đặt `ENEDEN_IMAGE=ghcr.io/phucphucc/eneden:sha-<commit đầy đủ>` trong `.env`, rồi `docker compose up -d`. Xoá dòng đó để quay về `latest`.
 
-Đổi `AI_MODEL_API_KEY`: sửa `.env`, rồi `docker compose up -d` (không cần build lại). Đổi bất kỳ `NEXT_PUBLIC_*` nào: sửa Variables trên GitHub và chạy lại workflow, vì giá trị nằm sẵn trong image.
+Đổi `AI_MODEL_API_KEY`: sửa `.env`, rồi `docker compose up -d` (không cần build lại). Đổi bất kỳ `NEXT_PUBLIC_*` nào: sửa Secret trên GitHub và chạy lại workflow, vì giá trị nằm sẵn trong image.
 
 Build thử ở máy cá nhân: `docker build --build-arg NEXT_PUBLIC_FIREBASE_API_KEY=… -t eneden:local .`.
 
