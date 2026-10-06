@@ -83,6 +83,13 @@ Thêm Secrets cần quyền **admin** trên repo GitHub. `AI_MODEL_API_KEY` và 
    ```
 
 6. Push `main` (hoặc Run workflow **CI/CD** trên `main`). Khi xong, trên VPS `docker compose ps` phải thấy `app` ở trạng thái `(healthy)`. Log của `caddy` báo lỗi chứng chỉ ở bước này là bình thường, vì domain vẫn đang trỏ về Vercel.
+   Xem thử site trên VPS trước khi đổi DNS, qua SSH tunnel tới container (rồi mở `http://localhost:8080/vi`):
+
+   ```bash
+   APP_IP=$(ssh deploy@<IP_VPS> "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' eneden-app-1")
+   ssh -N -L 8080:$APP_IP:3000 deploy@<IP_VPS>
+   ```
+
 7. Trỏ DNS sang VPS. Nameserver của `eneden.id.vn` hiện là Vercel DNS, nên sửa trong Vercel:
    - Project → Settings → Domains: gỡ `eneden.id.vn` và `www.eneden.id.vn` khỏi project.
    - Vercel → Domains → `eneden.id.vn` → DNS Records: thêm `A` cho `@` và `www` về IP VPS (giữ nguyên các bản ghi MX/TXT khác nếu có).
