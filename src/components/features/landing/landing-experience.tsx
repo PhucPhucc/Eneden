@@ -21,7 +21,11 @@ import {
   LandingProgressProvider,
   useLandingProgress,
 } from "./landing-progress";
-import { useQualityTier, useWebGLSupport } from "./scene/device";
+import {
+  useLiteEffects,
+  useQualityTier,
+  useWebGLSupport,
+} from "./scene/device";
 import type { MapPin } from "./scene/mekong-map";
 import { ActionSection } from "./sections/action-section";
 import { HeroSection } from "./sections/hero-section";
@@ -122,6 +126,14 @@ export function LandingExperience() {
   const story = useRef<HTMLElement>(null);
   const storyVisible = useInView(story, { initial: true });
   const markSceneReady = useLandingIntroStore((state) => state.markSceneReady);
+  const lite = useLiteEffects();
+
+  // `.fx-lite` turns on the `lite:` variant for the whole page, nav included.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("fx-lite", lite);
+    return () => root.classList.remove("fx-lite");
+  }, [lite]);
 
   // Without the 3D scene there is nothing else to wait for.
   useEffect(() => {

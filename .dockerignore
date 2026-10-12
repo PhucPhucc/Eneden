@@ -1,0 +1,12 @@
+# The image only packages the prebuilt standalone app (see Dockerfile), so
+# the context is an allowlist.
+*
+!public
+!.next/standalone
+!.next/static
+
+# Secrets must never enter the build context. `next build` copies .env and
+# .env.production into the standalone output.
+**/.env*
+**/firebase-adminsdk.json
+**/*-firebase-adminsdk-*.json

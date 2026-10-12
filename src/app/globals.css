@@ -6,6 +6,18 @@
    paper that closes the landing story), so `dark:` stops at its border. */
 @custom-variant dark (&:is(.dark *):not(:where(.light, .light *)));
 
+/* Lighter glass and motion over the live landing scene, where re-blurring it
+   every frame stutters: touch devices, and pages marked `.fx-lite` (Safari,
+   or a GPU that could not hold its frame rate). */
+@custom-variant lite {
+  @media (pointer: coarse) {
+    @slot;
+  }
+  &:where(.fx-lite *) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

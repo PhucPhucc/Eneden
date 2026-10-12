@@ -15,8 +15,11 @@ interface LandingIntroStore {
   /** Asset loading progress inside the 3D scene, 0–1. */
   sceneProgress: number;
   sceneReady: boolean;
+  /** The scene could not hold its frame rate; lighten the page for the session. */
+  sceneDegraded: boolean;
   setSceneProgress: (progress: number) => void;
   markSceneReady: () => void;
+  markSceneDegraded: () => void;
   setPhase: (phase: LandingIntroPhase) => void;
 }
 
@@ -25,11 +28,13 @@ export const useLandingIntroStore = create<LandingIntroStore>((set) => ({
   sceneStarted: false,
   sceneProgress: 0,
   sceneReady: false,
+  sceneDegraded: false,
   setSceneProgress: (progress) =>
     set((state) => ({
       sceneStarted: true,
       sceneProgress: Math.max(state.sceneProgress, progress),
     })),
   markSceneReady: () => set({ sceneReady: true, sceneProgress: 1 }),
+  markSceneDegraded: () => set({ sceneDegraded: true }),
   setPhase: (phase) => set({ phase }),
 }));

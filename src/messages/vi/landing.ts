@@ -65,6 +65,13 @@ export const landing = {
     swipeHint: "Vuốt ngang để xem từng loài",
     viewDetail: "Xem câu chuyện",
     hasGame: "Có trò chơi",
+    explore: "Khám phá tất cả {count} loài",
+    more: {
+      eyebrow: "Còn nữa nè!",
+      title: "Cả đại gia đình đang chờ bạn.",
+      body: "Ghé thư viện loài để gặp đủ {count} người bạn hoang dã của miền Tây.",
+      cta: "Khám phá ngay",
+    },
     status: {
       EX: "Tuyệt chủng",
       EW: "Tuyệt chủng ngoài tự nhiên",

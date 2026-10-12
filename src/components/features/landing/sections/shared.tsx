@@ -16,8 +16,9 @@ import {
   useState,
 } from "react";
 
-import { COARSE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import type { RedListStatus } from "@/types/region";
+
+import { useLiteEffects } from "../scene/device";
 
 export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
@@ -35,7 +36,7 @@ export function splitWords(text: string) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] sm:mb-5 sm:text-[11px] sm:tracking-[0.22em] text-amber-200/90 backdrop-blur pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none">
+    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] sm:mb-5 sm:text-[11px] sm:tracking-[0.22em] text-amber-200/90 backdrop-blur lite:bg-black/30 lite:backdrop-blur-none">
       <span className="size-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]" />
       {children}
     </p>
@@ -102,11 +103,12 @@ export function CountUp({ value }: { value: number }) {
 }
 
 /**
- * Touch devices skip animated `filter: blur`: re-blurring text on every
- * scroll frame, over a live 3D scene, is what makes phones stutter.
+ * Lite devices (touch, Safari, a struggling GPU) skip animated `filter: blur`:
+ * re-blurring text on every scroll frame, over a live 3D scene, is what makes
+ * them stutter.
  */
 export function useSharpMotion() {
-  return useMediaQuery(COARSE_POINTER_QUERY);
+  return useLiteEffects();
 }
 
 /** One word whose opacity (and blur, with a fine pointer) follows scroll. */
