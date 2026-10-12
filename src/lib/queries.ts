@@ -4,6 +4,7 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 
+import { CatalogError } from "@/lib/catalog";
 import type { Animal } from "@/types/animal";
 import type { Park } from "@/types/park";
 import type { Region } from "@/types/region";
@@ -13,6 +14,7 @@ import type { Region } from "@/types/region";
  * shipping in every page's initial bundle.
  */
 const loadFirestore = () => import("@/lib/firestore");
+const loadBusTrip = () => import("@/lib/bus-trip-source");
 
 export const regionKeys = {
   map: ["regions", "map"] as const,
@@ -129,5 +131,54 @@ export function usePassportCatalog(): PassportCatalogQuery {
       },
     ],
     combine: combinePassportCatalog,
+  });
+}
+
+export const busTripKeys = {
+  event: (eventCode: string) => ["busTrip", eventCode] as const,
+};
+
+/** One "Chuyến xe Eneden" event: its window and the species set up for it. */
+export function useBusTrip(eventCode: string) {
+  return useQuery({
+    queryKey: busTripKeys.event(eventCode),
+    queryFn: async () => (await loadBusTrip()).getBusTrip(eventCode),
+    enabled: !!eventCode,
+  });
+}
+
+export interface AnimalsBySlugQuery {
+  /** Found animals only: a slug without an `animals` doc is left out. */
+  animals: Animal[];
+  isLoading: boolean;
+  error: unknown;
+}
+
+const combineAnimalsBySlug = (
+  results: UseQueryResult<Animal>[],
+): AnimalsBySlugQuery => {
+  const failed = results.find(
+    (result) =>
+      result.error &&
+      !(
+        result.error instanceof CatalogError &&
+        result.error.code === "not-found"
+      ),
+  );
+  return {
+    animals: results.flatMap((result) => (result.data ? [result.data] : [])),
+    isLoading: results.some((result) => result.isLoading),
+    error: failed?.error ?? null,
+  };
+};
+
+/** Several animals by slug, sharing the cache with `useAnimalBySlug`. */
+export function useAnimalsBySlug(slugs: readonly string[]): AnimalsBySlugQuery {
+  return useQueries({
+    queries: slugs.map((slug) => ({
+      queryKey: animalKeys.detail(slug),
+      queryFn: async () => (await loadFirestore()).getAnimalBySlug(slug),
+    })),
+    combine: combineAnimalsBySlug,
   });
 }

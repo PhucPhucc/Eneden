@@ -21,3 +21,13 @@ const MAP_PROVINCE_SLUGS: ReadonlySet<string> = new Set(
 export function isMapProvinceSlug(slug: string): boolean {
   return MAP_PROVINCE_SLUGS.has(slug);
 }
+
+/** API region slug → post-merger province name, or null for older slugs. */
+export function getProvinceNameFromRegionSlug(
+  slug: string,
+): MekongDeltaProvinceName | null {
+  const entry = Object.entries(PROVINCE_TO_REGION_SLUG).find(
+    ([, value]) => value === slug,
+  );
+  return entry ? (entry[0] as MekongDeltaProvinceName) : null;
+}

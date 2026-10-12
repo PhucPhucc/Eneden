@@ -1,4 +1,5 @@
 import { about } from "./about";
+import { busTrip } from "./busTrip";
 import { chatbot } from "./chatbot";
 import { common } from "./common";
 import { details } from "./details";
@@ -34,6 +35,7 @@ const messages = {
   park,
   about,
   share,
+  busTrip,
 } as const;
 
 export default messages;

@@ -27,16 +27,16 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
   const x = useTransform(progress, [0.08, 0.22], [-40, 0]);
 
   return (
-    <div className="pointer-events-none mx-auto flex h-full max-w-7xl items-end px-4 pb-10 sm:px-8 md:items-center md:pb-0">
+    <div className="pointer-events-none mx-auto flex h-full max-w-7xl items-end px-4 pb-6 sm:px-8 sm:pb-10 md:items-center md:pb-0">
       <motion.div
         style={{ opacity, x }}
-        className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-6 backdrop-blur-xl sm:p-8 pointer-coarse:bg-black/70 pointer-coarse:backdrop-blur-none"
+        className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/10 bg-black/45 p-5 backdrop-blur-xl sm:p-8 pointer-coarse:bg-black/70 pointer-coarse:backdrop-blur-none"
       >
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-4xl">
+        <h2 className="font-heading text-2xl leading-tight text-balance text-white sm:text-4xl">
           {t("title")}
         </h2>
-        <p className="mt-4 text-sm leading-relaxed text-pretty text-white/70 sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed sm:mt-4 text-pretty text-white/70 sm:text-base">
           {t("body")}
         </p>
 
@@ -47,7 +47,7 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
             onRetry={() => void refetch()}
           />
         ) : (
-          <p className="mt-6 flex items-center gap-3 text-sm text-teal-200">
+          <p className="mt-4 flex items-center gap-3 text-sm text-teal-200 sm:mt-6">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-300 opacity-75" />
               <span className="relative inline-flex size-2.5 rounded-full bg-amber-300" />
@@ -63,12 +63,12 @@ function MapContent({ progress }: { progress: MotionValue<number> }) {
           </p>
         ) : null}
 
-        <Magnetic className="mt-7">
+        <Magnetic className="mt-5 sm:mt-7">
           {/* A note taped into the field journal: the way into the map. */}
           <Link
             href={`/${locale}/map`}
             className={cn(
-              "light relative inline-flex -rotate-2 items-center gap-2 rounded-md border-2 border-ink bg-paper-card px-5 py-3 font-cute text-base font-bold text-ink transition-transform hover:rotate-0",
+              "light relative inline-flex -rotate-2 items-center gap-2 rounded-md border-2 border-ink bg-paper-card px-4 py-2.5 font-cute text-base font-bold sm:px-5 sm:py-3 text-ink transition-transform hover:rotate-0",
               INK_SHADOW.sm,
             )}
           >

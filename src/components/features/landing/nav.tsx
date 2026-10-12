@@ -368,6 +368,7 @@ export function Nav({
           handleLocaleChange={handleLocaleChange}
           openMenuLabel={tNav("openMenu")}
           closeMenuLabel={tNav("closeMenu")}
+          toggleSectionsLabel={(label) => tNav("toggleSections", { label })}
         />
       </motion.header>
     </>

@@ -14,6 +14,7 @@ Ngôn ngữ thiết kế của trang chi tiết loài, đóng gói để dùng l
   - `gamification/UnlockFeedback.tsx` (thông báo mở tem)
   - `share/ShareDialog.tsx`
   - `landing/notebook/`: trang sổ tay khép lại câu chuyện trang chủ (ba lời hứa, Passport, lối vào các trang khác)
+  - `bus-trip/`: trò chơi sự kiện "Chuyến xe Eneden" và màn hình TV; cảnh minh hoạ (trời, đường, xe, màu từng tuyến) và khung game chặng 3 giữ hình vẽ riêng
 - Trang chủ (`landing/`) giữ cảnh 3D tối, nhưng mượn các mảnh sổ tay để nối với phần còn lại: con dấu Sách Đỏ trên thẻ loài và số liệu, ghi chú dán băng keo dẫn sang bản đồ, chip loài bị ảnh hưởng ở chương mối đe doạ. Cuối trang, tờ giấy kraft trượt lên che cảnh như cuốn sổ được mở ra (xem "Vùng sáng trong trang tối").
 - Bản đồ ĐBSCL (`map/`) vẫn giữ phong cách riêng.
 - Bản tham chiếu trực quan (token, preview từng component, brand book): https://claude.ai/artifact/RwwEXBTMovSme3UzFpQp4Q. Link đang ở chế độ riêng tư; muốn người khác xem thì chia sẻ từ menu Share của trang.
@@ -109,7 +110,7 @@ Không nghiêng phần tử chứa đoạn văn dài hoặc form.
 1. Bọc trang bằng `JournalPage`, chia nội dung bằng `JournalSection` + `ChapterHeading`. Trang có Nav và Footer của site thì dùng `JournalSiteShell` (`src/components/features/landing/journal-site-shell.tsx`): Nav ở dạng giấy (`<Nav tone="paper" />`: giấy trắng ngà, viền mực, logo cho nền sáng), phần giữa và footer là giấy kraft. Cả site chỉ có một footer, `JournalFooter`, lấy dữ liệu từ `useFooterContent()` (`footer-content.tsx`). Footer có tấm bưu thiếp chụp cảnh 3D dẫn về trang chủ; trang chủ tắt nó bằng `postcard={false}`.
 2. Thay thẻ bằng `PaperCard`, nút bằng `StickerButton`, tag bằng `Chip`, ảnh bằng `Polaroid`.
 3. Bỏ class màu shadcn (`bg-card`, `text-muted-foreground`, `bg-background`) trong vùng đã chuyển sang `ink`/`paper`.
-4. Không viết lại class bóng mực hay bóng ảnh bằng tay. `src/components/ui/journal/journal.test.ts` quét các thư mục trong `JOURNAL_FEATURES` (`details`, `share`, `passport`, `news`, `gamification`, `about`). Test sẽ báo lỗi nếu gặp bóng viết tay, hoặc gặp token nền shadcn (`bg-card`, `text-muted-foreground`, …). Khi chuyển thêm trang, thêm thư mục đó vào `JOURNAL_FEATURES`.
+4. Không viết lại class bóng mực hay bóng ảnh bằng tay. `src/components/ui/journal/journal.test.ts` quét các thư mục trong `JOURNAL_FEATURES` (`details`, `share`, `passport`, `news`, `gamification`, `about`, `chat`, `landing/notebook`, `bus-trip`). Test sẽ báo lỗi nếu gặp bóng viết tay, hoặc gặp token nền shadcn (`bg-card`, `text-muted-foreground`, …). Khi chuyển thêm trang, thêm thư mục đó vào `JOURNAL_FEATURES`.
 5. Trạng thái tải, lỗi và rỗng dùng `<CatalogFeedback variant="journal" />`. Biến thể mặc định giữ giao diện cũ cho trang chủ và bản đồ.
 
 **Vùng sáng trong trang tối.** Trang chủ bọc mọi thứ trong `.dark`, nên token giấy mặc định là bản tối. Thêm class `light` vào một phần tử để mở lại theme sáng cho cả cây con của nó: các khối token trong `globals.css` áp dụng cho `:root, .light`, và biến thể `dark:` của Tailwind dừng ở ranh giới `.light`. Đang dùng cho trang sổ tay và footer cuối trang chủ (`<JournalPage className="light">`), con dấu Sách Đỏ trên thẻ loài, ghi chú dẫn sang bản đồ, và Nav khi đổi sang dạng giấy. Nav trang chủ nhận `paperFrom="notebook"`: khi trang sổ tay trượt tới dưới Nav, Nav tự đổi từ kính sang giấy.

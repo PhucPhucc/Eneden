@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import type { AdventurePhase } from "./use-adventure";
 
@@ -17,6 +18,7 @@ export function AdventureFrame({
   onTogglePause,
   progress,
   progressLabel,
+  fill = false,
   children,
 }: {
   stageLabel: string;
@@ -26,11 +28,18 @@ export function AdventureFrame({
   onTogglePause: () => void;
   progress: number;
   progressLabel: string;
+  /** Fill the parent's height (portrait games) instead of a fixed 16:9 area. */
+  fill?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("game.adventure");
   return (
-    <section className="w-full overflow-hidden rounded-3xl border border-emerald-950/15 bg-[#dff6e5] text-emerald-950 shadow-[0_24px_70px_rgba(21,78,66,0.18)] dark:border-emerald-100/15 dark:bg-[#102d2a] dark:text-emerald-50">
+    <section
+      className={cn(
+        "w-full overflow-hidden rounded-3xl border border-emerald-950/15 bg-[#dff6e5] text-emerald-950 shadow-[0_24px_70px_rgba(21,78,66,0.18)] dark:border-emerald-100/15 dark:bg-[#102d2a] dark:text-emerald-50",
+        fill && "flex h-full flex-col",
+      )}
+    >
       <header className="flex flex-wrap items-center gap-3 border-b border-emerald-950/10 px-4 py-3 sm:px-5 dark:border-emerald-100/10">
         <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
           <p className="text-xs font-semibold text-emerald-700 dark:text-amber-300">
@@ -58,7 +67,13 @@ export function AdventureFrame({
           className="h-1 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-emerald-600 [&::-webkit-progress-bar]:bg-emerald-950/10 [&::-webkit-progress-value]:bg-emerald-600"
         />
       </header>
-      <div className="relative h-[62svh] max-h-[640px] min-h-[380px] w-full sm:h-auto sm:min-h-0 sm:aspect-[16/9]">
+      <div
+        className={
+          fill
+            ? "relative min-h-0 w-full flex-1"
+            : "relative h-[62svh] max-h-[640px] min-h-[380px] w-full sm:h-auto sm:min-h-0 sm:aspect-[16/9]"
+        }
+      >
         {children}
       </div>
     </section>

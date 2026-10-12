@@ -135,6 +135,29 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Chuyến xe Eneden (docs/chuyen-xe-eneden.md): mọi dữ liệu của một buổi
+    // nằm dưới busTrip/{eventCode} để xoá cả cây sau sự kiện. Lượt hoàn thành
+    // và bộ đếm số vé chỉ được ghi qua Admin SDK ở /api/bus-trip.
+    match /busTrip/{eventCode} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /species/{slug} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+
+      match /completions/{ticketId} {
+        allow read: if true;
+        allow write: if false;
+      }
+
+      match /stats/{document} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
     // Giai đoạn 3 — Vườn đối tác
     match /parks/{slug} {
       allow read: if true;

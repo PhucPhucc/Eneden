@@ -62,6 +62,7 @@ export const landing = {
     title: "Meet our wild friends.",
     body: "Every species has its own story: where it lives, what it eats, what makes it special and what dangers it faces. Pick a friend and explore with ENEDEN.",
     count: "{count} Red List species",
+    swipeHint: "Swipe sideways to meet each one",
     viewDetail: "Read their story",
     hasGame: "Has a game",
     status: {

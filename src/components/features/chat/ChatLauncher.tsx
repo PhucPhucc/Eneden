@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 import { ChatMascot, type ChatMascotHandle } from "./ChatMascot";
 
 const GREETING_DELAY_MS = 2500;
+/** On phones the bubble covers the page, so it tucks itself away. */
+const GREETING_PHONE_MS = 8000;
+const PHONE_QUERY = "(max-width: 639px)";
 const GREETING_DISMISSED_KEY = "eneden-chat-greeting-dismissed";
 
 interface ChatLauncherProps {
@@ -32,6 +35,16 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
     );
     return () => window.clearTimeout(timer);
   }, [open]);
+
+  useEffect(() => {
+    if (!showGreeting || !window.matchMedia(PHONE_QUERY).matches) return;
+
+    const timer = window.setTimeout(() => {
+      setShowGreeting(false);
+      writeGreetingDismissed();
+    }, GREETING_PHONE_MS);
+    return () => window.clearTimeout(timer);
+  }, [showGreeting]);
 
   const dismissGreeting = () => {
     setShowGreeting(false);

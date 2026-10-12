@@ -191,9 +191,12 @@ function CubeBack({ animal, box }: { animal: Animal; box: CubeBox }) {
 export function SpeciesCard({
   animal,
   index,
+  stagger = true,
 }: {
   animal: Animal;
   index: number;
+  /** Drop every other card a little, as in the pinned gallery. */
+  stagger?: boolean;
 }) {
   const t = useTranslations("landing.species");
   const locale = useLocale();
@@ -343,7 +346,7 @@ export function SpeciesCard({
         cube && flipTo("right", event.currentTarget.getBoundingClientRect())
       }
       onBlur={reset}
-      className={`group relative block aspect-[3/4] w-[72vw] shrink-0 rounded-3xl sm:w-[300px] ${turning ? "perspective-[1200px]" : ""} lg:w-[340px] ${index % 2 ? "md:translate-y-10" : ""}`}
+      className={`group relative block aspect-[3/4] w-[62vw] max-w-[300px] shrink-0 rounded-3xl sm:w-[300px] sm:max-w-none ${turning ? "perspective-[1200px]" : ""} lg:w-[340px] ${stagger && index % 2 ? "md:translate-y-10" : ""}`}
     >
       <motion.div
         style={cube ? { transform, transformOrigin: origin } : undefined}
@@ -357,8 +360,8 @@ export function SpeciesCard({
             src={animal.heroImage}
             alt={name}
             fill
-            // Matches the card widths: 72vw on phones, then 300 / 340px.
-            sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 72vw"
+            // Matches the card widths: 62vw on phones, then 300 / 340px.
+            sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 62vw"
             className="object-cover"
           />
           <div
@@ -397,14 +400,14 @@ export function SpeciesCard({
             </span>
           ) : null}
 
-          <div className="absolute inset-x-0 bottom-0 p-5">
-            <h3 className="font-heading text-2xl leading-tight text-white">
+          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+            <h3 className="font-heading text-xl leading-tight text-white sm:text-2xl">
               {name}
             </h3>
             <p className="mt-1 text-sm text-white/60 italic">
               {animal.scientificName}
             </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-amber-200 opacity-80 transition-opacity group-hover:opacity-100">
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-amber-200 sm:mt-4 opacity-80 transition-opacity group-hover:opacity-100">
               {t("viewDetail")}
               <ArrowUpRight
                 className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

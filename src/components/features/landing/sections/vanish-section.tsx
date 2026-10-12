@@ -46,18 +46,18 @@ function Stats({ progress }: { progress: MotionValue<number> }) {
   ];
 
   return (
-    <motion.div style={{ opacity, y }} className="mt-12">
-      <p className="mb-4 text-xs tracking-[0.2em] text-white/50 uppercase">
+    <motion.div style={{ opacity, y }} className="mt-7 sm:mt-12">
+      <p className="mb-3 text-[10px] tracking-[0.2em] sm:mb-4 sm:text-xs text-white/50 uppercase">
         {t("statsTitle")}
       </p>
-      <dl className="grid max-w-xl grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
+      <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-6">
         {stats.map((stat) => (
-          <div key={stat.key} className="border-l border-white/15 pl-4">
-            <dd className="font-heading text-4xl text-white tabular-nums sm:text-5xl">
+          <div key={stat.key} className="border-l border-white/15 pl-3 sm:pl-4">
+            <dd className="font-heading text-3xl text-white tabular-nums sm:text-5xl">
               <CountUp value={stat.value} />
             </dd>
             {/* Stamped like the Red List mark on each species page. */}
-            <dt className="mt-2">
+            <dt className="mt-1 sm:mt-2">
               <InkStamp
                 size="sm"
                 tone={stat.tone}
@@ -87,12 +87,12 @@ function VanishContent({ progress }: { progress: MotionValue<number> }) {
         style={{ opacity: dimOpacity }}
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent md:bg-gradient-to-r md:from-black/60 md:via-black/20"
       />
-      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 sm:px-8 md:justify-center md:pb-0">
+      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 sm:px-8 sm:pb-16 md:justify-center md:pb-0">
         <div className="max-w-2xl">
           <motion.div style={{ opacity: eyebrowOpacity }}>
             <Eyebrow>{t("eyebrow")}</Eyebrow>
           </motion.div>
-          <blockquote className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl">
+          <blockquote className="font-heading text-[1.7rem] leading-tight text-balance text-white sm:text-5xl">
             <ScrollRevealText
               text={t("quote")}
               progress={progress}
@@ -102,7 +102,7 @@ function VanishContent({ progress }: { progress: MotionValue<number> }) {
           </blockquote>
           <motion.p
             style={{ opacity: bodyOpacity }}
-            className="mt-6 max-w-lg text-base leading-relaxed text-pretty text-white/70"
+            className="mt-4 max-w-lg text-sm leading-relaxed text-pretty text-white/70 sm:mt-6 sm:text-base"
           >
             {t("body")}
           </motion.p>

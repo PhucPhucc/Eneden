@@ -98,3 +98,24 @@ test("Firestore rules drop pre-v3 progress fields and sponsorship data", () => {
   assert.doesNotMatch(rules, /match \/sponsorships\//);
   assert.doesNotMatch(rules, /match \/cassoWebhookLogs\//);
 });
+
+test("bus trip completions and ticket counter are server-only", () => {
+  const rules = rulesSource();
+  const start = rules.indexOf("match /busTrip/{eventCode} {");
+  assert.notEqual(start, -1);
+  const block = rules.slice(start, rules.indexOf("\n    }\n", start));
+  assert.match(block, /allow read: if true;\n\s+allow write: if isAdmin\(\);/);
+  for (const child of ["completions/{ticketId}", "stats/{document}"]) {
+    const at = block.indexOf(`match /${child} {`);
+    assert.notEqual(at, -1, child);
+    assert.match(
+      block.slice(at, block.indexOf("\n      }", at)),
+      /allow read: if true;\s+allow write: if false;/,
+      child,
+    );
+  }
+  assert.match(
+    block.slice(block.indexOf("match /species/{slug} {")),
+    /allow write: if isAdmin\(\);/,
+  );
+});

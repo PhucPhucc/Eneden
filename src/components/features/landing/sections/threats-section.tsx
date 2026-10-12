@@ -77,23 +77,23 @@ function ThreatCard({
       // A new element once the pointer is known, so no blur lingers.
       key={sharp ? "sharp" : "blurred"}
       style={sharp ? { x, opacity } : { x, opacity, filter }}
-      className="flex gap-4 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur-md sm:p-5 pointer-coarse:bg-black/60 pointer-coarse:backdrop-blur-none"
+      className="flex gap-3 rounded-2xl border border-white/10 bg-black/35 p-3 backdrop-blur-md sm:gap-4 sm:p-5 pointer-coarse:bg-black/60 pointer-coarse:backdrop-blur-none"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/80">
-        <Icon className="size-5" aria-hidden />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/80 sm:size-10">
+        <Icon className="size-4 sm:size-5" aria-hidden />
       </span>
       <div>
         <h3 className="text-sm font-semibold text-balance text-white sm:text-base">
           {threat.title}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-pretty text-white/60 sm:text-sm">
+        <p className="mt-0.5 text-xs leading-snug sm:mt-1 sm:leading-relaxed text-pretty text-white/60 sm:text-sm">
           {threat.body}
         </p>
         {affected.length ? (
           // Pencilled tags, like notes in the margin, that open the species.
           <ul
             aria-label={t("affected")}
-            className="mt-3 flex flex-wrap gap-1.5"
+            className="mt-3 hidden flex-wrap gap-1.5 sm:flex"
           >
             {affected.map((species) => (
               <li key={species.slug}>
@@ -140,21 +140,21 @@ function ThreatsContent({ progress }: { progress: MotionValue<number> }) {
         style={{ opacity: dimOpacity }}
         className="pointer-events-none absolute inset-0 bg-black/45"
       />
-      <div className="relative mx-auto grid h-full max-w-7xl content-center gap-8 px-4 sm:px-8 md:grid-cols-2 md:gap-16">
+      <div className="relative mx-auto grid h-full max-w-7xl content-center gap-5 px-4 sm:gap-8 sm:px-8 md:grid-cols-2 md:gap-16">
         <motion.div style={{ opacity: headOpacity }} className="self-center">
           <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl">
+          <h2 className="font-heading text-2xl leading-tight text-balance text-white sm:text-5xl">
             {t("title")}
           </h2>
           <motion.p
             style={{ opacity: signalOpacity }}
-            className="mt-6 font-heading text-xl text-balance text-white/55 italic sm:text-2xl"
+            className="mt-3 font-heading text-lg text-balance text-white/55 italic sm:mt-6 sm:text-2xl"
           >
             {t("signal")}
           </motion.p>
         </motion.div>
 
-        <ol className="flex flex-col gap-3 self-center">
+        <ol className="flex flex-col gap-2 self-center sm:gap-3">
           {threats.map((threat, index) => (
             <ThreatCard
               key={threat.title}

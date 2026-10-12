@@ -33,7 +33,7 @@ export function HeroSection() {
     <section
       id="hero"
       ref={ref}
-      className="relative flex h-svh min-h-[620px] items-end overflow-hidden px-4 pb-24 sm:px-8 md:pb-28"
+      className="relative flex h-svh min-h-[560px] items-end overflow-hidden px-4 pb-20 sm:min-h-[620px] sm:px-8 sm:pb-24 md:pb-28"
     >
       {/* Fades with the copy so its edge never scrolls up as a dark band. */}
       <motion.div
@@ -54,7 +54,7 @@ export function HeroSection() {
             <Eyebrow>{t("eyebrow")}</Eyebrow>
           </motion.div>
 
-          <h1 className="font-heading text-[2.6rem] leading-[1.02] font-medium text-balance text-white sm:text-6xl lg:text-7xl">
+          <h1 className="font-heading text-[2.1rem] leading-[1.05] font-medium text-balance text-white sm:text-6xl lg:text-7xl">
             {words.map((word, index) => (
               <motion.span
                 key={`${word}-${index}`}
@@ -83,7 +83,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 1, delay: 1.1, ease: EASE_OUT_EXPO }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/75 sm:text-lg"
+            className="mt-4 max-w-xl text-sm leading-relaxed text-pretty text-white/75 sm:mt-6 sm:text-lg"
           >
             {t("subtitle")}
           </motion.p>
@@ -92,12 +92,12 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={revealed ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 1, delay: 1.3, ease: EASE_OUT_EXPO }}
-            className="mt-9 flex flex-wrap items-center gap-4"
+            className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4"
           >
             <Magnetic>
               <Link
                 href={`/${locale}/map`}
-                className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-6 py-3.5 text-sm font-semibold text-amber-950 shadow-[0_0_40px_-8px_#fcd34d] transition-colors hover:bg-amber-200"
+                className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-sm sm:px-6 sm:py-3.5 font-semibold text-amber-950 shadow-[0_0_40px_-8px_#fcd34d] transition-colors hover:bg-amber-200"
               >
                 <MapIcon className="size-4" aria-hidden />
                 {t("ctaMap")}
@@ -106,7 +106,7 @@ export function HeroSection() {
             <Magnetic>
               <a
                 href="#story"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15 pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-5 py-3 text-sm sm:px-6 sm:py-3.5 font-semibold text-white backdrop-blur transition-colors hover:bg-white/15 pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none"
               >
                 {t("ctaStory")}
               </a>

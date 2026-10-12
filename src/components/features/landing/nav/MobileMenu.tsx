@@ -1,8 +1,8 @@
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,7 @@ interface MobileMenuProps {
   handleLocaleChange: (locale: Locale) => void;
   openMenuLabel: string;
   closeMenuLabel: string;
+  toggleSectionsLabel: (label: string) => string;
 }
 
 const iconButtonClass =
@@ -63,6 +64,7 @@ export function MobileMenu({
   handleLocaleChange,
   openMenuLabel,
   closeMenuLabel,
+  toggleSectionsLabel,
 }: MobileMenuProps) {
   useEffect(() => {
     if (!mobileOpen) return;
@@ -75,7 +77,7 @@ export function MobileMenu({
 
   return (
     <div className="lg:hidden">
-      <div className="flex h-14 items-center justify-between pl-4 pr-2">
+      <div className="flex h-12 items-center justify-between pr-1.5 pl-3.5">
         <Link
           href={`/${currentLocale}`}
           onClick={() => setMobileOpen(false)}
@@ -93,7 +95,7 @@ export function MobileMenu({
             priority
             data-intro-logo
             className={cn(
-              "block h-9 w-auto object-contain transition-opacity duration-500",
+              "block h-8 w-auto object-contain transition-opacity duration-500",
               !logoVisible && "opacity-0",
             )}
           />
@@ -162,72 +164,28 @@ export function MobileMenu({
             <nav
               aria-label={navLabel}
               data-orientation="vertical"
-              className="max-h-[calc(85dvh-3.5rem)] overflow-y-auto border-t border-foreground/10 px-3 pb-4 pt-3"
+              className="max-h-[calc(85dvh-3rem)] overflow-y-auto border-t border-foreground/10 px-2.5 pt-2 pb-3"
             >
-              <ul className="space-y-1">
-                {navLinks.map((link, index) => {
-                  const active = isLinkActive(link);
-                  const href = getNavHref(link.href, currentLocale);
+              <MobileNavLinks
+                currentLocale={currentLocale}
+                navLinks={navLinks}
+                setMobileOpen={setMobileOpen}
+                isLinkActive={isLinkActive}
+                handleChildClick={handleChildClick}
+                toggleSectionsLabel={toggleSectionsLabel}
+              />
 
-                  return (
-                    <motion.li
-                      key={link.href || "home"}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.04 * index, duration: 0.25 }}
-                    >
-                      <Link
-                        href={href}
-                        onClick={() => setMobileOpen(false)}
-                        className={cn(
-                          "flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium transition-colors duration-300 hover:bg-foreground/[0.06] hover:text-foreground",
-                          active
-                            ? "bg-accent/10 text-accent ring-1 ring-accent/25"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {link.label}
-                        {active && (
-                          <span
-                            aria-hidden="true"
-                            className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(232,184,74,0.8)]"
-                          />
-                        )}
-                      </Link>
-                      {link.children?.length ? (
-                        <ul className="ml-6 mt-1 mb-2 space-y-0.5 border-l border-foreground/10 pl-3">
-                          {link.children.map((child) => (
-                            <li key={child.href}>
-                              <Link
-                                href={href + child.href}
-                                onClick={(e) =>
-                                  handleChildClick(e, child.href, link.href)
-                                }
-                                className="block rounded-lg px-3 py-2 font-body text-sm text-muted-foreground/80 transition-colors duration-200 hover:bg-foreground/[0.04] hover:text-accent"
-                              >
-                                {child.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </motion.li>
-                  );
-                })}
-              </ul>
-
-              <div className="mt-4 space-y-3 border-t border-foreground/10 pt-4">
+              <div className="mt-2 flex items-center gap-2 border-t border-foreground/10 pt-3">
                 <LanguageSwitcher
                   label={languageLabel}
                   value={currentLocale}
                   options={languageOptions}
                   onChange={handleLocaleChange}
-                  fullWidth
                 />
                 <Link
                   href={`/${currentLocale}#notebook`}
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-accent font-body text-sm font-semibold text-accent-foreground shadow-[0_0_20px_rgba(232,184,74,0.25)] transition-all duration-300 hover:brightness-105"
+                  className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-accent font-body text-sm font-semibold text-accent-foreground shadow-[0_0_20px_rgba(232,184,74,0.25)] transition-all duration-300 hover:brightness-105"
                 >
                   {ctaLabel}
                   <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -238,5 +196,129 @@ export function MobileMenu({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/**
+ * Top-level links, one row each. Only one link's sections are open at a
+ * time (the current page's at first), so the panel stays short.
+ * Lives inside the panel, so the open group resets each time it opens.
+ */
+function MobileNavLinks({
+  currentLocale,
+  navLinks,
+  setMobileOpen,
+  isLinkActive,
+  handleChildClick,
+  toggleSectionsLabel,
+}: Pick<
+  MobileMenuProps,
+  | "currentLocale"
+  | "navLinks"
+  | "setMobileOpen"
+  | "isLinkActive"
+  | "handleChildClick"
+  | "toggleSectionsLabel"
+>) {
+  const [expanded, setExpanded] = useState<string | null>(
+    () =>
+      navLinks.find((link) => link.children?.length && isLinkActive(link))
+        ?.href ?? null,
+  );
+
+  return (
+    <ul className="space-y-0.5">
+      {navLinks.map((link, index) => {
+        const active = isLinkActive(link);
+        const href = getNavHref(link.href, currentLocale);
+        const open = expanded === link.href;
+        const sectionsId = `${PANEL_ID}-${link.href || "home"}`;
+
+        return (
+          <motion.li
+            key={link.href || "home"}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.04 * index, duration: 0.25 }}
+          >
+            {/* One row: the link, with the section toggle inside it. */}
+            <div
+              className={cn(
+                "flex items-center rounded-xl transition-colors duration-300",
+                active
+                  ? "bg-accent/10 text-accent ring-1 ring-accent/25"
+                  : "text-muted-foreground hover:bg-foreground/[0.06]",
+              )}
+            >
+              <Link
+                href={href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex flex-1 items-center gap-2 px-3.5 py-2.5 font-body text-[15px] font-medium transition-colors duration-300",
+                  !active && "hover:text-foreground",
+                )}
+              >
+                {link.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(232,184,74,0.8)]"
+                  />
+                )}
+              </Link>
+              {link.children?.length ? (
+                <button
+                  type="button"
+                  onClick={() => setExpanded(open ? null : link.href)}
+                  aria-label={toggleSectionsLabel(link.label)}
+                  aria-expanded={open}
+                  aria-controls={sectionsId}
+                  className={cn(
+                    "mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-300 hover:bg-foreground/[0.08] hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none",
+                    open && "text-accent",
+                  )}
+                >
+                  <ChevronDown
+                    size={16}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                    className={cn(
+                      "transition-transform duration-300",
+                      open && "rotate-180",
+                    )}
+                  />
+                </button>
+              ) : null}
+            </div>
+            <AnimatePresence initial={false}>
+              {open && link.children?.length ? (
+                <motion.ul
+                  id={sectionsId}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  className="my-1 ml-6 space-y-0.5 overflow-hidden border-l border-foreground/10 pl-2"
+                >
+                  {link.children.map((child) => (
+                    <li key={child.href}>
+                      <Link
+                        href={href + child.href}
+                        onClick={(e) =>
+                          handleChildClick(e, child.href, link.href)
+                        }
+                        className="block rounded-lg px-3 py-2 font-body text-sm text-muted-foreground/80 transition-colors duration-200 hover:bg-foreground/[0.04] hover:text-accent"
+                      >
+                        {child.label}
+                      </Link>
+                    </li>
+                  ))}
+                </motion.ul>
+              ) : null}
+            </AnimatePresence>
+          </motion.li>
+        );
+      })}
+    </ul>
   );
 }

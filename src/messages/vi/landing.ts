@@ -62,6 +62,7 @@ export const landing = {
     title: "Làm quen với những người bạn hoang dã.",
     body: "Mỗi loài đều có một câu chuyện riêng: chúng sống ở đâu, ăn gì, có gì đặc biệt và đang gặp những nguy cơ nào. Chọn một người bạn và cùng ENEDEN tìm hiểu nhé.",
     count: "{count} loài trong Sách Đỏ",
+    swipeHint: "Vuốt ngang để xem từng loài",
     viewDetail: "Xem câu chuyện",
     hasGame: "Có trò chơi",
     status: {

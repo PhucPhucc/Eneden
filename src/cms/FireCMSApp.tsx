@@ -31,6 +31,7 @@ import {
 } from "@/cms/admin-authenticator";
 import { cloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
+import { busTripCollection } from "@/cms/collections/bus-trip-collection";
 import { contactSubmissionsCollection } from "@/cms/collections/contact-submissions-collection";
 import { newsCollection } from "@/cms/collections/news-collection";
 import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
@@ -57,7 +58,9 @@ export function FireCMSApp() {
       parkAnimalRecordsCollection,
       contactSubmissionsCollection,
     ];
-    return claims.admin === true || claims.media === true
+    if (claims.admin === true)
+      return [...collections, newsCollection, busTripCollection];
+    return claims.media === true
       ? [...collections, newsCollection]
       : collections;
   }, [firebaseApp]);

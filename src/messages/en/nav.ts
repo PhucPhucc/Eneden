@@ -58,6 +58,7 @@ export const nav = {
   protect: "Protect Now",
   openMenu: "Open nav menu",
   closeMenu: "Close nav menu",
+  toggleSections: "Sections in {label}",
   mainLabel: "Main navigation",
   musicOn: "Play background music",
   musicOff: "Mute background music",

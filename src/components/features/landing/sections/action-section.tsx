@@ -20,10 +20,10 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
   return (
     <div className="relative h-full">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 sm:px-8 md:pb-16">
+      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-8 sm:px-8 sm:pb-10 md:pb-16">
         <motion.div
           style={{ opacity: eyebrowOpacity }}
-          className="absolute top-32 left-4 sm:left-8"
+          className="absolute top-24 left-4 sm:top-32 sm:left-8"
         >
           <Eyebrow>{t("eyebrow")}</Eyebrow>
         </motion.div>
@@ -33,13 +33,13 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
             style={{ opacity: headOpacity, y: headY }}
             className="max-w-3xl"
           >
-            <h2 className="font-heading text-3xl leading-tight text-balance text-white sm:text-5xl lg:text-6xl">
+            <h2 className="font-heading text-[1.7rem] leading-tight text-balance text-white sm:text-5xl lg:text-6xl">
               {t("title")}
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-pretty text-white/70 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm sm:mt-4 leading-relaxed text-pretty text-white/70 sm:text-base">
               {t("body")}
             </p>
-            <p className="mt-3 max-w-xl font-heading text-lg leading-snug text-balance text-amber-200 sm:text-xl">
+            <p className="mt-3 max-w-xl font-heading text-base leading-snug text-balance text-amber-200 sm:text-xl">
               {t("closing")}
             </p>
           </motion.div>
@@ -48,7 +48,7 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
           <motion.a
             href="#notebook"
             style={{ opacity: nextOpacity }}
-            className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-amber-200/10 px-5 py-2.5 font-cute text-base font-semibold text-amber-100 transition-colors hover:bg-amber-200/20"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-amber-200/10 px-4 py-2 sm:mt-8 sm:px-5 sm:py-2.5 font-cute text-base font-semibold text-amber-100 transition-colors hover:bg-amber-200/20"
           >
             {t("next")}
             <ArrowDown
@@ -60,7 +60,7 @@ function ActionContent({ progress }: { progress: MotionValue<number> }) {
           {visitors !== null ? (
             <motion.p
               style={{ opacity: headOpacity }}
-              className="mt-6 text-xs tracking-[0.14em] text-white/55 uppercase"
+              className="mt-4 text-[10px] tracking-[0.14em] sm:mt-6 sm:text-xs text-white/55 uppercase"
             >
               {t.rich("visitors", {
                 count: visitors,

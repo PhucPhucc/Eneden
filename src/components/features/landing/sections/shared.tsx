@@ -35,7 +35,7 @@ export function splitWords(text: string) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/90 backdrop-blur pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none">
+    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] sm:mb-5 sm:text-[11px] sm:tracking-[0.22em] text-amber-200/90 backdrop-blur pointer-coarse:bg-black/30 pointer-coarse:backdrop-blur-none">
       <span className="size-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]" />
       {children}
     </p>

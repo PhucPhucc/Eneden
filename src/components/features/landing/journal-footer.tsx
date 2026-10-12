@@ -24,14 +24,18 @@ import { getNavHref } from "./nav/types";
 function FooterColumn({
   title,
   children,
+  className,
+  listClassName = "space-y-2 sm:space-y-2.5",
 }: {
   title: string;
   children: ReactNode;
+  className?: string;
+  listClassName?: string;
 }) {
   return (
-    <div>
-      <Eyebrow className="mb-4">{title}</Eyebrow>
-      <ul className="space-y-2.5">{children}</ul>
+    <div className={className}>
+      <Eyebrow className="mb-3 sm:mb-4">{title}</Eyebrow>
+      <ul className={listClassName}>{children}</ul>
     </div>
   );
 }
@@ -57,7 +61,7 @@ function Postcard({ locale, caption }: { locale: string; caption: string }) {
   return (
     <Link
       href={`/${locale}`}
-      className="mt-8 block w-48 rotate-2 transition-transform hover:rotate-0 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="mt-8 hidden w-48 rotate-2 transition-transform hover:rotate-0 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:block"
     >
       <Polaroid
         size="sm"
@@ -98,11 +102,13 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
   } = useFooterContent();
 
   return (
-    <footer className="px-4 pt-16 pb-10 sm:px-6 md:pt-20">
-      <PaperCard className="mx-auto max-w-6xl p-6 sm:p-8 md:p-10">
+    <footer className="px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-10 md:pt-20">
+      <PaperCard className="mx-auto max-w-6xl p-5 sm:p-8 md:p-10">
         <TapeCorners />
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
-          <div className="sm:col-span-2 lg:col-span-1">
+        {/* Phones: brand, then the two link lists side by side, then the
+            contact channels in a row, so the back cover stays short. */}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+          <div className="col-span-2 lg:col-span-1">
             <Link
               href={`/${locale}`}
               className="inline-block transition-opacity hover:opacity-85"
@@ -113,17 +119,17 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
                 width={215}
                 height={64}
                 quality={75}
-                className="h-14 w-auto object-contain"
+                className="h-11 w-auto object-contain sm:h-14"
               />
             </Link>
-            <Handwritten tone="muted" className="mt-4 max-w-sm">
+            <Handwritten tone="muted" className="mt-3 max-w-sm sm:mt-4">
               {t("tagline")}
             </Handwritten>
             <p
               aria-live="polite"
               className={cn(
                 inkStamp({ size: "sm" }),
-                "mt-6 w-fit -rotate-3 flex-row gap-2 border-stamp px-3 py-1.5 text-xs text-stamp",
+                "mt-4 w-fit -rotate-3 flex-row gap-2 sm:mt-6 border-stamp px-3 py-1.5 text-xs text-stamp",
               )}
             >
               <Eye className="size-3.5" aria-hidden="true" />
@@ -169,7 +175,11 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
             </FooterColumn>
           ) : null}
 
-          <FooterColumn title={t("connectTitle")}>
+          <FooterColumn
+            title={t("connectTitle")}
+            className="col-span-2 sm:col-span-1"
+            listClassName="flex flex-wrap gap-x-4 gap-y-2.5 sm:block sm:space-y-2.5"
+          >
             {connectLinks.map((item) => (
               <li key={item.href}>
                 <a
@@ -180,13 +190,13 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
                   })}
                   className={footerLinkClass}
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-accent text-ink transition-transform group-hover:-rotate-6">
+                  <span className="flex size-7 shrink-0 items-center sm:size-8 justify-center rounded-full border-2 border-ink bg-accent text-ink transition-transform group-hover:-rotate-6">
                     <item.Icon className="size-4" />
                   </span>
                   <span className="break-all">{item.label}</span>
                   {item.external && (
                     <ArrowUpRight
-                      className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="hidden size-3.5 opacity-0 transition-opacity group-hover:opacity-100 sm:block"
                       aria-hidden="true"
                     />
                   )}
@@ -198,7 +208,7 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
 
         <div
           className={cn(
-            "mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t-2 pt-6 md:flex-row",
+            "mt-7 flex flex-col-reverse items-center justify-between gap-3 border-t-2 pt-5 sm:mt-10 sm:gap-4 sm:pt-6 md:flex-row",
             DASHED_RULE,
           )}
         >
