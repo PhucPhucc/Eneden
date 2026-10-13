@@ -179,17 +179,14 @@ const completionsCollection = buildCollection({
       readOnly: true,
     },
     score: { dataType: "number", name: "Điểm chặng 3", readOnly: true },
-    pledges: {
-      dataType: "array",
-      name: "Cam kết",
+    pledge: {
+      dataType: "map",
+      name: "Lời hứa",
+      description: "Người chơi web tự viết và ký ở chặng 4.",
       readOnly: true,
-      of: {
-        dataType: "string",
-        enumValues: {
-          "no-wildlife-products": "Nói không với sản phẩm từ động vật hoang dã",
-          "report-wildlife-crime": "Thấy là báo",
-          "responsible-travel": "Đi chơi có trách nhiệm",
-        },
+      properties: {
+        text: { dataType: "string", name: "Lời hứa", readOnly: true },
+        name: { dataType: "string", name: "Ký tên", readOnly: true },
       },
     },
     createdAt: { dataType: "date", name: "Thời điểm", readOnly: true },

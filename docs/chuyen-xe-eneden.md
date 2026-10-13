@@ -67,12 +67,12 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 
 - Giấy chứng nhận dùng bộ giao diện nhật ký (`PaperCard`, `RubberStamp`, `Polaroid`), có tên loài, số vé và mộc hoàn thành.
 - Hai biến thể theo đường vào: đi qua game thì ghi điểm chặng 3; vào bằng nút "Đã hoàn thành chuyến đi thực tế" thì ghi "Hoàn thành chuyến đi thực tế", không có điểm. Nút này là cơ chế tự giác, chấp nhận được ở sự kiện.
-- Có thể thêm lời hứa chọn trong `PLEDGE_IDS` (không nhập chữ tự do, nên không cần kiểm duyệt).
+- **Lời hứa (đã chốt 2026-10-12):** người chơi web tự viết lời hứa bảo vệ động vật (≤ 200 ký tự) và ký tên (gõ tên, ≤ 40 ký tự), giống thẻ cam kết giấy ở bàn 4. Ký rồi thì không sửa. Lời hứa lưu trên máy (`progress.pledge`) rồi gửi qua `/api/bus-trip` vào `completions/{ticketId}.pledge` (`{ text, name }`) và hiện trên tường sticker của TV. Người vào bằng nút "Đã hoàn thành chuyến đi thực tế" **không làm phần này** (đã ký thẻ giấy ở bàn 4); API từ chối lời hứa đi kèm `via: "field"`. Chữ tự do không được kiểm duyệt tự động; người hướng dẫn để ý màn hình TV.
 - Nút chia sẻ ảnh giấy chứng nhận (`social-share.ts`) và liên kết sang trang chi tiết của loài.
 
 ### Passport
 
-**Đã chốt (2026-10-08):** chặng 1 ghi `explore:<slug>`, lời hứa ghi `pledge:<id>`; đây là event chung của web nên vẫn có nghĩa sau sự kiện. **Không ghi `game:<slug>:eneden-bus`**, vì event nằm trong `users/{uid}` (ngoài collection của sự kiện) và sẽ thành dữ liệu mồ côi khi gỡ game. Điểm chặng 3 chỉ lưu trong `completions`.
+**Đã chốt (2026-10-08):** chặng 1 ghi `explore:<slug>`; đây là event chung của web nên vẫn có nghĩa sau sự kiện. **Không ghi `game:<slug>:eneden-bus`**, vì event nằm trong `users/{uid}` (ngoài collection của sự kiện) và sẽ thành dữ liệu mồ côi khi gỡ game. Điểm chặng 3 chỉ lưu trong `completions`.
 
 ### Màn hình TV
 
@@ -80,7 +80,7 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 
 - Trang `/[locale]/chuyen-xe/man-hinh`: tường sticker kèm số vé (sticker mới bay vào thật to rồi thu về tường), xe buýt chạy dần trên bản đồ ĐBSCL theo số người hoàn thành, QR to, dải chữ chạy, tự xoay vòng giới thiệu loài lúc vắng.
 - Ghi mỗi lượt hoàn thành qua một API route có giới hạn tần suất (dùng lại `contact-rate-limit.ts`) vào `busTrip/{eventCode}/completions/{ticketId}`; Firestore rules không cho client ghi trực tiếp. Mỗi thiết bị chỉ ghi một lần cho mỗi sự kiện (khoá là `ticketId`), gửi lại tự động khi mất mạng mà không bị trùng. API từ chối khi ngoài khoảng `opensAt`–`closesAt`.
-- Giao diện theo design system sổ tay (giấy kraft, thẻ dán băng keo, tường ảnh polaroid, dải chữ chạy là băng keo vàng); sticker mới hiện to giữa màn hình kèm con dấu "Đã về đích" rồi thu về tường. Mỗi ảnh trên tường ghi các lời hứa người chơi đã chọn ở chặng 4 (gửi kèm lượt hoàn thành, cập nhật trực tiếp; vì người chơi chọn sau khi về đích nên lời hứa thường hiện trên tường chứ chưa kịp có trên sticker lớn). Xe buýt trên bản đồ dùng hình xe Eneden.
+- Giao diện theo design system sổ tay (giấy kraft, thẻ dán băng keo, tường ảnh polaroid, dải chữ chạy là băng keo vàng); sticker mới hiện to giữa màn hình kèm con dấu "Đã về đích" rồi thu về tường. Mỗi ảnh trên tường ghi lời hứa kèm chữ ký người chơi web đã viết ở chặng 4 (gửi kèm lượt hoàn thành, cập nhật trực tiếp; vì người chơi viết sau khi về đích nên lời hứa thường hiện trên tường chứ chưa kịp có trên sticker lớn). Xe buýt trên bản đồ dùng hình xe Eneden.
 - Kỹ thuật: laptop nối HDMI, toàn màn hình, Wake Lock, tự kết nối lại, chữ tiêu đề tối thiểu khoảng 48px, có nút tắt âm, nên dùng wifi hoặc hotspot riêng.
 - Ở sự kiện cần nhắc người chơi luồng chính **bật lại điện thoại và bấm nút sau bàn 4** (người hướng dẫn nhắc, hoặc in lời nhắc trên thẻ cam kết).
 
@@ -95,7 +95,7 @@ Sự kiện chỉ diễn ra một lần và đóng sau ngày 27/10, nên mọi d
 ```
 busTrip/{eventCode}                 nameVi, nameEn, opensAt, closesAt
   species/{animalSlug}              enabled, version, greetingVi/En, chat[], sprites{}, items[]
-  completions/{ticketId}            ticketNo, animalSlug, via: "game" | "field", score?, pledges?, createdAt
+  completions/{ticketId}            ticketNo, animalSlug, via: "game" | "field", score?, pledge?{text,name}, createdAt
   stats/tickets                     count (số vé đã phát; tách khỏi doc sự kiện để CMS lưu không ghi đè)
 ```
 

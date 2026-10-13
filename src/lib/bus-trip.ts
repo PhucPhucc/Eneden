@@ -19,6 +19,7 @@ import {
   type BusTripEvent,
   type BusTripItem,
   type BusTripItemKind,
+  type BusTripPledge,
   type BusTripRoadConfig,
   type BusTripSpecies,
 } from "@/types/bus-trip";
@@ -146,6 +147,39 @@ export function askedEntries(
 /** How long the animal "types" before an answer appears, by its length. */
 export function typingDelay(text: string) {
   return Math.min(2200, Math.max(700, 400 + text.length * 10));
+}
+
+/** Limits in characters; the form and the TV wall share them. */
+export const PLEDGE_TEXT_MAX = 200;
+export const PLEDGE_NAME_MAX = 40;
+
+/** One line of plain text: no control characters, single spaces, trimmed. */
+function cleanLine(value: string): string {
+  return value
+    .normalize("NFC")
+    .replace(/\p{Cc}/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * A pledge as typed by a player, cleaned up for the TV wall; null when either
+ * part is missing or too long.
+ */
+export function normalizePledge(value: unknown): BusTripPledge | null {
+  if (
+    !isRecord(value) ||
+    typeof value.text !== "string" ||
+    typeof value.name !== "string"
+  )
+    return null;
+  const text = cleanLine(value.text);
+  const name = cleanLine(value.name);
+  const fits = (line: string, max: number) =>
+    line.length > 0 && [...line].length <= max;
+  return fits(text, PLEDGE_TEXT_MAX) && fits(name, PLEDGE_NAME_MAX)
+    ? { text, name }
+    : null;
 }
 
 /** Throws on anything the four stages could not play with. */

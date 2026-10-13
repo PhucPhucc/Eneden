@@ -8,6 +8,7 @@ import {
   newArrivals,
   parseCompletionRecord,
   parseCompletionRequest,
+  pendingCompletion,
   submitCompletion,
 } from "./bus-trip-completion";
 import { getBusTrip } from "./bus-trip-source";
@@ -40,9 +41,13 @@ test("completion requests are validated before a number is handed out", () => {
     { score: 99999 },
     { score: undefined },
     { via: "field", score: 10 },
-    { pledges: "report-wildlife-crime" },
-    { pledges: ["plant-a-tree"] },
-    { pledges: ["report-wildlife-crime", "report-wildlife-crime"] },
+    { pledge: "Tôi hứa" },
+    { pledge: { text: "Tôi hứa" } },
+    { pledge: { text: "  ", name: "Lan" } },
+    { pledge: { text: "x".repeat(201), name: "Lan" } },
+    { pledge: { text: "Tôi hứa", name: "x".repeat(41) } },
+    // Field-trip players signed on paper at table 4.
+    { via: "field", score: undefined, pledge: { text: "Hứa", name: "Lan" } },
   ])
     assert.equal(
       parseCompletionRequest({ ...game, ...patch }),
@@ -52,17 +57,20 @@ test("completion requests are validated before a number is handed out", () => {
   assert.equal(parseCompletionRequest("nope"), null);
 });
 
-test("pledges travel with the request in a fixed order", () => {
+test("a written pledge is cleaned up and travels with web completions", () => {
   assert.deepEqual(
     parseCompletionRequest({
       ...game,
-      pledges: ["responsible-travel", "no-wildlife-products"],
-    })?.pledges,
-    ["no-wildlife-products", "responsible-travel"],
+      pledge: { text: "  Tôi sẽ\n không  mua\u0000 ngà voi ", name: " Lan " },
+    })?.pledge,
+    { text: "Tôi sẽ không mua ngà voi", name: "Lan" },
   );
-  assert.equal(
-    parseCompletionRequest({ ...game, pledges: [] })?.pledges,
-    undefined,
+  // Length counts characters, so emoji and Vietnamese fit the same limit.
+  assert.ok(
+    parseCompletionRequest({
+      ...game,
+      pledge: { text: "🦦".repeat(200), name: "Lan" },
+    }),
   );
   const progress: BusTripProgress = {
     eventCode: "eneden-2710",
@@ -70,13 +78,41 @@ test("pledges travel with the request in a fixed order", () => {
     animalSlug: "rai-ca-long-mui",
     stage: "arrival",
     seed: 1,
-    via: "field",
+    via: "game",
+    score: 10,
   };
+  const pledge = { text: "Thấy là báo", name: "Lan" };
   assert.deepEqual(
-    completionRequestOf(progress, ["report-wildlife-crime"])?.pledges,
-    ["report-wildlife-crime"],
+    completionRequestOf({ ...progress, pledge })?.pledge,
+    pledge,
   );
-  assert.equal(completionRequestOf(progress, [])?.pledges, undefined);
+  assert.equal(
+    completionRequestOf({ ...progress, via: "field", pledge })?.pledge,
+    undefined,
+  );
+});
+
+test("a numbered ticket only sends again for a pledge not yet stored", () => {
+  const progress: BusTripProgress = {
+    eventCode: "eneden-2710",
+    ticketId,
+    animalSlug: "rai-ca-long-mui",
+    stage: "arrival",
+    seed: 1,
+    via: "game",
+    score: 10,
+  };
+  const pledge = { text: "Thấy là báo", name: "Lan" };
+  assert.ok(pendingCompletion(progress));
+  assert.equal(pendingCompletion({ ...progress, ticketNo: 3 }), null);
+  assert.deepEqual(
+    pendingCompletion({ ...progress, ticketNo: 3, pledge })?.pledge,
+    pledge,
+  );
+  assert.equal(
+    pendingCompletion({ ...progress, ticketNo: 3, pledge, pledgeSent: true }),
+    null,
+  );
 });
 
 test("the server only counts open events and enabled species", async () => {
@@ -173,7 +209,6 @@ test("the TV reads completion records defensively and queues new ones in order",
     animalSlug: "rai-ca-long-mui",
     via: "game",
     score: 40,
-    pledges: [],
     createdAt: 1000,
   });
   assert.deepEqual(
@@ -181,12 +216,20 @@ test("the TV reads completion records defensively and queues new ones in order",
       {
         ticketNo: 5,
         animalSlug: "a",
-        via: "field",
-        pledges: ["responsible-travel", "bogus", "no-wildlife-products"],
+        via: "game",
+        pledge: { text: "Không mua ngà voi", name: "Lan" },
       },
       "x",
-    )?.pledges,
-    ["no-wildlife-products", "responsible-travel"],
+    )?.pledge,
+    { text: "Không mua ngà voi", name: "Lan" },
+  );
+  // A malformed pledge is dropped, not the whole sticker.
+  assert.equal(
+    parseCompletionRecord(
+      { ticketNo: 6, animalSlug: "a", via: "game", pledge: { text: 1 } },
+      "x",
+    )?.pledge,
+    undefined,
   );
   // A server timestamp still pending reads as null.
   assert.equal(
@@ -214,7 +257,6 @@ test("the TV reads completion records defensively and queues new ones in order",
     ticketNo,
     animalSlug: "a",
     via: "field" as const,
-    pledges: [],
     createdAt: 0,
   });
   assert.deepEqual(

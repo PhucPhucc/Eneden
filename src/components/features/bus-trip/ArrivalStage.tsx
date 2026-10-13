@@ -1,16 +1,24 @@
 "use client";
 
-import { CheckIcon, Share2Icon, SproutIcon, WifiOffIcon } from "lucide-react";
+import {
+  CheckIcon,
+  PenLineIcon,
+  Share2Icon,
+  SproutIcon,
+  WifiOffIcon,
+} from "lucide-react";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { ShareDialog } from "@/components/features/share/ShareDialog";
 import {
+  DASHED_RULE,
   Eyebrow,
   Handwritten,
+  handwritten,
   JournalHeading,
   PaperCard,
   Polaroid,
@@ -18,46 +26,47 @@ import {
   ShareCardFrame,
   StickerButton,
   stickerButton,
+  Tape,
   TapeCorners,
 } from "@/components/ui/journal";
-import { PLEDGE_IDS, type PledgeId } from "@/data/gamification";
 import {
-  completionRequestOf,
-  submitCompletion,
-} from "@/lib/bus-trip-completion";
-import { hasProgressEvent, progressKeys } from "@/lib/gamification";
+  normalizePledge,
+  PLEDGE_NAME_MAX,
+  PLEDGE_TEXT_MAX,
+} from "@/lib/bus-trip";
+import { pendingCompletion, submitCompletion } from "@/lib/bus-trip-completion";
 import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
-import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
-import type { BusTripEvent, BusTripProgress } from "@/types/bus-trip";
+import type {
+  BusTripEvent,
+  BusTripPledge,
+  BusTripProgress,
+} from "@/types/bus-trip";
 
 import { ticketCode } from "./bus-trip-labels";
 import type { StageProps } from "./stage-props";
 
 const RETRY_MS = 15_000;
+const FIELD =
+  "mt-2 w-full rounded-xl border-2 border-ink bg-paper px-4 py-3 font-normal text-ink outline-none transition-colors placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-ring";
 
 type TicketStatus = "pending" | "offline" | "failed";
 
 /**
- * Asks the server for this ticket's number once, then again whenever the
- * phone comes back online. The ticket id keeps resends from double counting.
+ * Asks the server for this ticket's number once, again whenever the phone
+ * comes back online, and once more when a pledge is signed later. The ticket
+ * id keeps resends from double counting.
  */
-function useTicketNumber(
+function useCompletionSync(
   progress: BusTripProgress,
-  pledges: readonly PledgeId[] | null,
-  onNumber: (ticketNo: number) => void,
-): TicketStatus | null {
+  onSent: (ticketNo: number, withPledge: boolean) => void,
+): TicketStatus {
   const [status, setStatus] = useState<TicketStatus>("pending");
-  const done = useRef(onNumber);
+  const done = useRef(onSent);
   useEffect(() => {
-    done.current = onNumber;
-  }, [onNumber]);
-  // Wait for the Passport (`pledges` is null until it loads). Once the ticket
-  // has its number, only a pledge change is worth sending again.
-  const request =
-    pledges === null || (progress.ticketNo && pledges.length === 0)
-      ? null
-      : completionRequestOf(progress, pledges);
+    done.current = onSent;
+  }, [onSent]);
+  const request = pendingCompletion(progress);
   const key = request ? JSON.stringify(request) : null;
 
   useEffect(() => {
@@ -73,7 +82,10 @@ function useTicketNumber(
       const result = await submitCompletion(body);
       sending = false;
       if (cancelled) return;
-      if (result.ok) return done.current(result.ticketNo);
+      if (result.ok) {
+        setStatus("pending");
+        return done.current(result.ticketNo, Boolean(body.pledge));
+      }
       if (!result.retry) return setStatus("failed");
       setStatus("offline");
       timer = window.setTimeout(send, RETRY_MS);
@@ -87,10 +99,14 @@ function useTicketNumber(
     };
   }, [key]);
 
-  return progress.ticketNo ? null : status;
+  return status;
 }
 
-/** Stage 4: the safe garden, the certificate and a promise to take home. */
+/**
+ * Stage 4: the safe garden, the certificate and, for web players, a promise
+ * written and signed for the TV wall. Field-trip players signed theirs on
+ * paper at table 4.
+ */
 export function ArrivalStage({
   animal,
   species,
@@ -102,20 +118,11 @@ export function ArrivalStage({
   const t = useTranslations("busTrip.arrival");
   const tStates = useTranslations("busTrip.states");
   const name = localize(animal, "name", locale);
-  const hydrated = useUserStoreHydrated();
-  const events = useUserStore((state) => state.events);
-  const pledges = useMemo(
-    () =>
-      hydrated
-        ? PLEDGE_IDS.filter((pledge) =>
-            hasProgressEvent(events, () => progressKeys.pledge(pledge)),
-          )
-        : null,
-    [hydrated, events],
-  );
-  const status = useTicketNumber(progress, pledges, (ticketNo) => {
-    if (ticketNo !== progress.ticketNo) onUpdate({ ticketNo });
+  const sync = useCompletionSync(progress, (ticketNo, withPledge) => {
+    if (ticketNo !== progress.ticketNo || withPledge)
+      onUpdate({ ticketNo, ...(withPledge ? { pledgeSent: true } : {}) });
   });
+  const status = progress.ticketNo ? null : sync;
   const [sharing, setSharing] = useState(false);
 
   return (
@@ -167,7 +174,17 @@ export function ArrivalStage({
         </Link>
       </div>
 
-      <Pledges />
+      {progress.via === "game" ? (
+        <PledgeCard
+          name={name}
+          pledge={progress.pledge}
+          sent={progress.pledgeSent === true}
+          status={sync}
+          onSign={(pledge) => onUpdate({ pledge, pledgeSent: false })}
+        />
+      ) : (
+        <Handwritten tone="muted">{t("pledgeField")}</Handwritten>
+      )}
 
       {sharing && (
         <ShareDialog
@@ -183,7 +200,7 @@ export function ArrivalStage({
           card={
             <ShareCardFrame
               brand={localize(event, "name", locale)}
-              aspect="portrait"
+              aspect="story"
             >
               <Certificate
                 animal={animal}
@@ -231,8 +248,10 @@ function Certificate({
     <div ref={cardScope} className={cn(compact && "mt-3 flex flex-1")}>
       <PaperCard
         className={cn(
-          "flex flex-col items-center gap-3 text-center",
-          compact ? "flex-1 justify-center p-4" : "p-6 sm:p-8",
+          "flex flex-col items-center text-center",
+          compact
+            ? "flex-1 justify-center gap-2 p-4 text-sm"
+            : "gap-3 p-6 sm:p-8",
         )}
       >
         {!compact && <TapeCorners />}
@@ -396,62 +415,124 @@ function ApprovalStamp({
   );
 }
 
-function Pledges() {
+/**
+ * The web version of the paper pledge card: the player writes a promise in
+ * their own words and signs it. Signed is final, like ink.
+ */
+function PledgeCard({
+  name,
+  pledge,
+  sent,
+  status,
+  onSign,
+}: {
+  name: string;
+  pledge?: BusTripPledge;
+  sent: boolean;
+  status: TicketStatus;
+  onSign: (pledge: BusTripPledge) => void;
+}) {
   const t = useTranslations("busTrip.arrival");
-  const tPledges = useTranslations("landing.pledges");
-  const hydrated = useUserStoreHydrated();
-  const events = useUserStore((state) => state.events);
-  const makePledge = useUserStore((state) => state.makePledge);
-  const promised = (pledge: PledgeId) =>
-    hydrated && hasProgressEvent(events, () => progressKeys.pledge(pledge));
+  const id = useId();
+  const [text, setText] = useState("");
+  const [signature, setSignature] = useState("");
+  const draft = normalizePledge({ text, name: signature });
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (draft) onSign(draft);
+  };
 
   return (
-    <section aria-labelledby="bus-trip-pledges" className="flex flex-col gap-3">
-      <JournalHeading id="bus-trip-pledges" size="small">
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
+      <JournalHeading id={`${id}-title`} size="small">
         {t("pledgeTitle")}
       </JournalHeading>
-      <ul className="grid gap-3">
-        {PLEDGE_IDS.map((pledge) => {
-          const done = promised(pledge);
-          return (
-            <li key={pledge}>
-              <button
-                type="button"
-                aria-pressed={done}
-                onClick={() => makePledge(pledge)}
-                className={cn(
-                  "flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors",
-                  done
-                    ? "border-primary bg-primary/10"
-                    : "border-ink bg-paper-card hover:bg-tape/40",
-                )}
+      {pledge ? (
+        <PaperCard className="relative flex flex-col gap-4 p-6 pt-8">
+          <Tape className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2" />
+          <p className={cn(handwritten({ size: "lg" }), "break-words")}>
+            {t("pledgeQuote", { text: pledge.text })}
+          </p>
+          <p
+            className={cn(
+              handwritten({ size: "lg" }),
+              "self-end border-t-2 pt-1 break-all",
+              DASHED_RULE,
+            )}
+          >
+            {t("signedBy", { name: pledge.name })}
+          </p>
+          <p
+            className="flex items-center gap-1 text-xs text-ink/70"
+            aria-live="polite"
+          >
+            {sent ? (
+              <>
+                <CheckIcon aria-hidden className="size-3.5 text-primary" />
+                {t("pledgeSent")}
+              </>
+            ) : status === "offline" ? (
+              <>
+                <WifiOffIcon aria-hidden className="size-3.5" />
+                {t("pledgeOffline")}
+              </>
+            ) : status === "pending" ? (
+              t("pledgeSending")
+            ) : null}
+          </p>
+        </PaperCard>
+      ) : (
+        <PaperCard className="p-5 sm:p-6">
+          <form onSubmit={submit} className="flex flex-col gap-4">
+            <p className="text-sm text-ink/80">{t("pledgeLead", { name })}</p>
+            <label className="text-sm font-semibold text-ink">
+              {t("pledgeLabel")}
+              <textarea
+                className={cn(FIELD, "min-h-28 resize-y", handwritten())}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={t("pledgePlaceholder")}
+                maxLength={PLEDGE_TEXT_MAX}
+                required
+                aria-describedby={`${id}-count`}
+              />
+              <span
+                id={`${id}-count`}
+                className="mt-1 block text-right text-xs font-normal text-ink/60"
               >
-                <span
-                  className={cn(
-                    "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink",
-                    done && "bg-primary text-primary-foreground",
-                  )}
-                >
-                  {done && <CheckIcon aria-hidden className="size-4" />}
-                </span>
-                <span className="flex flex-col gap-1">
-                  <span className="font-semibold">
-                    {tPledges(`${pledge}.title`)}
-                  </span>
-                  <span className="text-sm text-ink/75">
-                    {tPledges(`${pledge}.body`)}
-                  </span>
-                  {done && (
-                    <span className="text-xs font-semibold text-primary">
-                      {t("pledgeDone")}
-                    </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                {t("pledgeCount", {
+                  count: text.length,
+                  max: PLEDGE_TEXT_MAX,
+                })}
+              </span>
+            </label>
+            <label className="text-sm font-semibold text-ink">
+              {t("signLabel")}
+              <input
+                className={cn(FIELD, handwritten())}
+                value={signature}
+                onChange={(event) => setSignature(event.target.value)}
+                placeholder={t("signPlaceholder")}
+                maxLength={PLEDGE_NAME_MAX}
+                autoComplete="name"
+                required
+              />
+            </label>
+            <p className="text-xs text-ink/70">{t("signHint")}</p>
+            <StickerButton
+              type="submit"
+              tone="primary"
+              size="lg"
+              className="min-h-12"
+              disabled={!draft}
+            >
+              <PenLineIcon aria-hidden className="size-5" />
+              {t("sign")}
+            </StickerButton>
+          </form>
+        </PaperCard>
+      )}
     </section>
   );
 }

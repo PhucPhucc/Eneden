@@ -36,6 +36,8 @@ test("a saved ticket comes back for the same event only", () => {
     via: "game",
     score: 84,
     ticketNo: 12,
+    pledge: { text: "Thấy là báo", name: "Lan" },
+    pledgeSent: true,
   };
   assert.ok(saveBusTripProgress(finished, storage));
   assert.deepEqual(loadBusTripProgress("eneden-2710", storage), finished);
@@ -63,6 +65,14 @@ test("malformed or tampered storage counts as no ticket", () => {
       null,
       JSON.stringify(patch),
     );
+});
+
+test("a malformed pledge is dropped without losing the ticket", () => {
+  const parsed = parseBusTripProgress(
+    { ...progress, pledge: { text: "", name: "Lan" }, pledgeSent: true },
+    progress.eventCode,
+  );
+  assert.deepEqual(parsed, progress);
 });
 
 test("blocked storage fails quietly", () => {

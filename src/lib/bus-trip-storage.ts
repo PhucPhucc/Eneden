@@ -1,3 +1,4 @@
+import { normalizePledge } from "@/lib/bus-trip";
 import {
   isFiniteNumber,
   isOneOf,
@@ -45,6 +46,7 @@ export function parseBusTripProgress(
       !(Number.isInteger(value.ticketNo) && Number(value.ticketNo) > 0))
   )
     return null;
+  const pledge = normalizePledge(value.pledge);
   return {
     eventCode,
     ticketId: value.ticketId,
@@ -57,6 +59,7 @@ export function parseBusTripProgress(
     ...(value.ticketNo !== undefined
       ? { ticketNo: Number(value.ticketNo) }
       : {}),
+    ...(pledge ? { pledge, pledgeSent: value.pledgeSent === true } : {}),
   };
 }
 

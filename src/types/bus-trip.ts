@@ -100,6 +100,16 @@ export type BusTripStage = "ticket" | "stop" | "road" | "arrival";
 /** "game": played stages 2–3 on the web; "field": finished the paper tables. */
 export type BusTripVia = "game" | "field";
 
+/**
+ * A promise the web player writes and signs at the safe garden. Field-trip
+ * players already signed a paper card at table 4, so they skip it.
+ */
+export interface BusTripPledge {
+  text: string;
+  /** Typed signature. */
+  name: string;
+}
+
 /** What one device remembers about its ticket for one event. */
 export interface BusTripProgress {
   eventCode: string;
@@ -113,4 +123,8 @@ export interface BusTripProgress {
   score?: number;
   /** Set once the completion API has accepted this ticket. */
   ticketNo?: number;
+  /** Signed at the safe garden; only for `via: "game"`. */
+  pledge?: BusTripPledge;
+  /** The completion API has stored `pledge`. */
+  pledgeSent?: boolean;
 }

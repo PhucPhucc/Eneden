@@ -26,7 +26,6 @@ import {
   BUS_TRIP_SAMPLE_EVENT_CODE,
   BUS_TRIP_SAMPLE_SPECIES,
 } from "../src/data/bus-trip-sample";
-import { PLEDGE_IDS } from "../src/data/gamification";
 import {
   correctRegionSlugs,
   parseBusTripEvent,
@@ -145,7 +144,7 @@ async function exportEvent(code: string) {
   const completions = Object.values(collections.completions ?? {}) as {
     via?: string;
     score?: number;
-    pledges?: string[];
+    pledge?: unknown;
   }[];
   const scores = completions.flatMap((c) =>
     typeof c.score === "number" ? [c.score] : [],
@@ -154,12 +153,7 @@ async function exportEvent(code: string) {
     completions: completions.length,
     viaGame: completions.filter((c) => c.via === "game").length,
     viaField: completions.filter((c) => c.via === "field").length,
-    pledges: Object.fromEntries(
-      PLEDGE_IDS.map((pledge) => [
-        pledge,
-        completions.filter((c) => c.pledges?.includes(pledge)).length,
-      ]),
-    ),
+    pledges: completions.filter((c) => c.pledge).length,
     averageScore: scores.length
       ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
       : null,

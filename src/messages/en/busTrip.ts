@@ -108,8 +108,25 @@ export const busTrip = {
     ticketOffline:
       "You are offline. Your ticket number will be sent once you are back online.",
     stamp: "Completed",
-    pledgeTitle: "Pick a promise to take home",
-    pledgeDone: "Promised",
+    pledgeTitle: "Write your promise",
+    pledgeLead:
+      "What will you do to protect the {name} and other wildlife? Your signed promise will appear on the Eneden Bus screen.",
+    pledgeLabel: "Your promise",
+    pledgePlaceholder:
+      "For example: I will never buy products made from wild animals.",
+    pledgeCount: "{count}/{max}",
+    signLabel: "Signature",
+    signPlaceholder: "Your name",
+    signHint: "Once signed, it cannot be changed.",
+    sign: "Sign and send my promise",
+    pledgeQuote: "“{text}”",
+    signedBy: "— {name}",
+    pledgeSending: "Sending your promise to the screen…",
+    pledgeOffline:
+      "You are offline. Your promise will be sent once you are back online.",
+    pledgeSent: "Your promise is on the Eneden Bus screen.",
+    pledgeField:
+      "You already signed your pledge card at table 4. Thank you for your promise!",
     share: "Share the certificate",
     shareText:
       "I just took the {name} home to the safe garden on the Eneden Bus!",
@@ -121,15 +138,12 @@ export const busTrip = {
       "{count, plural, one {# passenger has arrived} other {# passengers have arrived}}",
     ticketNo: "Ticket {number}",
     arrived: "Arrived",
-    pledged: "Pledged",
-    pledges: {
-      "no-wildlife-products": "No wildlife products",
-      "report-wildlife-crime": "See it, report it",
-      "responsible-travel": "Travel responsibly",
-    },
+    pledged: "Promise",
+    pledgeQuote: "“{text}”",
+    signedBy: "— {name}",
     empty: "Nobody has arrived yet. Be the first!",
     ticker:
-      "Scan the QR code · Draw a ticket · Take an animal home · Collect the right food · Sign a pledge for nature",
+      "Scan the QR code · Draw a ticket · Take an animal home · Collect the right food · Write and sign a pledge for nature",
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",

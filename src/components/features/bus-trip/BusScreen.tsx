@@ -474,28 +474,27 @@ function Sticker({
           >
             {large ? `${name} · ${t(`via.${record.via}`)}` : name}
           </span>
-          {record.pledges.length > 0 && (
-            <ul
+          {record.pledge && (
+            <figure
               aria-label={t("pledged")}
               className={cn(
-                "mt-1 flex w-full flex-col gap-0.5 border-t-2 pt-1 text-left whitespace-normal",
+                "mt-1 flex w-full flex-col border-t-2 pt-1 text-left whitespace-normal text-ink",
                 DASHED_RULE,
-                large ? "text-xl" : "text-[0.65rem] leading-tight",
+                large ? "gap-1 text-xl" : "text-[0.65rem] leading-tight",
               )}
             >
-              {record.pledges.map((pledge) => (
-                <li key={pledge} className="flex items-start gap-1 text-ink">
-                  <CheckIcon
-                    aria-hidden
-                    className={cn(
-                      "mt-px shrink-0 text-primary",
-                      large ? "size-5" : "size-3",
-                    )}
-                  />
-                  {t(`pledges.${pledge}`)}
-                </li>
-              ))}
-            </ul>
+              <blockquote
+                className={cn(
+                  "font-cute break-words",
+                  !large && "line-clamp-4",
+                )}
+              >
+                {t("pledgeQuote", { text: record.pledge.text })}
+              </blockquote>
+              <figcaption className="self-end truncate font-cute text-ink/80">
+                {t("signedBy", { name: record.pledge.name })}
+              </figcaption>
+            </figure>
           )}
         </span>
       }

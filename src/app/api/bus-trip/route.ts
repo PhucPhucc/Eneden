@@ -39,8 +39,8 @@ const fail = (code: string, status: number, headers?: HeadersInit) =>
   jsonResponse({ error: { code } }, status, headers);
 
 /**
- * One number per ticket: a resend (flaky venue Wi-Fi, or new pledges) returns
- * the number the ticket already has instead of taking a new one.
+ * One number per ticket: a resend (flaky venue Wi-Fi, or a pledge signed
+ * later) returns the number the ticket already has instead of taking a new one.
  */
 async function allocateTicketNo(request: CompletionRequest): Promise<number> {
   const db = getAdminDb();
@@ -55,9 +55,9 @@ async function allocateTicketNo(request: CompletionRequest): Promise<number> {
     ]);
     const existing = ticket.data()?.ticketNo;
     if (typeof existing === "number") {
-      // Pledges are picked after arrival, so later sends only add them.
-      if (request.pledges)
-        transaction.update(ticketRef, { pledges: request.pledges });
+      // The pledge is signed after arrival, so a later send only adds it.
+      if (request.pledge)
+        transaction.update(ticketRef, { pledge: request.pledge });
       return existing;
     }
     const count = counter.data()?.count;
@@ -68,7 +68,7 @@ async function allocateTicketNo(request: CompletionRequest): Promise<number> {
       animalSlug: request.animalSlug,
       via: request.via,
       ...(request.score !== undefined ? { score: request.score } : {}),
-      ...(request.pledges ? { pledges: request.pledges } : {}),
+      ...(request.pledge ? { pledge: request.pledge } : {}),
       createdAt: FieldValue.serverTimestamp(),
     });
     return ticketNo;

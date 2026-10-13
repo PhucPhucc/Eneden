@@ -1,5 +1,4 @@
-import { PLEDGE_IDS, type PledgeId } from "@/data/gamification";
-import { eventPhase } from "@/lib/bus-trip";
+import { eventPhase, normalizePledge } from "@/lib/bus-trip";
 import type { BusTripData } from "@/lib/bus-trip-source";
 import {
   isFiniteNumber,
@@ -8,7 +7,11 @@ import {
   isSlug,
   isText,
 } from "@/lib/guards";
-import type { BusTripProgress, BusTripVia } from "@/types/bus-trip";
+import type {
+  BusTripPledge,
+  BusTripProgress,
+  BusTripVia,
+} from "@/types/bus-trip";
 
 /** What a finished device sends so the TV can show it and hand out a number. */
 export interface CompletionRequest {
@@ -18,31 +21,17 @@ export interface CompletionRequest {
   via: BusTripVia;
   /** Road score; only for `via: "game"`. */
   score?: number;
-  /** Promises picked at the safe garden, shown on the TV wall. */
-  pledges?: PledgeId[];
+  /** Written and signed at the safe garden; only for `via: "game"`. */
+  pledge?: BusTripPledge;
 }
 
 export const COMPLETION_ENDPOINT = "/api/bus-trip";
-export const COMPLETION_MAX_BYTES = 1024;
+/** Room for a full pledge in Vietnamese (up to 3 bytes a letter) or emoji. */
+export const COMPLETION_MAX_BYTES = 2048;
 /** Far outside what a 30-second drive can score; anything beyond is tampering. */
 const SCORE_RANGE = [-1000, 2000] as const;
 const TICKET_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
-/**
- * Known pledge ids in canonical order; undefined when absent and null when
- * malformed, so a bad list rejects the request instead of being dropped.
- */
-function parsePledges(value: unknown): PledgeId[] | null | undefined {
-  if (value === undefined) return undefined;
-  if (
-    !Array.isArray(value) ||
-    !value.every((pledge) => isOneOf(PLEDGE_IDS, pledge)) ||
-    new Set(value).size !== value.length
-  )
-    return null;
-  return PLEDGE_IDS.filter((pledge) => value.includes(pledge));
-}
 
 export function parseCompletionRequest(
   value: unknown,
@@ -56,16 +45,19 @@ export function parseCompletionRequest(
     !isOneOf(["game", "field"] as const, value.via)
   )
     return null;
-  const pledges = parsePledges(value.pledges);
-  if (pledges === null) return null;
   const base = {
     eventCode: value.eventCode,
     ticketId: value.ticketId,
     animalSlug: value.animalSlug,
-    ...(pledges?.length ? { pledges } : {}),
   };
+  // Field-trip players signed on paper, so only web players send a pledge.
   if (value.via === "field")
-    return value.score === undefined ? { ...base, via: "field" } : null;
+    return value.score === undefined && value.pledge === undefined
+      ? { ...base, via: "field" }
+      : null;
+  const pledge =
+    value.pledge === undefined ? undefined : normalizePledge(value.pledge);
+  if (pledge === null) return null;
   if (
     !isFiniteNumber(value.score) ||
     !Number.isInteger(value.score) ||
@@ -73,7 +65,12 @@ export function parseCompletionRequest(
     value.score > SCORE_RANGE[1]
   )
     return null;
-  return { ...base, via: "game", score: value.score };
+  return {
+    ...base,
+    via: "game",
+    score: value.score,
+    ...(pledge ? { pledge } : {}),
+  };
 }
 
 export type CompletionRejection = "event-closed" | "unknown-species";
@@ -93,17 +90,32 @@ export function checkCompletion(
 
 export function completionRequestOf(
   progress: BusTripProgress,
-  pledges: readonly PledgeId[] = [],
 ): CompletionRequest | null {
   if (!progress.via) return null;
-  return {
+  const base = {
     eventCode: progress.eventCode,
     ticketId: progress.ticketId,
     animalSlug: progress.animalSlug,
-    via: progress.via,
-    ...(progress.via === "game" ? { score: progress.score ?? 0 } : {}),
-    ...(pledges.length ? { pledges: [...pledges] } : {}),
   };
+  if (progress.via === "field") return { ...base, via: "field" };
+  return {
+    ...base,
+    via: "game",
+    score: progress.score ?? 0,
+    ...(progress.pledge ? { pledge: progress.pledge } : {}),
+  };
+}
+
+/**
+ * What this device still has to send: the first completion, then once more
+ * when a pledge is signed after the ticket already has its number.
+ */
+export function pendingCompletion(
+  progress: BusTripProgress,
+): CompletionRequest | null {
+  if (progress.ticketNo && (!progress.pledge || progress.pledgeSent))
+    return null;
+  return completionRequestOf(progress);
 }
 
 export type CompletionResult =
@@ -145,8 +157,8 @@ export interface CompletionRecord {
   animalSlug: string;
   via: BusTripVia;
   score?: number;
-  /** Promises picked so far; filled in after arrival, so often empty at first. */
-  pledges: PledgeId[];
+  /** Signed after arrival, so often missing at first. */
+  pledge?: BusTripPledge;
   /** Epoch ms; 0 while the server timestamp is still pending. */
   createdAt: number;
 }
@@ -168,17 +180,14 @@ export function parseCompletionRecord(
     isRecord(created) && typeof created.toMillis === "function"
       ? Number(created.toMillis())
       : 0;
+  const pledge = normalizePledge(value.pledge);
   return {
     ticketId,
     ticketNo: Number(value.ticketNo),
     animalSlug: value.animalSlug,
     via: value.via,
     ...(isFiniteNumber(value.score) ? { score: value.score } : {}),
-    pledges: Array.isArray(value.pledges)
-      ? PLEDGE_IDS.filter((pledge) =>
-          (value.pledges as unknown[]).includes(pledge),
-        )
-      : [],
+    ...(pledge ? { pledge } : {}),
     createdAt: Number.isFinite(createdAt) ? createdAt : 0,
   };
 }

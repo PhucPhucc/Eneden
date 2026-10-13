@@ -142,7 +142,8 @@ export function ShareDialog({
         showCloseButton={false}
         className={cn(
           paperCard(),
-          "max-h-[calc(100dvh-2rem)] max-w-3xl gap-0 overflow-y-auto bg-paper p-0 sm:max-w-3xl",
+          // paperCard is `relative`; keep the dialog pinned to the viewport.
+          "fixed max-h-[calc(100dvh-2rem)] max-w-3xl gap-0 overflow-y-auto bg-paper p-0 sm:max-w-3xl",
         )}
         overlayClassName={JOURNAL_OVERLAY}
       >
