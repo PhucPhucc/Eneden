@@ -36,6 +36,7 @@ import { contactSubmissionsCollection } from "@/cms/collections/contact-submissi
 import { newsCollection } from "@/cms/collections/news-collection";
 import { parkAnimalRecordsCollection } from "@/cms/collections/park-animal-records-collection";
 import { parksCollection } from "@/cms/collections/parks-collection";
+import { productsCollection } from "@/cms/collections/products-collection";
 import { regionsCollection } from "@/cms/collections/regions-collection";
 import { firebaseConfig } from "@/cms/firebase-config";
 
@@ -59,7 +60,12 @@ export function FireCMSApp() {
       contactSubmissionsCollection,
     ];
     if (claims.admin === true)
-      return [...collections, newsCollection, busTripCollection];
+      return [
+        ...collections,
+        newsCollection,
+        busTripCollection,
+        productsCollection,
+      ];
     return claims.media === true
       ? [...collections, newsCollection]
       : collections;

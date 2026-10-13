@@ -50,6 +50,7 @@ export const nav = {
       label: "Ecosystem",
     },
     { href: "news", label: "News" },
+    { href: "shop", label: "Shop" },
     {
       href: "passport",
       label: "Passport",

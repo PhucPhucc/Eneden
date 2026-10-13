@@ -50,6 +50,7 @@ export const nav = {
       label: "Hệ sinh thái",
     },
     { href: "news", label: "Tin tức" },
+    { href: "shop", label: "Cửa hàng" },
     {
       href: "passport",
       label: "Passport",

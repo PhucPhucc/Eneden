@@ -79,6 +79,7 @@ const JOURNAL_FEATURES = [
   "landing/notebook",
   "bus-trip",
   "library",
+  "shop",
 ];
 
 const JOURNAL_FILES = [

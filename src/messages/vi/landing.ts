@@ -118,6 +118,10 @@ export const landing = {
         title: "Về ENEDEN",
         body: "Những người đứng sau cuốn sổ tay này.",
       },
+      shop: {
+        title: "Cửa hàng",
+        body: "Flashcard và móc khoá in hình các bạn hoang dã.",
+      },
     },
   },
   pledges: {

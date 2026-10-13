@@ -17,6 +17,7 @@ import { news } from "./news";
 import { park } from "./park";
 import { passport } from "./passport";
 import { share } from "./share";
+import { shop } from "./shop";
 
 const messages = {
   metadata,
@@ -37,6 +38,7 @@ const messages = {
   park,
   about,
   share,
+  shop,
   busTrip,
 } as const;
 

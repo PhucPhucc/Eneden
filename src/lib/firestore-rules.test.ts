@@ -119,3 +119,58 @@ test("bus trip completions and ticket counter are server-only", () => {
     /allow write: if isAdmin\(\);/,
   );
 });
+
+const PRODUCT_KEYS = [
+  "slug",
+  "status",
+  "nameVi",
+  "nameEn",
+  "taglineVi",
+  "taglineEn",
+  "descriptionVi",
+  "descriptionEn",
+  "price",
+  "images",
+  "variantLabelVi",
+  "variantLabelEn",
+  "variants",
+  "inStock",
+  "sortOrder",
+  "createdAt",
+  "updatedAt",
+];
+
+test("shop products are public when published and admin-only to write", () => {
+  const rules = rulesSource();
+  const marker = "match /products/{slug} {";
+  const start = rules.indexOf(marker);
+  assert.notEqual(start, -1);
+  const block = rules.slice(start, rules.indexOf("\n    }", start));
+  assert.match(
+    block,
+    /allow read: if resource\.data\.status == "published" \|\| isAdmin\(\);/,
+  );
+  assert.match(block, /allow create: if isAdmin\(\) && validProduct\(slug\);/);
+  assert.match(
+    block,
+    /allow update: if isAdmin\(\) && validProduct\(slug\) &&\s+request\.resource\.data\.createdAt == resource\.data\.createdAt;/,
+  );
+  assert.match(block, /allow delete: if isAdmin\(\);/);
+  assert.doesNotMatch(block, /isMedia\(\)/);
+
+  const fn = rules.indexOf("function validProduct(slug) {");
+  assert.notEqual(fn, -1);
+  const body = rules.slice(fn, rules.indexOf("\n    }", fn));
+  const keys = body.match(/keys\(\)\.hasOnly\(\[([\s\S]*?)\]\)/);
+  assert.ok(keys);
+  assert.deepEqual(
+    [...keys[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+    PRODUCT_KEYS,
+  );
+  assert.match(body, /data\.price is number && data\.price >= 0/);
+  assert.match(body, /data\.status in \["draft", "published"\]/);
+  assert.match(
+    body,
+    /data\.images\[0\]\.matches\('https:\/\/res\[\.\]cloudinary\[\.\]com\/\.\*'\)/,
+  );
+});

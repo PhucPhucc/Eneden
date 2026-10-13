@@ -118,6 +118,10 @@ export const landing = {
         title: "About ENEDEN",
         body: "The people behind this notebook.",
       },
+      shop: {
+        title: "Shop",
+        body: "Flashcards and keychains printed with our wild friends.",
+      },
     },
   },
   pledges: {

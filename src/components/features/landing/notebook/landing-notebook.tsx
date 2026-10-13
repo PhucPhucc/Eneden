@@ -5,6 +5,7 @@ import {
   type LucideIcon,
   MapIcon,
   Newspaper,
+  ShoppingBag,
   Stamp,
   Users,
 } from "lucide-react";
@@ -35,12 +36,13 @@ import { useUserStore, useUserStoreHydrated } from "@/store/userStore";
 import { PledgeCard } from "./pledge-card";
 
 const DOORS: {
-  key: "map" | "news" | "about";
+  key: "map" | "news" | "shop" | "about";
   path: string;
   icon: LucideIcon;
 }[] = [
   { key: "map", path: "map", icon: MapIcon },
   { key: "news", path: "news", icon: Newspaper },
+  { key: "shop", path: "shop", icon: ShoppingBag },
   { key: "about", path: "about-us", icon: Users },
 ];
 
@@ -89,7 +91,7 @@ function Doors() {
       <Eyebrow tone="muted" className="text-center">
         {t("title")}
       </Eyebrow>
-      <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {DOORS.map(({ key, path, icon }, index) => (
           <motion.li key={key} {...revealUp({ index })}>
             <Link

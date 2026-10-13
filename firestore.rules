@@ -103,6 +103,61 @@ service cloud.firestore {
       allow delete: if isAdmin() || isMedia();
     }
 
+    function productText(data, key, maximum) {
+      return data.get(key, null) is string && data[key].size() > 0 &&
+        data[key].size() <= maximum;
+    }
+
+    // Sản phẩm cửa hàng (docs/shop.md). Rules không duyệt được từng biến thể;
+    // CMS (validateProductDraft) và client (parseProduct) kiểm tra phần đó.
+    function validProduct(slug) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          "slug",
+          "status",
+          "nameVi",
+          "nameEn",
+          "taglineVi",
+          "taglineEn",
+          "descriptionVi",
+          "descriptionEn",
+          "price",
+          "images",
+          "variantLabelVi",
+          "variantLabelEn",
+          "variants",
+          "inStock",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]) &&
+        data.slug == slug && slug.size() <= 120 &&
+        slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+        data.status in ["draft", "published"] &&
+        data.price is number && data.price >= 0 &&
+        data.images is list && data.images.size() <= 12 &&
+        (data.get("variants", null) == null ||
+          (data.variants is list && data.variants.size() <= 50)) &&
+        data.inStock is bool && data.sortOrder is number &&
+        data.createdAt is timestamp && data.updatedAt is timestamp &&
+        (data.status == "draft" || (
+          productText(data, "nameVi", 120) &&
+          productText(data, "taglineVi", 300) &&
+          productText(data, "descriptionVi", 20000) &&
+          data.images.size() > 0 &&
+          data.images[0].matches('https://res[.]cloudinary[.]com/.*')
+        ));
+    }
+
+    // Khách đọc sản phẩm đã xuất bản; chỉ admin ghi.
+    match /products/{slug} {
+      allow read: if resource.data.status == "published" || isAdmin();
+      allow create: if isAdmin() && validProduct(slug);
+      allow update: if isAdmin() && validProduct(slug) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+
     match /animals/{slug} {
       allow read: if true;
       allow write: if isAdmin();
