@@ -39,6 +39,7 @@ import {
 import { useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
+import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
 import { PreorderForm } from "./PreorderForm";
 import { Price } from "./Price";
@@ -133,12 +134,15 @@ export function CartDrawer({
 }) {
   const t = useTranslations("shop.cart");
   const tp = useTranslations("shop.preorder");
+  const to = useTranslations("shop.orders");
   const locale = useLocale();
   const items = useCartStore((state) => state.items);
   const clear = useCartStore((state) => state.clear);
   const { data, error, isLoading, refetch } = useProducts();
   const summary = cartSummary(items, data ?? []);
   const showCatalogState = items.length > 0 && (isLoading || error);
+  const ordersHydrated = useOrderStoreHydrated();
+  const hasOrders = useOrderStore((state) => state.orders.length > 0);
   const [requestedStage, setStage] = useState<Stage>("cart");
   const [orderCode, setOrderCode] = useState("");
   const canPreorder =
@@ -208,11 +212,19 @@ export function CartDrawer({
               <p className="mt-2 text-sm leading-relaxed text-ink/80">
                 {tp("done.body", { code: orderCode })}
               </p>
-              <SheetClose
-                className={cn(stickerButton({ tone: "primary" }), "mt-6")}
-              >
-                {tp("done.close")}
-              </SheetClose>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <SheetClose asChild>
+                  <Link
+                    href={`/${locale}/shop/orders`}
+                    className={stickerButton({ tone: "primary" })}
+                  >
+                    {tp("done.viewOrders")}
+                  </Link>
+                </SheetClose>
+                <SheetClose className={stickerButton({ raised: false })}>
+                  {tp("done.close")}
+                </SheetClose>
+              </div>
             </PaperCard>
           ) : stage === "form" ? (
             <PreorderForm
@@ -294,6 +306,16 @@ export function CartDrawer({
             >
               {t("clear")}
             </button>
+            {ordersHydrated && hasOrders ? (
+              <SheetClose asChild>
+                <Link
+                  href={`/${locale}/shop/orders`}
+                  className="mt-3 block text-center font-cute text-sm font-bold text-primary underline-offset-2 hover:underline"
+                >
+                  {to("link")}
+                </Link>
+              </SheetClose>
+            ) : null}
           </div>
         ) : null}
       </SheetContent>

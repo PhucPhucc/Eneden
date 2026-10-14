@@ -12,6 +12,7 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import type { CartSummary } from "@/lib/cart";
+import { buildSavedOrder } from "@/lib/order-history";
 import {
   PREORDER_FIELD_LIMITS,
   type PreorderFieldErrorCode,
@@ -21,6 +22,7 @@ import { localizeProduct, localizeVariantName } from "@/lib/products";
 import { productKeys } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
+import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
 import { Price } from "./Price";
 
@@ -92,6 +94,14 @@ export function PreorderForm({
   const queryClient = useQueryClient();
   const items = useCartStore((state) => state.items);
   const clear = useCartStore((state) => state.clear);
+  const hydrated = useOrderStoreHydrated();
+  const savedContact = useOrderStore((state) => state.contact);
+  const remember = useOrderStore((state) => state.remember);
+  const setRemember = useOrderStore((state) => state.setRemember);
+  const setContact = useOrderStore((state) => state.setContact);
+  const addOrder = useOrderStore((state) => state.addOrder);
+  // Prefill only once storage has loaded; `key` re-applies the defaults then.
+  const prefill = hydrated ? savedContact : null;
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<FormError | null>(null);
   const [fieldErrors, setFieldErrors] = useState<PreorderFieldErrors>({});
@@ -99,6 +109,12 @@ export function PreorderForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const contact = {
+      name: readValue(data, "name").trim(),
+      phone: readValue(data, "phone").trim(),
+      email: readValue(data, "email").trim(),
+      address: readValue(data, "address").trim(),
+    };
     setSubmitting(true);
     setFormError(null);
     setFieldErrors({});
@@ -123,6 +139,16 @@ export function PreorderForm({
         error?: { code?: string; fieldErrors?: PreorderFieldErrors };
       } | null;
       if (response.ok && body?.success && body.code) {
+        setContact(remember ? contact : null);
+        addOrder(
+          buildSavedOrder({
+            code: body.code,
+            submittedAt: new Date(),
+            locale,
+            summary,
+            contact: { ...contact, note: readValue(data, "note").trim() },
+          }),
+        );
         clear();
         onSuccess(body.code);
         return;
@@ -159,7 +185,12 @@ export function PreorderForm({
       : {};
 
   return (
-    <form className="py-4" onSubmit={handleSubmit} noValidate>
+    <form
+      key={hydrated ? "ready" : "pending"}
+      className="py-4"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <button
         type="button"
         onClick={onBack}
@@ -200,6 +231,7 @@ export function PreorderForm({
           <input
             name="name"
             autoComplete="name"
+            defaultValue={prefill?.name ?? ""}
             required
             maxLength={PREORDER_FIELD_LIMITS.name}
             disabled={submitting}
@@ -213,6 +245,7 @@ export function PreorderForm({
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            defaultValue={prefill?.phone ?? ""}
             required
             maxLength={PREORDER_FIELD_LIMITS.phone}
             disabled={submitting}
@@ -231,6 +264,7 @@ export function PreorderForm({
             type="email"
             inputMode="email"
             autoComplete="email"
+            defaultValue={prefill?.email ?? ""}
             maxLength={PREORDER_FIELD_LIMITS.email}
             disabled={submitting}
             className={fieldClass}
@@ -242,6 +276,7 @@ export function PreorderForm({
             name="address"
             rows={2}
             autoComplete="street-address"
+            defaultValue={prefill?.address ?? ""}
             required
             maxLength={PREORDER_FIELD_LIMITS.address}
             disabled={submitting}
@@ -265,6 +300,27 @@ export function PreorderForm({
             {...invalid("note")}
           />
         </Field>
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-ink/80">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(event) => setRemember(event.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-primary"
+          />
+          {t("remember")}
+        </label>
+        {prefill ? (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/70">
+            {t("prefilled")}
+            <button
+              type="button"
+              onClick={() => setContact(null)}
+              className="font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              {t("forget")}
+            </button>
+          </p>
+        ) : null}
         {/* Honeypot: hidden from people, filled by bots. */}
         <input
           name="website"

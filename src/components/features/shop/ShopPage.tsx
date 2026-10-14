@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ReceiptText, ShoppingBag } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/journal";
 import { useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
+import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
 import { ProductTile } from "./ProductTile";
 
@@ -27,17 +28,31 @@ export function ShopPage() {
   const locale = useLocale();
   const { data, error, isLoading, refetch } = useProducts();
   const products = data ?? [];
+  const to = useTranslations("shop.orders");
+  const ordersHydrated = useOrderStoreHydrated();
+  const hasOrders = useOrderStore((state) => state.orders.length > 0);
 
   return (
     <JournalSiteShell className="px-4 pb-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <Link
-          href={`/${locale}`}
-          className={cn(stickerButton({ size: "sm", raised: false }), "mb-10")}
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          {t("back")}
-        </Link>
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={`/${locale}`}
+            className={stickerButton({ size: "sm", raised: false })}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {t("back")}
+          </Link>
+          {ordersHydrated && hasOrders ? (
+            <Link
+              href={`/${locale}/shop/orders`}
+              className={stickerButton({ size: "sm", tone: "accent" })}
+            >
+              <ReceiptText className="size-4" aria-hidden />
+              {to("link")}
+            </Link>
+          ) : null}
+        </div>
 
         <header className="mb-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="flex items-start gap-4">
