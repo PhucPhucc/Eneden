@@ -35,9 +35,41 @@ export const shop = {
     dropped:
       "{count, plural, =1 {Một món} other {# món}} trong giỏ không còn bán nên đã được gỡ.",
     subtotal: "Tạm tính",
-    checkout: "Thanh toán — sắp ra mắt",
+    checkout: "Đặt trước",
     checkoutHint:
-      "Chức năng thanh toán đang được hoàn thiện. Giỏ hàng được lưu trên trình duyệt này để bạn quay lại sau.",
+      "Chưa cần thanh toán ngay. Điền thông tin, Eneden sẽ liên hệ để xác nhận đơn và cách nhận hàng.",
+    unavailableHint: "Bỏ món tạm hết hàng khỏi giỏ để đặt trước.",
     clear: "Xoá giỏ hàng",
+  },
+  preorder: {
+    title: "Đặt trước",
+    intro: "Điền thông tin bên dưới. Eneden sẽ gọi hoặc nhắn để xác nhận.",
+    itemsTitle: "Món đã chọn",
+    name: "Họ tên",
+    phone: "Số điện thoại",
+    email: "Email",
+    optional: "không bắt buộc",
+    address: "Địa chỉ nhận hàng",
+    note: "Ghi chú",
+    notePlaceholder: "Thời gian nhận hàng, lời nhắn…",
+    submit: "Gửi đặt trước",
+    submitting: "Đang gửi…",
+    back: "Quay lại giỏ",
+    errors: {
+      required: "Vui lòng điền mục này.",
+      invalid: "Thông tin chưa hợp lệ.",
+      too_long: "Nội dung quá dài.",
+      generic: "Gửi không thành công, vui lòng thử lại.",
+      rateLimited: "Bạn vừa gửi nhiều đơn, vui lòng thử lại sau ít phút.",
+      cartChanged:
+        "Một vài món trong giỏ đã thay đổi. Hãy xem lại giỏ rồi gửi lại.",
+      outOfStock: "Có món vừa hết hàng. Hãy bỏ món đó khỏi giỏ rồi gửi lại.",
+      notConfigured: "Kênh đặt trước đang tạm đóng, vui lòng liên hệ Eneden.",
+    },
+    done: {
+      title: "Đã nhận đặt trước!",
+      body: "Mã đơn của bạn là {code}. Eneden sẽ liên hệ qua số điện thoại để xác nhận.",
+      close: "Đóng",
+    },
   },
 } as const;

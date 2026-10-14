@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
-function loadServiceAccount(): Record<string, unknown> {
+/** The Firebase Admin service account; also used for Google Sheets. */
+export function loadServiceAccount(): Record<string, unknown> {
   const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (inline) {
     return JSON.parse(inline) as Record<string, unknown>;

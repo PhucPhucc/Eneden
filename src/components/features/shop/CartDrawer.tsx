@@ -1,9 +1,10 @@
 "use client";
 
-import { ShoppingBag, Trash2, XIcon } from "lucide-react";
+import { CheckCircle2, ShoppingBag, Trash2, XIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
 import {
@@ -39,8 +40,11 @@ import { useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 
+import { PreorderForm } from "./PreorderForm";
 import { Price } from "./Price";
 import { QuantityStepper } from "./QuantityStepper";
+
+type Stage = "cart" | "form" | "done";
 
 function CartRow({ line }: { line: CartLine }) {
   const t = useTranslations("shop.cart");
@@ -128,15 +132,28 @@ export function CartDrawer({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("shop.cart");
+  const tp = useTranslations("shop.preorder");
   const locale = useLocale();
   const items = useCartStore((state) => state.items);
   const clear = useCartStore((state) => state.clear);
   const { data, error, isLoading, refetch } = useProducts();
   const summary = cartSummary(items, data ?? []);
   const showCatalogState = items.length > 0 && (isLoading || error);
+  const [requestedStage, setStage] = useState<Stage>("cart");
+  const [orderCode, setOrderCode] = useState("");
+  const canPreorder =
+    summary.lines.length > 0 && summary.lines.every((line) => line.available);
+  // The form only makes sense over a non-empty, orderable cart.
+  const stage: Stage =
+    requestedStage === "form" && !canPreorder ? "cart" : requestedStage;
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next && stage === "done") setStage("cart");
+    onOpenChange(next);
+  };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="right"
         showCloseButton={false}
@@ -177,7 +194,36 @@ export function CartDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto px-5">
-          {showCatalogState ? (
+          {stage === "done" ? (
+            <PaperCard
+              variant="dashed"
+              shadow="none"
+              radius="2xl"
+              className="my-8 flex flex-col items-center px-6 py-10 text-center"
+            >
+              <CheckCircle2 className="size-10 text-primary" aria-hidden />
+              <Handwritten size="lg" className="mt-3">
+                {tp("done.title")}
+              </Handwritten>
+              <p className="mt-2 text-sm leading-relaxed text-ink/80">
+                {tp("done.body", { code: orderCode })}
+              </p>
+              <SheetClose
+                className={cn(stickerButton({ tone: "primary" }), "mt-6")}
+              >
+                {tp("done.close")}
+              </SheetClose>
+            </PaperCard>
+          ) : stage === "form" ? (
+            <PreorderForm
+              summary={summary}
+              onBack={() => setStage("cart")}
+              onSuccess={(code) => {
+                setOrderCode(code);
+                setStage("done");
+              }}
+            />
+          ) : showCatalogState ? (
             <CatalogFeedback
               variant="journal"
               loading={isLoading}
@@ -217,7 +263,7 @@ export function CartDrawer({
           ) : null}
         </div>
 
-        {summary.lines.length > 0 ? (
+        {stage === "cart" && summary.lines.length > 0 ? (
           <div className={cn("border-t-2 px-5 py-4", DASHED_RULE)}>
             <div className="flex items-baseline justify-between gap-4">
               <span className="font-cute text-base font-bold text-ink/80">
@@ -229,14 +275,14 @@ export function CartDrawer({
               type="button"
               tone="primary"
               shape="block"
-              disabled
-              aria-disabled
+              disabled={!canPreorder}
+              onClick={() => setStage("form")}
               className="mt-4 justify-center"
             >
               {t("checkout")}
             </StickerButton>
             <p className="mt-2 text-xs leading-relaxed text-ink/70">
-              {t("checkoutHint")}
+              {canPreorder ? t("checkoutHint") : t("unavailableHint")}
             </p>
             <button
               type="button"
