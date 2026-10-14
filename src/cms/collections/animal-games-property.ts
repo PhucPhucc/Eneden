@@ -5,6 +5,16 @@ const numeric = (name: string): NumberProperty => ({
   dataType: "number",
   name,
 });
+/** Uploads straight to Cloudinary; Firestore keeps only the HTTPS URL. */
+const typingSound = (name: string, description: string): Property => ({
+  dataType: "string",
+  name,
+  description,
+  storage: {
+    storagePath: "eneden/games/typing",
+    acceptedFiles: ["audio/*"],
+  },
+});
 const array = (
   name: string,
   properties: Record<string, Property>,
@@ -53,7 +63,7 @@ export const animalGamesProperty = {
         dataType: "map",
         name: "Cấu hình theo loại trò chơi",
         description:
-          "Migration journey và forest guardian dùng stages, cards (thẻ kiến thức 1 câu) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Quiz dùng questions. Matching dùng pairs.",
+          "Migration journey và forest guardian dùng stages, cards (thẻ kiến thức 1 câu) và takeaways. Ecosystem arcade dùng sân chơi, atlas, loài và mục tiêu. Typing dùng thời gian, điểm mục tiêu, danh sách từ đúng/sai và âm thanh. Quiz dùng questions. Matching dùng pairs.",
         properties: {
           fallSpeed: {
             ...numeric("Cò ốc — tốc độ rơi (% chiều cao/giây)"),
@@ -66,9 +76,11 @@ export const animalGamesProperty = {
               "500–10000. Mặc định 2400 (2,4 giây); tối đa 3 thẻ cùng lúc.",
             validation: { min: 500, max: 10000, integer: true },
           },
-          durationSeconds: numeric(
-            "Arcade/Typing — thời gian (typing: 15–300 giây)",
-          ),
+          durationSeconds: {
+            ...numeric("Arcade/Typing — thời gian chơi (giây)"),
+            description:
+              "Typing: 15–300 giây, mặc định 60. Hết giờ mà chưa đủ điểm mục tiêu thì người chơi phải chơi lại.",
+          },
           targetScore: {
             ...numeric("Typing — điểm mục tiêu"),
             description:
@@ -79,7 +91,15 @@ export const animalGamesProperty = {
             description:
               "URL HTTPS Cloudinary, PNG/WebP nền trong suốt; chưa có ảnh sẽ dùng sticker dấu chân.",
           },
-          typingWords: array("Typing — từ và kiến thức", {
+          correctSoundUrl: typingSound(
+            "Typing — âm thanh khi nhập đúng (tuỳ chọn)",
+            "Phát khi người chơi gõ trúng từ đúng. Kéo thả file MP3/WAV/OGG ngắn (dưới 2 giây); để trống sẽ dùng tiếng “ting” mặc định.",
+          ),
+          incorrectSoundUrl: typingSound(
+            "Typing — âm thanh khi nhập sai (tuỳ chọn)",
+            "Phát khi người chơi gõ từ sai hoặc gõ không khớp thẻ nào. Kéo thả file MP3/WAV/OGG ngắn; để trống sẽ dùng tiếng “bụp” mặc định.",
+          ),
+          typingWords: array("Typing — từ đúng/sai và kiến thức (1–100 từ)", {
             id: string("ID từ (tuỳ chọn)"),
             word: string("Từ VI (tối đa 40 ký tự)"),
             wordEn: string("Word EN (max 40 characters)"),
@@ -96,7 +116,7 @@ export const animalGamesProperty = {
             },
             isValidForAnimal: {
               dataType: "boolean",
-              name: "Từ đúng với cò ốc",
+              name: "Từ đúng với con vật",
               description:
                 "Bật = từ đúng (+10 điểm). Tắt = từ sai (−5 điểm). Phải có ít nhất một từ đúng.",
               validation: { required: true },

@@ -27,6 +27,10 @@ export interface TypingConfig {
   targetScore: number;
   typingWords: TypingWord[];
   companionImageUrl?: string;
+  /** Cloudinary audio played when a suitable word is caught. */
+  correctSoundUrl?: string;
+  /** Cloudinary audio played for a distractor or an unmatched entry. */
+  incorrectSoundUrl?: string;
 }
 
 export function normalizeTypingInput(value: string): string {
@@ -124,7 +128,22 @@ export function parseTypingGameConfig(value: unknown): TypingConfig {
     targetScore: integer(value.targetScore, 50, 10, 10000),
     typingWords,
     companionImageUrl: httpsUrl(value.companionImageUrl, true),
+    correctSoundUrl: httpsUrl(value.correctSoundUrl, true),
+    incorrectSoundUrl: httpsUrl(value.incorrectSoundUrl, true),
   };
+}
+
+export type TypingSound = "correct" | "incorrect";
+
+/** A missed word stays silent: only the player's own entries get a sound. */
+export function typingSoundFor(
+  feedback: TypingRun["feedback"],
+): TypingSound | null {
+  if (!feedback) return null;
+  if (feedback.kind === "correct") return "correct";
+  if (feedback.kind === "incorrect" || feedback.kind === "unmatched")
+    return "incorrect";
+  return null;
 }
 
 export interface FallingWord {

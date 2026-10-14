@@ -9,6 +9,7 @@ import {
   parseForestGuardianConfig,
   parseMigrationJourneyConfig,
 } from "../../lib/animal-games";
+import { parseTypingGameConfig } from "../../lib/typing-game";
 import { animalGamesProperty } from "./animal-games-property";
 
 test("CMS exposes every field of the published arcade configuration", () => {
@@ -57,4 +58,39 @@ test("CMS exposes every field of the adventure game configurations", () => {
   ])
     for (const key of Object.keys(config))
       assert.ok(key in configFields, `Missing adventure field: ${key}`);
+});
+
+test("CMS exposes every typing setting, including uploadable sounds", () => {
+  const fields = animalGamesProperty.of.properties;
+  assert.ok("typing" in fields.type.enumValues);
+  const configFields = fields.config.properties;
+  const config = parseTypingGameConfig({
+    durationSeconds: 90,
+    companionImageUrl: "https://res.cloudinary.com/eneden/image/upload/a.png",
+    correctSoundUrl: "https://res.cloudinary.com/eneden/video/upload/a.mp3",
+    incorrectSoundUrl: "https://res.cloudinary.com/eneden/video/upload/b.mp3",
+    typingWords: [
+      {
+        id: "snail",
+        word: "Ốc",
+        wordEn: "Snail",
+        category: "food",
+        isValidForAnimal: true,
+        factVi: "Kiến thức VI.",
+        factEn: "Fact EN.",
+      },
+    ],
+  });
+  for (const key of Object.keys(config))
+    assert.ok(key in configFields, `Missing typing field: ${key}`);
+  const words = configFields.typingWords;
+  assert.ok("of" in words && words.of && !Array.isArray(words.of));
+  assert.ok("properties" in words.of && words.of.properties);
+  for (const key of Object.keys(config.typingWords[0]))
+    assert.ok(key in words.of.properties, `Missing word field: ${key}`);
+  for (const key of ["correctSoundUrl", "incorrectSoundUrl"] as const) {
+    const sound = configFields[key];
+    assert.ok("storage" in sound && sound.storage);
+    assert.deepEqual(sound.storage.acceptedFiles, ["audio/*"]);
+  }
 });

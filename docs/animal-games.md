@@ -69,6 +69,15 @@ Upload tài nguyên mới lên Cloudinary rồi dán URL HTTPS vào CMS. Đườ
 
 Điều khiển cảm ứng nằm dưới canvas và hiện trên thiết bị có con trỏ cảm ứng, kể cả tablet và điện thoại ngang. Bàn phím chỉ điều khiển khi canvas có focus; bắt đầu lượt chơi tự đưa focus vào canvas. Chuyển focus, chuyển ứng dụng hoặc ẩn tab sẽ xóa trạng thái phím đang giữ.
 
+## Cấu hình Typing trong CMS
+
+Chọn `typing`, version `1`. Các trường có nhãn **Typing** / **Cò ốc** cho phép chỉnh:
+
+- **Thời gian chơi** (`durationSeconds`, 15–300 giây, mặc định 60) và **điểm mục tiêu** (`targetScore`, mặc định 50; đúng +10, sai −5).
+- **Tốc độ rơi** (`fallSpeed`, 1–20) và **khoảng cách xuất hiện** (`spawnIntervalMs`, 500–10000 ms).
+- **Danh sách từ** (`typingWords`, 1–100 từ): bật _Từ đúng với con vật_ cho từ đúng, tắt cho từ sai (từ gây nhiễu). Mỗi từ cần chữ VI/EN không trùng và giải thích VI/EN; phải có ít nhất một từ đúng.
+- **Âm thanh** (`correctSoundUrl`, `incorrectSoundUrl`): kéo thả file âm thanh ngắn, CMS tự upload lên Cloudinary (`eneden/games/typing`). Âm đúng phát khi gõ trúng từ đúng; âm sai phát khi gõ từ sai hoặc gõ không khớp thẻ nào. Để trống sẽ dùng tiếng mặc định; người chơi có nút tắt/bật âm thanh.
+
 ## Thêm một loại game mới
 
 1. Bổ sung `GameType` và giá trị tương ứng trong `GAME_TYPES`/enum CMS.

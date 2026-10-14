@@ -90,6 +90,8 @@ export const game = {
     resume: "Chơi tiếp",
     paused: "Nghỉ một chút nhé",
     pausedHint: "Thời gian và chữ đang bay đều đã dừng.",
+    soundOn: "Bật âm thanh",
+    soundOff: "Tắt âm thanh",
     unlimited: "Thoải mái",
     seconds: "{count}s",
     scoreValue: "{score} / {target}",
