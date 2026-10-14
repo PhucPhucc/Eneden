@@ -30,7 +30,7 @@ export type PreorderFieldErrors = Partial<
 export interface PreorderInput {
   name: string;
   phone: string;
-  email: string | null;
+  email: string;
   address: string;
   note: string | null;
   locale: "vi" | "en";
@@ -83,7 +83,7 @@ export function validatePreorder(payload: unknown): PreorderValidation {
   const errors: PreorderFieldErrors = {};
   const name = checkText(payload.name, "name", true, errors);
   const phone = checkText(payload.phone, "phone", true, errors);
-  const email = checkText(payload.email, "email", false, errors);
+  const email = checkText(payload.email, "email", true, errors);
   const address = checkText(payload.address, "address", true, errors);
   const note = checkText(payload.note, "note", false, errors);
   if (phone && !PHONE_PATTERN.test(phone)) errors.phone = "invalid";
@@ -107,7 +107,7 @@ export function validatePreorder(payload: unknown): PreorderValidation {
     value: {
       name: name ?? "",
       phone: phone ?? "",
-      email,
+      email: email ?? "",
       address: address ?? "",
       note,
       locale: payload.locale === "en" ? "en" : "vi",
@@ -168,7 +168,7 @@ export function preorderSheetRow(input: {
     code,
     order.name,
     order.phone,
-    order.email ?? "",
+    order.email,
     order.address,
     order.note ?? "",
     describeOrderLines(summary),

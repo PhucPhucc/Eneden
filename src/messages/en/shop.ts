@@ -38,14 +38,14 @@ export const shop = {
     subtotal: "Subtotal",
     checkout: "Pre-order",
     checkoutHint:
-      "No payment yet. Leave your details and Eneden will get in touch to confirm the order and delivery.",
+      "No payment yet. Leave your details and Eneden will email you first, then call, to confirm the order and delivery.",
     unavailableHint: "Remove sold-out items from the basket to pre-order.",
     clear: "Empty basket",
   },
   preorder: {
     title: "Pre-order",
     intro:
-      "Fill in the form below. Eneden will call or message you to confirm.",
+      "Fill in the form below. Eneden will email you first, then call to confirm.",
     itemsTitle: "Your items",
     name: "Full name",
     phone: "Phone number",
@@ -72,7 +72,7 @@ export const shop = {
     },
     done: {
       title: "Pre-order received!",
-      body: "Your order code is {code}. Eneden will contact you by phone to confirm.",
+      body: "Your order code is {code}. Eneden will email you first, then call to confirm.",
       close: "Close",
       viewOrders: "View your orders",
     },
@@ -88,11 +88,11 @@ export const shop = {
     eyebrow: "ENEDEN journal · Shop",
     title: "Your orders",
     intro:
-      "Receipts for the pre-orders sent from this browser. Eneden will call to confirm each one.",
+      "Receipts for the pre-orders sent from this browser. Eneden will email you first, then call, to confirm each one.",
     link: "Your orders",
     empty: "You have not sent a pre-order from this device yet.",
     browse: "Browse the shop",
-    status: "Sent · waiting for Eneden to call",
+    status: "Sent · waiting for Eneden's email",
     sentOn: "Sent on {date}",
     items: "Items",
     subtotal: "Subtotal",

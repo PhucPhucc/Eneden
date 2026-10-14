@@ -37,13 +37,14 @@ export const shop = {
     subtotal: "Tạm tính",
     checkout: "Đặt trước",
     checkoutHint:
-      "Chưa cần thanh toán ngay. Điền thông tin, Eneden sẽ liên hệ để xác nhận đơn và cách nhận hàng.",
+      "Chưa cần thanh toán ngay. Điền thông tin, Eneden sẽ liên hệ qua email trước, sau đó qua số điện thoại để xác nhận đơn và cách nhận hàng.",
     unavailableHint: "Bỏ món tạm hết hàng khỏi giỏ để đặt trước.",
     clear: "Xoá giỏ hàng",
   },
   preorder: {
     title: "Đặt trước",
-    intro: "Điền thông tin bên dưới. Eneden sẽ gọi hoặc nhắn để xác nhận.",
+    intro:
+      "Điền thông tin bên dưới. Eneden sẽ liên hệ qua email trước, sau đó gọi điện để xác nhận.",
     itemsTitle: "Món đã chọn",
     name: "Họ tên",
     phone: "Số điện thoại",
@@ -68,7 +69,7 @@ export const shop = {
     },
     done: {
       title: "Đã nhận đặt trước!",
-      body: "Mã đơn của bạn là {code}. Eneden sẽ liên hệ qua số điện thoại để xác nhận.",
+      body: "Mã đơn của bạn là {code}. Eneden sẽ liên hệ qua email trước, sau đó qua số điện thoại để xác nhận.",
       close: "Đóng",
       viewOrders: "Xem đơn đã đặt",
     },
@@ -84,11 +85,11 @@ export const shop = {
     eyebrow: "Sổ tay ENEDEN · Cửa hàng",
     title: "Đơn đã đặt",
     intro:
-      "Biên nhận của những đơn đặt trước gửi từ trình duyệt này. Eneden sẽ liên hệ qua số điện thoại để xác nhận từng đơn.",
+      "Biên nhận của những đơn đặt trước gửi từ trình duyệt này. Eneden sẽ liên hệ qua email trước, sau đó qua số điện thoại để xác nhận từng đơn.",
     link: "Đơn đã đặt",
     empty: "Bạn chưa gửi đơn đặt trước nào từ thiết bị này.",
     browse: "Xem cửa hàng",
-    status: "Đã gửi · chờ Eneden liên hệ",
+    status: "Đã gửi · chờ email từ Eneden",
     sentOn: "Gửi lúc {date}",
     items: "Món đã đặt",
     subtotal: "Tạm tính",

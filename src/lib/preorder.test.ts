@@ -30,7 +30,7 @@ const keychain: Product = {
 const valid = {
   name: " Nguyễn Văn A ",
   phone: "0901 234 567",
-  email: "",
+  email: "a@example.com",
   address: "12 Lê Lợi, Cần Thơ",
   note: "Giao giờ hành chính",
   locale: "en",
@@ -43,7 +43,7 @@ test("validatePreorder trims fields and keeps optional ones null", () => {
   const result = validatePreorder(valid);
   assert.ok(result.ok);
   assert.equal(result.value.name, "Nguyễn Văn A");
-  assert.equal(result.value.email, null);
+  assert.equal(result.value.email, "a@example.com");
   assert.equal(result.value.note, "Giao giờ hành chính");
   assert.equal(result.value.locale, "en");
   assert.deepEqual(result.value.items, valid.items);
@@ -76,6 +76,10 @@ test("validatePreorder rejects tampered items and honeypot submissions", () => {
   assert.ok(!tampered.ok && tampered.reason === "invalid_payload");
   assert.equal(tampered.fieldErrors.items, "required");
 
+  const noEmail = validatePreorder({ ...valid, email: " " });
+  assert.ok(!noEmail.ok && noEmail.reason === "invalid_payload");
+  assert.equal(noEmail.fieldErrors.email, "required");
+
   const spam = validatePreorder({ ...valid, website: "http://spam" });
   assert.deepEqual(spam, { ok: false, reason: "spam" });
   assert.equal(validatePreorder("nope").ok, false);
@@ -104,7 +108,7 @@ test("sheet rows follow the header and describe lines in Vietnamese", () => {
   assert.equal(row.length, PREORDER_SHEET_HEADER.length);
   assert.equal(row[0], "2026-10-14T03:00:00.000Z");
   assert.equal(row[1], "EN-261014-AAAA");
-  assert.equal(row[4], "");
+  assert.equal(row[4], "a@example.com");
   assert.equal(row[8], "2");
   assert.equal(row[9], "90000");
   assert.equal(row[11], "new");

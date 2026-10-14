@@ -253,18 +253,14 @@ export function PreorderForm({
             {...invalid("phone")}
           />
         </Field>
-        <Field
-          name="email"
-          label={t("email")}
-          optional={t("optional")}
-          error={fieldErrors.email}
-        >
+        <Field name="email" label={t("email")} error={fieldErrors.email}>
           <input
             name="email"
             type="email"
             inputMode="email"
             autoComplete="email"
             defaultValue={prefill?.email ?? ""}
+            required
             maxLength={PREORDER_FIELD_LIMITS.email}
             disabled={submitting}
             className={fieldClass}
