@@ -130,6 +130,7 @@ const PRODUCT_KEYS = [
   "descriptionVi",
   "descriptionEn",
   "price",
+  "compareAtPrice",
   "images",
   "variantLabelVi",
   "variantLabelEn",

@@ -24,8 +24,10 @@ export interface Product {
   /** Light markdown: paragraphs, lists, bold. */
   descriptionVi: string;
   descriptionEn?: string;
-  /** VND, a whole number >= 0. */
+  /** VND, a whole number >= 0: what the visitor pays. */
   price: number;
+  /** Original VND price shown struck through; only kept when above `price`. */
+  compareAtPrice?: number;
   /** Cloudinary URLs; at least one once published. */
   images: string[];
   /** Label of the variant picker, e.g. "Chọn con vật". */

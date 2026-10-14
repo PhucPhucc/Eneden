@@ -122,6 +122,7 @@ service cloud.firestore {
           "descriptionVi",
           "descriptionEn",
           "price",
+          "compareAtPrice",
           "images",
           "variantLabelVi",
           "variantLabelEn",
@@ -135,6 +136,8 @@ service cloud.firestore {
         slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
         data.status in ["draft", "published"] &&
         data.price is number && data.price >= 0 &&
+        (data.get("compareAtPrice", null) == null ||
+          (data.compareAtPrice is number && data.compareAtPrice >= 0)) &&
         data.images is list && data.images.size() <= 12 &&
         (data.get("variants", null) == null ||
           (data.variants is list && data.variants.size() <= 50)) &&

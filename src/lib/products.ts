@@ -67,6 +67,8 @@ export function parseProduct(data: unknown, slug: string): Product | null {
   if (!isText(data.nameVi) || !isText(data.taglineVi)) return null;
   if (!isText(data.descriptionVi)) return null;
   if (!isFiniteNumber(data.price) || data.price < 0) return null;
+  if (data.compareAtPrice != null && !isFiniteNumber(data.compareAtPrice))
+    return null;
   if (!Array.isArray(data.images) || data.images.length === 0) return null;
   if (data.images.length > MAX_PRODUCT_IMAGES) return null;
   if (!data.images.every(isProductImage)) return null;
@@ -84,6 +86,11 @@ export function parseProduct(data: unknown, slug: string): Product | null {
     inStock: data.inStock !== false,
     sortOrder: isFiniteNumber(data.sortOrder) ? data.sortOrder : 0,
   };
+  if (
+    isFiniteNumber(data.compareAtPrice) &&
+    Math.round(data.compareAtPrice) > product.price
+  )
+    product.compareAtPrice = Math.round(data.compareAtPrice);
   const nameEn = optionalText(data.nameEn);
   const taglineEn = optionalText(data.taglineEn);
   const descriptionEn = optionalText(data.descriptionEn);
@@ -168,6 +175,29 @@ export function variantPrice(
   return Math.max(0, product.price + (variant?.priceDelta ?? 0));
 }
 
+/** The struck-through price for a variant, or undefined when nothing is off. */
+export function variantCompareAtPrice(
+  product: Product,
+  variant?: ProductVariant,
+): number | undefined {
+  if (product.compareAtPrice == null) return undefined;
+  const original = Math.max(
+    0,
+    product.compareAtPrice + (variant?.priceDelta ?? 0),
+  );
+  return original > variantPrice(product, variant) ? original : undefined;
+}
+
+/** Whole-number percentage off, e.g. 10 for 50.000 → 45.000; 0 when no discount. */
+export function discountPercent(
+  price: number,
+  compareAtPrice?: number,
+): number {
+  if (compareAtPrice == null || compareAtPrice <= price || compareAtPrice <= 0)
+    return 0;
+  return Math.round((1 - price / compareAtPrice) * 100);
+}
+
 /** The variant's own photo when it has one, else the product's first photo. */
 export function variantImage(
   product: Product,
@@ -200,6 +230,18 @@ export function validateProductDraft(values: Partial<Product>): void {
     throw new Error("Giá phải là số không âm (VND).");
   if (!Number.isInteger(values.price))
     throw new Error("Giá phải là số nguyên (VND).");
+  if (values.compareAtPrice != null) {
+    if (
+      !isFiniteNumber(values.compareAtPrice) ||
+      !Number.isInteger(values.compareAtPrice) ||
+      values.compareAtPrice < 0
+    )
+      throw new Error("Giá gốc phải là số nguyên không âm (VND).");
+    if (values.compareAtPrice <= values.price)
+      throw new Error(
+        "Giá gốc phải lớn hơn giá bán (hoặc để trống nếu không giảm giá).",
+      );
+  }
   const images = values.images ?? [];
   if (images.length > MAX_PRODUCT_IMAGES)
     throw new Error(`Tối đa ${MAX_PRODUCT_IMAGES} ảnh cho mỗi sản phẩm.`);

@@ -105,6 +105,13 @@ export const productsCollection = buildCollection<ProductDoc>({
       name: "Giá (VND)",
       validation: { required: true, min: 0, integer: true },
     },
+    compareAtPrice: {
+      dataType: "number",
+      name: "Giá gốc (VND, tùy chọn)",
+      description:
+        "Giá trước khi giảm, hiện gạch ngang kèm nhãn giảm %. Phải lớn hơn giá bán; để trống nếu không giảm.",
+      validation: { min: 0, integer: true },
+    },
     images: {
       dataType: "array",
       name: "Ảnh sản phẩm",

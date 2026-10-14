@@ -78,26 +78,34 @@ export function ProductTile({
           </span>
         </span>
         <span className="flex flex-1 flex-col px-1 pt-4">
-          <JournalHeading level={2} size="small" lang={copy.language}>
+          <JournalHeading
+            level={2}
+            size="small"
+            lang={copy.language}
+            className="line-clamp-2 min-h-[2.5rem]"
+          >
             {copy.name}
           </JournalHeading>
           <span
             lang={copy.language}
-            className="mt-2 line-clamp-2 font-cute text-base leading-snug text-ink/80"
+            className="mt-2 line-clamp-2 min-h-[2.75rem] font-cute text-base leading-snug text-ink/80"
           >
             {copy.tagline}
           </span>
-          <span className="mt-4 flex flex-wrap items-center gap-2">
-            <Chip variant="solid" className="-rotate-2">
-              <Price amount={product.price} size="sm" />
-            </Chip>
+          <span className="mt-auto flex items-end justify-between gap-3 pt-4">
+            <Price
+              amount={product.price}
+              compareAt={product.compareAtPrice}
+              size="md"
+              stacked
+            />
             {variantCount > 1 ? (
-              <Chip variant="dashed" className="font-cute text-xs">
+              <Chip variant="dashed" className="shrink-0 font-cute text-xs">
                 {t("variantsCount", { count: variantCount })}
               </Chip>
             ) : null}
           </span>
-          <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-cute text-base font-bold text-primary">
+          <span className="inline-flex items-center gap-1.5 pt-4 font-cute text-base font-bold text-primary">
             <Gift
               className="size-4 motion-safe:group-hover:animate-wiggle motion-reduce:animate-none"
               aria-hidden

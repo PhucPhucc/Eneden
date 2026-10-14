@@ -30,6 +30,7 @@ import {
   localizeProduct,
   localizeVariantName,
   productVariant,
+  variantCompareAtPrice,
   variantImage,
   variantPrice,
 } from "@/lib/products";
@@ -64,6 +65,7 @@ function ProductSheet({ product }: { product: Product }) {
     ]),
   );
   const unitPrice = variantPrice(product, variant);
+  const originalPrice = variantCompareAtPrice(product, variant);
   const variantName = variant ? localizeVariantName(variant, locale) : "";
   const alt = variantName ? `${copy.name} · ${variantName}` : copy.name;
 
@@ -158,7 +160,7 @@ function ProductSheet({ product }: { product: Product }) {
         </Handwritten>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Price amount={unitPrice} size="lg" />
+          <Price amount={unitPrice} compareAt={originalPrice} size="lg" />
           {!product.inStock ? (
             <span
               className={cn(

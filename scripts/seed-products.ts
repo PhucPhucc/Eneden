@@ -55,6 +55,7 @@ const SAMPLES: Sample[] = [
     descriptionEn:
       "A deck printed with the Mekong Delta wildlife from the ENEDEN journal.\n\n- Front: illustration and species name\n- Back: scientific name, habitat and Red List status\n- Thick card stock, rounded corners, kraft paper box\n\n**Sample copy.** Edit the description, price and photos in the CMS.",
     price: 120000,
+    compareAtPrice: 133000,
     inStock: true,
     sortOrder: 1,
     placeholder: "public/mascots/eneden-deer-directions.webp",
@@ -71,6 +72,7 @@ const SAMPLES: Sample[] = [
     descriptionEn:
       "An acrylic keychain printed with a species from the journal, one design per animal.\n\n- Pick the animal below\n- About 5 cm tall, metal ring\n\n**Sample copy.** Edit the animal list, price and photos in the CMS.",
     price: 45000,
+    compareAtPrice: 50000,
     inStock: true,
     sortOrder: 2,
     variantLabelVi: "Chọn con vật",
@@ -91,6 +93,7 @@ const SAMPLES: Sample[] = [
     descriptionEn:
       "A keychain with a mechanical switch and a keycap printed with a species from the journal.\n\n- Pick the animal on the keycap\n- Tactile switch, PBT keycap\n\n**Sample copy.** Edit the animal list, price and photos in the CMS.",
     price: 65000,
+    compareAtPrice: 72000,
     inStock: true,
     sortOrder: 3,
     variantLabelVi: "Chọn con vật",

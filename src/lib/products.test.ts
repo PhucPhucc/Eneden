@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  discountPercent,
   formatPrice,
   localizeProduct,
   parseProduct,
   sortProducts,
   validateProductDraft,
+  variantCompareAtPrice,
   variantImage,
   variantPrice,
 } from "@/lib/products";
@@ -77,6 +79,45 @@ test("parseProduct rejects drafts and malformed documents", () => {
     null,
   );
   assert.equal(parseProduct(null, "flashcard"), null);
+});
+
+test("compare-at prices only survive when they beat the sale price", () => {
+  const sale = parseProduct(doc({ price: 45000, compareAtPrice: 50000 }), "k");
+  assert.equal(sale?.compareAtPrice, 50000);
+  const same = parseProduct(doc({ price: 45000, compareAtPrice: 45000 }), "k");
+  assert.equal(same?.compareAtPrice, undefined);
+  assert.equal(parseProduct(doc({ compareAtPrice: "50000" }), "k"), null);
+  assert.equal(discountPercent(45000, 50000), 10);
+  assert.equal(discountPercent(45000), 0);
+  assert.equal(discountPercent(45000, 40000), 0);
+  assert.ok(sale);
+  assert.equal(
+    variantCompareAtPrice(sale, { id: "a", nameVi: "A", priceDelta: 5000 }),
+    55000,
+  );
+  assert.equal(variantCompareAtPrice(sale), 50000);
+  assert.equal(
+    variantCompareAtPrice({ ...sale, compareAtPrice: undefined }),
+    undefined,
+  );
+  assert.throws(
+    () =>
+      validateProductDraft({
+        status: "draft",
+        price: 45000,
+        compareAtPrice: 40000,
+      }),
+    /lớn hơn giá bán/,
+  );
+  assert.throws(
+    () =>
+      validateProductDraft({
+        status: "draft",
+        price: 45000,
+        compareAtPrice: 1.5,
+      }),
+    /số nguyên/,
+  );
 });
 
 test("parseProduct defaults stock and order when the CMS left them blank", () => {
