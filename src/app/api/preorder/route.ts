@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { parseBundle, sortBundles } from "@/lib/bundles";
 import { cartSummary } from "@/lib/cart";
 import { getClientKey } from "@/lib/client-key";
 import { createContactRateLimiter } from "@/lib/contact-rate-limit";
@@ -19,6 +20,7 @@ import {
   validatePreorder,
 } from "@/lib/preorder";
 import { parseProduct } from "@/lib/products";
+import type { Bundle } from "@/types/bundle";
 import type { Product } from "@/types/product";
 
 export const runtime = "nodejs";
@@ -78,6 +80,20 @@ async function loadProducts(slugs: string[]): Promise<Product[]> {
   return products;
 }
 
+/** Published combos, so the sheet shows the same total the visitor saw. */
+async function loadBundles(): Promise<Bundle[]> {
+  const snapshot = await getAdminDb()
+    .collection("bundles")
+    .where("status", "==", "published")
+    .get();
+  const bundles: Bundle[] = [];
+  for (const entry of snapshot.docs) {
+    const bundle = parseBundle(entry.data(), entry.id);
+    if (bundle) bundles.push(bundle);
+  }
+  return sortBundles(bundles);
+}
+
 export async function POST(request: Request) {
   let payload: unknown;
   try {
@@ -120,7 +136,11 @@ export async function POST(request: Request) {
 
   try {
     const slugs = [...new Set(order.items.map((item) => item.productSlug))];
-    const summary = cartSummary(order.items, await loadProducts(slugs));
+    const [products, bundles] = await Promise.all([
+      loadProducts(slugs),
+      loadBundles(),
+    ]);
+    const summary = cartSummary(order.items, products, bundles);
     // The cart was built against an older catalog: let the visitor review it.
     if (summary.dropped > 0 || !summary.lines.length)
       return fail("CART_CHANGED", 409);

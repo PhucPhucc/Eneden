@@ -152,6 +152,41 @@ service cloud.firestore {
         ));
     }
 
+    // Combo (mua kèm được giá): áp dụng tự động trong giỏ.
+    function validBundle(slug) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          "slug",
+          "status",
+          "nameVi",
+          "nameEn",
+          "productSlugs",
+          "sameVariant",
+          "price",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]) &&
+        data.slug == slug && slug.size() <= 120 &&
+        slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+        data.status in ["draft", "published"] &&
+        data.price is number && data.price >= 0 &&
+        data.productSlugs is list && data.productSlugs.size() <= 5 &&
+        data.sameVariant is bool && data.sortOrder is number &&
+        data.createdAt is timestamp && data.updatedAt is timestamp &&
+        (data.status == "draft" || (
+          productText(data, "nameVi", 120) && data.productSlugs.size() >= 2
+        ));
+    }
+
+    match /bundles/{slug} {
+      allow read: if resource.data.status == "published" || isAdmin();
+      allow create: if isAdmin() && validBundle(slug);
+      allow update: if isAdmin() && validBundle(slug) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+
     // Khách đọc sản phẩm đã xuất bản; chỉ admin ghi.
     match /products/{slug} {
       allow read: if resource.data.status == "published" || isAdmin();

@@ -7,10 +7,12 @@ import {
   where,
 } from "firebase/firestore";
 
+import { parseBundle, sortBundles } from "@/lib/bundles";
 import { CatalogError } from "@/lib/catalog";
 import { getDb } from "@/lib/firebase";
 import { isRecord, isSlug } from "@/lib/guards";
 import { parseProduct, sortProducts } from "@/lib/products";
+import type { Bundle } from "@/types/bundle";
 import type { Product } from "@/types/product";
 
 function requireDb() {
@@ -36,6 +38,22 @@ export async function getProducts(): Promise<Product[]> {
     if (product) products.push(product);
   }
   return sortProducts(products);
+}
+
+/** Every published combo, in display order. */
+export async function getBundles(): Promise<Bundle[]> {
+  const snapshot = await getDocs(
+    query(
+      collection(requireDb(), "bundles"),
+      where("status", "==", "published"),
+    ),
+  );
+  const bundles: Bundle[] = [];
+  for (const entry of snapshot.docs) {
+    const bundle = parseBundle(entry.data(), entry.id);
+    if (bundle) bundles.push(bundle);
+  }
+  return sortBundles(bundles);
 }
 
 /**

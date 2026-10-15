@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
+import { OrderTotals } from "./OrderTotals";
 import { Price } from "./Price";
 
 type FormError =
@@ -224,6 +225,21 @@ export function PreorderForm({
             </li>
           ))}
         </ul>
+        <OrderTotals
+          size="sm"
+          className="mt-3"
+          subtotal={summary.subtotal}
+          total={summary.total}
+          discounts={summary.discounts.map((entry) => ({
+            key: `${entry.bundle.slug}::${entry.variantId ?? ""}`,
+            nameVi: entry.bundle.nameVi,
+            nameEn: entry.bundle.nameEn,
+            variantNameVi: entry.variantNameVi,
+            variantNameEn: entry.variantNameEn,
+            count: entry.count,
+            saving: entry.saving,
+          }))}
+        />
       </section>
 
       <div className="mt-5 space-y-4">

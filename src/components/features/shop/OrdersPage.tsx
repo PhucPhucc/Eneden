@@ -30,6 +30,7 @@ import type { SavedOrder, SavedOrderLine } from "@/lib/order-history";
 import { cn } from "@/lib/utils";
 import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
+import { OrderTotals } from "./OrderTotals";
 import { Price } from "./Price";
 
 const TIMES = " × ";
@@ -126,17 +127,16 @@ function Receipt({ order, index }: { order: SavedOrder; index: number }) {
               </li>
             ))}
           </ul>
-          <div
-            className={cn(
-              "mt-4 flex items-baseline justify-between border-t-2 pt-3",
-              DASHED_RULE,
-            )}
-          >
-            <span className="font-cute text-sm font-bold text-ink/80">
-              {t("subtotal")}
-            </span>
-            <Price amount={order.subtotal} size="md" />
-          </div>
+          <OrderTotals
+            size="sm"
+            className={cn("mt-4 border-t-2 pt-3", DASHED_RULE)}
+            subtotal={order.subtotal}
+            total={order.total}
+            discounts={order.discounts.map((entry, index) => ({
+              key: `${index}`,
+              ...entry,
+            }))}
+          />
         </section>
 
         <section className={cn("mt-4 border-t-2 pt-4", DASHED_RULE)}>

@@ -31,6 +31,7 @@ import {
 } from "@/cms/admin-authenticator";
 import { cloudinaryStorageSource } from "@/cms/cloudinary-storage-source";
 import { animalsCollection } from "@/cms/collections/animals-collection";
+import { bundlesCollection } from "@/cms/collections/bundles-collection";
 import { busTripCollection } from "@/cms/collections/bus-trip-collection";
 import { contactSubmissionsCollection } from "@/cms/collections/contact-submissions-collection";
 import { newsCollection } from "@/cms/collections/news-collection";
@@ -65,6 +66,7 @@ export function FireCMSApp() {
         newsCollection,
         busTripCollection,
         productsCollection,
+        bundlesCollection,
       ];
     return claims.media === true
       ? [...collections, newsCollection]

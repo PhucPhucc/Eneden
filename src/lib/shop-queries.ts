@@ -17,6 +17,15 @@ export function useProducts() {
   });
 }
 
+export const bundleKeys = { all: ["bundles"] as const };
+
+export function useBundles() {
+  return useQuery({
+    queryKey: bundleKeys.all,
+    queryFn: async () => (await loadShop()).getBundles(),
+  });
+}
+
 export function useProduct(slug: string) {
   return useQuery({
     queryKey: productKeys.detail(slug),

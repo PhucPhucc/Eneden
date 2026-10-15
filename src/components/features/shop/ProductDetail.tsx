@@ -34,11 +34,12 @@ import {
   variantImage,
   variantPrice,
 } from "@/lib/products";
-import { useProduct } from "@/lib/shop-queries";
+import { useBundles, useProduct, useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import type { Product } from "@/types/product";
 
+import { ComboHint } from "./ComboHint";
 import { Price } from "./Price";
 import { QuantityStepper } from "./QuantityStepper";
 
@@ -64,6 +65,8 @@ function ProductSheet({ product }: { product: Product }) {
       ...variants.flatMap((entry) => (entry.image ? [entry.image] : [])),
     ]),
   );
+  const { data: bundles } = useBundles();
+  const { data: catalog } = useProducts();
   const unitPrice = variantPrice(product, variant);
   const originalPrice = variantCompareAtPrice(product, variant);
   const variantName = variant ? localizeVariantName(variant, locale) : "";
@@ -221,6 +224,15 @@ function ProductSheet({ product }: { product: Product }) {
             {t("addToCart")}
           </StickerButton>
         </div>
+
+        {bundles?.length && catalog ? (
+          <ComboHint
+            bundles={bundles}
+            products={catalog}
+            forProduct={product.slug}
+            className="mt-8"
+          />
+        ) : null}
 
         {copy.fallback ? (
           <p className={cn(STICKY_NOTE, "mt-8 -rotate-1 text-sm")}>

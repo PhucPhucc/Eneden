@@ -111,5 +111,6 @@ test("sheet rows follow the header and describe lines in Vietnamese", () => {
   assert.equal(row[4], "a@example.com");
   assert.equal(row[8], "2");
   assert.equal(row[9], "90000");
+  assert.equal(PREORDER_SHEET_HEADER[9], "Thành tiền (VND)");
   assert.equal(row[11], "new");
 });

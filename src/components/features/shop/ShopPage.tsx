@@ -17,10 +17,11 @@ import {
   STICKY_NOTE,
   Tape,
 } from "@/components/ui/journal";
-import { useProducts } from "@/lib/shop-queries";
+import { useBundles, useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
+import { ComboHint } from "./ComboHint";
 import { ProductTile } from "./ProductTile";
 
 export function ShopPage() {
@@ -28,6 +29,7 @@ export function ShopPage() {
   const locale = useLocale();
   const { data, error, isLoading, refetch } = useProducts();
   const products = data ?? [];
+  const { data: bundles } = useBundles();
   const to = useTranslations("shop.orders");
   const ordersHydrated = useOrderStoreHydrated();
   const hasOrders = useOrderStore((state) => state.orders.length > 0);
@@ -89,6 +91,14 @@ export function ShopPage() {
             </motion.p>
           ) : null}
         </header>
+
+        {bundles?.length && products.length ? (
+          <ComboHint
+            bundles={bundles}
+            products={products}
+            className="mb-10 max-w-2xl"
+          />
+        ) : null}
 
         {isLoading || error || !products.length ? (
           <CatalogFeedback

@@ -60,6 +60,8 @@ const order = (code: string, submittedAt: string): SavedOrder => ({
   ],
   count: 1,
   subtotal: 45000,
+  discounts: [],
+  total: 45000,
   contact,
 });
 

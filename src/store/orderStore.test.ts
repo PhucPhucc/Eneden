@@ -24,6 +24,8 @@ const order = (code: string, submittedAt: string): SavedOrder => ({
   ],
   count: 1,
   subtotal: 120000,
+  discounts: [],
+  total: 120000,
   contact: {
     name: "A",
     phone: "0901234567",

@@ -141,6 +141,25 @@ const PRODUCT_KEYS = [
   "updatedAt",
 ];
 
+test("shop combos follow the product rules", () => {
+  const rules = rulesSource();
+  const start = rules.indexOf("match /bundles/{slug} {");
+  assert.notEqual(start, -1);
+  const block = rules.slice(start, rules.indexOf("\n    }", start));
+  assert.match(
+    block,
+    /allow read: if resource\.data\.status == "published" \|\| isAdmin\(\);/,
+  );
+  assert.match(block, /allow create: if isAdmin\(\) && validBundle\(slug\);/);
+  const fn = rules.indexOf("function validBundle(slug) {");
+  const body = rules.slice(fn, rules.indexOf("\n    }", fn));
+  assert.match(
+    body,
+    /data\.productSlugs is list && data\.productSlugs\.size\(\) <= 5/,
+  );
+  assert.match(body, /data\.price is number && data\.price >= 0/);
+});
+
 test("shop products are public when published and admin-only to write", () => {
   const rules = rulesSource();
   const marker = "match /products/{slug} {";

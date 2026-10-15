@@ -36,6 +36,15 @@ export interface SavedOrderLine {
   lineTotal: number;
 }
 
+export interface SavedDiscount {
+  nameVi: string;
+  nameEn?: string;
+  variantNameVi?: string;
+  variantNameEn?: string;
+  count: number;
+  saving: number;
+}
+
 export interface SavedOrder {
   code: string;
   /** ISO timestamp. */
@@ -43,7 +52,11 @@ export interface SavedOrder {
   locale: "vi" | "en";
   lines: SavedOrderLine[];
   count: number;
+  /** Before combo discounts. */
   subtotal: number;
+  discounts: SavedDiscount[];
+  /** What the visitor will pay. */
+  total: number;
   contact: SavedContact & { note: string };
 }
 
@@ -83,6 +96,21 @@ function normalizeLine(value: unknown): SavedOrderLine | null {
   return line;
 }
 
+function normalizeDiscount(value: unknown): SavedDiscount | null {
+  if (!isRecord(value) || !isText(value.nameVi)) return null;
+  if (!isFiniteNumber(value.count) || !isFiniteNumber(value.saving))
+    return null;
+  const discount: SavedDiscount = {
+    nameVi: value.nameVi,
+    count: value.count,
+    saving: value.saving,
+  };
+  if (isText(value.nameEn)) discount.nameEn = value.nameEn;
+  if (isText(value.variantNameVi)) discount.variantNameVi = value.variantNameVi;
+  if (isText(value.variantNameEn)) discount.variantNameEn = value.variantNameEn;
+  return discount;
+}
+
 export function normalizeSavedOrder(value: unknown): SavedOrder | null {
   if (!isRecord(value)) return null;
   if (typeof value.code !== "string" || !ORDER_CODE_PATTERN.test(value.code))
@@ -93,13 +121,23 @@ export function normalizeSavedOrder(value: unknown): SavedOrder | null {
   const lines = value.lines.map(normalizeLine);
   if (!lines.length || lines.some((line) => line === null)) return null;
   const contact = normalizeSavedContact(value.contact);
+  const discounts = Array.isArray(value.discounts)
+    ? value.discounts.flatMap((entry) => {
+        const discount = normalizeDiscount(entry);
+        return discount ? [discount] : [];
+      })
+    : [];
+  const subtotal = isFiniteNumber(value.subtotal) ? value.subtotal : 0;
   return {
     code: value.code,
     submittedAt: value.submittedAt,
     locale: isOneOf(["vi", "en"] as const, value.locale) ? value.locale : "vi",
     lines: lines as SavedOrderLine[],
     count: isFiniteNumber(value.count) ? value.count : 0,
-    subtotal: isFiniteNumber(value.subtotal) ? value.subtotal : 0,
+    subtotal,
+    discounts,
+    // Orders saved before combos existed paid their subtotal.
+    total: isFiniteNumber(value.total) ? value.total : subtotal,
     contact: {
       name: contact?.name ?? "",
       phone: contact?.phone ?? "",
@@ -158,6 +196,18 @@ export function buildSavedOrder(input: {
     }),
     count: summary.count,
     subtotal: summary.subtotal,
+    discounts: summary.discounts.map((entry) => {
+      const saved: SavedDiscount = {
+        nameVi: entry.bundle.nameVi,
+        count: entry.count,
+        saving: entry.saving,
+      };
+      if (entry.bundle.nameEn) saved.nameEn = entry.bundle.nameEn;
+      if (entry.variantNameVi) saved.variantNameVi = entry.variantNameVi;
+      if (entry.variantNameEn) saved.variantNameEn = entry.variantNameEn;
+      return saved;
+    }),
+    total: summary.total,
     contact,
   };
 }

@@ -36,11 +36,12 @@ import {
   localizeVariantName,
   variantImage,
 } from "@/lib/products";
-import { useProducts } from "@/lib/shop-queries";
+import { useBundles, useProducts } from "@/lib/shop-queries";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import { useOrderStore, useOrderStoreHydrated } from "@/store/orderStore";
 
+import { OrderTotals } from "./OrderTotals";
 import { PreorderForm } from "./PreorderForm";
 import { Price } from "./Price";
 import { QuantityStepper } from "./QuantityStepper";
@@ -139,7 +140,8 @@ export function CartDrawer({
   const items = useCartStore((state) => state.items);
   const clear = useCartStore((state) => state.clear);
   const { data, error, isLoading, refetch } = useProducts();
-  const summary = cartSummary(items, data ?? []);
+  const { data: bundles } = useBundles();
+  const summary = cartSummary(items, data ?? [], bundles ?? []);
   const showCatalogState = items.length > 0 && (isLoading || error);
   const ordersHydrated = useOrderStoreHydrated();
   const hasOrders = useOrderStore((state) => state.orders.length > 0);
@@ -277,12 +279,19 @@ export function CartDrawer({
 
         {stage === "cart" && summary.lines.length > 0 ? (
           <div className={cn("border-t-2 px-5 py-4", DASHED_RULE)}>
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="font-cute text-base font-bold text-ink/80">
-                {t("subtotal")}
-              </span>
-              <Price amount={summary.subtotal} size="md" />
-            </div>
+            <OrderTotals
+              subtotal={summary.subtotal}
+              total={summary.total}
+              discounts={summary.discounts.map((entry) => ({
+                key: `${entry.bundle.slug}::${entry.variantId ?? ""}`,
+                nameVi: entry.bundle.nameVi,
+                nameEn: entry.bundle.nameEn,
+                variantNameVi: entry.variantNameVi,
+                variantNameEn: entry.variantNameEn,
+                count: entry.count,
+                saving: entry.saving,
+              }))}
+            />
             <StickerButton
               type="button"
               tone="primary"

@@ -1,5 +1,7 @@
+import { applyBundles, type BundleDiscount } from "@/lib/bundles";
 import { isFiniteNumber, isRecord, isSlug } from "@/lib/guards";
 import { productVariant, variantPrice } from "@/lib/products";
+import type { Bundle } from "@/types/bundle";
 import type { Product, ProductVariant } from "@/types/product";
 
 /** What the cart remembers: never a price, so CMS price changes apply at once. */
@@ -27,7 +29,13 @@ export interface CartSummary {
   lines: CartLine[];
   /** Units across every line. */
   count: number;
+  /** Before combo discounts. */
   subtotal: number;
+  /** Combos the cart qualifies for, applied automatically. */
+  discounts: BundleDiscount[];
+  discountTotal: number;
+  /** `subtotal` minus `discountTotal`: what the visitor pays. */
+  total: number;
   /** Items whose product or variant is no longer sold; left out of `lines`. */
   dropped: number;
 }
@@ -90,10 +98,11 @@ export function removeLine(items: readonly CartItem[], key: string) {
 export const countItems = (items: readonly CartItem[]) =>
   items.reduce((total, item) => total + item.quantity, 0);
 
-/** Resolves the cart against the published catalog. */
+/** Resolves the cart against the published catalog and combos. */
 export function cartSummary(
   items: readonly CartItem[],
   products: readonly Product[],
+  bundles: readonly Bundle[] = [],
 ): CartSummary {
   const lines: CartLine[] = [];
   let dropped = 0;
@@ -117,10 +126,16 @@ export function cartSummary(
       available: product.inStock,
     });
   }
+  const subtotal = lines.reduce((total, line) => total + line.lineTotal, 0);
+  const discounts = applyBundles(lines, bundles);
+  const discountTotal = discounts.reduce((sum, entry) => sum + entry.saving, 0);
   return {
     lines,
     count: lines.reduce((total, line) => total + line.quantity, 0),
-    subtotal: lines.reduce((total, line) => total + line.lineTotal, 0),
+    subtotal,
+    discounts,
+    discountTotal,
+    total: Math.max(0, subtotal - discountTotal),
     dropped,
   };
 }

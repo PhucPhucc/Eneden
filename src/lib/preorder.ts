@@ -137,22 +137,28 @@ export const PREORDER_SHEET_HEADER = [
   "Ghi chú",
   "Sản phẩm",
   "Số món",
-  "Tạm tính (VND)",
+  "Thành tiền (VND)",
   "Ngôn ngữ",
   "Trạng thái",
 ] as const;
 
-/** One line per cart line, in Vietnamese so the sheet reads the same for everyone. */
+/**
+ * One line per cart line plus one per combo discount, in Vietnamese so the
+ * sheet reads the same for everyone.
+ */
 export function describeOrderLines(summary: CartSummary): string {
-  return summary.lines
-    .map((line) => {
-      const name = localizeProduct(line.product, "vi").name;
-      const variant = line.variant
-        ? ` (${localizeVariantName(line.variant, "vi")})`
-        : "";
-      return `${line.quantity} × ${name}${variant} — ${formatPrice(line.lineTotal, "vi")}`;
-    })
-    .join("\n");
+  const lines = summary.lines.map((line) => {
+    const name = localizeProduct(line.product, "vi").name;
+    const variant = line.variant
+      ? ` (${localizeVariantName(line.variant, "vi")})`
+      : "";
+    return `${line.quantity} × ${name}${variant} — ${formatPrice(line.lineTotal, "vi")}`;
+  });
+  const discounts = summary.discounts.map((entry) => {
+    const variant = entry.variantNameVi ? ` (${entry.variantNameVi})` : "";
+    return `Combo ${entry.bundle.nameVi}${variant} ×${entry.count} — -${formatPrice(entry.saving, "vi")}`;
+  });
+  return [...lines, ...discounts].join("\n");
 }
 
 /** Cells for the sheet, in `PREORDER_SHEET_HEADER` order. */
@@ -173,7 +179,7 @@ export function preorderSheetRow(input: {
     order.note ?? "",
     describeOrderLines(summary),
     String(summary.count),
-    String(summary.subtotal),
+    String(summary.total),
     order.locale,
     "new",
   ];
