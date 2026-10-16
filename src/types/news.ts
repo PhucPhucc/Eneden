@@ -1,5 +1,11 @@
+/** `bulletin` is the weekly "Nhịp sống hoang dã" issue (docs/news.md). */
+export type NewsKind = "news" | "bulletin";
+
 export type NewsArticle = {
   slug: string;
+  kind: NewsKind;
+  /** Issue number of a bulletin; null for regular news. */
+  issue: number | null;
   titleVi: string;
   excerptVi: string;
   contentVi: string;

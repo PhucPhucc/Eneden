@@ -37,6 +37,8 @@ const content = JSON.stringify({
 function article(slug: string, status = "draft") {
   return {
     slug,
+    kind: "news",
+    issue: null as number | null,
     status,
     titleVi: "Tin mới",
     excerptVi: "Mô tả",
@@ -183,6 +185,31 @@ test("publication enforces cover image, dates, slug and complete translations", 
   );
 });
 
+test("bulletins need a whole issue number to publish; news carries none", async () => {
+  const db = env.authenticatedContext("media", { media: true }).firestore();
+  const ref = doc(db, "news", "ban-tin-ky-1");
+  const bulletin = {
+    ...article("ban-tin-ky-1", "published"),
+    kind: "bulletin",
+  };
+  for (const changes of [
+    { issue: null },
+    { issue: 0 },
+    { issue: 1.5 },
+    { issue: "1" },
+    { kind: "weekly", issue: 1 },
+  ]) {
+    await assertFails(setDoc(ref, { ...bulletin, ...changes }));
+  }
+  await assertSucceeds(
+    setDoc(ref, { ...bulletin, status: "draft", publishedAt: null }),
+  );
+  await assertSucceeds(setDoc(ref, { ...bulletin, issue: 1 }));
+  await assertFails(
+    setDoc(doc(db, "news", "story"), { ...article("story"), issue: 3 }),
+  );
+});
+
 test("actual public queries paginate tied dates without duplicates and return null after unpublishing", async () => {
   const admin = env.authenticatedContext("admin", { admin: true }).firestore();
   for (let i = 0; i < 21; i++) {
@@ -201,9 +228,14 @@ test("actual public queries paginate tied dates without duplicates and return nu
   try {
     const { getPublishedNews, getPublishedNewsBySlug } =
       await import("../src/lib/news");
-    const first = await getPublishedNews();
-    const second = await getPublishedNews(first.nextCursor);
-    const third = await getPublishedNews(second.nextCursor);
+    await setDoc(doc(admin, "news", "ban-tin-ky-1"), {
+      ...article("ban-tin-ky-1", "published"),
+      kind: "bulletin",
+      issue: 1,
+    });
+    const first = await getPublishedNews("news");
+    const second = await getPublishedNews("news", first.nextCursor);
+    const third = await getPublishedNews("news", second.nextCursor);
     assert.deepEqual(
       [first.articles.length, second.articles.length, third.articles.length],
       [10, 9, 2],
@@ -212,6 +244,11 @@ test("actual public queries paginate tied dates without duplicates and return nu
     const all = [...first.articles, ...second.articles, ...third.articles];
     assert.equal(new Set(all.map((row) => row.slug)).size, 21);
     assert.equal(first.articles[0].slug, "story-20");
+    const bulletins = await getPublishedNews("bulletin");
+    assert.deepEqual(
+      bulletins.articles.map((row) => [row.slug, row.issue]),
+      [["ban-tin-ky-1", 1]],
+    );
     assert.equal(await getPublishedNewsBySlug("hidden"), null);
     assert.equal(await getPublishedNewsBySlug("absent"), null);
     assert.equal((await getPublishedNewsBySlug("story-20"))?.slug, "story-20");

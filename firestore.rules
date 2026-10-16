@@ -72,12 +72,19 @@ service cloud.firestore {
       let englishComplete = newsText(data, "titleEn", 200) &&
         newsText(data, "excerptEn", 600) && newsText(data, "contentEn", 200000) &&
         newsText(data, "coverAltEn", 300);
+      // kind: "bulletin" là bản tin tuần Nhịp sống hoang dã (docs/news.md);
+      // bài cũ chưa có kind được coi là "news".
+      let kind = data.get("kind", "news");
+      let issue = data.get("issue", null);
+      let wholeIssue = issue is int && issue >= 1;
       return data.keys().hasOnly([
-        "slug", "status", "titleVi", "excerptVi", "contentVi", "titleEn",
-        "excerptEn", "contentEn", "coverImage", "coverAltVi", "coverAltEn",
-        "author", "createdAt", "updatedAt", "publishedAt"
+        "slug", "kind", "issue", "status", "titleVi", "excerptVi", "contentVi",
+        "titleEn", "excerptEn", "contentEn", "coverImage", "coverAltVi",
+        "coverAltEn", "author", "createdAt", "updatedAt", "publishedAt"
       ]) && data.slug == slug && slug.size() <= 120 &&
-        slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+        slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && slug != "weekly" &&
+        kind in ["news", "bulletin"] &&
+        (issue == null || (kind == "bulletin" && wholeIssue)) &&
         data.status in ["draft", "published"] &&
         data.createdAt is timestamp && data.updatedAt is timestamp &&
         data.createdAt <= request.time && data.updatedAt <= request.time &&
@@ -89,7 +96,8 @@ service cloud.firestore {
           newsText(data, "coverAltVi", 300) &&
           data.coverImage is string &&
           data.coverImage.matches('https://res[.]cloudinary[.]com/.*') &&
-          data.publishedAt is timestamp && (englishEmpty || englishComplete)
+          data.publishedAt is timestamp && (englishEmpty || englishComplete) &&
+          (kind == "news" || wholeIssue)
         ));
     }
 

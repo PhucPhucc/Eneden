@@ -6,8 +6,8 @@ export const footer = {
   visitorCount: "Visitors so far",
   visitorCountLoading: "—",
   exploreTitle: "Explore",
-  aboutTitle: "About Eneden",
   connectTitle: "Connect",
   backToTop: "Back to top",
+  ecosystemPostcard: "Visit the ecosystems",
   postcard: "Back to the journey",
 } as const;

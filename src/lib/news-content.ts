@@ -134,8 +134,17 @@ export function localizeNews(article: NewsArticle, locale: string) {
   };
 }
 
+/** Slugs taken by static routes under /news (the bulletin archive). */
+export const RESERVED_NEWS_SLUGS: readonly string[] = ["weekly"];
+
+export function isNewsIssue(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
 export function validateNewsPublication(values: Partial<NewsArticle>): void {
   if (values.status !== "published") return;
+  if (values.kind === "bulletin" && !isNewsIssue(values.issue))
+    throw new Error("Bản tin tuần cần số kỳ là số nguyên từ 1 trở lên.");
   for (const key of ["titleVi", "excerptVi", "coverAltVi", "author"] as const) {
     if (!values[key]?.trim())
       throw new Error(`Cần nhập ${key} trước khi xuất bản.`);

@@ -15,4 +15,17 @@ export const news = {
   fallback:
     "An English translation is not available yet. You are reading the Vietnamese edition.",
   fallbackShort: "Vietnamese edition",
+  pageTitle: "Eneden news and bulletin",
+  bannerAlt:
+    "Wildlife Rhythms bulletin: the Eneden mascot in a conical hat with an elephant, stork, otter, turtle, dugong, ibis, fishing cat, pelican and crocodile by a Mekong stream.",
+  bulletinEyebrow: "Weekly bulletin",
+  bulletinTitle: "Wildlife Rhythms bulletin",
+  bulletinIntro:
+    "One issue a week: species stories, conservation news and wild moments from the Mekong Delta.",
+  issue: "Issue #{n}",
+  thisWeek: "Latest issue",
+  pastIssues: "Past issues",
+  allIssues: "See all issues",
+  bulletinEmpty: "Our first issue is on its way. See you next week!",
+  archiveTitle: "All bulletin issues",
 } as const;

@@ -30,8 +30,8 @@ export interface FooterConnectLink {
 }
 
 /**
- * What every footer shows: site links, the about-page sections, contact
- * channels and the visitor count. The landing and journal footers only
+ * What every footer shows: site links, contact channels and the visitor
+ * count. The landing and journal footers only
  * differ in how they draw it.
  */
 export function useFooterContent() {
@@ -43,7 +43,6 @@ export function useFooterContent() {
   const visitorCount = useVisitorCount();
 
   const navLinks = tNav.raw("links") as NavLink[];
-  const aboutLink = navLinks.find((link) => link.href === "about-us");
 
   const connectLinks: FooterConnectLink[] = [
     {
@@ -76,7 +75,6 @@ export function useFooterContent() {
     logoAlt: tNav("logoAlt"),
     locale,
     navLinks,
-    aboutLink,
     connectLinks,
     visitorCountLabel,
   };

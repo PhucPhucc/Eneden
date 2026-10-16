@@ -53,15 +53,25 @@ function LinkMark() {
   );
 }
 
-/**
- * A postcard of the landing scene, pinned into the journal: the way back to
- * the river at sunset where the story began.
- */
-function Postcard({ locale, caption }: { locale: string; caption: string }) {
+/** A photo pinned into the journal that leads to another page of the site. */
+function Postcard({
+  href,
+  src,
+  caption,
+  className,
+}: {
+  href: string;
+  src: string;
+  caption: string;
+  className?: string;
+}) {
   return (
     <Link
-      href={`/${locale}`}
-      className="mt-8 hidden w-48 rotate-2 transition-transform hover:rotate-0 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:block"
+      href={href}
+      className={cn(
+        "relative block w-32 shrink-0 transition-transform hover:z-10 hover:rotate-0 focus-visible:z-10 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none xl:w-36",
+        className,
+      )}
     >
       <Polaroid
         size="sm"
@@ -74,40 +84,29 @@ function Postcard({ locale, caption }: { locale: string; caption: string }) {
           />
         }
       >
-        <Image
-          src="/journal/delta-sunset.webp"
-          alt=""
-          fill
-          sizes="192px"
-          className="object-cover"
-        />
+        <Image src={src} alt="" fill sizes="144px" className="object-cover" />
       </Polaroid>
     </Link>
   );
 }
 
 /**
- * The journal pages' footer: the back cover of the field notebook. The
- * landing page leaves out the postcard, which would only lead back to itself.
+ * The journal pages' footer: the back cover of the field notebook. The last
+ * column pins postcards to the ecosystem map and back to the landing scene;
+ * the landing page leaves out the latter, which would only lead to itself.
  */
 export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
-  const {
-    t,
-    logoAlt,
-    locale,
-    navLinks,
-    aboutLink,
-    connectLinks,
-    visitorCountLabel,
-  } = useFooterContent();
+  const { t, logoAlt, locale, navLinks, connectLinks, visitorCountLabel } =
+    useFooterContent();
 
   return (
     <footer className="px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-10 md:pt-20">
       <PaperCard className="mx-auto max-w-6xl p-5 sm:p-8 md:p-10">
         <TapeCorners />
-        {/* Phones: brand, then the two link lists side by side, then the
-            contact channels in a row, so the back cover stays short. */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        {/* Phones: brand, then the links in two columns, then the contact
+            channels in a row; the postcards only show from tablets up,
+            tucked under the contact column beside the taller link list. */}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-10 lg:grid-cols-[1.3fr_0.9fr_1.2fr_1.6fr]">
           <div className="col-span-2 lg:col-span-1">
             <Link
               href={`/${locale}`}
@@ -140,12 +139,13 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
                 {visitorCountLabel}
               </span>
             </p>
-            {postcard ? (
-              <Postcard locale={locale} caption={t("postcard")} />
-            ) : null}
           </div>
 
-          <FooterColumn title={t("exploreTitle")}>
+          <FooterColumn
+            title={t("exploreTitle")}
+            className="col-span-2 sm:col-span-1 sm:row-span-2 lg:row-span-1"
+            listClassName="grid grid-cols-2 gap-x-4 gap-y-2 sm:block sm:space-y-2.5"
+          >
             {navLinks.map((link) => (
               <li key={link.href || "home"}>
                 <Link
@@ -158,22 +158,6 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
               </li>
             ))}
           </FooterColumn>
-
-          {aboutLink?.children?.length ? (
-            <FooterColumn title={t("aboutTitle")}>
-              {aboutLink.children.map((child) => (
-                <li key={child.href}>
-                  <Link
-                    href={getNavHref(aboutLink.href, locale) + child.href}
-                    className={footerLinkClass}
-                  >
-                    <LinkMark />
-                    {child.label}
-                  </Link>
-                </li>
-              ))}
-            </FooterColumn>
-          ) : null}
 
           <FooterColumn
             title={t("connectTitle")}
@@ -204,6 +188,23 @@ export function JournalFooter({ postcard = true }: { postcard?: boolean }) {
               </li>
             ))}
           </FooterColumn>
+
+          <div className="hidden items-start pt-2 sm:flex lg:justify-end">
+            <Postcard
+              href={getNavHref("map", locale)}
+              src="/images/games/mekong-croc/mangrove-arena.webp"
+              caption={t("ecosystemPostcard")}
+              className="-rotate-3"
+            />
+            {postcard ? (
+              <Postcard
+                href={`/${locale}`}
+                src="/journal/delta-sunset.webp"
+                caption={t("postcard")}
+                className="mt-8 -ml-6 rotate-2"
+              />
+            ) : null}
+          </div>
         </div>
 
         <div

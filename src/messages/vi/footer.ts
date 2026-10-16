@@ -6,8 +6,8 @@ export const footer = {
   visitorCount: "Lượt khách đã ghé thăm",
   visitorCountLoading: "—",
   exploreTitle: "Khám phá",
-  aboutTitle: "Về Eneden",
   connectTitle: "Kết nối",
   backToTop: "Lên đầu trang",
+  ecosystemPostcard: "Ghé hệ sinh thái",
   postcard: "Quay lại chuyến đi",
 } as const;

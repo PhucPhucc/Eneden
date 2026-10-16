@@ -20,6 +20,7 @@
     "firebase:deploy": "firebase deploy --only firestore,storage --project eneden-project",
     "prepare": "husky",
     "cms:set-media": "tsx scripts/set-media-claim.ts",
+    "news:backfill-kind": "tsx scripts/backfill-news-kind.ts",
     "firebase:deploy:news": "firebase deploy --only firestore:rules,firestore:indexes --project eneden-project",
     "test:news:rules": "firebase emulators:exec --only firestore --project demo-eneden-news --config firebase.news-test.json \"node --import tsx --test tests/news-rules.test.ts\""
   },
