@@ -14,17 +14,6 @@ export const news = {
   retry: "Thử lại",
   fallback: "Bài viết chưa có bản tiếng Anh. Bạn đang đọc bản tiếng Việt.",
   fallbackShort: "Bản tiếng Việt",
-  pageTitle: "Tin tức và bản tin Eneden",
   bannerAlt:
     "Bản tin Nhịp sống hoang dã: linh vật Eneden đội nón lá cùng voi, cò, rái cá, rùa, bò biển, cò quăm, mèo cá, bồ nông và cá sấu bên dòng nước miền Tây.",
-  bulletinEyebrow: "Bản tin hàng tuần",
-  bulletinTitle: "Bản tin Nhịp sống hoang dã",
-  bulletinIntro:
-    "Mỗi tuần một kỳ: chuyện các loài, tin bảo tồn và những khoảnh khắc hoang dã của miền Tây.",
-  issue: "Kỳ #{n}",
-  thisWeek: "Kỳ mới nhất",
-  pastIssues: "Các kỳ trước",
-  allIssues: "Xem tất cả các kỳ",
-  bulletinEmpty: "Kỳ bản tin đầu tiên đang được chuẩn bị. Hẹn bạn tuần tới!",
-  archiveTitle: "Tất cả các kỳ bản tin",
 } as const;

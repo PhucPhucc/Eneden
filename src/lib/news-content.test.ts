@@ -26,8 +26,6 @@ const content = JSON.stringify({
 });
 const article: NewsArticle = {
   slug: "test-news",
-  kind: "news",
-  issue: null,
   status: "published",
   titleVi: "Tin mới",
   excerptVi: "Mô tả",
@@ -53,20 +51,6 @@ test("news supports incomplete drafts but rejects incomplete publication", () =>
       ...article,
       coverImage: "https://example.com/image.jpg",
     }),
-  );
-});
-
-test("a published bulletin needs a positive whole issue number", () => {
-  const bulletin = { ...article, kind: "bulletin" as const };
-  assert.doesNotThrow(() => validateNewsPublication({ ...bulletin, issue: 1 }));
-  assert.throws(() => validateNewsPublication({ ...bulletin, issue: null }));
-  assert.throws(() => validateNewsPublication({ ...bulletin, issue: 0 }));
-  assert.throws(() => validateNewsPublication({ ...bulletin, issue: 2.5 }));
-  assert.doesNotThrow(() =>
-    validateNewsPublication({ ...bulletin, status: "draft", issue: null }),
-  );
-  assert.doesNotThrow(() =>
-    validateNewsPublication({ ...article, issue: null }),
   );
 });
 

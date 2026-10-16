@@ -10,11 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "news" });
-  return {
-    title: `${t("title")} | Eneden`,
-    description: t("intro"),
-    openGraph: { images: ["/banner.jpg"] },
-  };
+  return { title: `${t("title")} | Eneden`, description: t("intro") };
 }
 export default async function Page({ params }: Props) {
   const { locale } = await params;

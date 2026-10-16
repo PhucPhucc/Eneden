@@ -7,12 +7,10 @@ import { getPartnerAccess } from "@/cms/partner-access";
 import { isSlug } from "@/lib/guards";
 import {
   hasNewsContent,
-  isNewsIssue,
   parseNewsContent,
-  RESERVED_NEWS_SLUGS,
   validateNewsPublication,
 } from "@/lib/news-content";
-import type { NewsArticle, NewsKind } from "@/types/news";
+import type { NewsArticle } from "@/types/news";
 
 export const newsCollection = buildCollection<NewsArticle>({
   id: "news",
@@ -21,7 +19,7 @@ export const newsCollection = buildCollection<NewsArticle>({
   singularName: "Bài viết",
   group: "Content",
   description:
-    "Mỗi bài là một document. ID dạng tin-tuc-eneden, không dấu, không khoảng trắng. Chọn Loại bài = Bản tin tuần cho bản tin Nhịp sống hoang dã và điền số kỳ. Lưu nháp để tiếp tục biên tập; chọn Published để đăng bài.",
+    "Mỗi bài là một document. ID dạng tin-tuc-eneden, không dấu, không khoảng trắng. Lưu nháp để tiếp tục biên tập; chọn Published để đăng bài.",
   customId: true,
   inlineEditing: false,
   permissions: () => {
@@ -43,8 +41,6 @@ export const newsCollection = buildCollection<NewsArticle>({
         throw new Error(
           "Document ID phải là slug không dấu, chữ thường, số và dấu gạch ngang (tối đa 120 ký tự).",
         );
-      if (RESERVED_NEWS_SLUGS.includes(entityId))
-        throw new Error(`Slug "${entityId}" đã dành cho trang hệ thống.`);
       if (status !== "existing") {
         const existing = await context.dataSource.fetchEntity({
           path: "news",
@@ -60,14 +56,8 @@ export const newsCollection = buildCollection<NewsArticle>({
             "Nội dung không hợp lệ hoặc quá dài (tối đa 200 KB JSON mỗi ngôn ngữ).",
           );
       }
-      const kind: NewsKind = values.kind === "bulletin" ? "bulletin" : "news";
       const normalized = {
         ...values,
-        kind,
-        issue:
-          kind === "bulletin" && isNewsIssue(values.issue)
-            ? values.issue
-            : null,
         contentEn: hasNewsContent(values.contentEn) ? values.contentEn : "",
       };
       validateNewsPublication(normalized);
@@ -99,27 +89,6 @@ export const newsCollection = buildCollection<NewsArticle>({
       defaultValue: "draft",
       validation: { required: true },
     },
-    kind: {
-      dataType: "string",
-      name: "Loại bài",
-      enumValues: {
-        news: "Tin tức",
-        bulletin: "Bản tin tuần — Nhịp sống hoang dã",
-      },
-      defaultValue: "news",
-      validation: { required: true },
-    },
-    issue: ({ values }) => ({
-      dataType: "number",
-      name: "Số kỳ bản tin",
-      description:
-        "Số thứ tự kỳ bản tin (1, 2, 3…). Chỉ dùng cho Bản tin tuần.",
-      validation: { integer: true, min: 1 },
-      disabled:
-        values.kind === "bulletin"
-          ? false
-          : { hidden: true, clearOnDisabled: true },
-    }),
     titleVi: {
       dataType: "string",
       name: "Tiêu đề (VI)",

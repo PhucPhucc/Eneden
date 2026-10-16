@@ -13,8 +13,8 @@ import {
 
 import { getDb } from "@/lib/firebase";
 import { isSlug } from "@/lib/guards";
-import { isNewsIssue, validateNewsPublication } from "@/lib/news-content";
-import type { NewsArticle, NewsKind } from "@/types/news";
+import { validateNewsPublication } from "@/lib/news-content";
+import type { NewsArticle } from "@/types/news";
 
 function newsCollection() {
   const db = getDb();
@@ -33,8 +33,6 @@ function mapNews(snapshot: QueryDocumentSnapshot): NewsArticle {
     typeof data[key] === "string" ? data[key] : "";
   const article: NewsArticle = {
     slug: snapshot.id,
-    kind: data.kind === "bulletin" ? "bulletin" : "news",
-    issue: isNewsIssue(data.issue) ? data.issue : null,
     titleVi: text("titleVi"),
     excerptVi: text("excerptVi"),
     contentVi: text("contentVi"),
@@ -55,16 +53,12 @@ function mapNews(snapshot: QueryDocumentSnapshot): NewsArticle {
 }
 
 export type NewsCursor = QueryDocumentSnapshot | null;
-export async function getPublishedNews(
-  kind: NewsKind,
-  cursor: NewsCursor = null,
-) {
+export async function getPublishedNews(cursor: NewsCursor = null) {
   const size = cursor ? 9 : 10;
   const result = await getDocsFromServer(
     query(
       newsCollection(),
       where("status", "==", "published"),
-      where("kind", "==", kind),
       orderBy("publishedAt", "desc"),
       orderBy(documentId(), "desc"),
       ...(cursor ? [startAfter(cursor)] : []),
