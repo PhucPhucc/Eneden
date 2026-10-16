@@ -2,10 +2,10 @@
 
 import { PauseIcon, Volume2Icon } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import Image from "@/components/ui/image";
 import { INK_SHADOW } from "@/components/ui/journal";
 import { askedEntries, openQuestions, typingDelay } from "@/lib/bus-trip";
 import { localize } from "@/lib/locale-text";

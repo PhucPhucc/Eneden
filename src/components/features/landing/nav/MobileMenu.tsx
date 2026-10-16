@@ -1,9 +1,9 @@
 import { ArrowUpRight, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import Image from "@/components/ui/image";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 

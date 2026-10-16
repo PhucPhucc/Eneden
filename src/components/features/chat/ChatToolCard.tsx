@@ -1,10 +1,10 @@
 "use client";
 
 import { ChevronRightIcon, PawPrintIcon, TreesIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
+import Image from "@/components/ui/image";
 import { INK_SHADOW } from "@/components/ui/journal";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import { cn } from "@/lib/utils";

@@ -1,8 +1,8 @@
 import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 
+import Image from "@/components/ui/image";
 import {
   NavigationMenu,
   NavigationMenuContent,

@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { KeyboardEvent } from "react";
 
@@ -11,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import Image from "@/components/ui/image";
 import {
   JOURNAL_OVERLAY,
   polaroid,

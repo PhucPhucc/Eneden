@@ -9,10 +9,10 @@ import {
   XIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import Image from "@/components/ui/image";
 import {
   INK_SHADOW,
   JournalHeading,

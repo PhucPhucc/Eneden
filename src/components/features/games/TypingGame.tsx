@@ -41,6 +41,7 @@ import {
   Tape,
   tiltAt,
 } from "@/components/ui/journal";
+import { cloudinaryImageUrl } from "@/lib/cloudinary";
 import {
   advanceTypingRun,
   createTypingRun,
@@ -248,7 +249,7 @@ export function TypingGame({
     >
       {config.companionImageUrl ? (
         <img
-          src={config.companionImageUrl}
+          src={cloudinaryImageUrl(config.companionImageUrl, 256)}
           alt={name}
           className="size-20 object-contain sm:size-24"
         />

@@ -2,13 +2,13 @@
 
 import { ArrowLeft, ArrowUpRight, Gamepad2, PawPrint } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { JournalSiteShell } from "@/components/features/landing/journal-site-shell";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   chip,
   Eyebrow,

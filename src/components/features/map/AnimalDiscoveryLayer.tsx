@@ -2,7 +2,7 @@
 
 import { BookOpen, Gamepad2, PawPrint, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Tooltip } from "radix-ui";
@@ -17,7 +17,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import Image from "@/components/ui/image";
 import type { Locale } from "@/i18n/config";
+import { cloudinaryLoader, isCloudinaryImageUrl } from "@/lib/cloudinary";
 import { hasProgressEvent, progressKeys } from "@/lib/gamification";
 import { localize } from "@/lib/locale-text";
 import type { DiscoveryPin } from "@/lib/map-discovery";
@@ -63,9 +65,15 @@ function SvgPortrait({ src }: { src: string }) {
   const [loaded, setLoaded] = useState(false);
   const inner = PORTRAIT_RADIUS - 3;
   // SVG <image> cannot use next/image, but it can still load the resized copy
-  // from the image optimizer instead of the full-size original.
+  // (from Cloudinary or the image optimizer) instead of the full-size original.
   const resized = src
-    ? getImageProps({ src, alt: "", width: 96, height: 96 }).props.src
+    ? getImageProps({
+        src,
+        alt: "",
+        width: 96,
+        height: 96,
+        loader: isCloudinaryImageUrl(src) ? cloudinaryLoader : undefined,
+      }).props.src
     : "";
   return (
     <g aria-hidden>

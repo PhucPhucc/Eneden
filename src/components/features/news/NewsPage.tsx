@@ -2,12 +2,12 @@
 
 import { ArrowLeft, ArrowRight, NewspaperIcon } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import { JournalSiteShell } from "@/components/features/landing/journal-site-shell";
 import { NewsBody } from "@/components/features/news/NewsBody";
+import Image from "@/components/ui/image";
 import {
   Chip,
   Eyebrow,

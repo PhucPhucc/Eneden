@@ -6,6 +6,7 @@ import {
   POLAROID_WINDOW,
   STICKY_NOTE,
 } from "@/components/ui/journal";
+import { cloudinaryImageUrl } from "@/lib/cloudinary";
 import {
   isNewsImage,
   isSafeNewsLink,
@@ -98,7 +99,7 @@ function renderNode(node: NewsNode, key: number): ReactNode {
         <figure key={key} className={cn(polaroid({ size: "sm" }), "my-8")}>
           <span className={POLAROID_WINDOW}>
             <img
-              src={node.attrs.src}
+              src={cloudinaryImageUrl(node.attrs.src, 1200)}
               alt={typeof node.attrs.alt === "string" ? node.attrs.alt : ""}
               loading="lazy"
               className="h-auto w-full"

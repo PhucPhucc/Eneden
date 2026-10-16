@@ -7,13 +7,13 @@ import {
   MapPinIcon,
   UsersIcon,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 
 import { ParkInteractiveMapLazy } from "@/components/features/park/ParkInteractiveMapLazy";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   Chip,
   DASHED_RULE,

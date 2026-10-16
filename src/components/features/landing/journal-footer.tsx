@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowUp, ArrowUpRight, Eye, Leaf } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Image from "@/components/ui/image";
 import {
   DASHED_RULE,
   Eyebrow,

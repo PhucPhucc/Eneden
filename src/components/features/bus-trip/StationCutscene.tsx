@@ -2,10 +2,10 @@
 
 import { BusIcon, ChevronRightIcon, FastForwardIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
+import Image from "@/components/ui/image";
 import { INK_SHADOW, StickerButton, Tape } from "@/components/ui/journal";
 import { BUS_ROUTES, BUS_TRIP_BUS_SIDE } from "@/data/bus-trip";
 import { localize } from "@/lib/locale-text";

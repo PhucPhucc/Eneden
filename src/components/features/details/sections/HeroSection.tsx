@@ -8,10 +8,10 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import Image from "@/components/ui/image";
 import {
   Chip,
   Eyebrow,

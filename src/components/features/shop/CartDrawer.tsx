@@ -1,12 +1,12 @@
 "use client";
 
 import { CheckCircle2, ShoppingBag, Trash2, XIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   Chip,
   DASHED_RULE,

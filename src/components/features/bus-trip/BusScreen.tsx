@@ -9,13 +9,13 @@ import {
   WifiOffIcon,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderSVG } from "uqr";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   Chip,
   DASHED_RULE,

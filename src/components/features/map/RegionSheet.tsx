@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
+import Image from "@/components/ui/image";
 import { RedListBadge } from "@/components/ui/RedListBadge";
 import type { Locale } from "@/i18n/config";
 import { localize } from "@/lib/locale-text";

@@ -1,10 +1,10 @@
 "use client";
 
 import { Loader2Icon } from "lucide-react";
-import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   Sheet,
   SheetContent,

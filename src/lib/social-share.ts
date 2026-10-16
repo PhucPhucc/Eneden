@@ -1,3 +1,5 @@
+import { addCloudinaryTransform } from "@/lib/cloudinary";
+
 /** Networks reachable through a public share URL, without an SDK or app ID. */
 export const SHARE_CHANNELS = [
   "facebook",
@@ -92,17 +94,8 @@ export const OG_IMAGE_HEIGHT = 630;
  * that size; other hosts are passed through unchanged.
  */
 export function toOgImageUrl(imageUrl: string): string {
-  try {
-    const parsed = new URL(imageUrl);
-    if (parsed.hostname !== "res.cloudinary.com") return imageUrl;
-    const marker = "/image/upload/";
-    const index = parsed.pathname.indexOf(marker);
-    if (index === -1) return imageUrl;
-    const head = parsed.pathname.slice(0, index + marker.length);
-    const tail = parsed.pathname.slice(index + marker.length);
-    parsed.pathname = `${head}c_fill,g_auto,w_${OG_IMAGE_WIDTH},h_${OG_IMAGE_HEIGHT},f_jpg,q_auto/${tail}`;
-    return parsed.toString();
-  } catch {
-    return imageUrl;
-  }
+  return addCloudinaryTransform(
+    imageUrl,
+    `c_fill,g_auto,w_${OG_IMAGE_WIDTH},h_${OG_IMAGE_HEIGHT},f_jpg,q_auto`,
+  );
 }

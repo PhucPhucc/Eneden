@@ -8,10 +8,10 @@ import {
   NavigationIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import Image from "@/components/ui/image";
 import {
   Chip,
   JournalHeading,

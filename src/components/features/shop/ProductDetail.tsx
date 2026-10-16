@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, ShoppingBag } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { useState } from "react";
 import { JournalMarkdown } from "@/components/features/details/sections/JournalChrome";
 import { JournalSiteShell } from "@/components/features/landing/journal-site-shell";
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
+import Image from "@/components/ui/image";
 import {
   chip,
   Eyebrow,

@@ -8,12 +8,12 @@ import {
   WifiOffIcon,
 } from "lucide-react";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { ShareDialog } from "@/components/features/share/ShareDialog";
+import Image from "@/components/ui/image";
 import {
   DASHED_RULE,
   Eyebrow,

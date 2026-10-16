@@ -10,11 +10,11 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 
+import Image from "@/components/ui/image";
 import { InkStamp, RED_LIST_STAMP_TONE } from "@/components/ui/journal";
 import { FINE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import { hasPlayableGames } from "@/lib/animal-games";

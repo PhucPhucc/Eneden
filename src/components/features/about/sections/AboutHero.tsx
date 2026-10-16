@@ -2,9 +2,9 @@
 
 import { ArrowDown } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 
+import Image from "@/components/ui/image";
 import {
   Eyebrow,
   journalHeading,
