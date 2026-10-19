@@ -15,6 +15,37 @@ export const busTrip = {
     toAnimal: "Learn more about the {name}",
   },
   stageLabel: "Stage {current}/4",
+  guide: {
+    open: "How to play",
+    title: "How to ride the Eneden Bus",
+    lead: "Four stages to take an animal back to where it lives.",
+    close: "Close the guide",
+    stage: "Stage {number}",
+    here: "You are here",
+    steps: {
+      ticket: {
+        title: "Draw a ticket and chat",
+        body: "Tap a ticket to meet your passenger, then ask every suggested question. Remember which province it lives in and what it eats: the next two stages need both.",
+      },
+      stop: {
+        title: "Pick the bus route",
+        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read our chat again”.",
+      },
+      road: {
+        title: "Collect food on the road",
+        body: "The bus drives for about {seconds} seconds and keeps speeding up. Tap the left or right half of the screen (or swipe, or press ← →) to change lanes, collect the right food and dodge litter and obstacles. You cannot lose halfway; top scores go on the big screen's leaderboard.",
+      },
+      arrival: {
+        title: "Arrive at the safe garden",
+        body: "Get your certificate with your ticket number, then write and sign a pledge to protect nature for the big screen. A signed pledge cannot be changed.",
+      },
+    },
+    field:
+      "Already visited all four tables at the event? Ask every question in stage 1, then tap “I finished the field trip” to get your certificate.",
+    saved:
+      "Your ticket and progress are saved on this phone. After you arrive you can play again with a new ticket.",
+    start: "Let's go",
+  },
   testReset: "Back to stage 1 (test)",
   draw: {
     title: "Draw your ticket",
@@ -140,6 +171,11 @@ export const busTrip = {
     share: "Share the certificate",
     shareText:
       "I just took the {name} home to the safe garden on the Eneden Bus!",
+    playAgain: "Play again with a new ticket",
+    playAgainNote:
+      "Up for another ride? You will draw a new ticket and may meet a different animal. This certificate stays on the big screen.",
+    playAgainWait:
+      "You can play again once this ride has reached the big screen.",
   },
   screen: {
     title: "The Eneden Bus",

@@ -42,6 +42,7 @@ import type {
 
 import { ArrivalStage } from "./ArrivalStage";
 import { BusStopStage } from "./BusStopStage";
+import { BusTripGuide } from "./BusTripGuide";
 import { type DrawCandidate, DrawStage } from "./DrawStage";
 import { RoadStage } from "./RoadStage";
 import { StationCutscene } from "./StationCutscene";
@@ -239,10 +240,17 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
     if (progress.stage === "ticket" && patch.stage === "stop")
       setCutscene(true);
   };
+  const restart = (next: BusTripProgress) => {
+    saveBusTripProgress(next);
+    setStored(next);
+    setCutscene(false);
+    setRound((value) => value + 1);
+    window.scrollTo({ top: 0 });
+  };
   // Same ticket id on purpose: replaying to stage 4 gets the number the
   // ticket already has, so testing never adds passengers to the TV wall.
-  const resetForTest = () => {
-    const next: BusTripProgress = {
+  const resetForTest = () =>
+    restart({
       eventCode: progress.eventCode,
       ticketId: progress.ticketId,
       animalSlug: progress.animalSlug,
@@ -250,13 +258,21 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       stage: "ticket",
       // Replays the draw; it lands on the same animal.
       revealed: false,
-    };
-    saveBusTripProgress(next);
-    setStored(next);
-    setCutscene(false);
-    setRound((value) => value + 1);
-    window.scrollTo({ top: 0 });
-  };
+    });
+  // A new ticket: a fresh draw, and another passenger on the TV wall.
+  const playAgain = () =>
+    restart({
+      eventCode: progress.eventCode,
+      ticketId: newTicketId(),
+      animalSlug:
+        drawSpecies(
+          playable.map((item) => item.slug),
+          Math.random(),
+        ) ?? progress.animalSlug,
+      seed: randomSeed(),
+      stage: "ticket",
+      revealed: false,
+    });
   const props = { animal, species: entry, progress, locale, onUpdate: update };
   return (
     <Shell key={round}>
@@ -270,9 +286,12 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
           {t("testReset")}
         </button>
       )}
-      <p className="-mt-4 text-sm font-semibold text-ink/70">
-        {t("stageLabel", { current: STAGE_NUMBER[progress.stage] })}
-      </p>
+      <div className="-mt-4 flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-ink/70">
+          {t("stageLabel", { current: STAGE_NUMBER[progress.stage] })}
+        </p>
+        <BusTripGuide stage={progress.stage} />
+      </div>
       {progress.stage === "ticket" &&
         (progress.revealed === false ? (
           <DrawStage
@@ -294,7 +313,7 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       )}
       {progress.stage === "road" && <RoadStage {...props} />}
       {progress.stage === "arrival" && (
-        <ArrivalStage {...props} event={event} />
+        <ArrivalStage {...props} event={event} onPlayAgain={playAgain} />
       )}
     </Shell>
   );

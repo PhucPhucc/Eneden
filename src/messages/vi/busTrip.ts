@@ -15,6 +15,37 @@ export const busTrip = {
     toAnimal: "Tìm hiểu thêm về {name}",
   },
   stageLabel: "Chặng {current}/4",
+  guide: {
+    open: "Hướng dẫn",
+    title: "Cách chơi Chuyến xe Eneden",
+    lead: "Bốn chặng đưa một loài vật về đúng nơi sống của nó.",
+    close: "Đóng hướng dẫn",
+    stage: "Chặng {number}",
+    here: "Bạn đang ở đây",
+    steps: {
+      ticket: {
+        title: "Bốc vé và trò chuyện",
+        body: "Chạm một tấm vé để biết hành khách của bạn, rồi hỏi hết các câu gợi ý. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
+      },
+      stop: {
+        title: "Chọn tuyến xe",
+        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại cuộc trò chuyện”.",
+      },
+      road: {
+        title: "Nhặt thức ăn trên đường",
+        body: "Xe chạy khoảng {seconds} giây và nhanh dần. Chạm nửa trái hoặc phải màn hình (hoặc vuốt, phím ← →) để đổi làn, nhặt đúng thức ăn và né rác, chướng ngại vật. Không thua giữa chừng; điểm cao sẽ lên bảng xếp hạng trên màn hình lớn.",
+      },
+      arrival: {
+        title: "Về vườn an toàn",
+        body: "Nhận giấy chứng nhận có số vé, rồi viết và ký lời hứa bảo vệ thiên nhiên để hiện lên màn hình lớn. Đã ký thì không sửa được.",
+      },
+    },
+    field:
+      "Đã đi đủ bốn bàn ở sự kiện? Hỏi hết các câu ở chặng 1 rồi bấm “Đã hoàn thành chuyến đi thực tế” để nhận giấy chứng nhận.",
+    saved:
+      "Vé và tiến trình được lưu trên điện thoại này. Về đích rồi bạn có thể chơi lại với vé mới.",
+    start: "Bắt đầu thôi",
+  },
   testReset: "Về chặng 1 (thử)",
   draw: {
     title: "Bốc vé lên xe",
@@ -136,6 +167,10 @@ export const busTrip = {
     pledgeField: "Bạn đã ký thẻ cam kết ở bàn 4 rồi. Cảm ơn lời hứa của bạn!",
     share: "Chia sẻ giấy chứng nhận",
     shareText: "Mình vừa đưa {name} về vườn an toàn trên Chuyến xe Eneden!",
+    playAgain: "Chơi lại với vé mới",
+    playAgainNote:
+      "Muốn đi thêm chuyến nữa? Bạn sẽ bốc một vé mới, có thể gặp loài khác. Giấy chứng nhận này vẫn ở trên màn hình lớn.",
+    playAgainWait: "Chờ gửi xong lên màn hình lớn rồi mới chơi lại được.",
   },
   screen: {
     title: "Chuyến xe Eneden",

@@ -3,6 +3,7 @@
 import {
   CheckIcon,
   PenLineIcon,
+  RotateCcwIcon,
   Share2Icon,
   SproutIcon,
   WifiOffIcon,
@@ -114,7 +115,8 @@ export function ArrivalStage({
   locale,
   onUpdate,
   event,
-}: StageProps & { event: BusTripEvent }) {
+  onPlayAgain,
+}: StageProps & { event: BusTripEvent; onPlayAgain: () => void }) {
   const t = useTranslations("busTrip.arrival");
   const tStates = useTranslations("busTrip.states");
   const name = localize(animal, "name", locale);
@@ -185,6 +187,13 @@ export function ArrivalStage({
       ) : (
         <Handwritten tone="muted">{t("pledgeField")}</Handwritten>
       )}
+
+      <PlayAgain
+        // Starting over before the server has this ticket would drop it;
+        // a ticket the server refused for good cannot be lost.
+        ready={pendingCompletion(progress) === null || sync === "failed"}
+        onPlayAgain={onPlayAgain}
+      />
 
       {sharing && (
         <ShareDialog
@@ -312,6 +321,34 @@ function Certificate({
         </p>
       </PaperCard>
     </div>
+  );
+}
+
+function PlayAgain({
+  ready,
+  onPlayAgain,
+}: {
+  ready: boolean;
+  onPlayAgain: () => void;
+}) {
+  const t = useTranslations("busTrip.arrival");
+  return (
+    <PaperCard
+      variant="dashed"
+      radius="2xl"
+      className="flex flex-col items-start gap-3 p-4"
+    >
+      <p className="text-sm text-ink/80">{t("playAgainNote")}</p>
+      <StickerButton size="lg" disabled={!ready} onClick={onPlayAgain}>
+        <RotateCcwIcon aria-hidden className="size-5" />
+        {t("playAgain")}
+      </StickerButton>
+      {!ready && (
+        <p role="status" className="text-xs text-ink/60">
+          {t("playAgainWait")}
+        </p>
+      )}
+    </PaperCard>
   );
 }
 

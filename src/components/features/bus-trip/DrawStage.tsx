@@ -27,9 +27,9 @@ export interface DrawCandidate {
   image: string;
 }
 
-/** Face-down tickets on the table; more would not fit a phone. */
-const MAX_TICKETS = 5;
-const TICKET_TILT = [-9, -4, 2, 6, 10];
+/** Face-down tickets on the table, laid out as a 2×2 grid. */
+const MAX_TICKETS = 4;
+const TICKET_TILT = [-3, 2, 3, -2];
 /** The roll slows down frame by frame and stops on the drawn animal. */
 const ROLL_FRAMES = 14;
 const ROLL_FIRST_MS = 60;
@@ -104,7 +104,7 @@ export function DrawStage({
               className="flex flex-col items-center gap-5"
               exit={{ opacity: 0 }}
             >
-              <div className="flex justify-center px-2">
+              <div className="grid grid-cols-2 gap-4 px-2 sm:gap-6">
                 {Array.from({ length: tickets }, (_, index) => (
                   <motion.button
                     key={index}
@@ -118,20 +118,17 @@ export function DrawStage({
                       y: 0,
                       rotate: TICKET_TILT[index] ?? 0,
                     }}
-                    whileHover={{ y: -14 }}
+                    whileHover={{ y: -8 }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ delay: index * 0.07 }}
                     className={cn(
-                      "-mx-1 flex h-24 w-16 flex-col items-center justify-center rounded-2xl border-2 border-ink bg-tape p-1.5 sm:h-40 sm:w-28 sm:p-2",
+                      "flex h-36 w-28 flex-col items-center justify-center rounded-2xl border-2 border-ink bg-tape p-2 sm:h-44 sm:w-32",
                       "focus-visible:ring-4 focus-visible:ring-primary focus-visible:outline-none",
                       INK_SHADOW.sm,
                     )}
                   >
                     <span className="flex size-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/40">
-                      <BusIcon
-                        aria-hidden
-                        className="size-6 text-ink/80 sm:size-8"
-                      />
+                      <BusIcon aria-hidden className="size-8 text-ink/80" />
                       <TicketIcon aria-hidden className="size-5 text-ink/60" />
                     </span>
                   </motion.button>
