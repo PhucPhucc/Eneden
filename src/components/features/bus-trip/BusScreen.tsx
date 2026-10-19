@@ -522,14 +522,20 @@ function Sticker({
     <Polaroid
       size={large ? "md" : "sm"}
       aspect="aspect-square"
-      className={cn(highlighted && "outline-4 outline-offset-2 outline-stamp")}
       pins={
         large ? (
           <TapeCorners />
         ) : highlighted ? (
-          <Chip className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-stamp bg-paper-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-stamp">
-            {t("latest")}
-          </Chip>
+          <>
+            {/* Drawn inside the frame so it hugs the paper, not the list item. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -inset-1.5 z-10 border-4 border-stamp"
+            />
+            <Chip className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-stamp bg-paper-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-stamp">
+              {t("latest")}
+            </Chip>
+          </>
         ) : undefined
       }
       caption={
