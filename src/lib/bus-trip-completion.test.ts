@@ -17,6 +17,7 @@ import {
   pendingCompletion,
   rankLeaderboard,
   submitCompletion,
+  wallOrder,
 } from "./bus-trip-completion";
 
 const ticketId = "3b241101-e2bb-4255-8caf-4136c566a962";
@@ -299,6 +300,30 @@ test("rankLeaderboard orders web scores and shares ranks on ties", () => {
       [1, 2],
       [4, 2],
       [5, 4],
+    ],
+  );
+});
+
+test("wallOrder puts ranked tickets first, then the rest newest first", () => {
+  const make = (ticketNo: number, score?: number) => ({
+    ticketId: `t${ticketNo}`,
+    ticketNo,
+    animalSlug: "a",
+    via: score === undefined ? ("field" as const) : ("game" as const),
+    ...(score === undefined ? {} : { score }),
+    createdAt: 0,
+  });
+  const board = rankLeaderboard([make(1, 10), make(4, 50)]);
+  assert.deepEqual(
+    wallOrder(board, [make(5), make(4, 50), make(2), make(3, -5)]).map(
+      ({ record, rank }) => [record.ticketNo, rank],
+    ),
+    [
+      [4, 1],
+      [1, 2],
+      [5, undefined],
+      [3, undefined],
+      [2, undefined],
     ],
   );
 });

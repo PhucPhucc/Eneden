@@ -47,6 +47,7 @@ import {
   type LeaderboardEntry,
   newArrivals,
   rankLeaderboard,
+  wallOrder,
 } from "@/lib/bus-trip-completion";
 import { type BusTripLive, subscribeBusTripLive } from "@/lib/bus-trip-live";
 import { pointAlong, projectProvinces } from "@/lib/bus-trip-map";
@@ -281,8 +282,8 @@ export function BusScreen() {
       ],
   );
   const [busX, busY] = pointAlong(routePoints, (count % LAP) / LAP);
-  const wall = (live?.records ?? []).filter(
-    (record) => record.ticketId !== spotlight?.ticketId,
+  const wall = wallOrder(board, live?.records ?? []).filter(
+    ({ record }) => record.ticketId !== spotlight?.ticketId,
   );
   const eventName = localize(trip.data.event, "name", locale);
   const ticker = `${t("ticker")} · ${eventName} · `;
@@ -401,7 +402,7 @@ export function BusScreen() {
               </motion.g>
             </svg>
           </PaperCard>
-          <ul className="grid min-h-0 auto-rows-min grid-cols-4 content-start gap-x-5 gap-y-6 overflow-hidden px-2 pt-2 xl:grid-cols-5">
+          <ul className="grid min-h-0 auto-rows-min grid-cols-4 content-start gap-x-5 gap-y-6 overflow-hidden px-4 pt-6 xl:grid-cols-5">
             {wall.length === 0 && (
               <li className="col-span-full">
                 <Handwritten size="lg" tone="muted">
@@ -409,23 +410,23 @@ export function BusScreen() {
                 </Handwritten>
               </li>
             )}
-            {wall.map((record, index) => (
+            {wall.map(({ record, rank }, index) => (
               <motion.li
                 key={record.ticketId}
                 layoutId={`ticket-${record.ticketId}`}
+                // Top-aligned so the highlight hugs the frame, not the row height.
                 className={cn(
-                  "relative",
+                  "relative self-start",
                   tiltAt(index, TILTS.scattered),
-                  record.ticketId === highlight &&
-                    "z-10 scale-110 rounded-sm ring-4 ring-stamp ring-offset-4 ring-offset-paper",
+                  record.ticketId === highlight && "z-10 scale-105",
                 )}
               >
-                {record.ticketId === highlight && (
-                  <Chip className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 border-stamp bg-paper-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-stamp">
-                    {t("latest")}
-                  </Chip>
-                )}
-                <Sticker record={record} animal={animalOf(record.animalSlug)} />
+                <Sticker
+                  record={record}
+                  animal={animalOf(record.animalSlug)}
+                  rank={rank}
+                  highlighted={record.ticketId === highlight}
+                />
               </motion.li>
             ))}
           </ul>
@@ -504,12 +505,15 @@ function Sticker({
   animal,
   rank,
   large = false,
+  highlighted = false,
 }: {
   record: CompletionRecord;
   animal?: Animal;
-  /** Leaderboard rank, shown on the large sticker. */
+  /** Leaderboard rank; field trips and low scores have none. */
   rank?: number;
   large?: boolean;
+  /** The latest arrival on the wall: outlined and labelled on the frame. */
+  highlighted?: boolean;
 }) {
   const t = useTranslations("busTrip.screen");
   const locale = useLocale();
@@ -518,7 +522,16 @@ function Sticker({
     <Polaroid
       size={large ? "md" : "sm"}
       aspect="aspect-square"
-      pins={large ? <TapeCorners /> : undefined}
+      className={cn(highlighted && "outline-4 outline-offset-2 outline-stamp")}
+      pins={
+        large ? (
+          <TapeCorners />
+        ) : highlighted ? (
+          <Chip className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-stamp bg-paper-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-stamp">
+            {t("latest")}
+          </Chip>
+        ) : undefined
+      }
       caption={
         <span className="flex w-full flex-col items-center">
           <span
@@ -527,7 +540,9 @@ function Sticker({
               large ? "text-4xl" : "text-lg",
             )}
           >
-            {t("ticketNo", { number: record.ticketNo })}
+            {!large && rank
+              ? t("rankTicket", { rank, number: record.ticketNo })
+              : t("ticketNo", { number: record.ticketNo })}
           </span>
           <span
             className={cn(

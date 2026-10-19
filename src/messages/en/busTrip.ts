@@ -162,6 +162,7 @@ export const busTrip = {
     leaderboardEmpty: "No scores yet. Play on the web to get on the board!",
     rank: "Rank {rank}",
     points: "{score} points",
+    rankTicket: "#{rank} · Ticket {number}",
     rankScore: "Rank {rank} · {score} points",
     latest: "Just arrived",
     via: {

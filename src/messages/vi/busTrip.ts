@@ -157,6 +157,7 @@ export const busTrip = {
     leaderboardEmpty: "Chưa có điểm nào. Chơi trên web để ghi tên lên bảng!",
     rank: "Hạng {rank}",
     points: "{score} điểm",
+    rankTicket: "#{rank} · Vé số {number}",
     rankScore: "Hạng {rank} · {score} điểm",
     latest: "Vừa về đích",
     via: {

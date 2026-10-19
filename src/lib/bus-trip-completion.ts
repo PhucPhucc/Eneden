@@ -223,3 +223,21 @@ export function rankLeaderboard(
     rank: scored.findIndex((other) => other.score === record.score) + 1,
   }));
 }
+
+/**
+ * The TV wall in leaderboard order, then the recent arrivals without a rank
+ * (field trips, or scores below the fetched top), newest first.
+ */
+export function wallOrder(
+  board: readonly LeaderboardEntry[],
+  recent: readonly CompletionRecord[],
+): { record: CompletionRecord; rank?: number }[] {
+  const ranked = new Set(board.map((entry) => entry.record.ticketId));
+  return [
+    ...board,
+    ...recent
+      .filter((record) => !ranked.has(record.ticketId))
+      .sort((a, b) => b.ticketNo - a.ticketNo)
+      .map((record) => ({ record })),
+  ];
+}
