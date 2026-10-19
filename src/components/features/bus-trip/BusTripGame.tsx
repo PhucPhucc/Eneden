@@ -34,6 +34,7 @@ import { CatalogError } from "@/lib/catalog";
 import { localize } from "@/lib/locale-text";
 import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { randomSeed } from "@/lib/seeded-random";
+import { cn } from "@/lib/utils";
 import type {
   BusTripData,
   BusTripProgress,
@@ -47,6 +48,8 @@ import { type DrawCandidate, DrawStage } from "./DrawStage";
 import { RoadStage } from "./RoadStage";
 import { StationCutscene } from "./StationCutscene";
 import { TicketStage } from "./TicketStage";
+import { TRIP_FONTS } from "./trip-fonts";
+import { TripHeader } from "./TripHeader";
 
 const STAGE_NUMBER: Record<BusTripStage, number> = {
   ticket: 1,
@@ -55,12 +58,32 @@ const STAGE_NUMBER: Record<BusTripStage, number> = {
   arrival: 4,
 };
 
-function Shell({ children }: { children: ReactNode }) {
+/** Cream dotted paper of the trip screens, matching the TV wall. */
+const TRIP_GROUND =
+  "bg-trip-cream bg-[radial-gradient(rgb(73_48_31/0.09)_1px,transparent_1.3px)] bg-size-[16px_16px]";
+
+function Shell({
+  children,
+  header,
+  drawing = false,
+}: {
+  children: ReactNode;
+  /** Replaces the plain eyebrow once a ticket exists. */
+  header?: ReactNode;
+  /** The draw screen: full height, with the station scenery at the bottom. */
+  drawing?: boolean;
+}) {
   const t = useTranslations("busTrip");
   return (
-    <JournalPage>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:pt-12">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
+    <JournalPage textured={false} className={cn(TRIP_FONTS, TRIP_GROUND)}>
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:pt-12",
+          drawing &&
+            "min-h-dvh gap-4 overflow-x-clip pt-[max(1.25rem,env(safe-area-inset-top))] pb-0 sm:pt-8",
+        )}
+      >
+        {header ?? <Eyebrow>{t("eyebrow")}</Eyebrow>}
         {children}
       </main>
     </JournalPage>
@@ -274,26 +297,31 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       revealed: false,
     });
   const props = { animal, species: entry, progress, locale, onUpdate: update };
+  const drawing = progress.stage === "ticket" && progress.revealed === false;
   return (
-    <Shell key={round}>
+    <Shell
+      key={round}
+      drawing={drawing}
+      header={
+        <TripHeader
+          current={STAGE_NUMBER[progress.stage]}
+          complete={progress.stage === "arrival"}
+          action={<BusTripGuide stage={progress.stage} />}
+        />
+      }
+    >
       {testing && (
         <button
           type="button"
           onClick={resetForTest}
-          className="fixed top-3 right-3 z-40 flex items-center gap-1.5 rounded-full border-2 border-dashed border-stamp bg-paper-card px-3 py-1.5 text-xs font-bold text-stamp shadow-md hover:bg-tape/40"
+          className="fixed right-3 bottom-3 z-40 flex items-center gap-1.5 rounded-full border-2 border-dashed border-stamp bg-paper-card px-3 py-1.5 text-xs font-bold text-stamp shadow-md hover:bg-tape/40"
         >
           <RotateCcwIcon aria-hidden className="size-3.5" />
           {t("testReset")}
         </button>
       )}
-      <div className="-mt-4 flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-ink/70">
-          {t("stageLabel", { current: STAGE_NUMBER[progress.stage] })}
-        </p>
-        <BusTripGuide stage={progress.stage} />
-      </div>
       {progress.stage === "ticket" &&
-        (progress.revealed === false ? (
+        (drawing ? (
           <DrawStage
             pool={playable}
             drawnSlug={progress.animalSlug}

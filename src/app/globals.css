@@ -26,6 +26,11 @@
   --font-heading: var(--font-display);
   /* Rounded face for the playful map and animal journal; `--font-baloo` is set in the root layout. */
   --font-cute: var(--font-baloo), "Baloo 2", var(--font-be-vietnam), sans-serif;
+  /* Chuyến xe Eneden faces; `--font-inter` and `--font-alegreya` are set by
+     `TRIP_FONTS` (bus-trip/trip-fonts.ts) on a wrapper, so these stay inline. */
+  --font-trip: var(--font-inter), "Inter", var(--font-be-vietnam), sans-serif;
+  --font-trip-display:
+    var(--font-alegreya), "Alegreya", var(--font-eb-garamond), serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -84,6 +89,112 @@
     }
     50% {
       rotate: 6deg;
+    }
+  }
+
+  /* Chuyến xe Eneden TV wall (`BusScreen`): its own nature-adventure palette. */
+  --color-trip-forest: #184d35;
+  --color-trip-leaf: #347b49;
+  --color-trip-mint: #e5f1dc;
+  --color-trip-cream: #fff8e9;
+  --color-trip-sun: #ffd36a;
+  --color-trip-earth: #49301f;
+  --color-trip-berry: #e94c3a;
+  --color-trip-card: #fffcf5;
+  --color-trip-river: #a9d6c4;
+  --color-trip-silver: #dfe3e6;
+  --color-trip-bronze: #eab07d;
+  /* Lotus petals in the ticket wall's wetland. */
+  --color-trip-lotus: #ee8ea6;
+  /* Ground of the stage 1 chat log. */
+  --color-trip-sand: #f9eed8;
+  --shadow-trip:
+    0 14px 34px -18px rgb(73 48 31 / 0.45), 0 2px 6px -2px rgb(73 48 31 / 0.12);
+  --shadow-trip-lift:
+    0 22px 44px -18px rgb(73 48 31 / 0.5), 0 4px 10px -4px rgb(73 48 31 / 0.16);
+  --animate-route-march: route-march 1.6s linear infinite;
+  --animate-trip-sway: trip-sway 7s ease-in-out infinite alternate;
+  --animate-trip-drift-near: trip-drift 18s ease-in-out infinite alternate;
+  --animate-trip-drift-far: trip-drift-far 26s ease-in-out infinite alternate;
+  --animate-trip-pulse: trip-pulse 2.4s ease-out infinite;
+
+  @keyframes route-march {
+    to {
+      stroke-dashoffset: -44;
+    }
+  }
+
+  @keyframes trip-sway {
+    from {
+      rotate: -2deg;
+    }
+    to {
+      rotate: 2.5deg;
+    }
+  }
+
+  @keyframes trip-drift {
+    from {
+      translate: -10px 0;
+    }
+    to {
+      translate: 10px 0;
+    }
+  }
+
+  @keyframes trip-drift-far {
+    from {
+      translate: 22px 0;
+    }
+    to {
+      translate: -22px 0;
+    }
+  }
+
+  @keyframes trip-pulse {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 2.4;
+    }
+  }
+
+  /* Phone draw screen ("Bốc vé lên xe"): ticket paper and its accents. */
+  --color-trip-green: #2f7041;
+  --color-trip-ticket: #ffe49a;
+  --color-trip-ticket-light: #fff0bf;
+  --color-trip-amber: #eba83b;
+  --color-trip-rust: #c9462e;
+  --color-trip-muted: #806a53;
+  --color-trip-banner: #f6e6c4;
+  /* Stage 3 road: points won and lost. */
+  --color-trip-good: #278347;
+  --color-trip-bad: #c73632;
+  /* Hairlines on stage 4's certificate and pledge cards. */
+  --color-trip-line: #e9dac2;
+  --shadow-trip-soft:
+    0 6px 14px -8px rgb(73 48 31 / 0.35), 0 1px 2px rgb(73 48 31 / 0.08);
+  --animate-trip-float: trip-float 3.4s ease-in-out infinite alternate;
+  --animate-trip-breathe: trip-breathe 2.2s ease-in-out infinite alternate;
+
+  @keyframes trip-float {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -5px;
+    }
+  }
+
+  @keyframes trip-breathe {
+    from {
+      opacity: 0.6;
+    }
+    to {
+      opacity: 1;
     }
   }
 

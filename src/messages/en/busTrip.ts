@@ -56,12 +56,16 @@ export const busTrip = {
     result: "You drew",
     together: "You and the {name} will find the bus home together!",
     take: "Take the ticket",
+    stopSign: "Eneden bus stop",
   },
   ticket: {
     label: "Bus ticket",
     title: "Your bus ticket",
     code: "Ticket code {code}",
     passenger: "Passenger",
+    remember:
+      "Remember the <place>home province</place> to pick a bus in stage 2 and the <food>food</food> to collect in stage 3.",
+    keyQuestion: "Key info",
     tapToContinue: "Tap to continue",
     chatLabel: "Chat with the {name}",
     status: "Waiting at the bus station",
@@ -116,9 +120,10 @@ export const busTrip = {
     intro:
       "The bus drives for about {seconds} seconds and keeps speeding up. Collect what the {name} eats and dodge litter, wrong food and obstacles.",
     menu: "On the menu: {foods}",
-    ruleFood: "Right food: +{points} points, more for a streak",
-    ruleBad: "Wrong food or litter: {points} points",
-    ruleObstacle: "Obstacles: {points} points and the bus stalls",
+    ruleFood: "Right food: <pts>+{points} points</pts>, more for a streak.",
+    ruleBad: "Wrong food or litter: <pts>{points} points</pts>.",
+    ruleObstacle: "Obstacles: <pts>{points} points</pts> and the bus stalls.",
+    start: "Start",
     controls:
       "Tap the left or right half of the screen, swipe, or use the ← → keys to change lanes.",
     score: "{score} points",
@@ -148,6 +153,9 @@ export const busTrip = {
     ticketPending: "Getting your ticket number…",
     ticketOffline:
       "You are offline. Your ticket number will be sent once you are back online.",
+    scientificLabel: "Scientific name",
+    dateLabel: "Completed on",
+    pledgeSignedTitle: "Your promise is signed",
     stamp: "Completed",
     pledgeTitle: "Write your promise",
     pledgeLead:
@@ -188,8 +196,24 @@ export const busTrip = {
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
     empty: "Nobody has arrived yet. Be the first!",
-    ticker:
-      "Scan the QR code · Draw a ticket · Take an animal home · Collect the right food · Write and sign a pledge for nature",
+    tagline: "Explore nature – protect it together!",
+    map: {
+      title: "Journey map",
+      lead: "Explore the Mekong waterways",
+    },
+    tickets: {
+      title: "Journey tickets",
+      lead: "Every animal tells a story about nature",
+    },
+    scanTitle: "Board the bus",
+    steps: {
+      title: "How to join",
+      scan: "Scan the QR code",
+      draw: "Draw a ticket",
+      home: "Take the animal home",
+      food: "Collect the right food",
+      pledge: "Write and sign a pledge for nature",
+    },
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",

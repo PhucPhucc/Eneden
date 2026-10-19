@@ -73,15 +73,14 @@ export function BusTripGuide({ stage }: { stage: BusTripStage }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <StickerButton
+      <button
         type="button"
-        size="sm"
-        raised={false}
         onClick={() => setOpen(true)}
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-trip-earth/80 bg-trip-card px-3.5 font-trip text-sm font-semibold text-trip-earth shadow-trip-soft transition-[background-color,scale] duration-200 ease-out hover:bg-trip-ticket-light focus-visible:ring-4 focus-visible:ring-trip-green/45 focus-visible:outline-none active:scale-[0.97]"
       >
-        <CircleHelpIcon aria-hidden className="size-4" />
+        <CircleHelpIcon aria-hidden className="size-4.5" strokeWidth={2.2} />
         {t("open")}
-      </StickerButton>
+      </button>
       <DialogContent
         showCloseButton={false}
         className={cn(

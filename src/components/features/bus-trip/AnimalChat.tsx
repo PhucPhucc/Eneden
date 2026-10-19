@@ -1,106 +1,27 @@
 "use client";
 
 import { PauseIcon, Volume2Icon } from "lucide-react";
-import { motion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
-import Image from "@/components/ui/image";
-import { INK_SHADOW } from "@/components/ui/journal";
 import { askedEntries, openQuestions, typingDelay } from "@/lib/bus-trip";
+import { type ChatHighlightTerm, chatTopic } from "@/lib/bus-trip-chat";
 import { localize } from "@/lib/locale-text";
-import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-import type { BusTripSpecies } from "@/types/bus-trip";
+import type { BusTripChatEntry, BusTripSpecies } from "@/types/bus-trip";
 
-const BUBBLE = "max-w-[82%] rounded-3xl px-4 py-2.5 text-base leading-snug";
-const appear = {
-  initial: { opacity: 0, y: 8, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  transition: { duration: 0.2 },
-} as const;
-
-function Avatar({ src, size = "sm" }: { src: string; size?: "sm" | "md" }) {
-  return (
-    <span
-      className={cn(
-        "relative block shrink-0 overflow-hidden rounded-full border-2 border-ink bg-paper-card",
-        size === "md" ? "size-11" : "size-8",
-      )}
-    >
-      <Image
-        src={src}
-        alt=""
-        fill
-        sizes={size === "md" ? "44px" : "32px"}
-        className="object-cover"
-      />
-    </span>
-  );
-}
-
-function AnimalBubble({
-  avatar,
-  children,
-}: {
-  avatar: string;
-  children: ReactNode;
-}) {
-  return (
-    <motion.li {...appear} className="flex items-end gap-2">
-      <Avatar src={avatar} />
-      <div
-        className={cn(
-          BUBBLE,
-          "rounded-bl-md border-2 border-ink/15 bg-paper-card text-ink",
-        )}
-      >
-        {children}
-      </div>
-    </motion.li>
-  );
-}
-
-function PlayerBubble({ label, text }: { label: string; text: string }) {
-  return (
-    <motion.li {...appear} className="flex justify-end">
-      <p
-        className={cn(
-          BUBBLE,
-          "rounded-br-md bg-primary text-primary-foreground",
-        )}
-      >
-        <span className="sr-only">{label}: </span>
-        {text}
-      </p>
-    </motion.li>
-  );
-}
-
-function TypingBubble({ avatar, label }: { avatar: string; label: string }) {
-  return (
-    <motion.li {...appear} className="flex items-end gap-2" role="status">
-      <Avatar src={avatar} />
-      <span
-        className={cn(
-          BUBBLE,
-          "flex gap-1 rounded-bl-md border-2 border-ink/15 bg-paper-card py-4",
-        )}
-      >
-        <span className="sr-only">{label}</span>
-        {[0, 1, 2].map((dot) => (
-          <motion.span
-            key={dot}
-            aria-hidden
-            className="size-2 rounded-full bg-ink/50"
-            animate={{ y: [0, -4, 0] }}
-            transition={{ duration: 0.8, repeat: Infinity, delay: dot * 0.15 }}
-          />
-        ))}
-      </span>
-    </motion.li>
-  );
-}
+import { chatHighlightTerms } from "./bus-trip-labels";
+import {
+  ChatAvatar,
+  ChatMessage,
+  HighlightedText,
+  HighlightMark,
+  TypingMessage,
+} from "./ChatMessage";
+import { ChatStationBackdrop } from "./ChatStationBackdrop";
+import { SuggestedQuestions } from "./SuggestedQuestions";
+import { TripLeaf } from "./trip-art";
 
 interface ChatProps {
   animal: Animal;
@@ -112,19 +33,30 @@ interface ChatProps {
 const avatarOf = (animal: Animal, species: BusTripSpecies) =>
   species.sprites.standing ?? animal.heroImage;
 
+// The Vietnamese wording is the reference; English only when it says nothing.
+const topicOf = (entry: BusTripChatEntry) => {
+  const topic = chatTopic(entry.questionVi);
+  return topic === "other" ? chatTopic(entry.questionEn) : topic;
+};
+
 /** The answered questions as bubbles; also shown read-only at the bus stop. */
 export function ChatTranscript({ animal, species, asked, locale }: ChatProps) {
   const t = useTranslations("busTrip.ticket");
   const avatar = avatarOf(animal, species);
+  const terms = chatHighlightTerms(animal, species, locale);
   return (
     <>
-      <AnimalBubble avatar={avatar}>
-        {localize(species, "greeting", locale)}
-      </AnimalBubble>
+      <ChatMessage from="animal" avatar={avatar}>
+        <HighlightedText
+          text={localize(species, "greeting", locale)}
+          terms={terms}
+        />
+      </ChatMessage>
       {askedEntries(species.chat, asked).map((entry) => (
         <ChatPair
           key={entry.id}
           avatar={avatar}
+          terms={terms}
           you={t("you")}
           question={localize(entry, "question", locale)}
           answer={localize(entry, "answer", locale)}
@@ -136,20 +68,92 @@ export function ChatTranscript({ animal, species, asked, locale }: ChatProps) {
 
 function ChatPair({
   avatar,
+  terms,
   you,
   question,
   answer,
 }: {
   avatar: string;
+  terms: readonly ChatHighlightTerm[];
   you: string;
   question: string;
   answer: string;
 }) {
   return (
     <>
-      <PlayerBubble label={you} text={question} />
-      <AnimalBubble avatar={avatar}>{answer}</AnimalBubble>
+      <ChatMessage from="player" label={you}>
+        {question}
+      </ChatMessage>
+      <ChatMessage from="animal" avatar={avatar}>
+        <HighlightedText text={answer} terms={terms} />
+      </ChatMessage>
     </>
+  );
+}
+
+/** Who the player is talking to: avatar with an online dot, name and status. */
+export function AnimalChatHeader({
+  name,
+  avatar,
+  status,
+  action,
+}: {
+  name: string;
+  avatar: string;
+  status: string;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="relative flex items-center gap-3 overflow-hidden border-b border-trip-earth/10 bg-trip-card px-4 py-3">
+      <TripLeaf className="pointer-events-none absolute -top-2 right-16 size-8 rotate-[160deg] opacity-15" />
+      <TripLeaf
+        tone="forest"
+        className="pointer-events-none absolute right-24 -bottom-3 size-6 rotate-[80deg] opacity-10"
+      />
+      <span className="relative shrink-0">
+        <ChatAvatar src={avatar} size="md" />
+        <span
+          aria-hidden
+          className="absolute right-0 bottom-0 size-3.5 rounded-full border-2 border-trip-card bg-trip-leaf"
+        >
+          <span className="absolute inset-0 rounded-full bg-trip-leaf motion-safe:animate-trip-pulse" />
+        </span>
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="block truncate font-trip-display text-lg leading-tight font-bold text-trip-earth">
+          {name}
+        </span>
+        <span className="mt-0.5 block text-xs font-medium text-trip-muted">
+          {status}
+        </span>
+      </span>
+      {action}
+    </header>
+  );
+}
+
+/**
+ * The message log: scrolls on its own (never the page) over the faded
+ * station scene.
+ */
+export function ChatConversation({
+  logRef,
+  children,
+}: {
+  logRef: Ref<HTMLOListElement>;
+  children: ReactNode;
+}) {
+  return (
+    <div className="relative bg-trip-sand">
+      <ChatStationBackdrop />
+      <ol
+        ref={logRef}
+        aria-live="polite"
+        className="relative flex max-h-[min(44svh,28rem)] min-h-60 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-4"
+      >
+        {children}
+      </ol>
+    </div>
   );
 }
 
@@ -166,9 +170,11 @@ export function AnimalChat({
   onAsk,
 }: ChatProps & { onAsk: (asked: string[]) => void }) {
   const t = useTranslations("busTrip.ticket");
+  const reduced = useReducedMotion();
   const name = localize(animal, "name", locale);
   const avatar = avatarOf(animal, species);
   const greeting = localize(species, "greeting", locale);
+  const terms = chatHighlightTerms(animal, species, locale);
   const [greeted, setGreeted] = useState(asked.length > 0);
   const [pending, setPending] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -190,8 +196,11 @@ export function AnimalChat({
   useEffect(() => {
     const element = log.current;
     if (element)
-      element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
-  }, [greeted, pending, asked.length]);
+      element.scrollTo({
+        top: element.scrollHeight,
+        behavior: reduced ? "auto" : "smooth",
+      });
+  }, [greeted, pending, asked.length, reduced]);
 
   const ask = (id: string) => {
     const entry = species.chat.find((item) => item.id === id);
@@ -209,40 +218,29 @@ export function AnimalChat({
   return (
     <section
       aria-label={t("chatLabel", { name })}
-      className={cn(
-        "flex flex-col overflow-hidden rounded-3xl border-2 border-ink bg-paper",
-        INK_SHADOW.md,
-      )}
+      className="flex flex-col overflow-hidden rounded-3xl border-[1.5px] border-trip-earth/70 bg-trip-card font-trip shadow-trip-soft"
     >
-      <header className="flex items-center gap-3 border-b-2 border-ink/10 bg-paper-card px-4 py-3">
-        <span className="relative shrink-0">
-          <Avatar src={avatar} size="md" />
-          <span
-            aria-hidden
-            className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-paper-card bg-primary"
-          />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{name}</span>
-          <span className="block text-xs text-ink/70">{t("status")}</span>
-        </span>
-        {animal.soundscapeUrl && <Listen src={animal.soundscapeUrl} />}
-      </header>
+      <AnimalChatHeader
+        name={name}
+        avatar={avatar}
+        status={t("status")}
+        action={animal.soundscapeUrl && <Listen src={animal.soundscapeUrl} />}
+      />
+      <RememberHint />
 
-      <ol
-        ref={log}
-        aria-live="polite"
-        className="relative flex max-h-[55svh] min-h-64 flex-col gap-3 overflow-y-auto px-3 py-4"
-      >
+      <ChatConversation logRef={log}>
         {greeted ? (
-          <AnimalBubble avatar={avatar}>{greeting}</AnimalBubble>
+          <ChatMessage from="animal" avatar={avatar}>
+            <HighlightedText text={greeting} terms={terms} />
+          </ChatMessage>
         ) : (
-          <TypingBubble avatar={avatar} label={t("typing", { name })} />
+          <TypingMessage avatar={avatar} label={t("typing", { name })} />
         )}
         {askedEntries(species.chat, asked).map((entry) => (
           <ChatPair
             key={entry.id}
             avatar={avatar}
+            terms={terms}
             you={t("you")}
             question={localize(entry, "question", locale)}
             answer={localize(entry, "answer", locale)}
@@ -250,37 +248,46 @@ export function AnimalChat({
         ))}
         {pendingEntry && (
           <>
-            <PlayerBubble
-              label={t("you")}
-              text={localize(pendingEntry, "question", locale)}
-            />
-            <TypingBubble avatar={avatar} label={t("typing", { name })} />
+            <ChatMessage from="player" label={t("you")}>
+              {localize(pendingEntry, "question", locale)}
+            </ChatMessage>
+            <TypingMessage avatar={avatar} label={t("typing", { name })} />
           </>
         )}
-        {done && <AnimalBubble avatar={avatar}>{t("closing")}</AnimalBubble>}
-      </ol>
+        {done && (
+          <ChatMessage from="animal" avatar={avatar}>
+            {t("closing")}
+          </ChatMessage>
+        )}
+      </ChatConversation>
 
       {greeted && !done && (
-        <div className="border-t-2 border-ink/10 bg-paper-card px-3 py-3">
-          <p className="mb-2 text-xs font-semibold text-ink/70">
-            {t("ask", { name })}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {open.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                disabled={pending !== null}
-                onClick={() => ask(entry.id)}
-                className="min-h-11 rounded-full border-2 border-primary bg-paper px-4 py-2 text-left text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
-              >
-                {localize(entry, "question", locale)}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SuggestedQuestions
+          title={t("ask", { name })}
+          keyLabel={t("keyQuestion")}
+          questions={open.map((entry) => ({
+            id: entry.id,
+            text: localize(entry, "question", locale),
+            topic: topicOf(entry),
+          }))}
+          disabled={pending !== null}
+          onAsk={ask}
+        />
       )}
     </section>
+  );
+}
+
+/** Tells the player what the marks mean and which stage needs them. */
+function RememberHint() {
+  const t = useTranslations("busTrip.ticket");
+  return (
+    <p className="border-b border-trip-earth/10 bg-trip-ticket-light px-4 py-2.5 text-sm leading-relaxed font-medium text-trip-earth">
+      {t.rich("remember", {
+        place: (chunks) => <HighlightMark kind="place">{chunks}</HighlightMark>,
+        food: (chunks) => <HighlightMark kind="food">{chunks}</HighlightMark>,
+      })}
+    </p>
   );
 }
 
@@ -300,7 +307,7 @@ function Listen({ src }: { src: string }) {
           if (element.paused) void element.play();
           else element.pause();
         }}
-        className="grid size-11 place-items-center rounded-full border-2 border-ink bg-paper hover:bg-tape/50"
+        className="relative grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-trip-green bg-trip-card text-trip-green transition duration-200 hover:bg-trip-mint focus-visible:ring-4 focus-visible:ring-trip-leaf/35 focus-visible:outline-none active:scale-95"
       >
         {playing ? (
           <PauseIcon aria-hidden className="size-5" />

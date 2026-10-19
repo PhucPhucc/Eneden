@@ -56,12 +56,16 @@ export const busTrip = {
     result: "Bạn bốc được",
     together: "Bạn sẽ cùng {name} tìm chuyến xe về nhà!",
     take: "Nhận vé",
+    stopSign: "Bến xe Eneden",
   },
   ticket: {
     label: "Vé xe",
     title: "Vé xe của bạn",
     code: "Mã vé {code}",
     passenger: "Hành khách",
+    remember:
+      "Ghi nhớ <place>nơi sống</place> để chọn tuyến xe ở chặng 2 và <food>thức ăn</food> để nhặt ở chặng 3.",
+    keyQuestion: "Quan trọng",
     tapToContinue: "Chạm để tiếp tục",
     chatLabel: "Trò chuyện với {name}",
     status: "Đang chờ ở bến xe",
@@ -116,9 +120,11 @@ export const busTrip = {
     intro:
       "Xe chạy khoảng {seconds} giây và nhanh dần. Nhặt đúng món {name} ăn, né rác, thức ăn sai và chướng ngại vật.",
     menu: "Thực đơn: {foods}",
-    ruleFood: "Thức ăn đúng: +{points} điểm, nhặt liên tiếp được thưởng thêm",
-    ruleBad: "Thức ăn sai hoặc rác: {points} điểm",
-    ruleObstacle: "Chướng ngại vật: {points} điểm và xe khựng lại",
+    ruleFood:
+      "Thức ăn đúng: <pts>+{points} điểm</pts>, nhặt liên tiếp được thưởng thêm.",
+    ruleBad: "Thức ăn sai hoặc rác: <pts>{points} điểm</pts>.",
+    ruleObstacle: "Chướng ngại vật: <pts>{points} điểm</pts> và xe khựng lại.",
+    start: "Bắt đầu",
     controls:
       "Chạm nửa trái hoặc phải màn hình, vuốt, hoặc dùng phím ← → để đổi làn.",
     score: "{score} điểm",
@@ -147,6 +153,9 @@ export const busTrip = {
     ticketNo: "Vé số {number}",
     ticketPending: "Đang lấy số vé…",
     ticketOffline: "Chưa có mạng. Số vé sẽ được gửi khi có mạng trở lại.",
+    scientificLabel: "Tên khoa học",
+    dateLabel: "Ngày hoàn thành",
+    pledgeSignedTitle: "Bạn đã ký lời hứa",
     stamp: "Đã hoàn thành",
     pledgeTitle: "Viết lời hứa của bạn",
     pledgeLead:
@@ -182,8 +191,24 @@ export const busTrip = {
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
     empty: "Chưa có ai về đích. Hãy là người đầu tiên!",
-    ticker:
-      "Quét mã QR · Bốc vé · Đưa loài vật về đúng nơi sống · Nhặt đúng thức ăn · Viết và ký lời hứa bảo vệ thiên nhiên",
+    tagline: "Khám phá thiên nhiên – Cùng chung tay bảo vệ!",
+    map: {
+      title: "Bản đồ hành trình",
+      lead: "Khám phá miền Tây sông nước",
+    },
+    tickets: {
+      title: "Các tấm vé hành trình",
+      lead: "Mỗi loài vật là một câu chuyện về thiên nhiên",
+    },
+    scanTitle: "Quét mã lên xe",
+    steps: {
+      title: "Hướng dẫn tham gia",
+      scan: "Quét mã QR",
+      draw: "Bốc vé",
+      home: "Đưa loài vật về đúng nơi sống",
+      food: "Nhặt đúng thức ăn",
+      pledge: "Viết và ký lời hứa bảo vệ thiên nhiên",
+    },
     mute: "Tắt âm",
     unmute: "Bật âm",
     fullscreen: "Toàn màn hình",
