@@ -1,11 +1,13 @@
 import {
   ExpandIcon,
   LeafIcon,
+  ShrinkIcon,
   Volume2Icon,
   VolumeXIcon,
   WifiOffIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 import Image from "@/components/ui/image";
 import { BUS_TRIP_BUS_SIDE } from "@/data/bus-trip";
@@ -28,6 +30,20 @@ export function ScreenHeader({
   onToggleSound: () => void;
 }) {
   const t = useTranslations("busTrip.screen");
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement !== null);
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.();
+    else void document.documentElement.requestFullscreen?.();
+  };
+
   return (
     <header className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
       <span className="relative grid size-18 shrink-0 place-items-center rounded-full bg-trip-sun shadow-trip ring-4 ring-trip-card">
@@ -82,11 +98,15 @@ export function ScreenHeader({
         </button>
         <button
           type="button"
-          onClick={() => void document.documentElement.requestFullscreen?.()}
-          aria-label={t("fullscreen")}
+          onClick={toggleFullscreen}
+          aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
           className={ROUND_BUTTON}
         >
-          <ExpandIcon aria-hidden className="size-6" />
+          {fullscreen ? (
+            <ShrinkIcon aria-hidden className="size-6" />
+          ) : (
+            <ExpandIcon aria-hidden className="size-6" />
+          )}
         </button>
       </div>
     </header>

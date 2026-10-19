@@ -38,3 +38,13 @@ Recent commits commonly use `feat:`, `fix:`, and `refactor:` prefixes. Keep comm
 ## Security & Configuration
 
 Copy `.env.local.example` to `.env.local`; never commit credentials. Keep secrets server-side. Store media on Cloudinary and URLs in Firestore. Use `npm run firebase:deploy:rules` for Firestore rules; the broader script includes Storage. Manage content through FireCMS. Firestore is the only catalog source: preserve empty, not-found, and error states. Never import test fixtures into application code. Optional 3D requires `model3dUrl` in Firestore.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

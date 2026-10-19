@@ -108,10 +108,41 @@ function LotusDefs() {
   );
 }
 
+/** Fair-weather cloud with a sun-warmed underside, drawn around 0,0. */
+function CloudDefs() {
+  return (
+    <g id="trip-wetland-cloud">
+      <path
+        d="M0 0 a26 26 0 0 1 44 -20 a34 34 0 0 1 64 6 a22 22 0 0 1 30 34 H8 a16 16 0 0 1 -8 -20Z"
+        className="fill-trip-card"
+      />
+      <path
+        d="M8 20 H130 a12 5 0 0 1 -12 5 H20 a12 5 0 0 1 -12 -5Z"
+        className="fill-[color-mix(in_oklab,var(--color-trip-sun)_35%,var(--color-trip-sand))]"
+      />
+    </g>
+  );
+}
+
+/** Coconut palm standing at `x`, crown at `y`, mirrored into the river. */
+const PALMS = [
+  { x: 120, y: 520, scale: -0.7, reflect: false },
+  { x: 172, y: 470, scale: 1, reflect: true },
+  { x: 240, y: 496, scale: 0.62, reflect: false },
+  { x: 556, y: 500, scale: -0.6, reflect: false },
+  { x: 604, y: 452, scale: -0.98, reflect: true },
+  { x: 660, y: 490, scale: 0.75, reflect: true },
+];
+
 /**
  * Golden-hour Mekong wetland under the tickets, painted back to front: sky,
- * clouds and birds, two hazy tree lines, rice paddies, coconut palms and a
- * lotus river. Each depth is its own `data-depth` group so a parallax can
+ * sun rays, clouds and birds, two hazy tree lines, rice paddies, a river
+ * winding out of the sunset, coconut palms on its banks and a lotus pond.
+ *
+ * Tickets fill the card from the top, so the scene is anchored to the bottom
+ * (`xMidYMax slice`) and the 800×800 canvas keeps everything that matters in
+ * the band x 110–690, which stays visible from a portrait phone card to a
+ * 1440p TV. Each depth is its own `data-depth` group so a parallax can
  * translate them later; for now only clouds, birds, fronds, reeds and
  * ripples move, and all of it stops under reduced motion.
  */
@@ -119,40 +150,51 @@ export function ScreenWetland({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 800 600"
+      viewBox="0 0 800 800"
       preserveAspectRatio="xMidYMax slice"
       className={cn("pointer-events-none", className)}
     >
       <defs>
         <linearGradient id="trip-wetland-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.3" className="[stop-color:var(--color-trip-card)]" />
+          <stop offset="0.36" className="[stop-color:var(--color-trip-card)]" />
           <stop
             offset="0.62"
-            className="[stop-color:color-mix(in_oklab,var(--color-trip-sun)_45%,var(--color-trip-cream))]"
+            className="[stop-color:color-mix(in_oklab,var(--color-trip-sun)_50%,var(--color-trip-cream))]"
           />
         </linearGradient>
         <radialGradient id="trip-wetland-glow">
           <stop
             offset="0"
-            className="[stop-color:var(--color-trip-sun)] [stop-opacity:0.8]"
+            className="[stop-color:var(--color-trip-sun)] [stop-opacity:0.85]"
           />
           <stop
             offset="1"
             className="[stop-color:var(--color-trip-sun)] [stop-opacity:0]"
           />
         </radialGradient>
-        <linearGradient id="trip-wetland-water" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="trip-wetland-mist" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0"
-            className="[stop-color:color-mix(in_oklab,var(--color-trip-river)_75%,var(--color-trip-sun))]"
+            className="[stop-color:var(--color-trip-cream)] [stop-opacity:0]"
           />
           <stop
-            offset="0.35"
-            className="[stop-color:var(--color-trip-river)]"
+            offset="0.5"
+            className="[stop-color:var(--color-trip-cream)] [stop-opacity:0.7]"
           />
           <stop
             offset="1"
-            className="[stop-color:color-mix(in_oklab,var(--color-trip-river)_65%,var(--color-trip-leaf))]"
+            className="[stop-color:var(--color-trip-cream)] [stop-opacity:0]"
+          />
+        </linearGradient>
+        <linearGradient id="trip-wetland-water" x1="0" y1="0" x2="0" y2="1">
+          <stop
+            offset="0"
+            className="[stop-color:color-mix(in_oklab,var(--color-trip-river)_55%,var(--color-trip-sun))]"
+          />
+          <stop offset="0.3" className="[stop-color:var(--color-trip-river)]" />
+          <stop
+            offset="1"
+            className="[stop-color:color-mix(in_oklab,var(--color-trip-river)_70%,var(--color-trip-leaf))]"
           />
         </linearGradient>
         <pattern
@@ -168,142 +210,132 @@ export function ScreenWetland({ className }: { className?: string }) {
             strokeLinecap="round"
           />
         </pattern>
+        <CloudDefs />
         <PalmDefs />
         <LotusDefs />
       </defs>
 
-      {/* Sky and the low sun. */}
+      {/* Sky and the sun setting into the river mouth, with soft rays. */}
       <g data-depth="0">
-        <rect width="800" height="600" fill="url(#trip-wetland-sky)" />
-        <circle cx="520" cy="330" r="190" fill="url(#trip-wetland-glow)" />
-        <circle cx="520" cy="330" r="42" className="fill-trip-sun" />
+        <rect width="800" height="800" fill="url(#trip-wetland-sky)" />
+        <path
+          d="M445 470 L150 120 L230 110Z M445 470 L360 80 L430 78Z M445 470 L560 82 L630 92Z M445 470 L740 140 L790 190Z"
+          className="fill-trip-sun/15"
+        />
+        <circle cx="445" cy="470" r="240" fill="url(#trip-wetland-glow)" />
+        <circle cx="445" cy="470" r="40" className="fill-trip-sun" />
       </g>
 
       {/* Clouds drift on the wind; birds cross at their own pace. */}
       <g data-depth="0.1" className="motion-safe:animate-trip-drift-far">
-        <path
-          d="M100 170 a26 26 0 0 1 44 -20 a34 34 0 0 1 64 6 a22 22 0 0 1 30 34 H108 a16 16 0 0 1 -8 -20Z"
-          className="fill-trip-card"
+        <use href="#trip-wetland-cloud" transform="translate(140 330)" />
+        <use
+          href="#trip-wetland-cloud"
+          transform="translate(560 300) scale(0.75)"
+          opacity={0.9}
         />
-        <path
-          d="M108 190 H238 a12 5 0 0 1 -12 5 H120 a12 5 0 0 1 -12 -5Z"
-          className="fill-trip-sand"
-        />
-        <path
-          d="M580 114 a20 20 0 0 1 34 -14 a26 26 0 0 1 48 6 a16 16 0 0 1 20 26 H586 a12 12 0 0 1 -6 -18Z"
-          className="fill-trip-card/90"
-        />
-        <path
-          d="M300 262 a14 14 0 0 1 26 -8 a20 20 0 0 1 36 4 a12 12 0 0 1 12 18 H306 a10 10 0 0 1 -6 -14Z"
-          className="fill-trip-card/70"
+        <use
+          href="#trip-wetland-cloud"
+          transform="translate(330 404) scale(0.5)"
+          opacity={0.75}
         />
       </g>
       <g
         data-depth="0.15"
-        className="stroke-trip-earth/50 motion-safe:animate-trip-drift-near"
+        className="stroke-trip-earth/45 motion-safe:animate-trip-drift-near"
         strokeWidth={2.2}
         fill="none"
         strokeLinecap="round"
       >
-        <path d="M400 206 q7 -7 13 0 q6 -7 13 0" />
-        <path d="M428 188 q6 -6 11 0 q5 -6 11 0" />
-        <path d="M456 174 q5 -5 9 0 q4 -5 9 0" />
-        <path d="M380 222 q5 -5 9 0 q4 -5 9 0" />
+        <path d="M486 392 q7 -7 13 0 q6 -7 13 0" />
+        <path d="M512 376 q6 -6 11 0 q5 -6 11 0" />
+        <path d="M538 364 q5 -5 9 0 q4 -5 9 0" />
+        <path d="M468 408 q5 -5 9 0 q4 -5 9 0" />
+        <path d="M268 420 q4 -4 7 0 q3 -4 7 0" />
       </g>
 
-      {/* Far tree line in the haze, a few palms breaking it. */}
+      {/* Far tree line in the haze, a few palms breaking it, then mist. */}
       <g data-depth="0.25">
         <g className="text-trip-forest/25">
           <use
             href="#trip-wetland-palm-far"
-            transform="translate(230 296) scale(0.32)"
+            transform="translate(250 436) scale(0.32)"
           />
           <use
             href="#trip-wetland-palm-far"
-            transform="translate(252 306) scale(0.24)"
+            transform="translate(272 446) scale(0.24)"
           />
           <use
             href="#trip-wetland-palm-far"
-            transform="translate(612 300) scale(0.28)"
+            transform="translate(612 440) scale(0.28)"
           />
         </g>
         <path
-          d="M-20 336 C10 316 40 318 62 328 C82 306 120 308 140 324 C162 312 186 314 204 326 C230 304 268 306 288 324 C312 314 336 316 354 328 C380 310 414 310 434 326 C460 314 486 316 504 328 C530 306 570 308 590 326 C616 314 640 316 660 328 C686 308 722 310 742 326 C766 316 792 318 820 324 V400 H-20Z"
+          d="M-20 476 C10 456 40 458 62 468 C82 446 120 448 140 464 C162 452 186 454 204 466 C230 444 268 446 288 464 C312 454 336 456 354 468 C380 450 414 450 434 466 C460 454 486 456 504 468 C530 446 570 448 590 466 C616 454 640 456 660 468 C686 448 722 450 742 466 C766 456 792 458 820 464 V540 H-20Z"
           className="fill-trip-forest/20"
         />
+        <rect y="462" width="800" height="40" fill="url(#trip-wetland-mist)" />
       </g>
       <path
         data-depth="0.35"
-        d="M-20 358 C14 342 46 344 70 352 C96 334 134 336 156 350 C180 340 204 342 224 354 C252 336 292 338 314 352 C338 342 362 344 382 356 C410 340 444 342 466 354 C490 344 516 346 536 356 C564 338 600 340 624 352 C648 342 674 344 694 356 C722 338 760 340 784 352 C800 346 812 346 820 348 V400 H-20Z"
+        d="M-20 498 C14 482 46 484 70 492 C96 474 134 476 156 490 C180 480 204 482 224 494 C252 476 292 478 314 492 C338 482 362 484 382 496 C410 484 430 486 450 494 C470 486 500 486 536 496 C564 478 600 480 624 492 C648 482 674 484 694 496 C722 478 760 480 784 492 C800 486 812 486 820 488 V540 H-20Z"
         className="fill-trip-forest/40"
       />
 
-      {/* Rice paddies, green to ripening gold, split by dykes. */}
+      {/* Rice paddies, fresh green to ripening gold, dykes running to the sun. */}
       <g data-depth="0.5">
+        <path d="M-20 504 H820 V700 H-20Z" className="fill-trip-mint" />
         <path
-          d="M-20 372 C160 364 400 370 820 366 V440 H-20Z"
-          className="fill-trip-mint"
-        />
-        <path
-          d="M-20 390 C220 382 500 390 820 384 V450 H-20Z"
+          d="M-20 524 C220 518 560 522 820 518 V700 H-20Z"
           className="fill-[color-mix(in_oklab,var(--color-trip-leaf)_30%,var(--color-trip-mint))]"
         />
         <path
-          d="M-20 410 C240 402 540 410 820 404 V460 H-20Z"
+          d="M-20 552 C240 544 560 550 820 544 V700 H-20Z"
           className="fill-[color-mix(in_oklab,var(--color-trip-sun)_45%,var(--color-trip-mint))]"
         />
         <path
-          d="M-20 372 C160 364 400 370 820 366 V460 H-20Z"
-          fill="url(#trip-wetland-rice)"
+          d="M-20 596 C240 588 560 594 820 588 V700 H-20Z"
+          className="fill-[color-mix(in_oklab,var(--color-trip-leaf)_40%,var(--color-trip-mint))]"
         />
+        <path d="M-20 504 H820 V700 H-20Z" fill="url(#trip-wetland-rice)" />
         <g className="stroke-trip-earth/15" strokeWidth={2} fill="none">
-          <path d="M-20 390 C220 382 500 390 820 384" />
-          <path d="M-20 410 C240 402 540 410 820 404" />
+          <path d="M-20 524 C220 518 560 522 820 518" />
+          <path d="M-20 552 C240 544 560 550 820 544" />
+          <path d="M-20 596 C240 588 560 594 820 588" />
+          <path d="M445 506 L-20 600 M445 506 L60 700 M445 506 L800 610 M445 506 L700 700" />
         </g>
       </g>
 
-      {/* Coconut palms on both banks, clear of the middle. */}
-      <g data-depth="0.65">
-        <use
-          href="#trip-wetland-palm"
-          transform="translate(70 340) scale(-0.72 0.72)"
-        />
-        <use href="#trip-wetland-palm" transform="translate(110 300)" />
-        <use
-          href="#trip-wetland-palm"
-          transform="translate(165 345) scale(0.66)"
-        />
-        <use
-          href="#trip-wetland-palm"
-          transform="translate(650 345) scale(-0.64 0.64)"
-        />
-        <use
-          href="#trip-wetland-palm"
-          transform="translate(700 290) scale(1.05)"
-        />
-        <use
-          href="#trip-wetland-palm"
-          transform="translate(745 335) scale(0.74)"
-        />
-      </g>
-
-      {/* The river: the sun's reflection, ripples and the lotus pond. */}
-      <g data-depth="0.8">
+      {/* The river winds out of the sunset and opens into the pond. */}
+      <g data-depth="0.6">
         <path
-          d="M-20 444 C140 436 300 452 460 444 C600 436 700 444 820 440 V600 H-20Z"
+          d="M420 506 C380 530 300 540 260 570 C200 610 80 630 -20 650 V820 H820 V620 C720 610 600 600 520 570 C470 548 500 524 470 506Z"
           fill="url(#trip-wetland-water)"
         />
         <path
-          d="M-20 444 C140 436 300 452 460 444 C600 436 700 444 820 440"
+          d="M420 506 C380 530 300 540 260 570 C200 610 80 630 -20 650 M470 506 C500 524 470 548 520 570 C600 600 720 610 820 620"
           className="stroke-trip-leaf/60"
           strokeWidth={3}
           fill="none"
         />
         <g className="stroke-trip-sun/80" strokeWidth={4} strokeLinecap="round">
-          <path d="M488 458 h64" />
-          <path d="M496 470 h48" />
-          <path d="M502 484 h36" />
-          <path d="M508 500 h24" />
+          <path d="M435 516 h20" />
+          <path d="M430 530 h30" />
+          <path d="M423 548 h44" />
+          <path d="M415 572 h60" />
+          <path d="M410 600 h70" />
+          <path d="M420 632 h50" className="stroke-trip-sun/50" />
+          <path d="M430 666 h30" className="stroke-trip-sun/30" />
+        </g>
+        {/* Palms on the banks, upside down and faint in the water. */}
+        <g opacity={0.14}>
+          {PALMS.filter((palm) => palm.reflect).map(({ x, y, scale }) => (
+            <use
+              key={x}
+              href="#trip-wetland-palm"
+              transform={`translate(${x} ${y + 280 * Math.abs(scale)}) scale(${scale} ${-Math.abs(scale)})`}
+            />
+          ))}
         </g>
         <g
           className="stroke-trip-card/70 motion-safe:animate-trip-drift-near"
@@ -311,73 +343,100 @@ export function ScreenWetland({ className }: { className?: string }) {
           fill="none"
           strokeLinecap="round"
         >
-          <path d="M230 486 h60 M306 486 h24" />
-          <path d="M380 524 h70 M466 524 h20" />
-          <path d="M200 556 h46" />
-          <path d="M470 576 h54" />
+          <path d="M330 660 h40 M380 660 h16" />
+          <path d="M500 690 h56 M566 690 h18" />
+          <path d="M250 716 h50" />
+          <path d="M380 744 h70 M466 744 h20" />
+          <path d="M520 774 h46" />
         </g>
       </g>
 
+      {/* Coconut palms on both banks, clear of the river mouth. */}
+      <g data-depth="0.65">
+        {PALMS.map(({ x, y, scale }) => (
+          <use
+            key={x}
+            href="#trip-wetland-palm"
+            transform={`translate(${x} ${y}) scale(${scale} ${Math.abs(scale)})`}
+          />
+        ))}
+      </g>
+
+      {/* Lotus pond in the front corners, the middle left calm. */}
       <g data-depth="1">
-        <use href="#trip-wetland-leaf" transform="translate(56 506)" />
+        <use href="#trip-wetland-leaf" transform="translate(132 706)" />
         <use
           href="#trip-wetland-leaf"
-          transform="translate(756 492) scale(0.9)"
+          transform="translate(676 694) scale(0.9)"
         />
-        <use href="#trip-wetland-bud" transform="translate(150 516)" />
+        <use href="#trip-wetland-bud" transform="translate(212 716)" />
         <use
           href="#trip-wetland-bud"
-          transform="translate(676 506) scale(0.9)"
+          transform="translate(610 706) scale(0.9)"
         />
-        <use href="#trip-wetland-pad" transform="translate(70 542)" />
+        <use href="#trip-wetland-pad" transform="translate(140 744)" />
         <use
           href="#trip-wetland-pad"
-          transform="translate(140 578) scale(0.8)"
-        />
-        <use
-          href="#trip-wetland-pad"
-          transform="translate(330 590) scale(0.7)"
+          transform="translate(204 778) scale(0.8)"
         />
         <use
           href="#trip-wetland-pad"
-          transform="translate(268 548) scale(0.6)"
+          transform="translate(270 752) scale(0.55)"
         />
         <use
           href="#trip-wetland-pad"
-          transform="translate(420 566) scale(0.75)"
+          transform="translate(352 790) scale(0.7)"
+        />
+        <use
+          href="#trip-wetland-pad"
+          transform="translate(330 690) scale(0.45)"
+        />
+        <use
+          href="#trip-wetland-pad"
+          transform="translate(470 772) scale(0.75)"
         />
         <use
           href="#trip-wetland-bud"
-          transform="translate(436 556) scale(0.7)"
+          transform="translate(486 762) scale(0.7)"
         />
         <use
           href="#trip-wetland-pad"
-          transform="translate(560 562) scale(0.9)"
+          transform="translate(548 724) scale(0.6)"
         />
         <use
           href="#trip-wetland-pad"
-          transform="translate(700 534) scale(1.1)"
+          transform="translate(590 770) scale(0.9)"
         />
         <use
           href="#trip-wetland-pad"
-          transform="translate(752 586) scale(0.8)"
+          transform="translate(650 738) scale(1.1)"
+        />
+        <use
+          href="#trip-wetland-pad"
+          transform="translate(700 784) scale(0.8)"
         />
         <use
           href="#trip-wetland-lotus"
-          transform="translate(96 540) scale(1.1)"
+          transform="translate(166 742) scale(1.1)"
         />
         <use
           href="#trip-wetland-lotus"
-          transform="translate(722 532) scale(1.2)"
+          transform="translate(250 760) scale(0.7)"
         />
         <use
           href="#trip-wetland-lotus"
-          transform="translate(584 560) scale(0.8)"
+          transform="translate(662 734) scale(1.2)"
+        />
+        <use
+          href="#trip-wetland-lotus"
+          transform="translate(600 764) scale(0.8)"
         />
         {/* Reeds in both corners, each clump swaying from its root. */}
         {[
-          "M8 600 C10 570 6 550 -2 530 M20 600 C22 566 30 544 40 526 M32 600 C30 580 24 562 18 552",
-          "M790 600 C786 572 792 552 804 536 M776 600 C774 574 766 554 754 540",
+          "M8 800 C10 770 6 750 -2 730 M20 800 C22 766 30 744 40 726 M32 800 C30 780 24 762 18 752",
+          "M108 800 C106 776 100 760 92 748 M120 800 C122 772 128 754 138 740",
+          "M790 800 C786 772 792 752 804 736 M776 800 C774 774 766 754 754 740",
+          "M694 800 C696 776 702 760 712 748 M682 800 C680 778 674 764 664 754",
         ].map((d) => (
           <path
             key={d}

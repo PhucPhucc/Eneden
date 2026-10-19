@@ -217,6 +217,7 @@ export const busTrip = {
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
     offline: "Connection lost, retrying…",
     leaderboard: "Leaderboard",
     leaderboardEmpty: "No scores yet. Play on the web to get on the board!",

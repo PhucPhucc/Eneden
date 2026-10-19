@@ -212,6 +212,7 @@ export const busTrip = {
     mute: "Tắt âm",
     unmute: "Bật âm",
     fullscreen: "Toàn màn hình",
+    exitFullscreen: "Thu nhỏ màn hình",
     offline: "Mất kết nối, đang thử lại…",
     leaderboard: "Bảng xếp hạng",
     leaderboardEmpty: "Chưa có điểm nào. Chơi trên web để ghi tên lên bảng!",
