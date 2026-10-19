@@ -153,6 +153,12 @@ export const busTrip = {
     unmute: "Bật âm",
     fullscreen: "Toàn màn hình",
     offline: "Mất kết nối, đang thử lại…",
+    leaderboard: "Bảng xếp hạng",
+    leaderboardEmpty: "Chưa có điểm nào. Chơi trên web để ghi tên lên bảng!",
+    rank: "Hạng {rank}",
+    points: "{score} điểm",
+    rankScore: "Hạng {rank} · {score} điểm",
+    latest: "Vừa về đích",
     via: {
       game: "Chơi trên web",
       field: "Chuyến đi thực tế",

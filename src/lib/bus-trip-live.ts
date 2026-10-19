@@ -5,6 +5,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  type QuerySnapshot,
 } from "firebase/firestore";
 
 import {
@@ -16,6 +17,8 @@ import { getDb } from "@/lib/firebase";
 
 export interface BusTripLive {
   records: CompletionRecord[];
+  /** Highest road scores, for the leaderboard; unranked as Firestore returns them. */
+  scores: CompletionRecord[];
   count: number;
   /** True while the SDK serves cached data because the connection is down. */
   offline: boolean;
@@ -23,6 +26,18 @@ export interface BusTripLive {
 
 /** Most recent arrivals shown on the TV wall. */
 export const LIVE_WALL_SIZE = 48;
+/** Enough top scores to still give a fresh arrival outside the top rows its rank. */
+export const LIVE_SCORES_SIZE = 100;
+
+function parseRecords(snapshot: QuerySnapshot): CompletionRecord[] {
+  return snapshot.docs.flatMap((entry) => {
+    const record = parseCompletionRecord(
+      entry.data({ serverTimestamps: "estimate" }),
+      entry.id,
+    );
+    return record ? [record] : [];
+  });
+}
 
 /**
  * Live arrivals and ticket count for the TV. The SDK reconnects on its own;
@@ -39,11 +54,12 @@ export function subscribeBusTripLive(
     return () => {};
   }
   const event = doc(db, "busTrip", eventCode);
-  let live: BusTripLive = { records: [], count: 0, offline: false };
+  let live: BusTripLive = { records: [], scores: [], count: 0, offline: false };
   let cacheRecords = false;
+  let cacheScores = false;
   let cacheCount = false;
   const emit = () => {
-    live = { ...live, offline: cacheRecords || cacheCount };
+    live = { ...live, offline: cacheRecords || cacheScores || cacheCount };
     onData(live);
   };
   const stopRecords = onSnapshot(
@@ -55,16 +71,22 @@ export function subscribeBusTripLive(
     { includeMetadataChanges: true },
     (snapshot) => {
       cacheRecords = snapshot.metadata.fromCache;
-      live = {
-        ...live,
-        records: snapshot.docs.flatMap((entry) => {
-          const record = parseCompletionRecord(
-            entry.data({ serverTimestamps: "estimate" }),
-            entry.id,
-          );
-          return record ? [record] : [];
-        }),
-      };
+      live = { ...live, records: parseRecords(snapshot) };
+      emit();
+    },
+    onError,
+  );
+  // Field trips have no `score`, so Firestore leaves them out of this order.
+  const stopScores = onSnapshot(
+    query(
+      collection(event, "completions"),
+      orderBy("score", "desc"),
+      limit(LIVE_SCORES_SIZE),
+    ),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      cacheScores = snapshot.metadata.fromCache;
+      live = { ...live, scores: parseRecords(snapshot) };
       emit();
     },
     onError,
@@ -82,6 +104,7 @@ export function subscribeBusTripLive(
   );
   return () => {
     stopRecords();
+    stopScores();
     stopCount();
   };
 }

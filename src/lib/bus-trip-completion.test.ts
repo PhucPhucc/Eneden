@@ -15,6 +15,7 @@ import {
   parseCompletionRecord,
   parseCompletionRequest,
   pendingCompletion,
+  rankLeaderboard,
   submitCompletion,
 } from "./bus-trip-completion";
 
@@ -273,5 +274,31 @@ test("the TV reads completion records defensively and queues new ones in order",
       (r) => r.ticketNo,
     ),
     [3, 5],
+  );
+});
+
+test("rankLeaderboard orders web scores and shares ranks on ties", () => {
+  const make = (ticketNo: number, score?: number) => ({
+    ticketId: `t${ticketNo}`,
+    ticketNo,
+    animalSlug: "a",
+    via: score === undefined ? ("field" as const) : ("game" as const),
+    ...(score === undefined ? {} : { score }),
+    createdAt: 0,
+  });
+  assert.deepEqual(
+    rankLeaderboard([
+      make(1, 40),
+      make(2),
+      make(3, 90),
+      make(4, 40),
+      make(5, -10),
+    ]).map(({ record, rank }) => [record.ticketNo, rank]),
+    [
+      [3, 1],
+      [1, 2],
+      [4, 2],
+      [5, 4],
+    ],
   );
 });

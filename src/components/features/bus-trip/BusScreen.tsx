@@ -4,6 +4,7 @@ import {
   BusIcon,
   CheckIcon,
   ExpandIcon,
+  TrophyIcon,
   Volume2Icon,
   VolumeXIcon,
   WifiOffIcon,
@@ -11,7 +12,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { renderSVG } from "uqr";
 
 import { CatalogFeedback } from "@/components/ui/catalog-feedback";
@@ -41,7 +42,12 @@ import {
 } from "@/data/bus-trip";
 import { MEKONG_DELTA_PROVINCE_NAMES } from "@/data/mekong-delta";
 import { provinceGeo } from "@/data/province-geo";
-import { type CompletionRecord, newArrivals } from "@/lib/bus-trip-completion";
+import {
+  type CompletionRecord,
+  type LeaderboardEntry,
+  newArrivals,
+  rankLeaderboard,
+} from "@/lib/bus-trip-completion";
 import { type BusTripLive, subscribeBusTripLive } from "@/lib/bus-trip-live";
 import { pointAlong, projectProvinces } from "@/lib/bus-trip-map";
 import { localize } from "@/lib/locale-text";
@@ -49,13 +55,16 @@ import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { siteUrl } from "@/lib/social-share";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-import type { BusTripSpecies } from "@/types/bus-trip";
+import type { BusTripChatEntry } from "@/types/bus-trip";
 
 import { provinceLabel } from "./bus-trip-labels";
 
 const SPOTLIGHT_MS = 4000;
 const IDLE_MS = 45_000;
 const IDLE_CARD_MS = 12_000;
+/** How long the latest arrival stays highlighted on the wall and leaderboard. */
+const HIGHLIGHT_MS = 60_000;
+const LEADERBOARD_ROWS = 5;
 /** Arrivals for the bus to drive the whole delta once. */
 const LAP = 30;
 const MAP_WIDTH = 600;
@@ -134,6 +143,8 @@ export function BusScreen() {
   const [spotlight, setSpotlight] = useState<CompletionRecord | null>(null);
   const [lastArrival, setLastArrival] = useState(0);
   const [idle, setIdle] = useState(false);
+  const [idleStep, setIdleStep] = useState(0);
+  const [highlight, setHighlight] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
   const seen = useRef<Set<string> | null>(null);
   const queue = useRef<CompletionRecord[]>([]);
@@ -172,11 +183,26 @@ export function BusScreen() {
     };
   }, [eventCode]);
 
-  // Quiet for a while: the side panel starts introducing the species.
+  // Quiet for a while: the side panel alternates the leaderboard with the species.
   useEffect(() => {
     const timer = window.setTimeout(() => setIdle(true), IDLE_MS);
     return () => window.clearTimeout(timer);
   }, [lastArrival]);
+  useEffect(() => {
+    if (!idle) return;
+    const timer = window.setInterval(
+      () => setIdleStep((value) => value + 1),
+      IDLE_CARD_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [idle]);
+
+  // The latest arrival stays marked until the next one, or for a minute.
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = window.setTimeout(() => setHighlight(null), HIGHLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [highlight]);
 
   // One arrival at a time takes the stage, then shrinks onto the wall.
   useEffect(() => {
@@ -186,6 +212,8 @@ export function BusScreen() {
         const next = queue.current.shift() ?? null;
         if (next) {
           setIdle(false);
+          setIdleStep(0);
+          setHighlight(next.ticketId);
           setLastArrival(Date.now());
           if (audio.current) chime(audio.current);
         }
@@ -194,6 +222,18 @@ export function BusScreen() {
     }, SPOTLIGHT_MS / 2);
     return () => window.clearInterval(timer);
   }, []);
+
+  const pairs = useMemo(
+    () =>
+      animals.flatMap((animal) =>
+        (
+          trip.data?.species.find((entry) => entry.animalSlug === animal.slug)
+            ?.chat ?? []
+        ).map((entry) => ({ animal, entry })),
+      ),
+    [animals, trip.data],
+  );
+  const board = useMemo(() => rankLeaderboard(live?.scores ?? []), [live]);
 
   const map = useMemo(
     () => projectProvinces(provinceGeo, MEKONG_DELTA_PROVINCE_NAMES, MAP_WIDTH),
@@ -228,6 +268,12 @@ export function BusScreen() {
 
   const count = live?.count ?? 0;
   const animalOf = (slug: string) => animals.find((a) => a.slug === slug);
+  const rankOf = (ticketId: string) =>
+    board.find((entry) => entry.record.ticketId === ticketId);
+  const pair =
+    !spotlight && idle && idleStep % 2 === 1 && pairs.length
+      ? pairs[((idleStep - 1) / 2) % pairs.length]
+      : undefined;
   const routePoints = ROUTE.map(
     (name): [number, number] =>
       map.provinces.find((province) => province.name === name)?.center ?? [
@@ -367,8 +413,18 @@ export function BusScreen() {
               <motion.li
                 key={record.ticketId}
                 layoutId={`ticket-${record.ticketId}`}
-                className={tiltAt(index, TILTS.scattered)}
+                className={cn(
+                  "relative",
+                  tiltAt(index, TILTS.scattered),
+                  record.ticketId === highlight &&
+                    "z-10 scale-110 rounded-sm ring-4 ring-stamp ring-offset-4 ring-offset-paper",
+                )}
               >
+                {record.ticketId === highlight && (
+                  <Chip className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 border-stamp bg-paper-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-stamp">
+                    {t("latest")}
+                  </Chip>
+                )}
                 <Sticker record={record} animal={animalOf(record.animalSlug)} />
               </motion.li>
             ))}
@@ -379,19 +435,22 @@ export function BusScreen() {
           <PaperCard className="flex flex-col items-center gap-3 p-6">
             <TapeCorners />
             <div
-              className="w-full [&>svg]:h-auto [&>svg]:w-full"
+              className="w-full max-w-72 [&>svg]:h-auto [&>svg]:w-full"
               dangerouslySetInnerHTML={{ __html: qr }}
             />
             <JournalHeading level={2} size="section">
               {t("scan")}
             </JournalHeading>
           </PaperCard>
-          <IdleSpecies
-            active={!spotlight && idle}
-            animals={animals}
-            species={trip.data.species}
-            locale={locale}
-          />
+          {pair ? (
+            <IdleSpecies {...pair} locale={locale} />
+          ) : (
+            <Leaderboard
+              board={board}
+              highlight={highlight}
+              animalOf={animalOf}
+            />
+          )}
         </aside>
 
         {/* A strip of washi tape carrying the ticker. */}
@@ -427,6 +486,7 @@ export function BusScreen() {
                 <Sticker
                   record={spotlight}
                   animal={animalOf(spotlight.animalSlug)}
+                  rank={rankOf(spotlight.ticketId)?.rank}
                   large
                 />
               </motion.div>
@@ -442,10 +502,13 @@ export function BusScreen() {
 function Sticker({
   record,
   animal,
+  rank,
   large = false,
 }: {
   record: CompletionRecord;
   animal?: Animal;
+  /** Leaderboard rank, shown on the large sticker. */
+  rank?: number;
   large?: boolean;
 }) {
   const t = useTranslations("busTrip.screen");
@@ -474,6 +537,13 @@ function Sticker({
           >
             {large ? `${name} · ${t(`via.${record.via}`)}` : name}
           </span>
+          {large && record.score !== undefined && (
+            <span className="font-display text-3xl font-bold text-stamp tabular-nums">
+              {rank
+                ? t("rankScore", { rank, score: record.score })
+                : t("points", { score: record.score })}
+            </span>
+          )}
           {record.pledge && (
             <figure
               aria-label={t("pledged")}
@@ -522,35 +592,130 @@ function Sticker({
   );
 }
 
-/** While nobody is arriving, the side panel cycles through the animals' Q&A. */
+/** Top road scores; the latest arrival is marked, even below the top rows. */
+function Leaderboard({
+  board,
+  highlight,
+  animalOf,
+}: {
+  board: LeaderboardEntry[];
+  highlight: string | null;
+  animalOf: (slug: string) => Animal | undefined;
+}) {
+  const t = useTranslations("busTrip.screen");
+  const top = board.slice(0, LEADERBOARD_ROWS);
+  const latest = board.find((entry) => entry.record.ticketId === highlight);
+  const rows = latest && !top.includes(latest) ? [...top, latest] : top;
+  return (
+    <PaperCard className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-5">
+      <JournalHeading
+        level={2}
+        size="section"
+        className="flex items-center gap-2"
+      >
+        <TrophyIcon aria-hidden className="size-7 text-stamp" />
+        {t("leaderboard")}
+      </JournalHeading>
+      {rows.length === 0 ? (
+        <Handwritten size="lg" tone="muted">
+          {t("leaderboardEmpty")}
+        </Handwritten>
+      ) : (
+        <ol className="flex min-h-0 flex-col gap-2">
+          {rows.map((entry, index) => (
+            <Fragment key={entry.record.ticketId}>
+              {/* The latest arrival below the top rows, after a dashed rule. */}
+              {index === LEADERBOARD_ROWS && (
+                <li aria-hidden className={cn("border-t-2", DASHED_RULE)} />
+              )}
+              <LeaderboardRow
+                entry={entry}
+                animal={animalOf(entry.record.animalSlug)}
+                highlighted={entry === latest}
+              />
+            </Fragment>
+          ))}
+        </ol>
+      )}
+    </PaperCard>
+  );
+}
+
+function LeaderboardRow({
+  entry: { record, rank },
+  animal,
+  highlighted,
+}: {
+  entry: LeaderboardEntry;
+  animal?: Animal;
+  highlighted: boolean;
+}) {
+  const t = useTranslations("busTrip.screen");
+  const locale = useLocale();
+  return (
+    <motion.li
+      layout
+      aria-current={highlighted || undefined}
+      animate={highlighted ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+      transition={
+        highlighted ? { duration: 1.2, repeat: 2 } : { duration: 0.3 }
+      }
+      className={cn(
+        "flex items-center gap-3 rounded-2xl border-2 px-3 py-2",
+        highlighted
+          ? "border-stamp bg-tape text-ink shadow-md"
+          : "border-transparent",
+      )}
+    >
+      <span
+        aria-label={t("rank", { rank })}
+        className={cn(
+          "grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-xl font-bold tabular-nums",
+          rank === 1 ? "bg-tape" : "bg-paper-card",
+        )}
+      >
+        {rank}
+      </span>
+      <span className="relative size-10 shrink-0 overflow-hidden rounded-full border-2 border-ink">
+        {animal && (
+          <Image
+            src={animal.heroImage}
+            alt=""
+            fill
+            sizes="40px"
+            className="object-cover"
+          />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="truncate font-display text-lg font-bold text-ink">
+          {record.pledge?.name ?? t("ticketNo", { number: record.ticketNo })}
+        </span>
+        <span className="truncate text-sm text-ink/70">
+          {record.pledge
+            ? t("ticketNo", { number: record.ticketNo })
+            : animal
+              ? localize(animal, "name", locale)
+              : ""}
+        </span>
+      </span>
+      <span className="shrink-0 font-display text-2xl font-bold text-primary tabular-nums">
+        {t("points", { score: record.score ?? 0 })}
+      </span>
+    </motion.li>
+  );
+}
+
+/** While nobody is arriving, the side panel takes turns with the animals' Q&A. */
 function IdleSpecies({
-  active,
-  animals,
-  species,
+  animal,
+  entry,
   locale,
 }: {
-  active: boolean;
-  animals: Animal[];
-  species: BusTripSpecies[];
+  animal: Animal;
+  entry: BusTripChatEntry;
   locale: string;
 }) {
-  const [index, setIndex] = useState(0);
-  const pairs = animals.flatMap((animal) =>
-    (species.find((entry) => entry.animalSlug === animal.slug)?.chat ?? []).map(
-      (entry) => ({ animal, entry }),
-    ),
-  );
-  useEffect(() => {
-    if (!active || pairs.length < 2) return;
-    const timer = window.setInterval(
-      () => setIndex((value) => value + 1),
-      IDLE_CARD_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [active, pairs.length]);
-  const pair = pairs.length ? pairs[index % pairs.length] : undefined;
-  if (!pair) return null;
-  const { animal, entry } = pair;
   return (
     <PaperCard
       variant="dashed"

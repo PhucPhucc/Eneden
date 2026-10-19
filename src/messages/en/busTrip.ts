@@ -158,6 +158,12 @@ export const busTrip = {
     unmute: "Unmute",
     fullscreen: "Full screen",
     offline: "Connection lost, retrying…",
+    leaderboard: "Leaderboard",
+    leaderboardEmpty: "No scores yet. Play on the web to get on the board!",
+    rank: "Rank {rank}",
+    points: "{score} points",
+    rankScore: "Rank {rank} · {score} points",
+    latest: "Just arrived",
     via: {
       game: "Played on the web",
       field: "Field trip",

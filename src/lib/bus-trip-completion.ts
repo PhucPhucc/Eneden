@@ -201,3 +201,25 @@ export function newArrivals(
     .filter((record) => !seen.has(record.ticketId))
     .sort((a, b) => a.ticketNo - b.ticketNo);
 }
+
+export interface LeaderboardEntry {
+  record: CompletionRecord;
+  /** Shared by equal scores (1, 2, 2, 4). */
+  rank: number;
+}
+
+/**
+ * Web players by road score, highest first; an equal score keeps the earlier
+ * ticket on top. Field trips have no score and stay off the board.
+ */
+export function rankLeaderboard(
+  records: readonly CompletionRecord[],
+): LeaderboardEntry[] {
+  const scored = records
+    .filter((record) => record.via === "game" && record.score !== undefined)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.ticketNo - b.ticketNo);
+  return scored.map((record) => ({
+    record,
+    rank: scored.findIndex((other) => other.score === record.score) + 1,
+  }));
+}
