@@ -32,6 +32,7 @@ test("a saved ticket comes back for the same event only", () => {
   const finished: BusTripProgress = {
     ...progress,
     stage: "arrival",
+    revealed: true,
     asked: ["name", "food"],
     via: "game",
     score: 84,
@@ -53,6 +54,7 @@ test("malformed or tampered storage counts as no ticket", () => {
     { ticketId: "short" },
     { animalSlug: "../x" },
     { seed: 1.5 },
+    { revealed: "yes" },
     { via: "bus" },
     { score: "84" },
     { ticketNo: 0 },

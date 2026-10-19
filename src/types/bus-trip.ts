@@ -123,6 +123,11 @@ export interface BusTripProgress {
   animalSlug: string;
   stage: BusTripStage;
   seed: number;
+  /**
+   * False until the draw screen has shown which animal was drawn. Tickets
+   * saved before the draw screen existed have none and skip it.
+   */
+  revealed?: boolean;
   /** Chat questions already answered, in the order they were asked. */
   asked?: string[];
   via?: BusTripVia;

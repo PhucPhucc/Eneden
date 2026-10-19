@@ -34,6 +34,7 @@ export function parseBusTripProgress(
     !isSlug(value.animalSlug) ||
     !isOneOf(STAGES, value.stage) ||
     !Number.isInteger(value.seed) ||
+    (value.revealed !== undefined && typeof value.revealed !== "boolean") ||
     (value.asked !== undefined &&
       !(
         Array.isArray(value.asked) &&
@@ -53,6 +54,9 @@ export function parseBusTripProgress(
     animalSlug: value.animalSlug,
     stage: value.stage,
     seed: Number(value.seed),
+    ...(typeof value.revealed === "boolean"
+      ? { revealed: value.revealed }
+      : {}),
     ...(Array.isArray(value.asked) ? { asked: value.asked as string[] } : {}),
     ...(value.via ? { via: value.via } : {}),
     ...(value.score !== undefined ? { score: Number(value.score) } : {}),

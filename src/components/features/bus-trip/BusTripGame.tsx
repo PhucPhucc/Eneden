@@ -31,6 +31,7 @@ import {
   saveBusTripProgress,
 } from "@/lib/bus-trip-storage";
 import { CatalogError } from "@/lib/catalog";
+import { localize } from "@/lib/locale-text";
 import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { randomSeed } from "@/lib/seeded-random";
 import type {
@@ -41,6 +42,7 @@ import type {
 
 import { ArrivalStage } from "./ArrivalStage";
 import { BusStopStage } from "./BusStopStage";
+import { type DrawCandidate, DrawStage } from "./DrawStage";
 import { RoadStage } from "./RoadStage";
 import { StationCutscene } from "./StationCutscene";
 import { TicketStage } from "./TicketStage";
@@ -147,18 +149,31 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
   // A ticket for a species no longer in the event is dropped and redrawn.
   const kept =
     stored && enabledSlugs.includes(stored.animalSlug) ? stored : null;
+  // Every animal the ticket could hold; the draw screen rolls through them.
+  const playable = useMemo(
+    (): DrawCandidate[] =>
+      species.flatMap((entry) => {
+        const animal = candidates.animals.find(
+          (item) => item.slug === entry.animalSlug,
+        );
+        return animal && isPlayableSpecies(entry, animal)
+          ? [
+              {
+                slug: animal.slug,
+                name: localize(animal, "name", locale),
+                image: entry.sprites.standing ?? animal.heroImage,
+              },
+            ]
+          : [];
+      }),
+    [species, candidates.animals, locale],
+  );
   const drawn = useMemo((): BusTripProgress | null => {
     if (kept || candidates.isLoading) return null;
-    const playable = species
-      .filter((entry) =>
-        candidates.animals.some(
-          (animal) =>
-            animal.slug === entry.animalSlug &&
-            isPlayableSpecies(entry, animal),
-        ),
-      )
-      .map((entry) => entry.animalSlug);
-    const animalSlug = drawSpecies(playable, draft.roll);
+    const animalSlug = drawSpecies(
+      playable.map((entry) => entry.slug),
+      draft.roll,
+    );
     return animalSlug
       ? {
           eventCode: event.eventCode,
@@ -166,9 +181,10 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
           seed: draft.seed,
           animalSlug,
           stage: "ticket",
+          revealed: false,
         }
       : null;
-  }, [kept, candidates, species, draft, event.eventCode]);
+  }, [kept, candidates.isLoading, playable, draft, event.eventCode]);
   const progress = kept ?? drawn;
 
   // Keep the drawn ticket so a reload does not draw another animal.
@@ -232,6 +248,8 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       animalSlug: progress.animalSlug,
       seed: progress.seed,
       stage: "ticket",
+      // Replays the draw; it lands on the same animal.
+      revealed: false,
     };
     saveBusTripProgress(next);
     setStored(next);
@@ -255,7 +273,16 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       <p className="-mt-4 text-sm font-semibold text-ink/70">
         {t("stageLabel", { current: STAGE_NUMBER[progress.stage] })}
       </p>
-      {progress.stage === "ticket" && <TicketStage {...props} />}
+      {progress.stage === "ticket" &&
+        (progress.revealed === false ? (
+          <DrawStage
+            pool={playable}
+            drawnSlug={progress.animalSlug}
+            onDone={() => update({ revealed: true })}
+          />
+        ) : (
+          <TicketStage {...props} />
+        ))}
       {progress.stage === "stop" && <BusStopStage {...props} />}
       {cutscene && (
         <StationCutscene

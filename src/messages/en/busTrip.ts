@@ -16,6 +16,16 @@ export const busTrip = {
   },
   stageLabel: "Stage {current}/4",
   testReset: "Back to stage 1 (test)",
+  draw: {
+    title: "Draw your ticket",
+    lead: "{count, plural, one {# passenger is} other {# passengers are}} waiting at the Eneden bus station. Pick a ticket to find out who you will travel with!",
+    hint: "Tap a ticket",
+    pick: "Draw ticket {number}",
+    rolling: "Drawing…",
+    result: "You drew",
+    together: "You and the {name} will find the bus home together!",
+    take: "Take the ticket",
+  },
   ticket: {
     label: "Bus ticket",
     title: "Your bus ticket",

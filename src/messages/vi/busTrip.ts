@@ -16,6 +16,16 @@ export const busTrip = {
   },
   stageLabel: "Chặng {current}/4",
   testReset: "Về chặng 1 (thử)",
+  draw: {
+    title: "Bốc vé lên xe",
+    lead: "Có {count} hành khách đang chờ ở Bến xe Eneden. Chọn một tấm vé để biết bạn sẽ đồng hành cùng ai!",
+    hint: "Chạm vào một tấm vé",
+    pick: "Bốc tấm vé thứ {number}",
+    rolling: "Đang bốc vé…",
+    result: "Bạn bốc được",
+    together: "Bạn sẽ cùng {name} tìm chuyến xe về nhà!",
+    take: "Nhận vé",
+  },
   ticket: {
     label: "Vé xe",
     title: "Vé xe của bạn",
