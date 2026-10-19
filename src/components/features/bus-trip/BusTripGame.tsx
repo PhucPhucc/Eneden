@@ -25,7 +25,6 @@ import {
   eventPhase,
   isPlayableSpecies,
 } from "@/lib/bus-trip";
-import type { BusTripData } from "@/lib/bus-trip-source";
 import {
   loadBusTripProgress,
   newTicketId,
@@ -34,7 +33,11 @@ import {
 import { CatalogError } from "@/lib/catalog";
 import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { randomSeed } from "@/lib/seeded-random";
-import type { BusTripProgress, BusTripStage } from "@/types/bus-trip";
+import type {
+  BusTripData,
+  BusTripProgress,
+  BusTripStage,
+} from "@/types/bus-trip";
 
 import { ArrivalStage } from "./ArrivalStage";
 import { BusStopStage } from "./BusStopStage";

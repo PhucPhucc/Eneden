@@ -1,5 +1,4 @@
 import { eventPhase, normalizePledge } from "@/lib/bus-trip";
-import type { BusTripData } from "@/lib/bus-trip-source";
 import {
   isFiniteNumber,
   isOneOf,
@@ -8,6 +7,7 @@ import {
   isText,
 } from "@/lib/guards";
 import type {
+  BusTripData,
   BusTripPledge,
   BusTripProgress,
   BusTripVia,

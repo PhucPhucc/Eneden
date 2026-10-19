@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import {
+  busTripEvent,
+  busTripEventCode,
+  busTripSpecies,
+} from "../../tests/fixtures/bus-trip";
 import type { BusTripProgress } from "../types/bus-trip";
+import { parseBusTrip } from "./bus-trip";
 import {
   checkCompletion,
   completionRequestOf,
@@ -11,7 +17,6 @@ import {
   pendingCompletion,
   submitCompletion,
 } from "./bus-trip-completion";
-import { getBusTrip } from "./bus-trip-source";
 
 const ticketId = "3b241101-e2bb-4255-8caf-4136c566a962";
 const game = {
@@ -115,8 +120,12 @@ test("a numbered ticket only sends again for a pledge not yet stored", () => {
   );
 });
 
-test("the server only counts open events and enabled species", async () => {
-  const trip = await getBusTrip("eneden-2710");
+test("the server only counts open events and enabled species", () => {
+  const trip = parseBusTrip(
+    busTripEvent,
+    Object.entries(busTripSpecies).map(([id, data]) => ({ id, data })),
+    busTripEventCode,
+  );
   const request = parseCompletionRequest(game)!;
   const open = trip.event.opensAt + 1;
   assert.equal(checkCompletion(request, trip, open), null);

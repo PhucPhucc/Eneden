@@ -1,16 +1,10 @@
-import { BUS_TRIP_DEFAULT_EVENT_CODE } from "@/data/bus-trip";
 import type { BusTripSpecies } from "@/types/bus-trip";
 
-/**
- * TEMPORARY: stands in for `busTrip/{eventCode}` until the collection is
- * published (`scripts/bus-trip-event.ts --publish`), then this file is
- * deleted. Same shape as the Firestore documents and parsed by the same
- * validators; species identity, regions and diet still come from
- * `animals/{slug}`. Copy is a draft for the team to review.
- */
-export const BUS_TRIP_SAMPLE_EVENT_CODE = BUS_TRIP_DEFAULT_EVENT_CODE;
+// Test fixture in the shape of busTrip/{eventCode} and its species docs:
+// never imported by application code, the live event is read from Firestore.
+export const busTripEventCode = "eneden-2710";
 
-export const BUS_TRIP_SAMPLE_EVENT = {
+export const busTripEvent = {
   nameVi: "Chuyến xe Eneden",
   nameEn: "The Eneden Bus",
   opensAt: "2026-10-01T00:00:00+07:00",
@@ -18,7 +12,7 @@ export const BUS_TRIP_SAMPLE_EVENT = {
 };
 
 /** `species/{animalSlug}` documents; the doc id is the slug. */
-export const BUS_TRIP_SAMPLE_SPECIES: Record<
+export const busTripSpecies: Record<
   string,
   Omit<BusTripSpecies, "animalSlug">
 > = {

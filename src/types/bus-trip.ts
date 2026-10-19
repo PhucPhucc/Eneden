@@ -68,6 +68,12 @@ export interface BusTripSpecies {
   items: BusTripItem[];
 }
 
+/** One event as the page and the API read it. */
+export interface BusTripData {
+  event: BusTripEvent;
+  species: BusTripSpecies[];
+}
+
 export interface BusRoute {
   regionSlug: string;
   /** Shared with the paper tables at the event. */

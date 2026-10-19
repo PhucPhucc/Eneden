@@ -14,13 +14,16 @@ import {
   parseThreatCards,
 } from "@/lib/animal-journal";
 import { parseAnimalResearch } from "@/lib/animal-research";
+import { parseBusTrip } from "@/lib/bus-trip";
 import {
   CatalogError,
   hydrateAnimalRegions,
   hydrateRegionAnimals,
 } from "@/lib/catalog";
 import { getDb } from "@/lib/firebase";
+import { isSlug } from "@/lib/guards";
 import type { Animal } from "@/types/animal";
+import type { BusTripData } from "@/types/bus-trip";
 import type { Park } from "@/types/park";
 import type {
   ParkAnimalRecord,
@@ -236,4 +239,23 @@ export async function getParkAnimalRecordsForPark(
     parkNameVi: park.nameVi,
     parkNameEn: park.nameEn,
   }));
+}
+
+/**
+ * One "Chuyến xe Eneden" event and the species set up for it. A deleted
+ * event doc reads as not found, which the page shows as "event over".
+ */
+export async function getBusTrip(eventCode: string): Promise<BusTripData> {
+  if (!isSlug(eventCode)) throw new CatalogError("not-found");
+  const ref = doc(requireDb(), "busTrip", eventCode);
+  const [event, species] = await Promise.all([
+    getDoc(ref),
+    getDocs(collection(ref, "species")),
+  ]);
+  if (!event.exists()) throw new CatalogError("not-found");
+  return parseBusTrip(
+    event.data(),
+    species.docs.map((d) => ({ id: d.id, data: d.data() })),
+    eventCode,
+  );
 }

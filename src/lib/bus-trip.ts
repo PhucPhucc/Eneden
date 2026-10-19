@@ -16,6 +16,7 @@ import {
   BUS_TRIP_SPRITE_KEYS,
   type BusRoute,
   type BusTripChatEntry,
+  type BusTripData,
   type BusTripEvent,
   type BusTripItem,
   type BusTripItemKind,
@@ -235,6 +236,21 @@ export function parseBusTripSpecies(
     chat: entries,
     sprites: sprites as BusTripSpecies["sprites"],
     items: valid,
+  };
+}
+
+/**
+ * `busTrip/{eventCode}` and its `species` subcollection, shared by the
+ * page (client SDK) and `/api/bus-trip` (Admin SDK).
+ */
+export function parseBusTrip(
+  event: unknown,
+  species: { id: string; data: unknown }[],
+  eventCode: string,
+): BusTripData {
+  return {
+    event: parseBusTripEvent(event, eventCode),
+    species: species.map((entry) => parseBusTripSpecies(entry.data, entry.id)),
   };
 }
 
