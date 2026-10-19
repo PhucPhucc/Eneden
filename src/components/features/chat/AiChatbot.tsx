@@ -24,6 +24,7 @@ import {
   polaroid,
   TapeCorners,
 } from "@/components/ui/journal";
+import { trackFeature } from "@/lib/analytics-client";
 import { CHAT_MAX_USER_TEXT_CHARS } from "@/lib/chat-request";
 import { localize } from "@/lib/locale-text";
 import { useAnimalBySlug, useParkBySlug } from "@/lib/queries";
@@ -156,6 +157,7 @@ export function AiChatbot({ initialOpen = false }: AiChatbotProps) {
   const submitText = (value: string) => {
     const text = value.trim();
     if ((!text && !pendingImage) || status !== "ready") return;
+    trackFeature("chatbot", "chatMessage", pendingImage ? "image" : null);
     if (pendingImage) {
       void sendMessage(
         {

@@ -9,6 +9,7 @@ import {
 } from "firebase/auth";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
+import { setAnalyticsTokenSource } from "@/lib/analytics-client";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { getFirebaseAuth } from "@/lib/firebase-auth";
 
@@ -42,10 +43,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return undefined;
     }
 
-    return onAuthStateChanged(auth, (nextUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setIsLoading(false);
+      setAnalyticsTokenSource(nextUser ? () => nextUser.getIdToken() : null);
     });
+    return () => {
+      unsubscribe();
+      setAnalyticsTokenSource(null);
+    };
   }, [isConfigured]);
 
   const value = useMemo<AuthContextValue>(

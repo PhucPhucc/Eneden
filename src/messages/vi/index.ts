@@ -1,4 +1,5 @@
 import { about } from "./about";
+import { adminAnalytics } from "./adminAnalytics";
 import { busTrip } from "./busTrip";
 import { chatbot } from "./chatbot";
 import { common } from "./common";
@@ -40,6 +41,7 @@ const messages = {
   share,
   shop,
   busTrip,
+  adminAnalytics,
 } as const;
 
 export default messages;

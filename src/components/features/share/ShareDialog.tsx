@@ -31,6 +31,7 @@ import {
   stickerButton,
   stickerIconButton,
 } from "@/components/ui/journal";
+import { trackFeature } from "@/lib/analytics-client";
 import {
   buildShareLink,
   SHARE_CHANNELS,
@@ -85,6 +86,10 @@ export function ShareDialog({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [downloading, setDownloading] = useState(false);
   const failed = feedback === "copyFailed" || feedback === "downloadFailed";
+  const reportShared = (source: ShareSource) => {
+    trackFeature("share", "share", source);
+    onShared?.(source);
+  };
 
   useEffect(() => {
     if (!feedback) return;
@@ -96,7 +101,7 @@ export function ShareDialog({
     try {
       await navigator.clipboard.writeText(value);
       setFeedback(done);
-      onShared?.(source);
+      reportShared(source);
     } catch {
       setFeedback("copyFailed");
     }
@@ -109,7 +114,7 @@ export function ShareDialog({
         text: payload.text,
         url: withShareSource(payload.url, "native"),
       });
-      onShared?.("native");
+      reportShared("native");
     } catch {
       // Dismissing the system sheet rejects too; nothing to report.
     }
@@ -128,7 +133,7 @@ export function ShareDialog({
       link.href = dataUrl;
       link.click();
       setFeedback("downloaded");
-      onShared?.("download");
+      reportShared("download");
     } catch {
       setFeedback("downloadFailed");
     } finally {
@@ -206,7 +211,7 @@ export function ShareDialog({
                         href={buildShareLink(channel, payload)}
                         target={channel === "email" ? undefined : "_blank"}
                         rel="noopener noreferrer"
-                        onClick={() => onShared?.(channel)}
+                        onClick={() => reportShared(channel)}
                         className="group flex flex-col items-center gap-1.5 rounded-2xl border-2 border-transparent p-2 text-xs font-semibold text-ink transition-colors hover:border-paper-edge hover:bg-paper-card"
                       >
                         <span

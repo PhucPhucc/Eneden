@@ -11,6 +11,7 @@ import {
   StickerButton,
   stickerButton,
 } from "@/components/ui/journal";
+import { trackFeature } from "@/lib/analytics-client";
 import type { CartSummary } from "@/lib/cart";
 import { buildSavedOrder } from "@/lib/order-history";
 import {
@@ -140,6 +141,7 @@ export function PreorderForm({
         error?: { code?: string; fieldErrors?: PreorderFieldErrors };
       } | null;
       if (response.ok && body?.success && body.code) {
+        trackFeature("shop", "preorderSubmit");
         setContact(remember ? contact : null);
         addOrder(
           buildSavedOrder({
