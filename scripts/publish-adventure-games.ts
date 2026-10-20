@@ -19,7 +19,7 @@ import type { AnimalGame } from "../src/types/game";
  * Publishes the crane and otter adventure games: removes retired
  * photo-safari / river-runner entries and adds the game, or replaces an
  * existing entry with the same ID (keeping its `enabled` flag). Other games
- * (including legacy-quiz) and miniGame are preserved.
+ * (including legacy-quiz) are preserved.
  */
 const targets: {
   slug: string;
@@ -37,7 +37,7 @@ const targets: {
     build: buildOtterGuardianGame,
   },
 ];
-const fields = ["games", "gameDrafts"] as const;
+const fields = ["games"] as const;
 const directory = resolve(".cache/adventure-games");
 const mode = process.argv[2] ?? "--inspect";
 
@@ -81,8 +81,6 @@ async function main() {
           )
         : [...games, game],
     };
-    if (Array.isArray(snapshot.get("gameDrafts")))
-      update.gameDrafts = withoutRetired(snapshot.get("gameDrafts"));
     await mkdir(directory, { recursive: true });
     const backupPath = resolve(
       directory,

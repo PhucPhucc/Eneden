@@ -23,8 +23,7 @@ without travelling letters. The introduction has a single Start button.
 
 In CMS, open the Asian openbill (cò ốc) record and add a `games` entry with stable `id`, `type: "typing"`, `version: 1`, bilingual
 title/description, and `enabled`. The route ism tắt đơn hàng
-`/{locale}/animal/{slug}/game/{id}`. Existing `miniGame.type: "typing"` still uses
-the shared legacy adapter when `games` is absent. `games: []` still disables games.
+`/{locale}/animal/{slug}/game/{id}`. `games: []` disables games.
 
 The config contains:
 

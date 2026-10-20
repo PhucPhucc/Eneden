@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { buildMekongCrocGame } from "../../data/mekong-croc-game";
@@ -93,4 +94,13 @@ test("CMS exposes every typing setting, including uploadable sounds", () => {
     assert.ok("storage" in sound && sound.storage);
     assert.deepEqual(sound.storage.acceptedFiles, ["audio/*"]);
   }
+});
+
+test("the animal form has a single games list", () => {
+  const source = readFileSync(
+    new URL("./animals-collection.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /games: animalGamesProperty/);
+  assert.doesNotMatch(source, /\b(miniGame|gameDrafts):/);
 });

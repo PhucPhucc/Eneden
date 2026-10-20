@@ -162,7 +162,11 @@ export interface Animal extends AnimalResearch {
   profile?: AnimalProfile;
   quickQuiz?: AnimalQuickQuestion[];
   games?: unknown;
-  miniGame: {
+  /**
+   * Legacy single game, migrated into `games` in October 2026 and no longer
+   * in the CMS. Still read when `games` is absent so an old doc keeps working.
+   */
+  miniGame?: {
     type: GameType;
     config: Record<string, unknown>;
   };

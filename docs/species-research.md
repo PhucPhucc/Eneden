@@ -38,3 +38,5 @@ The map only draws the five post-merger provinces: `an-giang`, `ca-mau`, `can-th
 - ben-tre and tra-vinh → vinh-long
 
 `mekongDistribution[].regionSlug` is display data only. It does not update `regionSlugs`.
+
+All games live in `games`. The legacy `miniGame` field and the unused `gameDrafts` list were moved into `games` and removed from Firestore and FireCMS in October 2026 (`scripts/migrate-legacy-mini-games.ts`, backup in `.cache/legacy-mini-games/`). Mini games hidden behind newer games were kept as disabled `legacy-quiz` entries (Sếu đầu đỏ, Rái cá lông mũi, Cá sấu hoa cà).

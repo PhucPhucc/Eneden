@@ -28,7 +28,7 @@ export const animalGamesProperty = {
   dataType: "array",
   name: "Games — danh sách trò chơi",
   description:
-    "Chưa có trường này: dùng miniGame cũ. Danh sách rỗng: không có game. ID phải ổn định; đổi ID tạo thành tích mới.",
+    "Mọi game của loài nằm ở đây. Danh sách rỗng: không có game. Tắt enabled để ẩn một game mà không xóa. ID phải ổn định; đổi ID tạo thành tích mới.",
   of: {
     dataType: "map",
     properties: {
