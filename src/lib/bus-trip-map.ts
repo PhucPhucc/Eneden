@@ -7,6 +7,8 @@ export interface MekongMap {
   width: number;
   height: number;
   provinces: { name: string; d: string; center: Point }[];
+  /** Projects a `[lng, lat]` point into the same box (rivers, scenery). */
+  project: (point: Point) => Point;
 }
 
 function polygonsOf(geometry: {
@@ -36,7 +38,8 @@ export function projectProvinces(
     return feature ? [{ name, polygons: polygonsOf(feature.geometry) }] : [];
   });
   const points = features.flatMap((feature) => feature.polygons.flat(2));
-  if (!points.length) return { width, height: 0, provinces: [] };
+  if (!points.length)
+    return { width, height: 0, provinces: [], project: () => [0, 0] };
   const lngs = points.map(([lng]) => lng);
   const lats = points.map(([, lat]) => lat);
   const [minLng, maxLng] = [Math.min(...lngs), Math.max(...lngs)];
@@ -52,6 +55,7 @@ export function projectProvinces(
   return {
     width,
     height,
+    project,
     provinces: features.map(({ name, polygons }) => {
       const rings = polygons.flat();
       const d = rings

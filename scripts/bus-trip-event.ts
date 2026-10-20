@@ -2,8 +2,7 @@
  * Manages one "Chuyến xe Eneden" event in Firestore (busTrip/{eventCode}).
  * See docs/chuyen-xe-eneden.md, section 4a.
  *
- *   npm run bus-trip -- --inspect [code]   compare Firestore with the sample, check species
- *   npm run bus-trip -- --publish [code]   write the sample event + species (backup first)
+ *   npm run bus-trip -- --inspect [code]   validate the event and species, check them against animals/{slug}
  *   npm run bus-trip -- --export  [code]   save everything under busTrip/{code} to JSON
  *   npm run bus-trip -- --reset   <code> --confirm <code>
  *                                          export, then delete only the completions and the
@@ -19,13 +18,8 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { config as loadEnv } from "dotenv";
-import { Timestamp } from "firebase-admin/firestore";
 
-import {
-  BUS_TRIP_SAMPLE_EVENT,
-  BUS_TRIP_SAMPLE_EVENT_CODE,
-  BUS_TRIP_SAMPLE_SPECIES,
-} from "../src/data/bus-trip-sample";
+import { BUS_TRIP_DEFAULT_EVENT_CODE } from "../src/data/bus-trip";
 import {
   correctRegionSlugs,
   parseBusTripEvent,
@@ -39,7 +33,7 @@ loadEnv({ path: ".env.local" });
 const directory = resolve(".cache/bus-trip");
 const [mode = "--inspect", codeArg] = process.argv.slice(2);
 const eventCode =
-  codeArg && !codeArg.startsWith("--") ? codeArg : BUS_TRIP_SAMPLE_EVENT_CODE;
+  codeArg && !codeArg.startsWith("--") ? codeArg : BUS_TRIP_DEFAULT_EVENT_CODE;
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
@@ -69,16 +63,22 @@ async function inspect() {
   console.log(`${ref.path}: ${event ? "exists" : "missing"}`);
   if (event) parseBusTripEvent(event, eventCode);
   const species = collections.species ?? {};
-  for (const [slug, doc] of Object.entries(species))
-    parseBusTripSpecies(doc, slug);
   const completions = Object.keys(collections.completions ?? {}).length;
   console.log(
     `species in Firestore: ${Object.keys(species).join(", ") || "none"}; completions: ${completions}; count: ${JSON.stringify(collections.stats?.tickets ?? null)}`,
   );
-  // Sample checks against the live animal documents.
+  // Each species against its live animal document.
   const db = getAdminDb();
-  for (const [slug, doc] of Object.entries(BUS_TRIP_SAMPLE_SPECIES)) {
-    const parsed = parseBusTripSpecies(doc, slug);
+  for (const [slug, doc] of Object.entries(species)) {
+    let parsed: ReturnType<typeof parseBusTripSpecies>;
+    try {
+      parsed = parseBusTripSpecies(doc, slug);
+    } catch (error: unknown) {
+      console.log(
+        `- ${slug}: INVALID (${error instanceof Error ? error.message : error})`,
+      );
+      continue;
+    }
     const animal = await db.collection("animals").doc(slug).get();
     if (!animal.exists) {
       console.log(`- ${slug}: NO animals/${slug} document`);
@@ -91,7 +91,7 @@ async function inspect() {
     )
       .map((row) => row.valueVi)
       .join(" | ");
-    console.log(`- ${slug}`);
+    console.log(`- ${slug}${parsed.enabled ? "" : " (disabled)"}`);
     console.log(
       `  correct routes: ${correctRegionSlugs({ regionSlugs }).join(", ") || "NONE"}`,
     );
@@ -104,39 +104,6 @@ async function inspect() {
           .join(", ")}`,
       );
   }
-}
-
-async function publish() {
-  if (eventCode !== BUS_TRIP_SAMPLE_EVENT_CODE)
-    throw new Error(`The sample is for ${BUS_TRIP_SAMPLE_EVENT_CODE}`);
-  const event = parseBusTripEvent(BUS_TRIP_SAMPLE_EVENT, eventCode);
-  const species = Object.entries(BUS_TRIP_SAMPLE_SPECIES).map(([slug, doc]) =>
-    parseBusTripSpecies(doc, slug),
-  );
-  const before = await dump(eventCode);
-  const backup = await save(`backup-${eventCode}-${stamp()}.json`, {
-    event: before.event,
-    collections: before.collections,
-  });
-  const db = getAdminDb();
-  const batch = db.batch();
-  // Merge so the counter and anything edited in the CMS stays.
-  batch.set(
-    before.ref,
-    {
-      nameVi: event.nameVi,
-      nameEn: event.nameEn,
-      opensAt: Timestamp.fromMillis(event.opensAt),
-      closesAt: Timestamp.fromMillis(event.closesAt),
-    },
-    { merge: true },
-  );
-  for (const { animalSlug, ...doc } of species)
-    batch.set(before.ref.collection("species").doc(animalSlug), doc);
-  await batch.commit();
-  console.log(
-    `Published ${before.ref.path} with ${species.map((s) => s.animalSlug).join(", ")}. Backup: ${backup}`,
-  );
 }
 
 async function exportEvent(code: string) {
@@ -206,14 +173,13 @@ async function purge(code: string) {
 async function main() {
   if (!isSlug(eventCode)) throw new Error(`Invalid event code: ${eventCode}`);
   if (mode === "--inspect") return inspect();
-  if (mode === "--publish") return publish();
   if (mode === "--export") return exportEvent(eventCode);
   if (mode === "--reset" || mode === "--purge") {
     if (!codeArg || codeArg.startsWith("--"))
       throw new Error(`${mode} needs an explicit event code`);
     return mode === "--reset" ? reset(eventCode) : purge(eventCode);
   }
-  throw new Error("Use --inspect, --publish, --export, --reset or --purge");
+  throw new Error("Use --inspect, --export, --reset or --purge");
 }
 
 main().catch((error: unknown) => {

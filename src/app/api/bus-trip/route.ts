@@ -1,17 +1,19 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
+import { parseBusTrip } from "@/lib/bus-trip";
 import {
   checkCompletion,
   COMPLETION_MAX_BYTES,
   type CompletionRequest,
   parseCompletionRequest,
 } from "@/lib/bus-trip-completion";
-import { getBusTrip } from "@/lib/bus-trip-source";
 import { CatalogError } from "@/lib/catalog";
 import { getClientKey } from "@/lib/client-key";
 import { createContactRateLimiter } from "@/lib/contact-rate-limit";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { isSlug } from "@/lib/guards";
+import type { BusTripData } from "@/types/bus-trip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +39,22 @@ function jsonResponse(body: unknown, status = 200, headers?: HeadersInit) {
 
 const fail = (code: string, status: number, headers?: HeadersInit) =>
   jsonResponse({ error: { code } }, status, headers);
+
+/** Same read as the page's `getBusTrip`, through the Admin SDK. */
+async function getBusTrip(eventCode: string): Promise<BusTripData> {
+  if (!isSlug(eventCode)) throw new CatalogError("not-found");
+  const ref = getAdminDb().collection("busTrip").doc(eventCode);
+  const [event, species] = await Promise.all([
+    ref.get(),
+    ref.collection("species").get(),
+  ]);
+  if (!event.exists) throw new CatalogError("not-found");
+  return parseBusTrip(
+    event.data(),
+    species.docs.map((d) => ({ id: d.id, data: d.data() })),
+    eventCode,
+  );
+}
 
 /**
  * One number per ticket: a resend (flaky venue Wi-Fi, or a pledge signed

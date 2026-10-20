@@ -1,5 +1,4 @@
 import { eventPhase, normalizePledge } from "@/lib/bus-trip";
-import type { BusTripData } from "@/lib/bus-trip-source";
 import {
   isFiniteNumber,
   isOneOf,
@@ -8,6 +7,7 @@ import {
   isText,
 } from "@/lib/guards";
 import type {
+  BusTripData,
   BusTripPledge,
   BusTripProgress,
   BusTripVia,
@@ -200,4 +200,44 @@ export function newArrivals(
   return records
     .filter((record) => !seen.has(record.ticketId))
     .sort((a, b) => a.ticketNo - b.ticketNo);
+}
+
+export interface LeaderboardEntry {
+  record: CompletionRecord;
+  /** Shared by equal scores (1, 2, 2, 4). */
+  rank: number;
+}
+
+/**
+ * Web players by road score, highest first; an equal score keeps the earlier
+ * ticket on top. Field trips have no score and stay off the board.
+ */
+export function rankLeaderboard(
+  records: readonly CompletionRecord[],
+): LeaderboardEntry[] {
+  const scored = records
+    .filter((record) => record.via === "game" && record.score !== undefined)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.ticketNo - b.ticketNo);
+  return scored.map((record) => ({
+    record,
+    rank: scored.findIndex((other) => other.score === record.score) + 1,
+  }));
+}
+
+/**
+ * The TV wall in leaderboard order, then the recent arrivals without a rank
+ * (field trips, or scores below the fetched top), newest first.
+ */
+export function wallOrder(
+  board: readonly LeaderboardEntry[],
+  recent: readonly CompletionRecord[],
+): { record: CompletionRecord; rank?: number }[] {
+  const ranked = new Set(board.map((entry) => entry.record.ticketId));
+  return [
+    ...board,
+    ...recent
+      .filter((record) => !ranked.has(record.ticketId))
+      .sort((a, b) => b.ticketNo - a.ticketNo)
+      .map((record) => ({ record })),
+  ];
 }

@@ -25,22 +25,31 @@ import {
   eventPhase,
   isPlayableSpecies,
 } from "@/lib/bus-trip";
-import type { BusTripData } from "@/lib/bus-trip-source";
 import {
   loadBusTripProgress,
   newTicketId,
   saveBusTripProgress,
 } from "@/lib/bus-trip-storage";
 import { CatalogError } from "@/lib/catalog";
+import { localize } from "@/lib/locale-text";
 import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { randomSeed } from "@/lib/seeded-random";
-import type { BusTripProgress, BusTripStage } from "@/types/bus-trip";
+import { cn } from "@/lib/utils";
+import type {
+  BusTripData,
+  BusTripProgress,
+  BusTripStage,
+} from "@/types/bus-trip";
 
 import { ArrivalStage } from "./ArrivalStage";
 import { BusStopStage } from "./BusStopStage";
+import { BusTripGuide } from "./BusTripGuide";
+import { type DrawCandidate, DrawStage } from "./DrawStage";
 import { RoadStage } from "./RoadStage";
 import { StationCutscene } from "./StationCutscene";
 import { TicketStage } from "./TicketStage";
+import { TRIP_FONTS } from "./trip-fonts";
+import { TripHeader } from "./TripHeader";
 
 const STAGE_NUMBER: Record<BusTripStage, number> = {
   ticket: 1,
@@ -49,12 +58,32 @@ const STAGE_NUMBER: Record<BusTripStage, number> = {
   arrival: 4,
 };
 
-function Shell({ children }: { children: ReactNode }) {
+/** Cream dotted paper of the trip screens, matching the TV wall. */
+const TRIP_GROUND =
+  "bg-trip-cream bg-[radial-gradient(rgb(73_48_31/0.09)_1px,transparent_1.3px)] bg-size-[16px_16px]";
+
+function Shell({
+  children,
+  header,
+  drawing = false,
+}: {
+  children: ReactNode;
+  /** Replaces the plain eyebrow once a ticket exists. */
+  header?: ReactNode;
+  /** The draw screen: full height, with the station scenery at the bottom. */
+  drawing?: boolean;
+}) {
   const t = useTranslations("busTrip");
   return (
-    <JournalPage>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:pt-12">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
+    <JournalPage textured={false} className={cn(TRIP_FONTS, TRIP_GROUND)}>
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:pt-12",
+          drawing &&
+            "min-h-dvh gap-4 overflow-x-clip pt-[max(1.25rem,env(safe-area-inset-top))] pb-0 sm:pt-8",
+        )}
+      >
+        {header ?? <Eyebrow>{t("eyebrow")}</Eyebrow>}
         {children}
       </main>
     </JournalPage>
@@ -144,18 +173,31 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
   // A ticket for a species no longer in the event is dropped and redrawn.
   const kept =
     stored && enabledSlugs.includes(stored.animalSlug) ? stored : null;
+  // Every animal the ticket could hold; the draw screen rolls through them.
+  const playable = useMemo(
+    (): DrawCandidate[] =>
+      species.flatMap((entry) => {
+        const animal = candidates.animals.find(
+          (item) => item.slug === entry.animalSlug,
+        );
+        return animal && isPlayableSpecies(entry, animal)
+          ? [
+              {
+                slug: animal.slug,
+                name: localize(animal, "name", locale),
+                image: entry.sprites.standing ?? animal.heroImage,
+              },
+            ]
+          : [];
+      }),
+    [species, candidates.animals, locale],
+  );
   const drawn = useMemo((): BusTripProgress | null => {
     if (kept || candidates.isLoading) return null;
-    const playable = species
-      .filter((entry) =>
-        candidates.animals.some(
-          (animal) =>
-            animal.slug === entry.animalSlug &&
-            isPlayableSpecies(entry, animal),
-        ),
-      )
-      .map((entry) => entry.animalSlug);
-    const animalSlug = drawSpecies(playable, draft.roll);
+    const animalSlug = drawSpecies(
+      playable.map((entry) => entry.slug),
+      draft.roll,
+    );
     return animalSlug
       ? {
           eventCode: event.eventCode,
@@ -163,9 +205,10 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
           seed: draft.seed,
           animalSlug,
           stage: "ticket",
+          revealed: false,
         }
       : null;
-  }, [kept, candidates, species, draft, event.eventCode]);
+  }, [kept, candidates.isLoading, playable, draft, event.eventCode]);
   const progress = kept ?? drawn;
 
   // Keep the drawn ticket so a reload does not draw another animal.
@@ -220,39 +263,73 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
     if (progress.stage === "ticket" && patch.stage === "stop")
       setCutscene(true);
   };
-  // Same ticket id on purpose: replaying to stage 4 gets the number the
-  // ticket already has, so testing never adds passengers to the TV wall.
-  const resetForTest = () => {
-    const next: BusTripProgress = {
-      eventCode: progress.eventCode,
-      ticketId: progress.ticketId,
-      animalSlug: progress.animalSlug,
-      seed: progress.seed,
-      stage: "ticket",
-    };
+  const restart = (next: BusTripProgress) => {
     saveBusTripProgress(next);
     setStored(next);
     setCutscene(false);
     setRound((value) => value + 1);
     window.scrollTo({ top: 0 });
   };
+  // Same ticket id on purpose: replaying to stage 4 gets the number the
+  // ticket already has, so testing never adds passengers to the TV wall.
+  const resetForTest = () =>
+    restart({
+      eventCode: progress.eventCode,
+      ticketId: progress.ticketId,
+      animalSlug: progress.animalSlug,
+      seed: progress.seed,
+      stage: "ticket",
+      // Replays the draw; it lands on the same animal.
+      revealed: false,
+    });
+  // A new ticket: a fresh draw, and another passenger on the TV wall.
+  const playAgain = () =>
+    restart({
+      eventCode: progress.eventCode,
+      ticketId: newTicketId(),
+      animalSlug:
+        drawSpecies(
+          playable.map((item) => item.slug),
+          Math.random(),
+        ) ?? progress.animalSlug,
+      seed: randomSeed(),
+      stage: "ticket",
+      revealed: false,
+    });
   const props = { animal, species: entry, progress, locale, onUpdate: update };
+  const drawing = progress.stage === "ticket" && progress.revealed === false;
   return (
-    <Shell key={round}>
+    <Shell
+      key={round}
+      drawing={drawing}
+      header={
+        <TripHeader
+          current={STAGE_NUMBER[progress.stage]}
+          complete={progress.stage === "arrival"}
+          action={<BusTripGuide stage={progress.stage} />}
+        />
+      }
+    >
       {testing && (
         <button
           type="button"
           onClick={resetForTest}
-          className="fixed top-3 right-3 z-40 flex items-center gap-1.5 rounded-full border-2 border-dashed border-stamp bg-paper-card px-3 py-1.5 text-xs font-bold text-stamp shadow-md hover:bg-tape/40"
+          className="fixed right-3 bottom-3 z-40 flex items-center gap-1.5 rounded-full border-2 border-dashed border-stamp bg-paper-card px-3 py-1.5 text-xs font-bold text-stamp shadow-md hover:bg-tape/40"
         >
           <RotateCcwIcon aria-hidden className="size-3.5" />
           {t("testReset")}
         </button>
       )}
-      <p className="-mt-4 text-sm font-semibold text-ink/70">
-        {t("stageLabel", { current: STAGE_NUMBER[progress.stage] })}
-      </p>
-      {progress.stage === "ticket" && <TicketStage {...props} />}
+      {progress.stage === "ticket" &&
+        (drawing ? (
+          <DrawStage
+            pool={playable}
+            drawnSlug={progress.animalSlug}
+            onDone={() => update({ revealed: true })}
+          />
+        ) : (
+          <TicketStage {...props} />
+        ))}
       {progress.stage === "stop" && <BusStopStage {...props} />}
       {cutscene && (
         <StationCutscene
@@ -264,7 +341,7 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       )}
       {progress.stage === "road" && <RoadStage {...props} />}
       {progress.stage === "arrival" && (
-        <ArrivalStage {...props} event={event} />
+        <ArrivalStage {...props} event={event} onPlayAgain={playAgain} />
       )}
     </Shell>
   );

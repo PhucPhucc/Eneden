@@ -1,56 +1,31 @@
 "use client";
 
-import {
-  CheckIcon,
-  PenLineIcon,
-  Share2Icon,
-  SproutIcon,
-  WifiOffIcon,
-} from "lucide-react";
-import { motion, useAnimate, useReducedMotion } from "motion/react";
+import { BookOpenIcon, RotateCcwIcon, Share2Icon } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ShareDialog } from "@/components/features/share/ShareDialog";
 import Image from "@/components/ui/image";
-import {
-  DASHED_RULE,
-  Eyebrow,
-  Handwritten,
-  handwritten,
-  JournalHeading,
-  PaperCard,
-  Polaroid,
-  RubberStamp,
-  ShareCardFrame,
-  StickerButton,
-  stickerButton,
-  Tape,
-  TapeCorners,
-} from "@/components/ui/journal";
-import {
-  normalizePledge,
-  PLEDGE_NAME_MAX,
-  PLEDGE_TEXT_MAX,
-} from "@/lib/bus-trip";
+import { ShareCardFrame } from "@/components/ui/journal";
+import { BUS_TRIP_BUS_SIDE } from "@/data/bus-trip";
 import { pendingCompletion, submitCompletion } from "@/lib/bus-trip-completion";
 import { localize } from "@/lib/locale-text";
-import { cn } from "@/lib/utils";
-import type {
-  BusTripEvent,
-  BusTripPledge,
-  BusTripProgress,
-} from "@/types/bus-trip";
+import type { BusTripEvent, BusTripProgress } from "@/types/bus-trip";
 
-import { ticketCode } from "./bus-trip-labels";
+import { ArrivalCertificate, type TicketStatus } from "./ArrivalCertificate";
+import { ArrivalPledge } from "./ArrivalPledge";
+import { SafeGardenHero } from "./SafeGardenHero";
 import type { StageProps } from "./stage-props";
+import { TripLeaf, TripSprig } from "./trip-art";
+import { TRIP_FONTS } from "./trip-fonts";
 
 const RETRY_MS = 15_000;
-const FIELD =
-  "mt-2 w-full rounded-xl border-2 border-ink bg-paper px-4 py-3 font-normal text-ink outline-none transition-colors placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-ring";
-
-type TicketStatus = "pending" | "offline" | "failed";
+const PRIMARY_BUTTON =
+  "inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-trip-green px-6 text-base font-bold text-trip-cream shadow-trip transition-[background-color,box-shadow,scale] duration-200 ease-out hover:bg-trip-forest hover:shadow-trip-lift focus-visible:ring-4 focus-visible:ring-trip-green/40 focus-visible:ring-offset-2 focus-visible:ring-offset-trip-cream focus-visible:outline-none active:scale-[0.97]";
+const OUTLINE_BUTTON =
+  "inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-trip-earth/80 bg-trip-card px-6 text-base font-semibold text-trip-earth shadow-trip-soft transition-[background-color,scale] duration-200 ease-out hover:bg-trip-ticket-light focus-visible:ring-4 focus-visible:ring-trip-green/40 focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100";
 
 /**
  * Asks the server for this ticket's number once, again whenever the phone
@@ -114,7 +89,8 @@ export function ArrivalStage({
   locale,
   onUpdate,
   event,
-}: StageProps & { event: BusTripEvent }) {
+  onPlayAgain,
+}: StageProps & { event: BusTripEvent; onPlayAgain: () => void }) {
   const t = useTranslations("busTrip.arrival");
   const tStates = useTranslations("busTrip.states");
   const name = localize(animal, "name", locale);
@@ -124,58 +100,48 @@ export function ArrivalStage({
   });
   const status = progress.ticketNo ? null : sync;
   const [sharing, setSharing] = useState(false);
+  const certificate = {
+    animal,
+    name,
+    event,
+    progress,
+    status,
+    locale,
+    imageUrl: species.sprites.inBus ?? animal.heroImage,
+  };
 
   return (
     <>
-      <div className="relative h-40 overflow-hidden rounded-2xl border-2 border-ink bg-primary/15 sm:h-52">
-        {species.sprites.garden ? (
-          <Image
-            src={species.sprites.garden}
-            alt=""
-            fill
-            sizes="(min-width: 672px) 672px, 100vw"
-            className="object-cover"
-          />
-        ) : (
-          <SproutIcon
-            aria-hidden
-            className="absolute inset-0 m-auto size-20 text-primary"
-          />
-        )}
-      </div>
-      <JournalHeading level={1}>{t("title")}</JournalHeading>
-      <Handwritten size="lg">{t("lead", { name })}</Handwritten>
-
-      <Certificate
-        animal={animal}
+      <SafeGardenHero label={t("title")} scene={species.sprites.garden} />
+      <CompletionMessage
         name={name}
-        event={event}
-        progress={progress}
-        status={status}
-        locale={locale}
-        imageUrl={species.sprites.inBus ?? animal.heroImage}
+        image={species.sprites.standing ?? animal.heroImage}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <StickerButton
-          tone="primary"
-          size="lg"
-          className="min-h-12"
+      <ArrivalCertificate {...certificate} />
+
+      <div className="flex flex-col gap-3 font-trip">
+        <button
+          type="button"
+          className={PRIMARY_BUTTON}
           onClick={() => setSharing(true)}
         >
           <Share2Icon aria-hidden className="size-5" />
           {t("share")}
-        </StickerButton>
+        </button>
         <Link
           href={`/${locale}/animal/${animal.slug}`}
-          className={cn(stickerButton({ size: "lg" }), "min-h-12")}
+          className={OUTLINE_BUTTON}
         >
-          {tStates("toAnimal", { name })}
+          <BookOpenIcon aria-hidden className="size-5 shrink-0" />
+          <span className="min-w-0 text-center">
+            {tStates("toAnimal", { name })}
+          </span>
         </Link>
       </div>
 
       {progress.via === "game" ? (
-        <PledgeCard
+        <ArrivalPledge
           name={name}
           pledge={progress.pledge}
           sent={progress.pledgeSent === true}
@@ -183,8 +149,18 @@ export function ArrivalStage({
           onSign={(pledge) => onUpdate({ pledge, pledgeSent: false })}
         />
       ) : (
-        <Handwritten tone="muted">{t("pledgeField")}</Handwritten>
+        <p className="flex items-start gap-2 rounded-2xl bg-trip-mint px-4 py-3 font-trip text-[15px] leading-relaxed text-trip-forest">
+          <TripLeaf tone="forest" className="mt-0.5 size-5 shrink-0" />
+          {t("pledgeField")}
+        </p>
       )}
+
+      <PlayAgain
+        // Starting over before the server has this ticket would drop it;
+        // a ticket the server refused for good cannot be lost.
+        ready={pendingCompletion(progress) === null || sync === "failed"}
+        onPlayAgain={onPlayAgain}
+      />
 
       {sharing && (
         <ShareDialog
@@ -198,21 +174,15 @@ export function ArrivalStage({
           }}
           downloadName={`chuyen-xe-${animal.slug}`}
           card={
-            <ShareCardFrame
-              brand={localize(event, "name", locale)}
-              aspect="story"
-            >
-              <Certificate
-                animal={animal}
-                name={name}
-                event={event}
-                progress={progress}
-                status={status}
-                locale={locale}
-                imageUrl={species.sprites.inBus ?? animal.heroImage}
-                compact
-              />
-            </ShareCardFrame>
+            // The dialog portals out of the trip shell, so the faces come along.
+            <div className={TRIP_FONTS}>
+              <ShareCardFrame
+                brand={localize(event, "name", locale)}
+                aspect="story"
+              >
+                <ArrivalCertificate {...certificate} compact />
+              </ShareCardFrame>
+            </div>
           }
         />
       )}
@@ -220,319 +190,84 @@ export function ArrivalStage({
   );
 }
 
-function Certificate({
-  animal,
-  name,
-  event,
-  progress,
-  status,
-  locale,
-  imageUrl,
-  compact = false,
-}: {
-  animal: StageProps["animal"];
-  name: string;
-  event: BusTripEvent;
-  progress: BusTripProgress;
-  status: TicketStatus | null;
-  locale: string;
-  imageUrl: string;
-  compact?: boolean;
-}) {
+/** "Vườn an toàn" with the animal's thanks, and the animal beside it. */
+function CompletionMessage({ name, image }: { name: string; image: string }) {
   const t = useTranslations("busTrip.arrival");
-  const [date] = useState(() =>
-    new Date().toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB"),
-  );
-  const [cardScope, animateCard] = useAnimate();
-  return (
-    <div ref={cardScope} className={cn(compact && "mt-3 flex flex-1")}>
-      <PaperCard
-        className={cn(
-          "flex flex-col items-center text-center",
-          compact
-            ? "flex-1 justify-center gap-2 p-4 text-sm"
-            : "gap-3 p-6 sm:p-8",
-        )}
-      >
-        {!compact && <TapeCorners />}
-        <Eyebrow>{t("certificate")}</Eyebrow>
-        <p className="font-display text-lg font-bold">
-          {localize(event, "name", locale)}
-        </p>
-        <p className="text-sm">{t("certifies")}</p>
-        <p className="font-mono text-xl font-bold" aria-live="polite">
-          {progress.ticketNo
-            ? t("ticketNo", { number: progress.ticketNo })
-            : ticketCode(progress.ticketId)}
-        </p>
-        {status === "pending" && (
-          <p className="text-xs text-ink/70">{t("ticketPending")}</p>
-        )}
-        {status === "offline" && (
-          <p className="flex items-center gap-1 text-xs text-ink/70">
-            <WifiOffIcon aria-hidden className="size-3.5" />
-            {t("ticketOffline")}
-          </p>
-        )}
-        <p>{t("body", { name })}</p>
-        <div className="relative">
-          <Polaroid
-            size="sm"
-            aspect="aspect-square"
-            className={cn("rotate-2", compact ? "w-28" : "w-40")}
-            caption={name}
-          >
-            <Image
-              src={imageUrl}
-              alt={name}
-              fill
-              sizes="160px"
-              className="object-cover"
-            />
-          </Polaroid>
-          <ApprovalStamp
-            label={t("stamp")}
-            ceremony={!compact}
-            onImpact={() =>
-              void animateCard(
-                cardScope.current,
-                { x: [0, -6, 6, -3, 0], rotate: [0, -0.8, 0.8, 0] },
-                { duration: 0.35 },
-              )
-            }
-          />
-        </div>
-        <p className="font-semibold">
-          {progress.via === "game"
-            ? t("score", { score: progress.score ?? 0 })
-            : t("field")}
-        </p>
-        <p className="text-xs text-ink/70 italic">
-          {animal.scientificName} · {date}
-        </p>
-      </PaperCard>
-    </div>
-  );
-}
-
-const STAMP_DROP = 260;
-
-/**
- * The "ĐÃ HOÀN THÀNH" seal. With `ceremony`, a wooden rubber stamp drops onto
- * the certificate, the ink lands with a splash on impact and the stamp lifts
- * away; reduced motion (and the share card) just shows the seal.
- */
-function ApprovalStamp({
-  label,
-  ceremony,
-  onImpact,
-}: {
-  label: string;
-  ceremony: boolean;
-  onImpact: () => void;
-}) {
   const reduced = useReducedMotion();
-  const play = ceremony && !reduced;
-  const [inked, setInked] = useState(false);
-  // Without the ceremony the seal is simply there.
-  const shown = inked || !play;
-  const [scope, animate] = useAnimate();
-  const impact = useRef(onImpact);
-  useEffect(() => {
-    impact.current = onImpact;
-  }, [onImpact]);
-
-  useEffect(() => {
-    if (!play) return;
-    let cancelled = false;
-    const run = async () => {
-      await animate(
-        "[data-stamp-tool]",
-        { y: [-STAMP_DROP, 0], opacity: [0, 1] },
-        { duration: 0.45, delay: 0.7, ease: "easeIn" },
-      );
-      if (cancelled) return;
-      setInked(true);
-      impact.current();
-      navigator.vibrate?.(40);
-      await animate(
-        "[data-stamp-tool]",
-        { scaleY: [1, 0.85, 1] },
-        { duration: 0.2 },
-      );
-      await animate(
-        "[data-stamp-tool]",
-        { y: -STAMP_DROP, opacity: 0 },
-        { duration: 0.45, delay: 0.25, ease: "easeOut" },
-      );
-    };
-    void run();
-    return () => {
-      cancelled = true;
-    };
-  }, [play, animate]);
-
   return (
-    <div ref={scope} className="absolute -right-10 -bottom-4 size-20">
-      {shown && (
-        <motion.div
-          initial={play ? { scale: 1.35, opacity: 0, rotate: -6 } : false}
-          animate={{ scale: 1, opacity: 1, rotate: -12 }}
-          transition={{ duration: 0.15 }}
-        >
-          <RubberStamp size="lg">
-            <CheckIcon aria-hidden className="size-5" />
-            <span className="px-1 text-[0.6rem] leading-tight font-bold uppercase">
-              {label}
-            </span>
-          </RubberStamp>
-        </motion.div>
-      )}
-      {inked && play && (
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-full border-4 border-stamp"
-          initial={{ scale: 0.9, opacity: 0.7 }}
-          animate={{ scale: 1.9, opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        />
-      )}
-      {play && (
-        <motion.div
-          data-stamp-tool
-          aria-hidden
-          initial={{ y: -STAMP_DROP, opacity: 0 }}
-          style={{ originY: 1 }}
-          className="pointer-events-none absolute -top-6 left-1/2 z-10 -ml-12 flex w-24 flex-col items-center drop-shadow-lg"
-        >
-          <span className="size-7 rounded-full border-2 border-ink bg-amber-700" />
-          <span className="h-9 w-4 border-x-2 border-ink bg-amber-600" />
-          <span className="h-7 w-24 rounded-md border-2 border-ink bg-amber-800" />
-          <span className="h-2 w-22 rounded-b-md bg-stamp" />
-        </motion.div>
-      )}
-    </div>
+    <motion.div
+      className="flex items-center gap-4 font-trip text-trip-earth"
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+      <div className="min-w-0 flex-1">
+        <h1 className="relative inline-block font-trip-display text-[2rem] leading-tight font-bold">
+          <span className="relative z-10">{t("title")}</span>
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-1 -z-0 h-2.5 -rotate-1 rounded-full bg-trip-ticket"
+          />
+          <TripLeaf className="absolute -top-1 -right-6 size-5 rotate-12" />
+        </h1>
+        <p className="mt-2 text-base leading-relaxed text-trip-earth/90">
+          {t("lead", { name })}
+        </p>
+      </div>
+      <div className="relative shrink-0">
+        <span className="relative block size-20 overflow-hidden rounded-full border-[3px] border-white bg-trip-mint shadow-trip min-[400px]:size-24">
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes="96px"
+            className="object-cover"
+          />
+        </span>
+        <TripSprig className="absolute -bottom-1 -left-3 w-8" />
+      </div>
+    </motion.div>
   );
 }
 
-/**
- * The web version of the paper pledge card: the player writes a promise in
- * their own words and signs it. Signed is final, like ink.
- */
-function PledgeCard({
-  name,
-  pledge,
-  sent,
-  status,
-  onSign,
+function PlayAgain({
+  ready,
+  onPlayAgain,
 }: {
-  name: string;
-  pledge?: BusTripPledge;
-  sent: boolean;
-  status: TicketStatus;
-  onSign: (pledge: BusTripPledge) => void;
+  ready: boolean;
+  onPlayAgain: () => void;
 }) {
   const t = useTranslations("busTrip.arrival");
-  const id = useId();
-  const [text, setText] = useState("");
-  const [signature, setSignature] = useState("");
-  const draft = normalizePledge({ text, name: signature });
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (draft) onSign(draft);
-  };
-
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
-      <JournalHeading id={`${id}-title`} size="small">
-        {t("pledgeTitle")}
-      </JournalHeading>
-      {pledge ? (
-        <PaperCard className="relative flex flex-col gap-4 p-6 pt-8">
-          <Tape className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2" />
-          <p className={cn(handwritten({ size: "lg" }), "break-words")}>
-            {t("pledgeQuote", { text: pledge.text })}
-          </p>
-          <p
-            className={cn(
-              handwritten({ size: "lg" }),
-              "self-end border-t-2 pt-1 break-all",
-              DASHED_RULE,
-            )}
-          >
-            {t("signedBy", { name: pledge.name })}
-          </p>
-          <p
-            className="flex items-center gap-1 text-xs text-ink/70"
-            aria-live="polite"
-          >
-            {sent ? (
-              <>
-                <CheckIcon aria-hidden className="size-3.5 text-primary" />
-                {t("pledgeSent")}
-              </>
-            ) : status === "offline" ? (
-              <>
-                <WifiOffIcon aria-hidden className="size-3.5" />
-                {t("pledgeOffline")}
-              </>
-            ) : status === "pending" ? (
-              t("pledgeSending")
-            ) : null}
-          </p>
-        </PaperCard>
-      ) : (
-        <PaperCard className="p-5 sm:p-6">
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <p className="text-sm text-ink/80">{t("pledgeLead", { name })}</p>
-            <label className="text-sm font-semibold text-ink">
-              {t("pledgeLabel")}
-              <textarea
-                className={cn(FIELD, "min-h-28 resize-y", handwritten())}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                placeholder={t("pledgePlaceholder")}
-                maxLength={PLEDGE_TEXT_MAX}
-                required
-                aria-describedby={`${id}-count`}
-              />
-              <span
-                id={`${id}-count`}
-                className="mt-1 block text-right text-xs font-normal text-ink/60"
-              >
-                {t("pledgeCount", {
-                  count: text.length,
-                  max: PLEDGE_TEXT_MAX,
-                })}
-              </span>
-            </label>
-            <label className="text-sm font-semibold text-ink">
-              {t("signLabel")}
-              <input
-                className={cn(FIELD, handwritten())}
-                value={signature}
-                onChange={(event) => setSignature(event.target.value)}
-                placeholder={t("signPlaceholder")}
-                maxLength={PLEDGE_NAME_MAX}
-                autoComplete="name"
-                required
-              />
-            </label>
-            <p className="text-xs text-ink/70">{t("signHint")}</p>
-            <StickerButton
-              type="submit"
-              tone="primary"
-              size="lg"
-              className="min-h-12"
-              disabled={!draft}
-            >
-              <PenLineIcon aria-hidden className="size-5" />
-              {t("sign")}
-            </StickerButton>
-          </form>
-        </PaperCard>
+    <div className="relative flex flex-col gap-4 overflow-hidden rounded-[24px] border-2 border-dashed border-trip-earth/35 bg-trip-card p-5 font-trip text-trip-earth">
+      <TripSprig className="pointer-events-none absolute -top-1 -right-1 w-12 rotate-180 opacity-70" />
+      <div className="flex items-center gap-3">
+        <Image
+          src={BUS_TRIP_BUS_SIDE.src}
+          alt=""
+          width={BUS_TRIP_BUS_SIDE.width}
+          height={BUS_TRIP_BUS_SIDE.height}
+          sizes="96px"
+          className="h-auto w-20 shrink-0 min-[400px]:w-24"
+        />
+        <p className="min-w-0 text-sm leading-relaxed text-trip-earth/85">
+          {t("playAgainNote")}
+        </p>
+      </div>
+      <button
+        type="button"
+        className={OUTLINE_BUTTON}
+        disabled={!ready}
+        onClick={onPlayAgain}
+      >
+        <RotateCcwIcon aria-hidden className="size-5" />
+        {t("playAgain")}
+      </button>
+      {!ready && (
+        <p role="status" className="text-xs text-trip-muted">
+          {t("playAgainWait")}
+        </p>
       )}
-    </section>
+    </div>
   );
 }

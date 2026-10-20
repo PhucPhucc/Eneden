@@ -15,12 +15,57 @@ export const busTrip = {
     toAnimal: "Learn more about the {name}",
   },
   stageLabel: "Stage {current}/4",
+  guide: {
+    open: "How to play",
+    title: "How to ride the Eneden Bus",
+    lead: "Four stages to take an animal back to where it lives.",
+    close: "Close the guide",
+    stage: "Stage {number}",
+    here: "You are here",
+    steps: {
+      ticket: {
+        title: "Draw a ticket and chat",
+        body: "Tap a ticket to meet your passenger, then ask every suggested question. Remember which province it lives in and what it eats: the next two stages need both.",
+      },
+      stop: {
+        title: "Pick the bus route",
+        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read our chat again”.",
+      },
+      road: {
+        title: "Collect food on the road",
+        body: "The bus drives for about {seconds} seconds and keeps speeding up. Tap the left or right half of the screen (or swipe, or press ← →) to change lanes, collect the right food and dodge litter and obstacles. You cannot lose halfway; top scores go on the big screen's leaderboard.",
+      },
+      arrival: {
+        title: "Arrive at the safe garden",
+        body: "Get your certificate with your ticket number, then write and sign a pledge to protect nature for the big screen. A signed pledge cannot be changed.",
+      },
+    },
+    field:
+      "Already visited all four tables at the event? Ask every question in stage 1, then tap “I finished the field trip” to get your certificate.",
+    saved:
+      "Your ticket and progress are saved on this phone. After you arrive you can play again with a new ticket.",
+    start: "Let's go",
+  },
   testReset: "Back to stage 1 (test)",
+  draw: {
+    title: "Draw your ticket",
+    lead: "{count, plural, one {# passenger is} other {# passengers are}} waiting at the Eneden bus station. Pick a ticket to find out who you will travel with!",
+    hint: "Tap a ticket",
+    pick: "Draw ticket {number}",
+    rolling: "Drawing…",
+    result: "You drew",
+    together: "You and the {name} will find the bus home together!",
+    take: "Take the ticket",
+    stopSign: "Eneden bus stop",
+  },
   ticket: {
     label: "Bus ticket",
     title: "Your bus ticket",
     code: "Ticket code {code}",
     passenger: "Passenger",
+    remember:
+      "Remember the <place>home province</place> to pick a bus in stage 2 and the <food>food</food> to collect in stage 3.",
+    keyQuestion: "Key info",
     tapToContinue: "Tap to continue",
     chatLabel: "Chat with the {name}",
     status: "Waiting at the bus station",
@@ -75,9 +120,10 @@ export const busTrip = {
     intro:
       "The bus drives for about {seconds} seconds and keeps speeding up. Collect what the {name} eats and dodge litter, wrong food and obstacles.",
     menu: "On the menu: {foods}",
-    ruleFood: "Right food: +{points} points, more for a streak",
-    ruleBad: "Wrong food or litter: {points} points",
-    ruleObstacle: "Obstacles: {points} points and the bus stalls",
+    ruleFood: "Right food: <pts>+{points} points</pts>, more for a streak.",
+    ruleBad: "Wrong food or litter: <pts>{points} points</pts>.",
+    ruleObstacle: "Obstacles: <pts>{points} points</pts> and the bus stalls.",
+    start: "Start",
     controls:
       "Tap the left or right half of the screen, swipe, or use the ← → keys to change lanes.",
     score: "{score} points",
@@ -107,6 +153,9 @@ export const busTrip = {
     ticketPending: "Getting your ticket number…",
     ticketOffline:
       "You are offline. Your ticket number will be sent once you are back online.",
+    scientificLabel: "Scientific name",
+    dateLabel: "Completed on",
+    pledgeSignedTitle: "Your promise is signed",
     stamp: "Completed",
     pledgeTitle: "Write your promise",
     pledgeLead:
@@ -130,6 +179,11 @@ export const busTrip = {
     share: "Share the certificate",
     shareText:
       "I just took the {name} home to the safe garden on the Eneden Bus!",
+    playAgain: "Play again with a new ticket",
+    playAgainNote:
+      "Up for another ride? You will draw a new ticket and may meet a different animal. This certificate stays on the big screen.",
+    playAgainWait:
+      "You can play again once this ride has reached the big screen.",
   },
   screen: {
     title: "The Eneden Bus",
@@ -142,12 +196,36 @@ export const busTrip = {
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
     empty: "Nobody has arrived yet. Be the first!",
-    ticker:
-      "Scan the QR code · Draw a ticket · Take an animal home · Collect the right food · Write and sign a pledge for nature",
+    tagline: "Explore nature – protect it together!",
+    map: {
+      title: "Journey map",
+      lead: "Explore the Mekong waterways",
+    },
+    tickets: {
+      title: "Journey tickets",
+      lead: "Every animal tells a story about nature",
+    },
+    scanTitle: "Board the bus",
+    steps: {
+      title: "How to join",
+      scan: "Scan the QR code",
+      draw: "Draw a ticket",
+      home: "Take the animal home",
+      food: "Collect the right food",
+      pledge: "Write and sign a pledge for nature",
+    },
     mute: "Mute",
     unmute: "Unmute",
     fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
     offline: "Connection lost, retrying…",
+    leaderboard: "Leaderboard",
+    leaderboardEmpty: "No scores yet. Play on the web to get on the board!",
+    rank: "Rank {rank}",
+    points: "{score} points",
+    rankTicket: "#{rank} · Ticket {number}",
+    rankScore: "Rank {rank} · {score} points",
+    latest: "Just arrived",
     via: {
       game: "Played on the web",
       field: "Field trip",

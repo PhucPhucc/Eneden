@@ -15,12 +15,57 @@ export const busTrip = {
     toAnimal: "Tìm hiểu thêm về {name}",
   },
   stageLabel: "Chặng {current}/4",
+  guide: {
+    open: "Hướng dẫn",
+    title: "Cách chơi Chuyến xe Eneden",
+    lead: "Bốn chặng đưa một loài vật về đúng nơi sống của nó.",
+    close: "Đóng hướng dẫn",
+    stage: "Chặng {number}",
+    here: "Bạn đang ở đây",
+    steps: {
+      ticket: {
+        title: "Bốc vé và trò chuyện",
+        body: "Chạm một tấm vé để biết hành khách của bạn, rồi hỏi hết các câu gợi ý. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
+      },
+      stop: {
+        title: "Chọn tuyến xe",
+        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại cuộc trò chuyện”.",
+      },
+      road: {
+        title: "Nhặt thức ăn trên đường",
+        body: "Xe chạy khoảng {seconds} giây và nhanh dần. Chạm nửa trái hoặc phải màn hình (hoặc vuốt, phím ← →) để đổi làn, nhặt đúng thức ăn và né rác, chướng ngại vật. Không thua giữa chừng; điểm cao sẽ lên bảng xếp hạng trên màn hình lớn.",
+      },
+      arrival: {
+        title: "Về vườn an toàn",
+        body: "Nhận giấy chứng nhận có số vé, rồi viết và ký lời hứa bảo vệ thiên nhiên để hiện lên màn hình lớn. Đã ký thì không sửa được.",
+      },
+    },
+    field:
+      "Đã đi đủ bốn bàn ở sự kiện? Hỏi hết các câu ở chặng 1 rồi bấm “Đã hoàn thành chuyến đi thực tế” để nhận giấy chứng nhận.",
+    saved:
+      "Vé và tiến trình được lưu trên điện thoại này. Về đích rồi bạn có thể chơi lại với vé mới.",
+    start: "Bắt đầu thôi",
+  },
   testReset: "Về chặng 1 (thử)",
+  draw: {
+    title: "Bốc vé lên xe",
+    lead: "Có {count} hành khách đang chờ ở Bến xe Eneden. Chọn một tấm vé để biết bạn sẽ đồng hành cùng ai!",
+    hint: "Chạm vào một tấm vé",
+    pick: "Bốc tấm vé thứ {number}",
+    rolling: "Đang bốc vé…",
+    result: "Bạn bốc được",
+    together: "Bạn sẽ cùng {name} tìm chuyến xe về nhà!",
+    take: "Nhận vé",
+    stopSign: "Bến xe Eneden",
+  },
   ticket: {
     label: "Vé xe",
     title: "Vé xe của bạn",
     code: "Mã vé {code}",
     passenger: "Hành khách",
+    remember:
+      "Ghi nhớ <place>nơi sống</place> để chọn tuyến xe ở chặng 2 và <food>thức ăn</food> để nhặt ở chặng 3.",
+    keyQuestion: "Quan trọng",
     tapToContinue: "Chạm để tiếp tục",
     chatLabel: "Trò chuyện với {name}",
     status: "Đang chờ ở bến xe",
@@ -75,9 +120,11 @@ export const busTrip = {
     intro:
       "Xe chạy khoảng {seconds} giây và nhanh dần. Nhặt đúng món {name} ăn, né rác, thức ăn sai và chướng ngại vật.",
     menu: "Thực đơn: {foods}",
-    ruleFood: "Thức ăn đúng: +{points} điểm, nhặt liên tiếp được thưởng thêm",
-    ruleBad: "Thức ăn sai hoặc rác: {points} điểm",
-    ruleObstacle: "Chướng ngại vật: {points} điểm và xe khựng lại",
+    ruleFood:
+      "Thức ăn đúng: <pts>+{points} điểm</pts>, nhặt liên tiếp được thưởng thêm.",
+    ruleBad: "Thức ăn sai hoặc rác: <pts>{points} điểm</pts>.",
+    ruleObstacle: "Chướng ngại vật: <pts>{points} điểm</pts> và xe khựng lại.",
+    start: "Bắt đầu",
     controls:
       "Chạm nửa trái hoặc phải màn hình, vuốt, hoặc dùng phím ← → để đổi làn.",
     score: "{score} điểm",
@@ -106,6 +153,9 @@ export const busTrip = {
     ticketNo: "Vé số {number}",
     ticketPending: "Đang lấy số vé…",
     ticketOffline: "Chưa có mạng. Số vé sẽ được gửi khi có mạng trở lại.",
+    scientificLabel: "Tên khoa học",
+    dateLabel: "Ngày hoàn thành",
+    pledgeSignedTitle: "Bạn đã ký lời hứa",
     stamp: "Đã hoàn thành",
     pledgeTitle: "Viết lời hứa của bạn",
     pledgeLead:
@@ -126,6 +176,10 @@ export const busTrip = {
     pledgeField: "Bạn đã ký thẻ cam kết ở bàn 4 rồi. Cảm ơn lời hứa của bạn!",
     share: "Chia sẻ giấy chứng nhận",
     shareText: "Mình vừa đưa {name} về vườn an toàn trên Chuyến xe Eneden!",
+    playAgain: "Chơi lại với vé mới",
+    playAgainNote:
+      "Muốn đi thêm chuyến nữa? Bạn sẽ bốc một vé mới, có thể gặp loài khác. Giấy chứng nhận này vẫn ở trên màn hình lớn.",
+    playAgainWait: "Chờ gửi xong lên màn hình lớn rồi mới chơi lại được.",
   },
   screen: {
     title: "Chuyến xe Eneden",
@@ -137,12 +191,36 @@ export const busTrip = {
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
     empty: "Chưa có ai về đích. Hãy là người đầu tiên!",
-    ticker:
-      "Quét mã QR · Bốc vé · Đưa loài vật về đúng nơi sống · Nhặt đúng thức ăn · Viết và ký lời hứa bảo vệ thiên nhiên",
+    tagline: "Khám phá thiên nhiên – Cùng chung tay bảo vệ!",
+    map: {
+      title: "Bản đồ hành trình",
+      lead: "Khám phá miền Tây sông nước",
+    },
+    tickets: {
+      title: "Các tấm vé hành trình",
+      lead: "Mỗi loài vật là một câu chuyện về thiên nhiên",
+    },
+    scanTitle: "Quét mã lên xe",
+    steps: {
+      title: "Hướng dẫn tham gia",
+      scan: "Quét mã QR",
+      draw: "Bốc vé",
+      home: "Đưa loài vật về đúng nơi sống",
+      food: "Nhặt đúng thức ăn",
+      pledge: "Viết và ký lời hứa bảo vệ thiên nhiên",
+    },
     mute: "Tắt âm",
     unmute: "Bật âm",
     fullscreen: "Toàn màn hình",
+    exitFullscreen: "Thu nhỏ màn hình",
     offline: "Mất kết nối, đang thử lại…",
+    leaderboard: "Bảng xếp hạng",
+    leaderboardEmpty: "Chưa có điểm nào. Chơi trên web để ghi tên lên bảng!",
+    rank: "Hạng {rank}",
+    points: "{score} điểm",
+    rankTicket: "#{rank} · Vé số {number}",
+    rankScore: "Hạng {rank} · {score} điểm",
+    latest: "Vừa về đích",
     via: {
       game: "Chơi trên web",
       field: "Chuyến đi thực tế",

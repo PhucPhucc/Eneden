@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import {
+  busTripEvent,
+  busTripEventCode,
+  busTripSpecies,
+} from "../../tests/fixtures/bus-trip";
 import type { BusTripProgress } from "../types/bus-trip";
+import { parseBusTrip } from "./bus-trip";
 import {
   checkCompletion,
   completionRequestOf,
@@ -9,9 +15,10 @@ import {
   parseCompletionRecord,
   parseCompletionRequest,
   pendingCompletion,
+  rankLeaderboard,
   submitCompletion,
+  wallOrder,
 } from "./bus-trip-completion";
-import { getBusTrip } from "./bus-trip-source";
 
 const ticketId = "3b241101-e2bb-4255-8caf-4136c566a962";
 const game = {
@@ -115,8 +122,12 @@ test("a numbered ticket only sends again for a pledge not yet stored", () => {
   );
 });
 
-test("the server only counts open events and enabled species", async () => {
-  const trip = await getBusTrip("eneden-2710");
+test("the server only counts open events and enabled species", () => {
+  const trip = parseBusTrip(
+    busTripEvent,
+    Object.entries(busTripSpecies).map(([id, data]) => ({ id, data })),
+    busTripEventCode,
+  );
   const request = parseCompletionRequest(game)!;
   const open = trip.event.opensAt + 1;
   assert.equal(checkCompletion(request, trip, open), null);
@@ -264,5 +275,55 @@ test("the TV reads completion records defensively and queues new ones in order",
       (r) => r.ticketNo,
     ),
     [3, 5],
+  );
+});
+
+test("rankLeaderboard orders web scores and shares ranks on ties", () => {
+  const make = (ticketNo: number, score?: number) => ({
+    ticketId: `t${ticketNo}`,
+    ticketNo,
+    animalSlug: "a",
+    via: score === undefined ? ("field" as const) : ("game" as const),
+    ...(score === undefined ? {} : { score }),
+    createdAt: 0,
+  });
+  assert.deepEqual(
+    rankLeaderboard([
+      make(1, 40),
+      make(2),
+      make(3, 90),
+      make(4, 40),
+      make(5, -10),
+    ]).map(({ record, rank }) => [record.ticketNo, rank]),
+    [
+      [3, 1],
+      [1, 2],
+      [4, 2],
+      [5, 4],
+    ],
+  );
+});
+
+test("wallOrder puts ranked tickets first, then the rest newest first", () => {
+  const make = (ticketNo: number, score?: number) => ({
+    ticketId: `t${ticketNo}`,
+    ticketNo,
+    animalSlug: "a",
+    via: score === undefined ? ("field" as const) : ("game" as const),
+    ...(score === undefined ? {} : { score }),
+    createdAt: 0,
+  });
+  const board = rankLeaderboard([make(1, 10), make(4, 50)]);
+  assert.deepEqual(
+    wallOrder(board, [make(5), make(4, 50), make(2), make(3, -5)]).map(
+      ({ record, rank }) => [record.ticketNo, rank],
+    ),
+    [
+      [4, 1],
+      [1, 2],
+      [5, undefined],
+      [3, undefined],
+      [2, undefined],
+    ],
   );
 });

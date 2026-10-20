@@ -33,7 +33,7 @@ export const BUS_TRIP_ROAD: BusTripRoadConfig = {
 };
 
 /** Used when the QR link carries no `?su-kien=`. */
-export const BUS_TRIP_DEFAULT_EVENT_CODE = "eneden-2710";
+export const BUS_TRIP_DEFAULT_EVENT_CODE = "1";
 /** Query parameter that selects the event, so each session keeps its own numbers. */
 export const BUS_TRIP_EVENT_PARAM = "su-kien";
 

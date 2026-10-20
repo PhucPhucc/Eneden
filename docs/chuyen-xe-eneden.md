@@ -1,6 +1,6 @@
 # Chuyến xe Eneden — kế hoạch trò chơi sự kiện và trên web
 
-Trạng thái: đã chốt hai luồng chơi, phạm vi bản demo và cách lưu dữ liệu (mục 4a). Đã code xong cả bốn chặng, API, màn hình TV, CMS và script, đang chạy trên dữ liệu mẫu; việc còn lại ở mục 7. Các mục ghi "đề xuất" chưa được chốt. Tóm tắt từ buổi thảo luận ngày 2026-10-06/07, cập nhật 2026-10-08.
+Trạng thái: đã chốt hai luồng chơi, phạm vi bản demo và cách lưu dữ liệu (mục 4a). Đã code xong cả bốn chặng, API, màn hình TV, CMS và script, đang đọc dữ liệu thật từ Firestore (`busTrip/1`, bốn loài); việc còn lại ở mục 7. Các mục ghi "đề xuất" chưa được chốt. Tóm tắt từ buổi thảo luận ngày 2026-10-06/07, cập nhật 2026-10-19.
 
 **Hạn chót: sự kiện diễn ra ngày 27/10/2026, mọi thứ phải chạy ổn trước ngày đó.** Lịch làm việc ở mục 7.
 
@@ -31,7 +31,7 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 ## 3. Phạm vi bản demo (đã chốt)
 
 - **Chỉ một loài: Rái cá lông mũi** (`animals/rai-ca-long-mui`). Khi luồng chạy ổn mới mở rộng, nên code và dữ liệu phải làm theo loài ngay từ đầu, không viết cứng cho rái cá.
-- **Dữ liệu lấy từ Firestore.** Thông tin loài (tên, ảnh, `regionSlugs`, `dietDetails`) đọc từ `animals/{slug}`; cấu hình riêng của sự kiện nằm trong collection riêng (mục 4a). Trong lúc chưa tạo collection, cấu hình được viết cứng trong `src/data/bus-trip-sample.ts`, đúng hình dạng document và đi qua cùng validator; khi lên Firestore thì xoá file này, không giữ làm dự phòng.
+- **Dữ liệu lấy từ Firestore.** Thông tin loài (tên, ảnh, `regionSlugs`, `dietDetails`) đọc từ `animals/{slug}`; cấu hình riêng của sự kiện nằm trong collection riêng (mục 4a), nhập qua CMS. Không có dữ liệu mẫu hay dự phòng trong code; bản viết cứng ban đầu chỉ còn làm fixture cho test (`tests/fixtures/bus-trip.ts`).
 - **Nội dung trò chuyện:** nhóm dùng AI soạn rồi tự duyệt và nhập tay vào CMS. Phải đối chiếu với dữ liệu có nguồn của loài (`dietDetails`, `habitatDetails`, `mekongDistribution`, `threatCards`, `protection`), không đưa số liệu AI tự nghĩ ra. Câu "gặp ở đâu" phải nêu tên tỉnh (sau sáp nhập) để chơi được chặng 2.
 - **Hình ảnh:** nhóm tạo bằng AI (danh sách ở mục 5).
 
@@ -44,7 +44,7 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 - Event `explore:<slug>` của Passport chỉ ghi khi đã hỏi hết câu.
 - Chặng 2 có nút "Xem lại cuộc trò chuyện"; TV lúc vắng xoay vòng các cặp hỏi–đáp.
 - Lưu con vật đã bốc trên máy, tải lại trang không bốc lại được.
-- Chỉ bốc trong các loài đã có đủ dữ liệu cho cả bốn chặng (bản demo: chỉ rái cá).
+- Chỉ bốc trong các loài đã có đủ dữ liệu cho cả bốn chặng (hiện có bốn loài trên `busTrip/1`).
 - Nút "Nghe tiếng tôi" nếu loài có `soundscapeUrl`.
 
 ### Chặng 2 — bảng tuyến xe
@@ -78,9 +78,10 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 
 **Đã chốt:** TV lấy dữ liệu trực tiếp của buổi sự kiện, từ lúc người chơi về tới chặng 4 bằng cả hai đường.
 
-- Trang `/[locale]/chuyen-xe/man-hinh`: tường sticker kèm số vé (sticker mới bay vào thật to rồi thu về tường), xe buýt chạy dần trên bản đồ ĐBSCL theo số người hoàn thành, QR to, dải chữ chạy, tự xoay vòng giới thiệu loài lúc vắng.
-- Ghi mỗi lượt hoàn thành qua một API route có giới hạn tần suất (dùng lại `contact-rate-limit.ts`) vào `busTrip/{eventCode}/completions/{ticketId}`; Firestore rules không cho client ghi trực tiếp. Mỗi thiết bị chỉ ghi một lần cho mỗi sự kiện (khoá là `ticketId`), gửi lại tự động khi mất mạng mà không bị trùng. API từ chối khi ngoài khoảng `opensAt`–`closesAt`.
-- Giao diện theo design system sổ tay (giấy kraft, thẻ dán băng keo, tường ảnh polaroid, dải chữ chạy là băng keo vàng); sticker mới hiện to giữa màn hình kèm con dấu "Đã về đích" rồi thu về tường. Mỗi ảnh trên tường ghi lời hứa kèm chữ ký người chơi web đã viết ở chặng 4 (gửi kèm lượt hoàn thành, cập nhật trực tiếp; vì người chơi viết sau khi về đích nên lời hứa thường hiện trên tường chứ chưa kịp có trên sticker lớn). Xe buýt trên bản đồ dùng hình xe Eneden.
+- Trang `/[locale]/chuyen-xe/man-hinh`: ba cột 33/43/24: bản đồ hành trình (xe buýt chạy dần trên bản đồ ĐBSCL theo số người hoàn thành), băng chuyền vé trên nền cảnh sông nước (sticker mới bay vào thật to rồi thu về băng chuyền; băng chuyền tự lật trang khi có hơn 5 vé), QR và bảng xếp hạng; dưới cùng là thanh 5 bước "Hướng dẫn tham gia" tự sáng lần lượt từng bước. Lúc vắng tự xoay vòng giới thiệu loài.
+- **Bảng xếp hạng (2026-10-19):** cột phải hiện top 5 điểm chặng 3 (chỉ `via: "game"`, cùng điểm thì vé sớm hơn đứng trên và chung hạng). Người vừa về đích được đánh dấu trên tường và trên bảng (hiện thêm một dòng nếu ngoài top 5) cho tới lượt kế tiếp hoặc 60 giây; sticker lớn ghi hạng và điểm. Tường sticker cũng xếp theo hạng (huy hiệu `#hạng` trên ảnh, vàng/bạc/đồng cho top 3), sau đó tới các vé không có hạng (chuyến đi thực tế, hoặc điểm ngoài top 100), vé mới đứng trước. Lúc vắng, ô này luân phiên với phần hỏi–đáp của loài. TV đọc 100 điểm cao nhất (`orderBy("score")`, chỉ mục một trường tự có).
+- Ghi mỗi lượt hoàn thành qua một API route có giới hạn tần suất (dùng lại `contact-rate-limit.ts`) vào `busTrip/{eventCode}/completions/{ticketId}`; Firestore rules không cho client ghi trực tiếp. Mỗi vé chỉ ghi một lần (khoá là `ticketId`), gửi lại tự động khi mất mạng mà không bị trùng. Về đích rồi người chơi có thể bấm "Chơi lại với vé mới" (chỉ bật khi lượt hiện tại đã gửi xong): bốc lại loài, mã vé mới, nên TV có thêm một sticker và số vé mới. API từ chối khi ngoài khoảng `opensAt`–`closesAt`.
+- Giao diện riêng "phiêu lưu thiên nhiên" (2026-10-19, bảng màu `trip-*` trong `globals.css`, chữ Inter + Alegreya qua `trip-fonts.ts`, các phần là `Screen*.tsx` cạnh `BusScreen.tsx`); sticker mới hiện to giữa màn hình kèm con dấu "Đã về đích" rồi thu về tường. Mỗi ảnh trên tường ghi lời hứa kèm chữ ký người chơi web đã viết ở chặng 4 (gửi kèm lượt hoàn thành, cập nhật trực tiếp; vì người chơi viết sau khi về đích nên lời hứa thường hiện trên tường chứ chưa kịp có trên sticker lớn). Xe buýt trên bản đồ dùng hình xe Eneden.
 - Kỹ thuật: laptop nối HDMI, toàn màn hình, Wake Lock, tự kết nối lại, chữ tiêu đề tối thiểu khoảng 48px, có nút tắt âm, nên dùng wifi hoặc hotspot riêng.
 - Ở sự kiện cần nhắc người chơi luồng chính **bật lại điện thoại và bấm nút sau bàn 4** (người hướng dẫn nhắc, hoặc in lời nhắc trên thẻ cam kết).
 
@@ -102,7 +103,7 @@ busTrip/{eventCode}                 nameVi, nameEn, opensAt, closesAt
 - Tuyến đúng không lưu riêng: lấy `animal.regionSlugs` giao với 5 tỉnh sau sáp nhập. Số xe cố định theo biển số tỉnh (Cần Thơ 65, Vĩnh Long 64, Đồng Tháp 66, An Giang 67, Cà Mau 69) để bàn giấy dùng chung. Bảng tuyến chỉ ghi tỉnh, không ghi điểm dừng (ghi điểm dừng chỉ cho tuyến đúng sẽ lộ đáp án); chọn đúng thì hiện địa danh ghi nhận lấy từ `mekongDistribution` của tỉnh đó. Rái cá hiện có `kien-giang`, `ca-mau`, `an-giang`, `can-tho`, nên tuyến đúng là Cà Mau, An Giang, Cần Thơ; Vĩnh Long và Đồng Tháp là tuyến sai.
 - Rules: `busTrip/**` ai cũng đọc được; doc sự kiện và `species` chỉ admin ghi; `completions` và `stats` chỉ API (Admin SDK) ghi.
 - Ảnh của sự kiện để chung thư mục Cloudinary `eneden/chuyen-xe/`.
-- Script `scripts/bus-trip-event.ts`: `--inspect`, `--publish` (đẩy dữ liệu mẫu), `--export` (lưu `completions` ra JSON để báo cáo), `--purge` (bắt buộc đã export và gõ xác nhận, rồi `recursiveDelete(busTrip/{code})`).
+- Script `scripts/bus-trip-event.ts`: `--inspect` (kiểm tra sự kiện và loài trên Firestore, đối chiếu với `animals/{slug}`), `--export` (lưu `completions` ra JSON để báo cáo), `--purge` (bắt buộc đã export và gõ xác nhận, rồi `recursiveDelete(busTrip/{code})`).
 - Sau `closesAt`, hoặc khi document sự kiện đã bị xoá, `/chuyen-xe` hiện "Sự kiện đã kết thúc" kèm liên kết sang trang loài. Code gỡ sau bằng một PR riêng.
 
 ## 5. Hình ảnh cần tạo bằng AI
@@ -121,21 +122,20 @@ Trong lúc chờ hình, code dùng hình tạm để không bị chặn.
 
 ```
 src/types/bus-trip.ts                             kiểu dữ liệu của busTrip/{eventCode}, species, tiến trình
-src/lib/bus-trip.ts (+ .test.ts)                  validator, bốc loài, bảng tuyến, luật chặng 3 (thuần, có seed, bot mô phỏng)
+src/lib/bus-trip.ts (+ .test.ts)                  validator (`parseBusTrip`), bốc loài, bảng tuyến, luật chặng 3 (thuần, có seed, bot mô phỏng)
 src/lib/bus-trip-storage.ts (+ .test.ts)          vé đã bốc và tiến trình trên máy (localStorage), mã vé
 src/lib/bus-trip-completion.ts (+ .test.ts)       request/record lượt hoàn thành, gửi lại khi mất mạng
-src/lib/bus-trip-source.ts                        nguồn dữ liệu sự kiện (TẠM: đọc dữ liệu mẫu)
+src/lib/firestore.ts                              getBusTrip: đọc busTrip/{code} + species (client SDK, cho trang)
 src/lib/bus-trip-live.ts                          onSnapshot lượt hoàn thành + bộ đếm cho TV
 src/lib/bus-trip-map.ts (+ .test.ts)              chiếu 5 tỉnh ĐBSCL thành SVG cho TV
 src/data/bus-trip.ts                              5 tuyến xe, cấu hình chặng 3, mã sự kiện mặc định
-src/data/bus-trip-sample.ts                       dữ liệu mẫu tạm, xoá khi lên Firestore
 src/components/features/bus-trip/                 BusTripGame, TicketStage, BusStopStage, RoadStage (+ road-renderer), ArrivalStage, BusScreen
 src/app/[locale]/(event)/                         route group riêng: provider Passport, không có chatbot
 src/app/[locale]/(event)/chuyen-xe/               trang trò chơi; man-hinh/ là màn hình TV
-src/app/api/bus-trip/route.ts                     cấp số vé, ghi lượt hoàn thành (Admin SDK)
+src/app/api/bus-trip/route.ts                     đọc lại sự kiện, cấp số vé, ghi lượt hoàn thành (Admin SDK)
 src/messages/{vi,en}/busTrip.ts
 src/cms/collections/bus-trip-collection.ts        busTrip + species + completions (chỉ xem), chỉ admin
-scripts/bus-trip-event.ts                         npm run bus-trip -- --inspect | --publish | --export | --purge
+scripts/bus-trip-event.ts                         npm run bus-trip -- --inspect | --export | --reset | --purge
 ```
 
 Trang chơi bỏ chatbot vì bong bóng chào đè lên nút trên điện thoại. Mã QR trên TV dùng `siteUrl()` (`NEXT_PUBLIC_SITE_URL`), không dùng địa chỉ của laptop.
@@ -145,8 +145,8 @@ Trang chơi bỏ chatbot vì bong bóng chào đè lên nút trên điện tho�
 Đã xong: rules `busTrip/**` đã deploy (2026-10-08), TV đọc trực tiếp được; nội dung mẫu (lời chào, hỏi–đáp, vật phẩm) đã được nhóm duyệt.
 
 1. **Hoàn thành các chặng** (nhóm muốn làm xong trước khi publish).
-2. **Phát hành:** chốt mã sự kiện và giờ mở/đóng, rồi `npm run bus-trip -- --publish`.
-3. **Chuyển sang Firestore:** đổi `getBusTrip` trong `bus-trip-source.ts` sang đọc `busTrip/{code}` (client SDK cho trang, Admin SDK cho `/api/bus-trip`), xoá `bus-trip-sample.ts` và nhánh `--publish` của script.
+2. ~~Phát hành~~ và ~~chuyển sang Firestore~~: xong 2026-10-19. Sự kiện nhập qua CMS tại `busTrip/1` (mở 17/10, đóng 30/11 giờ VN) với bò biển, mèo cá, rái cá lông mũi, sếu đầu đỏ; `BUS_TRIP_DEFAULT_EVENT_CODE` là `1`. `busTrip/eneden-2710` chỉ còn 15 lượt thử cũ, không có doc sự kiện.
+3. Sửa sự kiện hay loài thì sửa trong CMS rồi chạy `npm run bus-trip -- --inspect` để kiểm tra; một doc loài sai validator làm cả trang báo lỗi.
 4. **Hình thật:** tải lên CMS (thư mục Cloudinary `eneden/chuyen-xe`); code đã tự dùng hình khi có, thiếu thì vẽ hình tạm.
 5. **Thử thật:** chơi trên điện thoại thật qua mạng của địa điểm, chỉnh độ khó chặng 3 trong `src/data/bus-trip.ts`, tổng duyệt TV (toàn màn hình, bật âm bằng nút trên TV).
 6. **Trước sự kiện:** `npm run bus-trip -- --reset <code> --confirm <code>` để xoá lượt thử và đưa số vé về 1 (tự export ra `.cache/bus-trip/` trước khi xoá; giữ nguyên doc sự kiện và loài). Đóng băng code ngày 25/10.

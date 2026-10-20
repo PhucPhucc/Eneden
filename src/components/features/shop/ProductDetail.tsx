@@ -26,6 +26,7 @@ import {
   tiltAt,
   TILTS,
 } from "@/components/ui/journal";
+import { trackFeature } from "@/lib/analytics-client";
 import {
   localizeProduct,
   localizeVariantName,
@@ -79,6 +80,7 @@ function ProductSheet({ product }: { product: Product }) {
 
   const addToCart = () => {
     add({ productSlug: product.slug, variantId, quantity });
+    trackFeature("shop", "cartAdd", product.slug);
     setOpen(true);
   };
 

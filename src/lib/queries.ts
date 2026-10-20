@@ -14,7 +14,6 @@ import type { Region } from "@/types/region";
  * shipping in every page's initial bundle.
  */
 const loadFirestore = () => import("@/lib/firestore");
-const loadBusTrip = () => import("@/lib/bus-trip-source");
 
 export const regionKeys = {
   map: ["regions", "map"] as const,
@@ -142,7 +141,7 @@ export const busTripKeys = {
 export function useBusTrip(eventCode: string) {
   return useQuery({
     queryKey: busTripKeys.event(eventCode),
-    queryFn: async () => (await loadBusTrip()).getBusTrip(eventCode),
+    queryFn: async () => (await loadFirestore()).getBusTrip(eventCode),
     enabled: !!eventCode,
   });
 }

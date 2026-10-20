@@ -1,18 +1,16 @@
 "use client";
 
 import {
-  BanIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ConstructionIcon,
   FlameIcon,
-  TimerIcon,
-  UtensilsIcon,
+  PauseIcon,
+  PlayIcon,
 } from "lucide-react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { BUS_TRIP_ROAD } from "@/data/bus-trip";
 import {
   BUS_Y,
@@ -25,17 +23,11 @@ import {
 import { localize } from "@/lib/locale-text";
 import { randomSeed } from "@/lib/seeded-random";
 
-import {
-  ADVENTURE_CANVAS_CLASS,
-  AdventureFrame,
-  AdventureIntro,
-  AdventureOverlay,
-  AdventurePaused,
-  StageBanner,
-} from "../games/adventure/AdventureFrame";
 import { useAdventurePhase } from "../games/adventure/use-adventure";
 import { useGameCanvas } from "../games/adventure/use-game-canvas";
 import { drawRoad, type Popup, type RoadSprites } from "./road-renderer";
+import { RoadStatusPanel } from "./RoadHud";
+import { RoadBanner, RoadEnd, RoadIntro, RoadPaused } from "./RoadOverlays";
 import type { StageProps } from "./stage-props";
 
 const config = BUS_TRIP_ROAD;
@@ -83,6 +75,8 @@ export function RoadStage({
   onUpdate,
 }: StageProps) {
   const t = useTranslations("busTrip.road");
+  const tGame = useTranslations("game.adventure");
+  const calm = useReducedMotion() ?? false;
   const name = localize(animal, "name", locale);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [initial] = useState(() =>
@@ -92,6 +86,13 @@ export function RoadStage({
   const popups = useRef<Popup[]>([]);
   const flash = useRef(0);
   const swipe = useRef<{ x: number; id: number } | null>(null);
+  // The canvas draws in the trip's Inter once the page has resolved it.
+  const font = useRef("system-ui, sans-serif");
+  useEffect(() => {
+    if (canvas.current)
+      font.current =
+        getComputedStyle(canvas.current).fontFamily || font.current;
+  }, []);
   const sprites = useRoadSprites(species);
   const names = useMemo(
     () =>
@@ -106,7 +107,11 @@ export function RoadStage({
     .join(", ");
 
   const { phase, setPhase, togglePause } = useAdventurePhase(() => {});
-  const [hud, setHud] = useState({ score: 0, seconds: 0, streak: 0 });
+  const [hud, setHud] = useState({
+    score: 0,
+    seconds: config.durationSeconds,
+    streak: 0,
+  });
   const [result, setResult] = useState<RoadState | null>(null);
   useEffect(() => {
     if (phase === "play") canvas.current?.focus();
@@ -129,6 +134,8 @@ export function RoadStage({
         lane: Math.round(s.busX),
         y: BUS_Y - 10,
         points: event.points,
+        kind: event.item,
+        streak: event.streak,
         life: 1,
       });
       if (event.points < 0) flash.current = 1;
@@ -176,45 +183,29 @@ export function RoadStage({
         sprites,
         popups: popups.current,
         flash: flash.current,
+        font: font.current,
+        calm,
       });
     },
     // `handle` only touches refs and stable setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase, names, sprites],
+    [phase, names, sprites, calm],
   );
   useGameCanvas(canvas, phase === "play" || phase === "banner", frame);
 
-  const bad = result ? result.tally["wrong-food"] + result.tally.trash : 0;
   return (
     // The road runs top to bottom, so the game takes the rest of the screen
     // below the page header instead of a fixed 16:9 box.
-    <div className="h-[calc(100svh-7.5rem)] min-h-[28rem] sm:h-[calc(100svh-8.5rem)]">
-      <AdventureFrame
-        fill
-        stageLabel={t("title")}
-        title={name}
-        phase={phase}
-        onTogglePause={togglePause}
+    <div className="flex h-[calc(100svh-7.5rem)] min-h-[34rem] flex-col gap-3 font-trip sm:h-[calc(100svh-8.5rem)]">
+      <RoadStatusPanel
+        name={name}
+        image={species.sprites.standing ?? animal.heroImage}
+        cutout={!!species.sprites.standing}
+        seconds={hud.seconds}
+        score={hud.score}
         progress={1 - hud.seconds / config.durationSeconds}
-        progressLabel={t("progress")}
-        hud={
-          <>
-            <span className="flex items-center gap-1" aria-live="off">
-              <TimerIcon aria-hidden className="size-4" />
-              {t("timeLeft", { seconds: hud.seconds })}
-            </span>
-            {hud.streak >= 2 && (
-              <span className="flex items-center gap-1 text-amber-700 dark:text-amber-300">
-                <FlameIcon aria-hidden className="size-4" />
-                {t("streak", { count: hud.streak })}
-              </span>
-            )}
-            <span aria-label={t("scoreLabel")}>
-              {t("score", { score: hud.score })}
-            </span>
-          </>
-        }
-      >
+      />
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[24px] bg-[#4d8a48] shadow-trip ring-1 ring-trip-earth/20">
         <canvas
           ref={canvas}
           tabIndex={0}
@@ -247,92 +238,73 @@ export function RoadStage({
           onPointerCancel={() => {
             swipe.current = null;
           }}
-          className={ADVENTURE_CANVAS_CLASS}
+          className="size-full touch-none font-trip outline-none focus-visible:ring-4 focus-visible:ring-trip-sun focus-visible:ring-inset"
         />
+        {phase === "play" && hud.streak >= 2 && (
+          <p className="pointer-events-none absolute top-3 left-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-trip-ticket px-3 text-sm font-bold text-trip-earth shadow-trip-soft ring-1 ring-trip-earth/15">
+            <FlameIcon aria-hidden className="size-4 text-trip-rust" />
+            {t("streak", { count: hud.streak })}
+          </p>
+        )}
+        {(phase === "play" || phase === "paused") && (
+          <button
+            type="button"
+            aria-label={phase === "play" ? tGame("pause") : tGame("resume")}
+            onClick={togglePause}
+            className="absolute top-2 right-2 z-30 grid size-11 place-items-center rounded-full bg-trip-card/90 text-trip-earth shadow-trip-soft ring-1 ring-trip-earth/20 transition-[background-color,scale] duration-200 hover:bg-trip-card focus-visible:ring-4 focus-visible:ring-trip-sun focus-visible:outline-none active:scale-95"
+          >
+            {phase === "play" ? (
+              <PauseIcon aria-hidden className="size-5" />
+            ) : (
+              <PlayIcon aria-hidden className="size-5" />
+            )}
+          </button>
+        )}
         {phase === "play" && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-between [@media(hover:hover)]:hidden">
-            <span className="grid size-11 place-items-center rounded-full bg-emerald-950/40 text-white">
-              <ChevronLeftIcon aria-hidden className="size-6" />
-              <span className="sr-only">{t("left")}</span>
-            </span>
-            <span className="grid size-11 place-items-center rounded-full bg-emerald-950/40 text-white">
-              <ChevronRightIcon aria-hidden className="size-6" />
-              <span className="sr-only">{t("right")}</span>
-            </span>
+          <div className="pointer-events-none absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-between [@media(hover:hover)]:hidden">
+            {[
+              { icon: ChevronLeftIcon, label: t("left") },
+              { icon: ChevronRightIcon, label: t("right") },
+            ].map(({ icon: Icon, label }) => (
+              <span
+                key={label}
+                className="grid size-11 place-items-center rounded-full bg-trip-card/75 text-trip-earth shadow-trip-soft ring-1 ring-trip-earth/15"
+              >
+                <Icon aria-hidden className="size-6" strokeWidth={2.4} />
+                <span className="sr-only">{label}</span>
+              </span>
+            ))}
           </div>
         )}
-        {phase === "banner" && (
-          <StageBanner label={t("title")} name={name}>
-            <p className="text-sm">{t("menu", { foods })}</p>
-          </StageBanner>
-        )}
-        {(phase === "intro" || phase === "paused" || phase === "end") && (
-          <AdventureOverlay>
-            {phase === "intro" && (
-              <AdventureIntro
-                title={t("introTitle", { name })}
-                intro={t("intro", { name, seconds: config.durationSeconds })}
-                rules={[
-                  {
-                    icon: (
-                      <UtensilsIcon aria-hidden className="size-4 shrink-0" />
-                    ),
-                    text: `${t("ruleFood", { points: config.points.food })} · ${t("menu", { foods })}`,
-                  },
-                  {
-                    icon: <BanIcon aria-hidden className="size-4 shrink-0" />,
-                    text: t("ruleBad", { points: config.points["wrong-food"] }),
-                  },
-                  {
-                    icon: (
-                      <ConstructionIcon
-                        aria-hidden
-                        className="size-4 shrink-0"
-                      />
-                    ),
-                    text: t("ruleObstacle", { points: config.points.obstacle }),
-                  },
-                ]}
-                note={t("controls")}
-                onStart={() => start(progress.seed)}
-              />
-            )}
-            {phase === "paused" && (
-              <AdventurePaused onResume={() => setPhase("play")} />
-            )}
-            {phase === "end" && result && (
-              <div className="grid gap-4">
-                <h3 className="font-display text-2xl font-bold">
-                  {t("endTitle")}
-                </h3>
-                <p>
-                  {t("endSummary", {
-                    score: result.score,
-                    food: result.tally.food,
-                    bad,
-                    hits: result.tally.obstacle,
-                  })}
-                </p>
-                <Button
-                  className="min-h-12 text-base"
-                  onClick={() =>
-                    onUpdate({
-                      stage: "arrival",
-                      via: "game",
-                      score: result.score,
-                    })
-                  }
-                >
-                  {t("continue")}
-                </Button>
-                <Button variant="outline" onClick={() => start()}>
-                  {t("replay")}
-                </Button>
-              </div>
-            )}
-          </AdventureOverlay>
-        )}
-      </AdventureFrame>
+        {phase === "banner" && <RoadBanner name={name} foods={foods} />}
+        <AnimatePresence>
+          {phase === "intro" && (
+            <RoadIntro
+              key="intro"
+              name={name}
+              foods={foods}
+              onStart={() => start(progress.seed)}
+            />
+          )}
+          {phase === "paused" && (
+            <RoadPaused key="paused" onResume={() => setPhase("play")} />
+          )}
+          {phase === "end" && result && (
+            <RoadEnd
+              key="end"
+              result={result}
+              onContinue={() =>
+                onUpdate({
+                  stage: "arrival",
+                  via: "game",
+                  score: result.score,
+                })
+              }
+              onReplay={() => start()}
+            />
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

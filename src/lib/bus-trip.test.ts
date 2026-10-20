@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { BUS_ROUTES, BUS_TRIP_ROAD } from "../data/bus-trip";
 import {
-  BUS_TRIP_SAMPLE_EVENT,
-  BUS_TRIP_SAMPLE_EVENT_CODE,
-  BUS_TRIP_SAMPLE_SPECIES,
-} from "../data/bus-trip-sample";
+  busTripEvent,
+  busTripEventCode,
+  busTripSpecies,
+} from "../../tests/fixtures/bus-trip";
+import { BUS_ROUTES, BUS_TRIP_ROAD } from "../data/bus-trip";
 import type { BusTripRoadConfig } from "../types/bus-trip";
 import {
   askedEntries,
@@ -19,6 +19,7 @@ import {
   MAX_ANSWER,
   MAX_QUESTION,
   openQuestions,
+  parseBusTrip,
   parseBusTripEvent,
   parseBusTripSpecies,
   recordedSites,
@@ -32,8 +33,7 @@ import {
 import { seededRoller } from "./seeded-random";
 
 const OTTER = "rai-ca-long-mui";
-const species = () =>
-  parseBusTripSpecies(BUS_TRIP_SAMPLE_SPECIES[OTTER], OTTER);
+const species = () => parseBusTripSpecies(busTripSpecies[OTTER], OTTER);
 /** The otter's regions as stored on animals/rai-ca-long-mui (Kiên Giang is pre-merger). */
 const otter = {
   slug: OTTER,
@@ -56,15 +56,25 @@ const otter = {
   ],
 };
 
-test("the sample event and species pass the Firestore validators", () => {
-  const event = parseBusTripEvent(
-    BUS_TRIP_SAMPLE_EVENT,
-    BUS_TRIP_SAMPLE_EVENT_CODE,
+test("an event doc and its species subcollection parse into one trip", () => {
+  const trip = parseBusTrip(
+    busTripEvent,
+    Object.entries(busTripSpecies).map(([id, data]) => ({ id, data })),
+    busTripEventCode,
   );
-  assert.equal(event.eventCode, BUS_TRIP_SAMPLE_EVENT_CODE);
-  assert.ok(event.opensAt < event.closesAt);
-  for (const [slug, doc] of Object.entries(BUS_TRIP_SAMPLE_SPECIES))
-    assert.equal(parseBusTripSpecies(doc, slug).animalSlug, slug);
+  assert.equal(trip.event.eventCode, busTripEventCode);
+  assert.ok(trip.event.opensAt < trip.event.closesAt);
+  assert.deepEqual(
+    trip.species.map((entry) => entry.animalSlug),
+    Object.keys(busTripSpecies),
+  );
+  assert.throws(() =>
+    parseBusTrip(
+      busTripEvent,
+      [{ id: OTTER, data: { ...busTripSpecies[OTTER], version: 0 } }],
+      busTripEventCode,
+    ),
+  );
 });
 
 test("events accept Firestore timestamps and reject reversed windows", () => {
@@ -88,11 +98,11 @@ test("events accept Firestore timestamps and reject reversed windows", () => {
       "demo",
     ),
   );
-  assert.throws(() => parseBusTripEvent(BUS_TRIP_SAMPLE_EVENT, "Not A Slug"));
+  assert.throws(() => parseBusTripEvent(busTripEvent, "Not A Slug"));
 });
 
 test("species documents the stages cannot play are rejected", () => {
-  const base = BUS_TRIP_SAMPLE_SPECIES[OTTER];
+  const base = busTripSpecies[OTTER];
   const reject = (patch: Record<string, unknown>) =>
     assert.throws(() => parseBusTripSpecies({ ...base, ...patch }, OTTER));
   reject({ enabled: "yes" });
@@ -158,16 +168,6 @@ test("the chat keeps asked order and only offers questions still open", () => {
   assert.equal(typingDelay(""), 700);
   assert.equal(typingDelay("x".repeat(MAX_ANSWER)), 2200);
   assert.ok(typingDelay("x".repeat(100)) < typingDelay("x".repeat(150)));
-});
-
-test("the sample chat covers name, home, food and why the species is endangered", () => {
-  const ids = species().chat.map((entry) => entry.id);
-  for (const id of ["name", "home", "where", "food", "danger"])
-    assert.ok(ids.includes(id), id);
-  // Stage 2 is answerable from the chat: every correct province is named.
-  const where = species().chat.find((entry) => entry.id === "where")!;
-  for (const province of ["Cà Mau", "An Giang", "Cần Thơ"])
-    assert.ok(where.answerVi.includes(province), province);
 });
 
 test("the route board has five provinces and marks the species' ones correct", () => {

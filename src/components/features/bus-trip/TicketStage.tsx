@@ -19,56 +19,26 @@ import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 
 import { AnimalChat } from "./AnimalChat";
+import { AnimalTicketCard } from "./AnimalTicketCard";
 import { ticketCode } from "./bus-trip-labels";
 import type { StageProps } from "./stage-props";
 
 const INTRO_MS = 2400;
 const TICKET_LAYOUT_ID = "bus-trip-ticket";
 
-/** The ticket drawn for this player: large on arrival, then a header strip. */
+/** The ticket drawn for this player, large on arrival. */
 function TicketCard({
   name,
   scientificName,
   image,
   code,
-  compact,
 }: {
   name: string;
   scientificName: string;
   image: string;
   code: string;
-  compact: boolean;
 }) {
   const t = useTranslations("busTrip.ticket");
-  if (compact)
-    return (
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper-card p-2 pr-4",
-          INK_SHADOW.sm,
-        )}
-      >
-        <span className="relative size-12 shrink-0 overflow-hidden rounded-xl">
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="48px"
-            className="object-cover"
-          />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{name}</span>
-          <span className="flex items-center gap-1 text-xs text-ink/70">
-            <TicketIcon aria-hidden className="size-3.5" />
-            {t("code", { code })}
-          </span>
-        </span>
-        <span className="rounded-full bg-tape px-2 py-0.5 text-xs font-bold tracking-wide uppercase">
-          {t("label")}
-        </span>
-      </div>
-    );
   return (
     <div
       className={cn(
@@ -168,7 +138,7 @@ export function TicketStage({
               animate={{ scale: 1, rotate: 0, y: 0 }}
               transition={{ type: "spring", stiffness: 180, damping: 16 }}
             >
-              <TicketCard {...card} compact={false} />
+              <TicketCard {...card} />
             </motion.div>
             <span className="text-sm font-semibold text-paper">
               {t("tapToContinue")}
@@ -183,7 +153,11 @@ export function TicketStage({
             layoutId={TICKET_LAYOUT_ID}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
           >
-            <TicketCard {...card} compact />
+            <AnimalTicketCard
+              name={card.name}
+              image={card.image}
+              code={card.code}
+            />
           </motion.div>
 
           <motion.div

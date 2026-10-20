@@ -8,7 +8,9 @@ import ts from "typescript";
 import { animal, park, parkRecord, region } from "../../tests/fixtures/catalog";
 import * as animalJournal from "./animal-journal";
 import * as animalResearch from "./animal-research";
+import * as busTrip from "./bus-trip";
 import * as catalog from "./catalog";
+import * as guards from "./guards";
 
 // Run the production data layer against a stub SDK, never a live database.
 const compiled = ts.transpileModule(
@@ -46,7 +48,9 @@ function loadQueries(
   const dependencies: Record<string, unknown> = {
     "@/lib/animal-journal": animalJournal,
     "@/lib/animal-research": animalResearch,
+    "@/lib/bus-trip": busTrip,
     "@/lib/catalog": catalog,
+    "@/lib/guards": guards,
     "@/lib/firebase": {
       getDb: () => (options.configured === false ? null : {}),
     },
