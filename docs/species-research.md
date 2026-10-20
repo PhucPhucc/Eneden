@@ -39,4 +39,13 @@ The map only draws the five post-merger provinces: `an-giang`, `ca-mau`, `can-th
 
 `mekongDistribution[].regionSlug` is display data only. It does not update `regionSlugs`.
 
+## Adding species and simple games by script
+
+Both scripts take `--inspect` (dry run with validation), `--publish` and `--restore BACKUP_PATH`. Run them with `node --import tsx --env-file=.env.local scripts/<name>.ts`. Backups go to `.cache/`.
+
+- `scripts/publish-new-species.ts` creates the animals in `scripts/data/new-species.ts` (Còng cọc, Gà lôi nước Ấn Độ and Trích cồ, added October 2026). It copies their Wikimedia Commons photos to Cloudinary, fills `imageCredits`, adds each slug to its regions' `animalSlugs`, and refuses to overwrite an existing animal.
+- `scripts/publish-species-games.ts` adds a `species-quiz` and a `species-matching` game from `src/data/species-quiz-games.ts` to species that had no playable game. It skips game IDs that already exist and keeps every other game.
+
+After publishing, Firestore is the source: edit or disable these species and games in FireCMS.
+
 All games live in `games`. The legacy `miniGame` field and the unused `gameDrafts` list were moved into `games` and removed from Firestore and FireCMS in October 2026 (`scripts/migrate-legacy-mini-games.ts`, backup in `.cache/legacy-mini-games/`). Mini games hidden behind newer games were kept as disabled `legacy-quiz` entries (Sếu đầu đỏ, Rái cá lông mũi, Cá sấu hoa cà).
