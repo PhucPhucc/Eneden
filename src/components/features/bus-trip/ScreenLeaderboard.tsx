@@ -3,7 +3,7 @@
 import { MessageCircleIcon, TrophyIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment } from "react";
+import { useEffect, useRef } from "react";
 
 import Image from "@/components/ui/image";
 import type { LeaderboardEntry } from "@/lib/bus-trip-completion";
@@ -14,8 +14,6 @@ import type { BusTripChatEntry } from "@/types/bus-trip";
 
 import { ScreenCard } from "./ScreenCard";
 
-const LEADERBOARD_ROWS = 5;
-
 /** Gold, silver and bronze badges; the rest stay plain. */
 const MEDAL: Record<number, string> = {
   1: "bg-trip-sun text-trip-earth ring-trip-earth/25",
@@ -23,7 +21,10 @@ const MEDAL: Record<number, string> = {
   3: "bg-trip-bronze text-trip-earth ring-trip-earth/20",
 };
 
-/** Top road scores; the latest arrival is marked, even below the top rows. */
+/**
+ * Every fetched road score, scrolling; the latest arrival is marked and
+ * scrolled into view.
+ */
 export function ScreenLeaderboard({
   board,
   highlight,
@@ -34,40 +35,49 @@ export function ScreenLeaderboard({
   animalOf: (slug: string) => Animal | undefined;
 }) {
   const t = useTranslations("busTrip.screen");
-  const top = board.slice(0, LEADERBOARD_ROWS);
+  const list = useRef<HTMLOListElement>(null);
   const latest = board.find((entry) => entry.record.ticketId === highlight);
-  const rows = latest && !top.includes(latest) ? [...top, latest] : top;
+
+  // Centre the latest arrival in the list without scrolling the page itself.
+  useEffect(() => {
+    const container = list.current;
+    const row = highlight
+      ? container?.querySelector<HTMLElement>(`[data-ticket="${highlight}"]`)
+      : null;
+    if (!container || !row) return;
+    container.scrollTo({
+      top: row.offsetTop - (container.clientHeight - row.offsetHeight) / 2,
+      behavior: "smooth",
+    });
+  }, [highlight]);
+
   return (
     <ScreenCard
       icon={TrophyIcon}
       title={t("leaderboard")}
       tone="plain"
       className="flex-1"
-      bodyClassName="overflow-hidden p-2.5"
+      bodyClassName="overflow-hidden"
     >
-      {rows.length === 0 ? (
-        <p className="px-2 py-3 font-trip-display text-xl font-bold text-trip-earth/70">
+      {board.length === 0 ? (
+        <p className="m-2.5 px-2 py-3 font-trip-display text-xl font-bold text-trip-earth/70">
           {t("leaderboardEmpty")}
         </p>
       ) : (
-        <ol className="flex flex-col gap-1.5">
-          {rows.map((entry, index) => (
-            <Fragment key={entry.record.ticketId}>
-              {/* The latest arrival below the top rows, after a dotted rule. */}
-              {index === LEADERBOARD_ROWS && (
-                <li
-                  aria-hidden
-                  className="mx-3 border-t-2 border-dotted border-trip-earth/20"
-                />
-              )}
-              <LeaderboardRow
-                entry={entry}
-                animal={animalOf(entry.record.animalSlug)}
-                highlighted={entry === latest}
-              />
-            </Fragment>
+        <motion.ol
+          ref={list}
+          layoutScroll
+          className="relative flex h-full flex-col gap-1.5 overflow-y-auto overscroll-contain p-2.5 [scrollbar-gutter:stable]"
+        >
+          {board.map((entry) => (
+            <LeaderboardRow
+              key={entry.record.ticketId}
+              entry={entry}
+              animal={animalOf(entry.record.animalSlug)}
+              highlighted={entry === latest}
+            />
           ))}
-        </ol>
+        </motion.ol>
       )}
     </ScreenCard>
   );
@@ -88,6 +98,7 @@ function LeaderboardRow({
   return (
     <motion.li
       layout
+      data-ticket={record.ticketId}
       aria-current={highlighted || undefined}
       initial={{ opacity: 0, x: 16 }}
       animate={
@@ -99,7 +110,7 @@ function LeaderboardRow({
         highlighted ? { duration: 1.2, repeat: 2 } : { duration: 0.35 }
       }
       className={cn(
-        "flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 transition-colors",
+        "flex shrink-0 items-center gap-2.5 rounded-2xl px-2.5 py-1.5 transition-colors",
         rank === 1
           ? "bg-trip-sun/55"
           : "odd:bg-trip-mint/45 hover:bg-trip-mint",

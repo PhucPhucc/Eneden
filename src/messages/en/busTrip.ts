@@ -219,6 +219,8 @@ export const busTrip = {
     unmute: "Unmute",
     fullscreen: "Full screen",
     exitFullscreen: "Exit full screen",
+    exitBrowserFullscreen:
+      "The browser itself is in full screen: press F11 (Mac: Ctrl ⌘ F) to exit.",
     offline: "Connection lost, retrying…",
     leaderboard: "Leaderboard",
     leaderboardEmpty: "No scores yet. Play on the web to get on the board!",

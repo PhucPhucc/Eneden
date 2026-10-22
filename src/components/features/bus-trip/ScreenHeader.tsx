@@ -7,10 +7,47 @@ import {
   WifiOffIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import Image from "@/components/ui/image";
 import { BUS_TRIP_BUS_SIDE } from "@/data/bus-trip";
+
+/** Older Safari only has the prefixed Fullscreen API. */
+type WebkitDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitFullscreenEnabled?: boolean;
+  webkitExitFullscreen?: () => void;
+};
+type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => void };
+
+type FullscreenMode = "off" | "page" | "browser";
+
+function fullscreenMode(): FullscreenMode {
+  const doc = document as WebkitDocument;
+  if ((doc.fullscreenElement ?? doc.webkitFullscreenElement) != null)
+    return "page";
+  // F11 / the browser's own full screen: a page cannot leave it, only the key can.
+  return matchMedia("(display-mode: fullscreen)").matches ? "browser" : "off";
+}
+
+function fullscreenSupported() {
+  const doc = document as WebkitDocument;
+  return Boolean(doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled);
+}
+
+function subscribeFullscreen(onChange: () => void) {
+  const media = matchMedia("(display-mode: fullscreen)");
+  document.addEventListener("fullscreenchange", onChange);
+  document.addEventListener("webkitfullscreenchange", onChange);
+  media.addEventListener("change", onChange);
+  return () => {
+    document.removeEventListener("fullscreenchange", onChange);
+    document.removeEventListener("webkitfullscreenchange", onChange);
+    media.removeEventListener("change", onChange);
+  };
+}
+
+const subscribeNever = () => () => {};
 
 const ROUND_BUTTON =
   "grid size-14 place-items-center rounded-full bg-trip-card text-trip-forest shadow-trip ring-1 ring-trip-earth/10 transition duration-200 hover:-translate-y-0.5 hover:bg-trip-sun hover:shadow-trip-lift focus-visible:ring-4 focus-visible:ring-trip-leaf focus-visible:outline-none active:translate-y-0";
@@ -30,18 +67,38 @@ export function ScreenHeader({
   onToggleSound: () => void;
 }) {
   const t = useTranslations("busTrip.screen");
-  const [fullscreen, setFullscreen] = useState(false);
+  const mode = useSyncExternalStore(
+    subscribeFullscreen,
+    fullscreenMode,
+    () => "off" as const,
+  );
+  const supported = useSyncExternalStore(
+    subscribeNever,
+    fullscreenSupported,
+    () => true,
+  );
+  const fullscreen = mode !== "off";
+  const [browserHint, setBrowserHint] = useState(false);
 
+  // The hint for leaving the browser's full screen fades on its own.
   useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement !== null);
-    sync();
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
+    if (!browserHint) return;
+    const timer = window.setTimeout(() => setBrowserHint(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [browserHint]);
 
   const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen?.();
-    else void document.documentElement.requestFullscreen?.();
+    const doc = document as WebkitDocument;
+    const current = fullscreenMode();
+    if (current === "browser") setBrowserHint(true);
+    else if (current === "page") {
+      if (doc.exitFullscreen) void doc.exitFullscreen().catch(() => {});
+      else doc.webkitExitFullscreen?.();
+    } else {
+      const root = document.documentElement as WebkitElement;
+      if (root.requestFullscreen) void root.requestFullscreen().catch(() => {});
+      else root.webkitRequestFullscreen?.();
+    }
   };
 
   return (
@@ -96,18 +153,30 @@ export function ScreenHeader({
             <Volume2Icon aria-hidden className="size-6" />
           )}
         </button>
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
-          className={ROUND_BUTTON}
-        >
-          {fullscreen ? (
-            <ShrinkIcon aria-hidden className="size-6" />
-          ) : (
-            <ExpandIcon aria-hidden className="size-6" />
-          )}
-        </button>
+        {(supported || mode === "browser") && (
+          <span className="relative">
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
+              className={ROUND_BUTTON}
+            >
+              {fullscreen ? (
+                <ShrinkIcon aria-hidden className="size-6" />
+              ) : (
+                <ExpandIcon aria-hidden className="size-6" />
+              )}
+            </button>
+            {browserHint && mode === "browser" && (
+              <span
+                role="status"
+                className="absolute top-full right-0 z-30 mt-3 w-max max-w-xs rounded-2xl bg-trip-forest px-4 py-2.5 text-base font-semibold text-trip-cream shadow-trip"
+              >
+                {t("exitBrowserFullscreen")}
+              </span>
+            )}
+          </span>
+        )}
       </div>
     </header>
   );

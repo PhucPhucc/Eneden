@@ -214,6 +214,8 @@ export const busTrip = {
     unmute: "Bật âm",
     fullscreen: "Toàn màn hình",
     exitFullscreen: "Thu nhỏ màn hình",
+    exitBrowserFullscreen:
+      "Đang toàn màn hình của trình duyệt: bấm F11 (Mac: Ctrl ⌘ F) để thu nhỏ.",
     offline: "Mất kết nối, đang thử lại…",
     leaderboard: "Bảng xếp hạng",
     leaderboardEmpty: "Chưa có điểm nào. Chơi trên web để ghi tên lên bảng!",
