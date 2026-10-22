@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 
+import { BusLoadingScreen } from "@/components/features/bus-trip/BusLoader";
 import { BusScreen } from "@/components/features/bus-trip/BusScreen";
 import { hasLocale } from "@/i18n/config";
 
@@ -27,7 +28,7 @@ export default async function BusScreenPage({ params }: PageProps) {
 
   // BusScreen reads `?su-kien=`, which needs a Suspense boundary.
   return (
-    <Suspense>
+    <Suspense fallback={<BusLoadingScreen large />}>
       <BusScreen />
     </Suspense>
   );

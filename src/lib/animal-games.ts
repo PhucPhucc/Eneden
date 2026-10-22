@@ -426,45 +426,10 @@ export function parseGames(value: unknown): AnimalGame[] {
   return games;
 }
 
-export function getAnimalGames(animal: Animal): AnimalGame[] {
-  const old = animal.miniGame;
-  if (animal.games !== undefined && animal.games !== null) {
-    return parseGames(animal.games).map((game) => {
-      // Reserved adapter IDs allow a legacy quiz to remain accessible alongside
-      // newly published games.
-      if (
-        old &&
-        (old.type === "quiz" || old.type === "matching") &&
-        game.id === `legacy-${old.type}` &&
-        game.type === old.type &&
-        isRecord(old.config) &&
-        Object.keys(old.config).length
-      ) {
-        return { ...game, config: old.config };
-      }
-      return game;
-    });
-  }
-  if (
-    !old ||
-    !isRecord(old.config) ||
-    !Object.keys(old.config).length ||
-    !GAME_TYPES.includes(old.type)
-  )
-    return [];
-  return [
-    {
-      id: `legacy-${old.type}`,
-      type: old.type,
-      version: 1,
-      enabled: true,
-      titleVi: animal.nameVi,
-      titleEn: animal.nameEn,
-      descriptionVi: "",
-      descriptionEn: "",
-      config: old.config,
-    },
-  ];
+export function getAnimalGames(animal: Pick<Animal, "games">): AnimalGame[] {
+  return animal.games === undefined || animal.games === null
+    ? []
+    : parseGames(animal.games);
 }
 
 export function hasPlayableGames(animal: Animal): boolean {

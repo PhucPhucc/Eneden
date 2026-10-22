@@ -304,7 +304,7 @@ test("rankLeaderboard orders web scores and shares ranks on ties", () => {
   );
 });
 
-test("wallOrder puts ranked tickets first, then the rest newest first", () => {
+test("wallOrder lists recent tickets newest first and keeps their ranks", () => {
   const make = (ticketNo: number, score?: number) => ({
     ticketId: `t${ticketNo}`,
     ticketNo,
@@ -319,9 +319,8 @@ test("wallOrder puts ranked tickets first, then the rest newest first", () => {
       ({ record, rank }) => [record.ticketNo, rank],
     ),
     [
-      [4, 1],
-      [1, 2],
       [5, undefined],
+      [4, 1],
       [3, undefined],
       [2, undefined],
     ],

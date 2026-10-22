@@ -1,4 +1,3 @@
-import type { GameType } from "@/types/game";
 import type { RedListStatus, RegionBase } from "@/types/region";
 
 export interface AnimalFact {
@@ -162,14 +161,6 @@ export interface Animal extends AnimalResearch {
   profile?: AnimalProfile;
   quickQuiz?: AnimalQuickQuestion[];
   games?: unknown;
-  /**
-   * Legacy single game, migrated into `games` in October 2026 and no longer
-   * in the CMS. Still read when `games` is absent so an old doc keeps working.
-   */
-  miniGame?: {
-    type: GameType;
-    config: Record<string, unknown>;
-  };
   conservationTrend?: string | null;
   population?: string | null;
   regionSlugs: string[];

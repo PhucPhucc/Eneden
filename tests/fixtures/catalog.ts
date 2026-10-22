@@ -18,7 +18,6 @@ export const animal: Animal = {
   storyEn: "",
   threats: [],
   facts: [],
-  miniGame: { type: "quiz", config: {} },
   regionSlugs: ["test-region"],
   regions: [],
 };

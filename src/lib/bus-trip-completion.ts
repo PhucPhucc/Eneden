@@ -225,19 +225,21 @@ export function rankLeaderboard(
 }
 
 /**
- * The TV wall in leaderboard order, then the recent arrivals without a rank
- * (field trips, or scores below the fetched top), newest first.
+ * The TV wall: recent arrivals newest first, so a player who just finished
+ * finds their ticket and pledge at the top. Tickets on the leaderboard keep
+ * their rank label.
  */
 export function wallOrder(
   board: readonly LeaderboardEntry[],
   recent: readonly CompletionRecord[],
 ): { record: CompletionRecord; rank?: number }[] {
-  const ranked = new Set(board.map((entry) => entry.record.ticketId));
-  return [
-    ...board,
-    ...recent
-      .filter((record) => !ranked.has(record.ticketId))
-      .sort((a, b) => b.ticketNo - a.ticketNo)
-      .map((record) => ({ record })),
-  ];
+  const ranks = new Map(
+    board.map((entry) => [entry.record.ticketId, entry.rank]),
+  );
+  return [...recent]
+    .sort((a, b) => b.ticketNo - a.ticketNo)
+    .map((record) => {
+      const rank = ranks.get(record.ticketId);
+      return rank === undefined ? { record } : { record, rank };
+    });
 }

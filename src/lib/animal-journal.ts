@@ -160,10 +160,7 @@ export const QUICK_QUIZ_LIMIT = 3;
  * first questions of its enabled quiz game, so older docs still get a quiz.
  */
 export function resolveQuickQuiz(
-  animal: Pick<
-    Animal,
-    "quickQuiz" | "games" | "miniGame" | "nameVi" | "nameEn"
-  >,
+  animal: Pick<Animal, "quickQuiz" | "games" | "nameVi" | "nameEn">,
   limit = QUICK_QUIZ_LIMIT,
 ): AnimalQuickQuestion[] {
   if (animal.quickQuiz?.length) return animal.quickQuiz.slice(0, limit);

@@ -13,6 +13,7 @@ export const busTrip = {
     toMap: "Explore the map",
     noSpecies: "No animal is ready to board yet.",
     toAnimal: "Learn more about the {name}",
+    loading: "The bus is on its way…",
   },
   stageLabel: "Stage {current}/4",
   guide: {

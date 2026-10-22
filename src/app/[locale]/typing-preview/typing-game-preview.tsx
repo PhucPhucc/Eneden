@@ -29,7 +29,6 @@ const previewAnimal: Animal = {
   storyEn: "A preview animal for the typing game.",
   threats: [],
   facts: [],
-  miniGame: { type: "typing", config: {} },
   regionSlugs: [],
   regions: [],
 };

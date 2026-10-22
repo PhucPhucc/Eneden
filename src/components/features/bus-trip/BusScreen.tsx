@@ -23,6 +23,7 @@ import { useAnimalsBySlug, useBusTrip } from "@/lib/queries";
 import { siteUrl } from "@/lib/social-share";
 import { cn } from "@/lib/utils";
 
+import { BusLoadingScreen } from "./BusLoader";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenJourneyMap } from "./ScreenJourneyMap";
 import { ScreenIdleSpecies, ScreenLeaderboard } from "./ScreenLeaderboard";
@@ -220,11 +221,7 @@ export function BusScreen() {
 
   // Wait for the animals too, so stickers never flash a raw slug.
   if (trip.isPending || animalsLoading || (!live && !error))
-    return (
-      <ScreenShell className="grid place-items-center">
-        <CatalogFeedback loading variant="journal" />
-      </ScreenShell>
-    );
+    return <BusLoadingScreen large />;
   if (trip.error || !trip.data)
     return (
       <ScreenShell className="grid place-items-center">

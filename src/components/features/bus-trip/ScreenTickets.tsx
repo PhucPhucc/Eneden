@@ -3,6 +3,7 @@
 import { CheckIcon, TicketIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import Image from "@/components/ui/image";
 import {
@@ -24,7 +25,10 @@ import type { Animal } from "@/types/animal";
 import { ScreenCard } from "./ScreenCard";
 import { ScreenWetland } from "./ScreenWetland";
 
-/** Tickets in wall order: a scattered grid of paper polaroids over the wetland. */
+/**
+ * Tickets in wall order: a scattered grid of paper polaroids over the wetland.
+ * The grid scrolls for older tickets and jumps back to the top on each arrival.
+ */
 export function ScreenTickets({
   wall,
   highlight,
@@ -37,6 +41,11 @@ export function ScreenTickets({
   className?: string;
 }) {
   const t = useTranslations("busTrip.screen");
+  const list = useRef<HTMLUListElement>(null);
+  // The newest ticket lands first, so bring it into view if someone scrolled down.
+  useEffect(() => {
+    if (highlight) list.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [highlight]);
   return (
     <ScreenCard
       icon={TicketIcon}
@@ -45,7 +54,12 @@ export function ScreenTickets({
       className={className}
     >
       <ScreenWetland className="absolute inset-0 size-full" />
-      <ul className="relative grid h-full min-h-0 auto-rows-min grid-cols-4 content-start gap-x-5 gap-y-6 overflow-hidden px-4 pt-6 pb-4 xl:grid-cols-5">
+      {/* layoutScroll keeps the arrival's shared-layout flight right when scrolled. */}
+      <motion.ul
+        ref={list}
+        layoutScroll
+        className="relative grid h-full min-h-0 auto-rows-min grid-cols-4 content-start gap-x-5 gap-y-6 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-6 pb-4 [scrollbar-gutter:stable] xl:grid-cols-5"
+      >
         {wall.length === 0 && (
           <li className="col-span-full justify-self-start rounded-2xl bg-paper-card/90 px-5 py-3 shadow-sm">
             <Handwritten size="lg" tone="muted">
@@ -72,7 +86,7 @@ export function ScreenTickets({
             />
           </motion.li>
         ))}
-      </ul>
+      </motion.ul>
     </ScreenCard>
   );
 }

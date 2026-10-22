@@ -48,4 +48,4 @@ Both scripts take `--inspect` (dry run with validation), `--publish` and `--rest
 
 After publishing, Firestore is the source: edit or disable these species and games in FireCMS.
 
-All games live in `games`. The legacy `miniGame` field and the unused `gameDrafts` list were moved into `games` and removed from Firestore and FireCMS in October 2026 (`scripts/migrate-legacy-mini-games.ts`, backup in `.cache/legacy-mini-games/`). Mini games hidden behind newer games were kept as disabled `legacy-quiz` entries (Sếu đầu đỏ, Rái cá lông mũi, Cá sấu hoa cà).
+All games live in `games`. The legacy `miniGame` field and the unused `gameDrafts` list were moved into `games` and removed from Firestore and FireCMS in October 2026 (`scripts/migrate-legacy-mini-games.ts`, backup in `.cache/legacy-mini-games/`). Mini games hidden behind newer games were kept as disabled `legacy-quiz` entries (Sếu đầu đỏ, Rái cá lông mũi, Cá sấu hoa cà). The app no longer reads `miniGame`: an animal without `games` has no game.

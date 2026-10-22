@@ -40,7 +40,6 @@ const base: Animal = {
   facts: [],
   regionSlugs: [],
   regions: [],
-  miniGame: { type: "quiz", config: {} },
 };
 
 test("parseAnimalProfile keeps valid values and drops the rest", () => {
@@ -112,14 +111,23 @@ test("resolveQuickQuiz prefers quickQuiz, then falls back to the quiz game", () 
     "Own question",
   );
 
-  const legacy = {
+  const withGame = {
     ...base,
-    miniGame: {
-      type: "quiz" as const,
-      config: { questions: [question, question, question, question] },
-    },
+    games: [
+      {
+        id: "quiz",
+        type: "quiz",
+        version: 1,
+        enabled: true,
+        titleVi: "Đố vui",
+        titleEn: "Quiz",
+        descriptionVi: "Đố vui",
+        descriptionEn: "Quiz",
+        config: { questions: [question, question, question, question] },
+      },
+    ],
   };
-  assert.equal(resolveQuickQuiz(legacy).length, 3);
+  assert.equal(resolveQuickQuiz(withGame).length, 3);
   assert.deepEqual(resolveQuickQuiz(base), []);
   assert.deepEqual(resolveQuickQuiz({ ...base, games: "broken" }), []);
 });

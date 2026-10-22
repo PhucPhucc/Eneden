@@ -13,6 +13,7 @@ export const busTrip = {
     toMap: "Khám phá bản đồ",
     noSpecies: "Chưa có loài nào sẵn sàng lên xe.",
     toAnimal: "Tìm hiểu thêm về {name}",
+    loading: "Xe đang lăn bánh…",
   },
   stageLabel: "Chặng {current}/4",
   guide: {

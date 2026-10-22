@@ -82,7 +82,6 @@ function mapAnimalDoc(
     profile: parseAnimalProfile(data.profile),
     quickQuiz: parseQuickQuiz(data.quickQuiz),
     games: data.games,
-    miniGame: data.miniGame as Animal["miniGame"],
     conservationTrend: (data.conservationTrend as string) ?? null,
     population: (data.population as string) ?? null,
     regionSlugs: (data.regionSlugs as string[]) ?? [],

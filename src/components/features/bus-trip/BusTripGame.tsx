@@ -42,6 +42,7 @@ import type {
 } from "@/types/bus-trip";
 
 import { ArrivalStage } from "./ArrivalStage";
+import { BusLoadingScreen } from "./BusLoader";
 import { BusStopStage } from "./BusStopStage";
 import { BusTripGuide } from "./BusTripGuide";
 import { type DrawCandidate, DrawStage } from "./DrawStage";
@@ -119,12 +120,7 @@ export function BusTripGame() {
   const testing =
     process.env.NODE_ENV === "development" || params.get("test") === "1";
 
-  if (trip.isPending)
-    return (
-      <Shell>
-        <CatalogFeedback loading variant="journal" />
-      </Shell>
-    );
+  if (trip.isPending) return <BusLoadingScreen />;
   // A deleted event document means the event is over, not that it broke.
   if (trip.error instanceof CatalogError && trip.error.code === "not-found")
     return (
@@ -222,15 +218,13 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
         <Closed phase={phase} />
       </Shell>
     );
+  // The animals load after the event, so keep the same loader up meanwhile.
+  if (candidates.isLoading) return <BusLoadingScreen />;
   if (!progress) {
-    if (candidates.isLoading || candidates.error)
+    if (candidates.error)
       return (
         <Shell>
-          <CatalogFeedback
-            loading={candidates.isLoading}
-            error={candidates.error}
-            variant="journal"
-          />
+          <CatalogFeedback error={candidates.error} variant="journal" />
         </Shell>
       );
     return (
@@ -247,7 +241,6 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
     return (
       <Shell>
         <CatalogFeedback
-          loading={candidates.isLoading}
           error={candidates.error ?? new CatalogError("not-found")}
           variant="journal"
         />
