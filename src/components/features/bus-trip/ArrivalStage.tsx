@@ -115,7 +115,9 @@ export function ArrivalStage({
       <SafeGardenHero label={t("title")} scene={species.sprites.garden} />
       <CompletionMessage
         name={name}
-        image={species.sprites.standing ?? animal.heroImage}
+        image={
+          species.sprites.avatar ?? species.sprites.standing ?? animal.heroImage
+        }
       />
 
       <ArrivalCertificate {...certificate} />
@@ -140,20 +142,14 @@ export function ArrivalStage({
         </Link>
       </div>
 
-      {progress.via === "game" ? (
-        <ArrivalPledge
-          name={name}
-          pledge={progress.pledge}
-          sent={progress.pledgeSent === true}
-          status={sync}
-          onSign={(pledge) => onUpdate({ pledge, pledgeSent: false })}
-        />
-      ) : (
-        <p className="flex items-start gap-2 rounded-2xl bg-trip-mint px-4 py-3 font-trip text-[15px] leading-relaxed text-trip-forest">
-          <TripLeaf tone="forest" className="mt-0.5 size-5 shrink-0" />
-          {t("pledgeField")}
-        </p>
-      )}
+      <ArrivalPledge
+        name={name}
+        signer={progress.playerName}
+        pledge={progress.pledge}
+        sent={progress.pledgeSent === true}
+        status={sync}
+        onSign={(pledge) => onUpdate({ pledge, pledgeSent: false })}
+      />
 
       <PlayAgain
         // Starting over before the server has this ticket would drop it;

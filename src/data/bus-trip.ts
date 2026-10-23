@@ -37,6 +37,13 @@ export const BUS_TRIP_DEFAULT_EVENT_CODE = "1";
 /** Query parameter that selects the event, so each session keeps its own numbers. */
 export const BUS_TRIP_EVENT_PARAM = "su-kien";
 
+/** The game page of one event; the default event keeps the short link. */
+export function busTripPath(locale: string, eventCode: string) {
+  return eventCode === BUS_TRIP_DEFAULT_EVENT_CODE
+    ? `/${locale}/chuyen-xe`
+    : `/${locale}/chuyen-xe?${BUS_TRIP_EVENT_PARAM}=${encodeURIComponent(eventCode)}`;
+}
+
 /**
  * The Eneden bus, side view (front to the right), shared by every species;
  * a species can still override it with `sprites.busSide` in the CMS.

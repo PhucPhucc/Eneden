@@ -3,7 +3,6 @@
 import {
   CalendarDaysIcon,
   CheckIcon,
-  MapPinnedIcon,
   SparkleIcon,
   StarIcon,
   WifiOffIcon,
@@ -31,7 +30,7 @@ const PARCHMENT =
 
 /**
  * The passenger's certificate: trip name, the golden ticket number, the
- * animal's photo under a "completed" seal, and the score or field-trip line.
+ * animal's photo under a "completed" seal, and the road score.
  * `compact` is the copy inside the share card: no entrance, no ceremony.
  */
 export function ArrivalCertificate({
@@ -181,20 +180,11 @@ export function ArrivalCertificate({
         </div>
 
         <p className="inline-flex items-center gap-1.5 rounded-full bg-trip-mint px-3.5 py-1.5 font-bold text-trip-forest">
-          {progress.via === "game" ? (
-            <>
-              <StarIcon
-                aria-hidden
-                className="size-4 shrink-0 fill-trip-sun text-trip-amber"
-              />
-              {t("score", { score: progress.score ?? 0 })}
-            </>
-          ) : (
-            <>
-              <MapPinnedIcon aria-hidden className="size-4 shrink-0" />
-              {t("field")}
-            </>
-          )}
+          <StarIcon
+            aria-hidden
+            className="size-4 shrink-0 fill-trip-sun text-trip-amber"
+          />
+          {t("score", { score: progress.score ?? 0 })}
         </p>
 
         {/* The 9:16 share card has no room for the two boxes. */}

@@ -199,7 +199,9 @@ export function RoadStage({
     <div className="flex h-[calc(100svh-7.5rem)] min-h-[34rem] flex-col gap-3 font-trip sm:h-[calc(100svh-8.5rem)]">
       <RoadStatusPanel
         name={name}
-        image={species.sprites.standing ?? animal.heroImage}
+        image={
+          species.sprites.avatar ?? species.sprites.standing ?? animal.heroImage
+        }
         cutout={!!species.sprites.standing}
         seconds={hud.seconds}
         score={hud.score}

@@ -113,7 +113,19 @@ export function BusScreen() {
         .map((entry) => entry.animalSlug) ?? [],
     [trip.data],
   );
-  const { animals, isLoading: animalsLoading } = useAnimalsBySlug(slugs);
+  const catalog = useAnimalsBySlug(slugs);
+  const animalsLoading = catalog.isLoading;
+  // The TV shows each animal small, so the event's avatar replaces the photo.
+  const animals = useMemo(
+    () =>
+      catalog.animals.map((animal) => {
+        const avatar = trip.data?.species.find(
+          (entry) => entry.animalSlug === animal.slug,
+        )?.sprites.avatar;
+        return avatar ? { ...animal, heroImage: avatar } : animal;
+      }),
+    [catalog.animals, trip.data],
+  );
   const [live, setLive] = useState<BusTripLive | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [spotlight, setSpotlight] = useState<CompletionRecord | null>(null);

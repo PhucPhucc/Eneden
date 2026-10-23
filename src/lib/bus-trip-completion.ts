@@ -18,10 +18,10 @@ export interface CompletionRequest {
   eventCode: string;
   ticketId: string;
   animalSlug: string;
-  via: BusTripVia;
-  /** Road score; only for `via: "game"`. */
-  score?: number;
-  /** Written and signed at the safe garden; only for `via: "game"`. */
+  /** Online only: the field-trip path is gone, so the API takes no other. */
+  via: "game";
+  score: number;
+  /** Written and signed at the safe garden. */
   pledge?: BusTripPledge;
 }
 
@@ -42,7 +42,7 @@ export function parseCompletionRequest(
     !isText(value.ticketId) ||
     !TICKET_ID.test(value.ticketId) ||
     !isSlug(value.animalSlug) ||
-    !isOneOf(["game", "field"] as const, value.via)
+    value.via !== "game"
   )
     return null;
   const base = {
@@ -50,11 +50,6 @@ export function parseCompletionRequest(
     ticketId: value.ticketId,
     animalSlug: value.animalSlug,
   };
-  // Field-trip players signed on paper, so only web players send a pledge.
-  if (value.via === "field")
-    return value.score === undefined && value.pledge === undefined
-      ? { ...base, via: "field" }
-      : null;
   const pledge =
     value.pledge === undefined ? undefined : normalizePledge(value.pledge);
   if (pledge === null) return null;
@@ -97,7 +92,6 @@ export function completionRequestOf(
     ticketId: progress.ticketId,
     animalSlug: progress.animalSlug,
   };
-  if (progress.via === "field") return { ...base, via: "field" };
   return {
     ...base,
     via: "game",

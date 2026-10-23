@@ -1,4 +1,4 @@
-import { normalizePledge } from "@/lib/bus-trip";
+import { normalizePlayerName, normalizePledge } from "@/lib/bus-trip";
 import {
   isFiniteNumber,
   isOneOf,
@@ -6,14 +6,11 @@ import {
   isSlug,
   isText,
 } from "@/lib/guards";
-import type {
-  BusTripProgress,
-  BusTripStage,
-  BusTripVia,
-} from "@/types/bus-trip";
+import type { BusTripProgress, BusTripStage } from "@/types/bus-trip";
 
 const STAGES: readonly BusTripStage[] = ["ticket", "stop", "road", "arrival"];
-const VIAS: readonly BusTripVia[] = ["game", "field"];
+// Online only: a ticket saved by the old field-trip path is drawn again.
+const VIAS = ["game"] as const;
 const TICKET_ID = /^[A-Za-z0-9-]{8,64}$/;
 
 type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
@@ -44,7 +41,13 @@ export function parseBusTripProgress(
     (value.via !== undefined && !isOneOf(VIAS, value.via)) ||
     (value.score !== undefined && !isFiniteNumber(value.score)) ||
     (value.ticketNo !== undefined &&
-      !(Number.isInteger(value.ticketNo) && Number(value.ticketNo) > 0))
+      !(Number.isInteger(value.ticketNo) && Number(value.ticketNo) > 0)) ||
+    (value.playerName !== undefined &&
+      normalizePlayerName(value.playerName) !== value.playerName) ||
+    (value.found !== undefined && value.found !== true) ||
+    (value.misses !== undefined &&
+      !(Number.isInteger(value.misses) && Number(value.misses) >= 0)) ||
+    (value.rescued !== undefined && value.rescued !== true)
   )
     return null;
   const pledge = normalizePledge(value.pledge);
@@ -58,6 +61,12 @@ export function parseBusTripProgress(
       ? { revealed: value.revealed }
       : {}),
     ...(Array.isArray(value.asked) ? { asked: value.asked as string[] } : {}),
+    ...(typeof value.playerName === "string"
+      ? { playerName: value.playerName }
+      : {}),
+    ...(value.found ? { found: true as const } : {}),
+    ...(value.misses !== undefined ? { misses: Number(value.misses) } : {}),
+    ...(value.rescued ? { rescued: true as const } : {}),
     ...(value.via ? { via: value.via } : {}),
     ...(value.score !== undefined ? { score: Number(value.score) } : {}),
     ...(value.ticketNo !== undefined
@@ -90,10 +99,78 @@ export function saveBusTripProgress(
       busTripStorageKey(progress.eventCode),
       JSON.stringify(progress),
     );
+    announceBusTripChange();
     return true;
   } catch {
     return false;
   }
+}
+
+/** Same-tab saves; other tabs hear the native `storage` event instead. */
+export const BUS_TRIP_CHANGE_EVENT = "eneden:bus-trip";
+
+/**
+ * Deferred, so a save made while rendering (the game promoting a rescued
+ * ticket) never updates the map or animal page listeners mid-render.
+ */
+function announceBusTripChange() {
+  if (typeof window !== "undefined")
+    queueMicrotask(() =>
+      window.dispatchEvent(new Event(BUS_TRIP_CHANGE_EVENT)),
+    );
+}
+
+/**
+ * The event whose ticket is being played, so the map and the animal pages
+ * (which carry no event code) can find the stage 1 hunt.
+ */
+export const BUS_TRIP_ACTIVE_KEY = "eneden.busTrip.active";
+
+export function saveActiveBusTrip(
+  eventCode: string,
+  storage: KeyValueStorage | undefined = globalThis.localStorage,
+): void {
+  try {
+    if (storage?.getItem(BUS_TRIP_ACTIVE_KEY) === eventCode) return;
+    storage?.setItem(BUS_TRIP_ACTIVE_KEY, eventCode);
+    announceBusTripChange();
+  } catch {
+    // Blocked storage: the hunt simply does not show outside the event page.
+  }
+}
+
+export function loadActiveBusTrip(
+  storage: KeyValueStorage | undefined = globalThis.localStorage,
+): BusTripProgress | null {
+  try {
+    const eventCode = storage?.getItem(BUS_TRIP_ACTIVE_KEY);
+    return eventCode && isSlug(eventCode)
+      ? loadBusTripProgress(eventCode, storage)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Wrong "?" pins opened before the map points at the animal. */
+export const HUNT_HINT_AFTER = 3;
+
+export type HuntStep = "off" | "searching" | "found" | "rescued";
+
+/**
+ * Where a ticket stands in the stage 1 hunt: find the animal's "?" on the
+ * map, read its page, then agree to take it home.
+ */
+export function huntStep(progress: BusTripProgress | null): HuntStep {
+  if (
+    !progress ||
+    progress.stage !== "ticket" ||
+    progress.revealed === false ||
+    !progress.playerName
+  )
+    return "off";
+  if (progress.rescued) return "rescued";
+  return progress.found ? "found" : "searching";
 }
 
 /**

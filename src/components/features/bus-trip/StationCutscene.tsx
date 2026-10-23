@@ -64,7 +64,8 @@ export function StationCutscene({
     done.current = onDone;
   }, [onDone]);
   const name = localize(animal, "name", locale);
-  const image = species.sprites.standing ?? animal.heroImage;
+  const image =
+    species.sprites.avatar ?? species.sprites.standing ?? animal.heroImage;
   const busImage = species.sprites.busSide ?? BUS_TRIP_BUS_SIDE.src;
 
   useEffect(() => {

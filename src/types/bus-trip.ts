@@ -39,6 +39,8 @@ export const BUS_TRIP_SPRITE_KEYS = [
   "road",
   "garden",
   "wrongWay",
+  /** Round portrait wherever the event shows the animal small. */
+  "avatar",
 ] as const;
 export type BusTripSpriteKey = (typeof BUS_TRIP_SPRITE_KEYS)[number];
 
@@ -103,13 +105,14 @@ export interface BusTripRoadConfig {
 }
 
 export type BusTripStage = "ticket" | "stop" | "road" | "arrival";
-/** "game": played stages 2–3 on the web; "field": finished the paper tables. */
+/**
+ * How a completion was earned. The game is online only now, so new tickets
+ * are always "game"; "field" (the paper tables) stays readable on the TV for
+ * tickets numbered before it was dropped.
+ */
 export type BusTripVia = "game" | "field";
 
-/**
- * A promise the web player writes and signs at the safe garden. Field-trip
- * players already signed a paper card at table 4, so they skip it.
- */
+/** A promise the player writes at the safe garden, signed with their name. */
 export interface BusTripPledge {
   text: string;
   /** Typed signature. */
@@ -130,7 +133,15 @@ export interface BusTripProgress {
   revealed?: boolean;
   /** Chat questions already answered, in the order they were asked. */
   asked?: string[];
-  via?: BusTripVia;
+  /** Typed before the draw; signs the pledge at stage 4. */
+  playerName?: string;
+  /** Stage 1 hunt: the animal's "?" pin was opened on the map. */
+  found?: true;
+  /** Stage 1 hunt: other "?" pins opened while looking; drives the hint. */
+  misses?: number;
+  /** Stage 1 hunt: the player agreed, at the end of the animal's page, to take it home. */
+  rescued?: true;
+  via?: "game";
   score?: number;
   /** Set once the completion API has accepted this ticket. */
   ticketNo?: number;

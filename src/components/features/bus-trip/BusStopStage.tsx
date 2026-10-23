@@ -8,6 +8,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -17,7 +18,6 @@ import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { BusRoute } from "@/types/bus-trip";
 
-import { ChatTranscript } from "./AnimalChat";
 import { provinceLabel } from "./bus-trip-labels";
 import { BusStopHero, type Choice, DRIVE_MS } from "./BusStopHero";
 import { RouteLookupPanel } from "./RouteLookupPanel";
@@ -33,7 +33,6 @@ const SECONDARY_BUTTON =
 export function BusStopStage({
   animal,
   species,
-  progress,
   locale,
   onUpdate,
 }: StageProps) {
@@ -43,7 +42,6 @@ export function BusStopStage({
   const [board] = useState(() => buildRouteBoard(animal));
   const [tried, setTried] = useState<string[]>([]);
   const [choice, setChoice] = useState<Choice | null>(null);
-  const [reread, setReread] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -91,7 +89,7 @@ export function BusStopStage({
       </div>
 
       <BusStopHero
-        animalImage={animal.heroImage}
+        animalImage={species.sprites.avatar ?? animal.heroImage}
         riderImage={species.sprites.inBus ?? animal.heroImage}
         busImage={species.sprites.busSide ?? BUS_TRIP_BUS_SIDE.src}
         stationImage={species.sprites.station}
@@ -176,27 +174,14 @@ export function BusStopStage({
       )}
 
       {choice?.status !== "arrived" && (
-        <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            className={cn(SECONDARY_BUTTON, "self-start")}
-            aria-expanded={reread}
-            onClick={() => setReread((open) => !open)}
-          >
-            <BookOpenIcon aria-hidden className="size-4" />
-            {reread ? t("hide") : t("reread")}
-          </button>
-          {reread && (
-            <ol className="relative flex flex-col gap-3 rounded-3xl border border-trip-earth/15 bg-trip-sand p-3 font-trip">
-              <ChatTranscript
-                animal={animal}
-                species={species}
-                asked={progress.asked ?? []}
-                locale={locale}
-              />
-            </ol>
-          )}
-        </div>
+        // The chat is gone: the animal's page is what stage 1 had them read.
+        <Link
+          href={`/${locale}/animal/${animal.slug}`}
+          className={cn(SECONDARY_BUTTON, "self-start")}
+        >
+          <BookOpenIcon aria-hidden className="size-4" />
+          {t("rereadPage", { name })}
+        </Link>
       )}
 
       <Grass />

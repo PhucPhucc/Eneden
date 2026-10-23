@@ -2,7 +2,7 @@ export const busTrip = {
   meta: {
     title: "The Eneden Bus",
     description:
-      "Draw a ticket, hear an animal tell its own story, then take it home to the right place in the Mekong Delta.",
+      "Draw a ticket, find a lost animal on the map, learn about it, then take it home to the right place in the Mekong Delta.",
   },
   eyebrow: "The Eneden Bus",
   states: {
@@ -25,12 +25,12 @@ export const busTrip = {
     here: "You are here",
     steps: {
       ticket: {
-        title: "Draw a ticket and chat",
-        body: "Tap a ticket to meet your passenger, then ask every suggested question. Remember which province it lives in and what it eats: the next two stages need both.",
+        title: "Draw a ticket and search",
+        body: "Type your name, then tap a ticket to meet your passenger. It is lost on the map: open the ? pins to find it, then read its page to the end. Remember which province it lives in and what it eats: the next two stages need both.",
       },
       stop: {
         title: "Pick the bus route",
-        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read our chat again”.",
+        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read its page again”.",
       },
       road: {
         title: "Collect food on the road",
@@ -38,16 +38,52 @@ export const busTrip = {
       },
       arrival: {
         title: "Arrive at the safe garden",
-        body: "Get your certificate with your ticket number, then write and sign a pledge to protect nature for the big screen. A signed pledge cannot be changed.",
+        body: "Get your certificate with your ticket number, then write a pledge to protect nature, signed with the name you typed, for the big screen. A signed pledge cannot be changed.",
       },
     },
-    field:
-      "Already visited all four tables at the event? Ask every question in stage 1, then tap “I finished the field trip” to get your certificate.",
     saved:
       "Your ticket and progress are saved on this phone. After you arrive you can play again with a new ticket.",
     start: "Let's go",
   },
   testReset: "Back to stage 1 (test)",
+  name: {
+    title: "Welcome aboard!",
+    lead: "Tell the Eneden bus station your name. It goes on your ticket and signs your pledge in stage 4.",
+    label: "Your name",
+    placeholder: "e.g. Lan",
+    submit: "Enter the station",
+    stopSign: "Eneden bus stop",
+  },
+  hunt: {
+    missionTitle: "Oh no, the {name} is lost!",
+    missionBody:
+      "On the way to the station the {name} got lost somewhere on the map. Open the map and tap the ? pins one by one to find it, then read its page all the way to the end.",
+    foundTitle: "You found the {name}!",
+    missionFound:
+      "Read the {name}'s page all the way to the end to learn where it lives and what it eats. The next two stages need both.",
+    toMap: "Open the map",
+    toPage: "Go to the {name}'s page",
+    bannerLabel: "Bus trip mission",
+    find: "Find the {name}",
+    tapPins: "Tap the ? pins on the map",
+    misses:
+      "{count, plural, one {# other pin opened} other {# other pins opened}}",
+    hint: "Hint: the {name} is near the glowing pin.",
+    showHint: "Show me",
+    backToTrip: "Back to the bus trip",
+    notTarget: "Not the {name} yet. Keep looking!",
+    foundBody:
+      "This is your passenger! Read the {name}'s page to the end to help it get home.",
+    lostTitle: "The {name} is lost!",
+    lostBody:
+      "It cannot find its way home. Now you know where the {name} lives and what it eats. Will you take it back to the right place?",
+    lostMark: "?",
+    takeHome: "Take the {name} home",
+    lostAccept: "Take it home",
+    lostLater: "Later",
+    findFirstTitle: "You have not found the {name} on the map yet",
+    findFirstBody: "Go back to the map and tap the ? pins to find it first.",
+  },
   draw: {
     title: "Draw your ticket",
     lead: "{count, plural, one {# passenger is} other {# passengers are}} waiting at the Eneden bus station. Pick a ticket to find out who you will travel with!",
@@ -64,6 +100,7 @@ export const busTrip = {
     title: "Your bus ticket",
     code: "Ticket code {code}",
     passenger: "Passenger",
+    traveler: "Travelling with: {name}",
     remember:
       "Remember the <place>home province</place> to pick a bus in stage 2 and the <food>food</food> to collect in stage 3.",
     keyQuestion: "Key info",
@@ -78,9 +115,6 @@ export const busTrip = {
     listen: "Hear my voice",
     stopListening: "Stop",
     toStop: "Go to the bus stop",
-    fieldDone: "I finished the field trip",
-    fieldNote:
-      "Tap this once you have visited all four tables at the event to get your certificate.",
   },
   cutscene: {
     label: "Heading to the Eneden bus station",
@@ -104,6 +138,7 @@ export const busTrip = {
     route: "To {province}",
     tried: "Tried",
     reread: "Read our chat again",
+    rereadPage: "Read the {name}'s page again",
     hide: "Hide our chat",
     departing: "The bus is on its way…",
     wrongTitle: "Oops, wrong way!",
@@ -149,7 +184,6 @@ export const busTrip = {
     certifies: "This certifies that the passenger",
     body: "brought the {name} home to the safe garden on the Eneden Bus.",
     score: "Road score: {score}",
-    field: "Completed the field trip",
     ticketNo: "Ticket no. {number}",
     ticketPending: "Getting your ticket number…",
     ticketOffline:
@@ -168,6 +202,7 @@ export const busTrip = {
     signLabel: "Signature",
     signPlaceholder: "Your name",
     signHint: "Once signed, it cannot be changed.",
+    signedAs: "Signed: {name}",
     sign: "Sign and send my promise",
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
@@ -175,8 +210,6 @@ export const busTrip = {
     pledgeOffline:
       "You are offline. Your promise will be sent once you are back online.",
     pledgeSent: "Your promise is on the Eneden Bus screen.",
-    pledgeField:
-      "You already signed your pledge card at table 4. Thank you for your promise!",
     share: "Share the certificate",
     shareText:
       "I just took the {name} home to the safe garden on the Eneden Bus!",

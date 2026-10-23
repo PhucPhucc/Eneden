@@ -3,10 +3,14 @@ import test from "node:test";
 
 import type { BusTripProgress } from "../types/bus-trip";
 import {
+  BUS_TRIP_ACTIVE_KEY,
   busTripStorageKey,
+  huntStep,
+  loadActiveBusTrip,
   loadBusTripProgress,
   newTicketId,
   parseBusTripProgress,
+  saveActiveBusTrip,
   saveBusTripProgress,
 } from "./bus-trip-storage";
 
@@ -34,6 +38,10 @@ test("a saved ticket comes back for the same event only", () => {
     stage: "arrival",
     revealed: true,
     asked: ["name", "food"],
+    playerName: "Lan",
+    found: true,
+    misses: 2,
+    rescued: true,
     via: "game",
     score: 84,
     ticketNo: 12,
@@ -56,11 +64,20 @@ test("malformed or tampered storage counts as no ticket", () => {
     { seed: 1.5 },
     { revealed: "yes" },
     { via: "bus" },
+    // Saved by the old field-trip path; the game is online only now.
+    { via: "field" },
     { score: "84" },
     { ticketNo: 0 },
     { asked: "name" },
     { asked: ["Bad Id"] },
     { asked: Array.from({ length: 21 }, (_, i) => `q${i}`) },
+    { playerName: "" },
+    { playerName: "  Lan " },
+    { playerName: "x".repeat(41) },
+    { found: false },
+    { misses: -1 },
+    { misses: 1.5 },
+    { rescued: "yes" },
   ])
     assert.equal(
       parseBusTripProgress({ ...progress, ...patch }, "eneden-2710"),
@@ -102,4 +119,31 @@ test("ticket ids are distinct v4 UUIDs the parser accepts", () => {
       parseBusTripProgress({ ...progress, ticketId: id }, progress.eventCode),
     );
   }
+});
+
+test("the map and animal pages find the ticket being played", () => {
+  const storage = memoryStorage();
+  assert.equal(loadActiveBusTrip(storage), null);
+  saveBusTripProgress(progress, storage);
+  saveActiveBusTrip(progress.eventCode, storage);
+  assert.equal(storage.data.get(BUS_TRIP_ACTIVE_KEY), progress.eventCode);
+  assert.deepEqual(loadActiveBusTrip(storage), progress);
+  storage.data.set(BUS_TRIP_ACTIVE_KEY, "../other");
+  assert.equal(loadActiveBusTrip(storage), null);
+});
+
+test("the stage 1 hunt runs from the revealed ticket until the rescue", () => {
+  const ticket: BusTripProgress = {
+    ...progress,
+    stage: "ticket",
+    revealed: true,
+    playerName: "Lan",
+  };
+  assert.equal(huntStep(null), "off");
+  assert.equal(huntStep({ ...ticket, revealed: false }), "off");
+  assert.equal(huntStep({ ...ticket, playerName: undefined }), "off");
+  assert.equal(huntStep({ ...ticket, stage: "stop", found: true }), "off");
+  assert.equal(huntStep(ticket), "searching");
+  assert.equal(huntStep({ ...ticket, found: true }), "found");
+  assert.equal(huntStep({ ...ticket, found: true, rescued: true }), "rescued");
 });

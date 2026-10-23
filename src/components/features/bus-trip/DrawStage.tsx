@@ -93,7 +93,13 @@ export function DrawStage({
         transition={{ duration: 0.4, ease: EASE_OUT }}
       >
         <TitleBanner>{t("title")}</TitleBanner>
-        <p className="max-w-[34ch] text-[0.95rem] leading-relaxed text-balance text-trip-muted">
+        <p
+          className={cn(
+            "max-w-[34ch] text-[0.95rem] leading-relaxed text-balance text-trip-muted",
+            // Short phones: once a ticket is picked, make room for the reveal.
+            phase !== "pick" && "[@media(max-height:760px)]:hidden",
+          )}
+        >
           {t("lead", { count: pool.length })}
         </p>
       </motion.header>
@@ -160,7 +166,8 @@ export function DrawStage({
               <TicketNotch side="right" className="top-11" />
               <Polaroid
                 aspect="aspect-4/5"
-                className="mt-1 w-44 -rotate-2"
+                // Smaller on short phones so "Take the ticket" stays on screen.
+                className="mt-1 w-44 -rotate-2 [@media(max-height:700px)]:w-24 [@media(min-height:701px)_and_(max-height:760px)]:w-32"
                 caption={
                   <span className="truncate">
                     {phase === "done" ? drawn.name : shown.name}

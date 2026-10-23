@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Gamepad2, PawPrint, Sparkles } from "lucide-react";
+import { BookOpen, Gamepad2, House, PawPrint, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { getImageProps } from "next/image";
 import Link from "next/link";
@@ -111,14 +111,29 @@ function SvgPortrait({ src }: { src: string }) {
   );
 }
 
+/** The bus trip's stage 1 search for one animal across the "?" pins. */
+export interface DiscoveryHunt {
+  targetSlug: string;
+  targetName: string;
+  /** The event's avatar for the animal, when the CMS has one. */
+  targetImage?: string;
+  /** Pin that glows once the player has earned the hint. */
+  hintPinId?: string;
+  onFound: () => void;
+  onMiss: () => void;
+}
+
 export function AnimalDiscoveryLayer({
   pins,
   locale,
+  hunt,
 }: {
   pins: DiscoveryPin[];
   locale: Locale;
+  hunt?: DiscoveryHunt;
 }) {
   const t = useTranslations("map.discovery");
+  const tHunt = useTranslations("busTrip.hunt");
   const reducedMotion = useReducedMotion();
   const hydrated = useUserStoreHydrated();
   const events = useUserStore((state) => state.events);
@@ -146,7 +161,16 @@ export function AnimalDiscoveryLayer({
       name: { vi: pin.animal.nameVi, en: pin.animal.nameEn },
     });
     setSelection({ id: pin.id, first: !unlocked });
+    if (hunt) {
+      if (pin.animal.slug === hunt.targetSlug) hunt.onFound();
+      else hunt.onMiss();
+    }
   };
+  const isTarget = !!hunt && active?.animal.slug === hunt.targetSlug;
+  const portrait =
+    (isTarget ? hunt?.targetImage : undefined) ??
+    active?.animal.heroImage ??
+    "";
 
   if (!hydrated) return null;
 
@@ -198,6 +222,13 @@ export function AnimalDiscoveryLayer({
                   }}
                 >
                   <circle r={22} fill="transparent" />
+                  {pin.id === hunt?.hintPinId && (
+                    <circle
+                      aria-hidden
+                      r={24}
+                      className="origin-center fill-[oklch(0.87_0.15_88/0.4)] stroke-[oklch(0.62_0.13_65)] stroke-[3] [transform-box:fill-box] motion-safe:animate-ping"
+                    />
+                  )}
                   <circle
                     aria-hidden
                     r={21}
@@ -304,10 +335,7 @@ export function AnimalDiscoveryLayer({
                 transition={{ type: "spring", stiffness: 230, damping: 16 }}
                 className="relative mx-auto"
               >
-                <AnimalPortrait
-                  key={active.animal.heroImage}
-                  src={active.animal.heroImage}
-                />
+                <AnimalPortrait key={portrait} src={portrait} />
                 <Sparkles
                   aria-hidden
                   className="absolute -top-1 -right-3 size-7 text-primary"
@@ -318,16 +346,32 @@ export function AnimalDiscoveryLayer({
                   {localize(active, "regionName", locale)}
                 </p>
                 <DialogTitle className="text-2xl font-bold">
-                  {t(selection?.first ? "found" : "rediscover", {
-                    name: animalName,
-                  })}
+                  {isTarget
+                    ? tHunt("foundTitle", { name: animalName })
+                    : t(selection?.first ? "found" : "rediscover", {
+                        name: animalName,
+                      })}
                 </DialogTitle>
                 <DialogDescription>
-                  {t("question", { name: animalName })}
+                  {isTarget
+                    ? tHunt("foundBody", { name: animalName })
+                    : t("question", { name: animalName })}
                 </DialogDescription>
+                {hunt && !isTarget && (
+                  <p className="rounded-xl bg-accent/15 px-3 py-2 text-sm font-semibold">
+                    {tHunt("notTarget", { name: hunt.targetName })}
+                  </p>
+                )}
               </DialogHeader>
               <div className="flex flex-col gap-3">
-                {active.animal.hasPlayableGames ? (
+                {isTarget ? (
+                  <Button asChild className="min-h-11 w-full whitespace-normal">
+                    <Link href={`/${locale}/animal/${active.animal.slug}`}>
+                      <House aria-hidden />
+                      {tHunt("takeHome", { name: animalName })}
+                    </Link>
+                  </Button>
+                ) : active.animal.hasPlayableGames ? (
                   <Button asChild className="min-h-11 w-full whitespace-normal">
                     <Link href={`/${locale}/animal/${active.animal.slug}/game`}>
                       <Gamepad2 aria-hidden />
@@ -343,19 +387,24 @@ export function AnimalDiscoveryLayer({
                     {t("gameSoon")}
                   </Button>
                 )}
-                <Button asChild variant="outline" className="min-h-11 w-full">
-                  <Link href={`/${locale}/animal/${active.animal.slug}`}>
-                    <BookOpen aria-hidden />
-                    {t("basicInfo")}
-                  </Link>
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="min-h-11"
-                  onClick={() => setSelection(null)}
-                >
-                  {t("later")}
-                </Button>
+                {!isTarget && (
+                  <Button asChild variant="outline" className="min-h-11 w-full">
+                    <Link href={`/${locale}/animal/${active.animal.slug}`}>
+                      <BookOpen aria-hidden />
+                      {t("basicInfo")}
+                    </Link>
+                  </Button>
+                )}
+                {/* Found it: the only way on is to take it home. */}
+                {!isTarget && (
+                  <Button
+                    variant="ghost"
+                    className="min-h-11"
+                    onClick={() => setSelection(null)}
+                  >
+                    {t("later")}
+                  </Button>
+                )}
               </div>
             </>
           ) : null}

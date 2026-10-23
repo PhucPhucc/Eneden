@@ -31,30 +31,23 @@ const game = {
 
 test("completion requests are validated before a number is handed out", () => {
   assert.deepEqual(parseCompletionRequest(game), game);
-  const field = { ...game, via: "field", score: undefined };
-  assert.deepEqual(parseCompletionRequest(field), {
-    eventCode: game.eventCode,
-    ticketId,
-    animalSlug: game.animalSlug,
-    via: "field",
-  });
   for (const patch of [
     { ticketId: "not-a-uuid" },
     { ticketId: ticketId.toUpperCase() },
     { eventCode: "Bad Code" },
     { animalSlug: "../users" },
     { via: "walk" },
+    // The field-trip path is gone: the game is online only.
+    { via: "field", score: undefined },
+    { via: "field", score: 10 },
     { score: 12.5 },
     { score: 99999 },
     { score: undefined },
-    { via: "field", score: 10 },
     { pledge: "Tôi hứa" },
     { pledge: { text: "Tôi hứa" } },
     { pledge: { text: "  ", name: "Lan" } },
     { pledge: { text: "x".repeat(201), name: "Lan" } },
     { pledge: { text: "Tôi hứa", name: "x".repeat(41) } },
-    // Field-trip players signed on paper at table 4.
-    { via: "field", score: undefined, pledge: { text: "Hứa", name: "Lan" } },
   ])
     assert.equal(
       parseCompletionRequest({ ...game, ...patch }),
@@ -92,10 +85,6 @@ test("a written pledge is cleaned up and travels with web completions", () => {
   assert.deepEqual(
     completionRequestOf({ ...progress, pledge })?.pledge,
     pledge,
-  );
-  assert.equal(
-    completionRequestOf({ ...progress, via: "field", pledge })?.pledge,
-    undefined,
   );
 });
 
@@ -155,12 +144,6 @@ test("progress turns into a request only once the trip is finished", () => {
     seed: 1,
   };
   assert.equal(completionRequestOf(progress), null);
-  assert.deepEqual(completionRequestOf({ ...progress, via: "field" }), {
-    eventCode: "eneden-2710",
-    ticketId,
-    animalSlug: "rai-ca-long-mui",
-    via: "field",
-  });
   assert.equal(
     completionRequestOf({ ...progress, via: "game", score: 42 })?.score,
     42,

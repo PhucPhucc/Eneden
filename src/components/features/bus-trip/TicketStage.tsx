@@ -1,7 +1,8 @@
 "use client";
 
-import { BusIcon, TicketIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { BookOpenIcon, MapIcon, TicketIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -11,14 +12,11 @@ import {
   Handwritten,
   INK_SHADOW,
   Polaroid,
-  StickerButton,
+  stickerButton,
 } from "@/components/ui/journal";
-import { openQuestions } from "@/lib/bus-trip";
 import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
-import { useUserStore } from "@/store/userStore";
 
-import { AnimalChat } from "./AnimalChat";
 import { AnimalTicketCard } from "./AnimalTicketCard";
 import { ticketCode } from "./bus-trip-labels";
 import type { StageProps } from "./stage-props";
@@ -32,11 +30,14 @@ function TicketCard({
   scientificName,
   image,
   code,
+  traveler,
 }: {
   name: string;
   scientificName: string;
   image: string;
   code: string;
+  /** The player, typed before the draw. */
+  traveler?: string;
 }) {
   const t = useTranslations("busTrip.ticket");
   return (
@@ -76,35 +77,29 @@ function TicketCard({
         <TicketIcon aria-hidden className="size-4" />
         {t("code", { code })}
       </p>
+      {traveler && (
+        <p className="line-clamp-2 max-w-full text-sm break-words text-ink/80">
+          {t("traveler", { name: traveler })}
+        </p>
+      )}
     </div>
   );
 }
 
-/** Stage 1: the ticket is handed over, then the animal chats with the player. */
-export function TicketStage({
-  animal,
-  species,
-  progress,
-  locale,
-  onUpdate,
-}: StageProps) {
+/**
+ * Stage 1, after the draw: the ticket is handed over and the animal turns
+ * out to be lost. The player finds its "?" on the map, reads its page to the
+ * end and agrees there to take it home, which leads on to stage 2.
+ */
+export function TicketStage({ animal, species, progress, locale }: StageProps) {
   const t = useTranslations("busTrip.ticket");
+  const tHunt = useTranslations("busTrip.hunt");
+  const reduced = useReducedMotion();
   const name = localize(animal, "name", locale);
-  const asked = progress.asked ?? [];
-  const done = openQuestions(species.chat, asked).length === 0;
-  // Returning players (or the field flow coming back after table 4) skip the show.
-  const [intro, setIntro] = useState(asked.length === 0);
-  const exploreAnimal = useUserStore((state) => state.exploreAnimal);
-
-  // The species counts as explored once the whole chat is read; the unlock
-  // toast then lands by the buttons instead of over the question chips.
-  useEffect(() => {
-    if (!done) return;
-    exploreAnimal({
-      animalSlug: animal.slug,
-      name: { vi: animal.nameVi, en: animal.nameEn },
-    });
-  }, [done, animal.slug, animal.nameVi, animal.nameEn, exploreAnimal]);
+  // Back from the map, the ticket has already been shown.
+  const [intro, setIntro] = useState(
+    !progress.found && progress.misses === undefined,
+  );
   useEffect(() => {
     if (!intro) return;
     const timer = window.setTimeout(() => setIntro(false), INTRO_MS);
@@ -138,7 +133,7 @@ export function TicketStage({
               animate={{ scale: 1, rotate: 0, y: 0 }}
               transition={{ type: "spring", stiffness: 180, damping: 16 }}
             >
-              <TicketCard {...card} />
+              <TicketCard {...card} traveler={progress.playerName} />
             </motion.div>
             <span className="text-sm font-semibold text-paper">
               {t("tapToContinue")}
@@ -155,52 +150,74 @@ export function TicketStage({
           >
             <AnimalTicketCard
               name={card.name}
-              image={card.image}
+              image={species.sprites.avatar ?? card.image}
               code={card.code}
             />
           </motion.div>
 
-          <motion.div
+          <motion.section
+            aria-labelledby="bus-trip-mission"
+            className="relative flex flex-col items-center gap-4 overflow-hidden rounded-[24px] border-[1.5px] border-trip-earth/70 bg-trip-card px-5 pt-6 pb-5 text-center font-trip text-trip-earth shadow-trip-soft"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
           >
-            <AnimalChat
-              animal={animal}
-              species={species}
-              asked={asked}
-              locale={locale}
-              onAsk={(next) => onUpdate({ asked: next })}
-            />
-          </motion.div>
+            <motion.span
+              className="relative block size-36 overflow-hidden rounded-full border-[1.5px] border-trip-earth/20 bg-trip-mint"
+              animate={
+                reduced || progress.found ? undefined : { rotate: [-3, 3, -3] }
+              }
+              transition={{
+                duration: 1.6,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <Image
+                src={
+                  species.sprites.avatar ??
+                  species.sprites.wrongWay ??
+                  card.image
+                }
+                alt=""
+                fill
+                sizes="144px"
+                className="object-cover"
+              />
+            </motion.span>
+            <h2
+              id="bus-trip-mission"
+              className="font-trip-display text-2xl leading-tight font-bold text-balance"
+            >
+              {progress.found
+                ? tHunt("foundTitle", { name })
+                : tHunt("missionTitle", { name })}
+            </h2>
+            <p className="max-w-[38ch] text-[15px] leading-relaxed text-trip-earth/85">
+              {progress.found
+                ? tHunt("missionFound", { name })
+                : tHunt("missionBody", { name })}
+            </p>
+            <Link
+              href={
+                progress.found
+                  ? `/${locale}/animal/${animal.slug}`
+                  : `/${locale}/map`
+              }
+              className={cn(
+                stickerButton({ tone: "primary", size: "lg" }),
+                "min-h-12 w-full text-base",
+              )}
+            >
+              {progress.found ? (
+                <BookOpenIcon aria-hidden className="size-5" />
+              ) : (
+                <MapIcon aria-hidden className="size-5" />
+              )}
+              {progress.found ? tHunt("toPage", { name }) : tHunt("toMap")}
+            </Link>
+          </motion.section>
         </>
-      )}
-
-      {!intro && done && (
-        <motion.div
-          className="flex flex-col gap-3"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <StickerButton
-            tone="primary"
-            size="lg"
-            className="min-h-12 text-base"
-            onClick={() => onUpdate({ stage: "stop" })}
-          >
-            <BusIcon aria-hidden className="size-5" />
-            {t("toStop")}
-          </StickerButton>
-          <StickerButton
-            size="lg"
-            className="min-h-12"
-            onClick={() => onUpdate({ stage: "arrival", via: "field" })}
-          >
-            {t("fieldDone")}
-          </StickerButton>
-          <p className="text-center text-sm text-ink/70">{t("fieldNote")}</p>
-        </motion.div>
       )}
     </>
   );

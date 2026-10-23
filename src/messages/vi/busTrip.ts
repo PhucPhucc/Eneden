@@ -2,7 +2,7 @@ export const busTrip = {
   meta: {
     title: "Chuyến xe Eneden",
     description:
-      "Bốc vé, nghe một loài vật kể về mình rồi đưa nó về đúng nơi sống ở Đồng bằng sông Cửu Long.",
+      "Bốc vé, tìm một loài vật bị lạc trên bản đồ, tìm hiểu về nó rồi đưa nó về đúng nơi sống ở Đồng bằng sông Cửu Long.",
   },
   eyebrow: "Chuyến xe Eneden",
   states: {
@@ -25,12 +25,12 @@ export const busTrip = {
     here: "Bạn đang ở đây",
     steps: {
       ticket: {
-        title: "Bốc vé và trò chuyện",
-        body: "Chạm một tấm vé để biết hành khách của bạn, rồi hỏi hết các câu gợi ý. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
+        title: "Bốc vé và đi tìm",
+        body: "Nhập tên rồi chạm một tấm vé để biết hành khách của bạn. Bạn ấy đang lạc trên bản đồ: mở các dấu ? để tìm, rồi đọc trang của bạn ấy tới cuối. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
       },
       stop: {
         title: "Chọn tuyến xe",
-        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại cuộc trò chuyện”.",
+        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại trang” của loài vật.",
       },
       road: {
         title: "Nhặt thức ăn trên đường",
@@ -38,16 +38,51 @@ export const busTrip = {
       },
       arrival: {
         title: "Về vườn an toàn",
-        body: "Nhận giấy chứng nhận có số vé, rồi viết và ký lời hứa bảo vệ thiên nhiên để hiện lên màn hình lớn. Đã ký thì không sửa được.",
+        body: "Nhận giấy chứng nhận có số vé, rồi viết lời hứa bảo vệ thiên nhiên, ký bằng tên bạn đã nhập, để hiện lên màn hình lớn. Đã ký thì không sửa được.",
       },
     },
-    field:
-      "Đã đi đủ bốn bàn ở sự kiện? Hỏi hết các câu ở chặng 1 rồi bấm “Đã hoàn thành chuyến đi thực tế” để nhận giấy chứng nhận.",
     saved:
       "Vé và tiến trình được lưu trên điện thoại này. Về đích rồi bạn có thể chơi lại với vé mới.",
     start: "Bắt đầu thôi",
   },
   testReset: "Về chặng 1 (thử)",
+  name: {
+    title: "Chào hành khách!",
+    lead: "Cho Bến xe Eneden biết tên bạn nhé. Tên sẽ in trên vé và ký dưới lời hứa của bạn ở chặng 4.",
+    label: "Tên của bạn",
+    placeholder: "Ví dụ: Lan",
+    submit: "Vào bến xe",
+    stopSign: "Bến xe Eneden",
+  },
+  hunt: {
+    missionTitle: "Ôi, {name} đi lạc mất rồi!",
+    missionBody:
+      "Trên đường ra bến, {name} lạc đâu mất trên bản đồ. Mở bản đồ và chạm từng dấu ? để tìm bạn ấy, rồi đọc trang của bạn ấy tới tận cuối.",
+    foundTitle: "Tìm thấy {name} rồi!",
+    missionFound:
+      "Đọc trang của {name} tới tận cuối để biết bạn ấy sống ở đâu, ăn gì. Hai chặng sau sẽ cần đến.",
+    toMap: "Mở bản đồ",
+    toPage: "Tới trang của {name}",
+    bannerLabel: "Nhiệm vụ chuyến xe",
+    find: "Tìm {name}",
+    tapPins: "Chạm các dấu ? trên bản đồ",
+    misses: "Đã mở {count} dấu khác",
+    hint: "Gợi ý: {name} ở quanh dấu đang nhấp nháy.",
+    showHint: "Chỉ chỗ",
+    backToTrip: "Về chuyến xe",
+    notTarget: "Chưa phải {name}. Tìm tiếp nhé!",
+    foundBody:
+      "Đây đúng là hành khách của bạn! Đọc trang của {name} tới cuối để giúp bạn ấy về nhà.",
+    lostTitle: "{name} đang bị lạc!",
+    lostBody:
+      "Bạn ấy không tìm được đường về nhà. Giờ bạn đã biết {name} sống ở đâu, ăn gì rồi. Bạn đưa bạn ấy về đúng nơi nhé?",
+    lostMark: "?",
+    takeHome: "Đưa {name} về nhà",
+    lostAccept: "Đưa bạn ấy về",
+    lostLater: "Để sau",
+    findFirstTitle: "Bạn chưa tìm thấy {name} trên bản đồ",
+    findFirstBody: "Quay lại bản đồ và chạm các dấu ? để tìm bạn ấy trước nhé.",
+  },
   draw: {
     title: "Bốc vé lên xe",
     lead: "Có {count} hành khách đang chờ ở Bến xe Eneden. Chọn một tấm vé để biết bạn sẽ đồng hành cùng ai!",
@@ -64,6 +99,7 @@ export const busTrip = {
     title: "Vé xe của bạn",
     code: "Mã vé {code}",
     passenger: "Hành khách",
+    traveler: "Người đồng hành: {name}",
     remember:
       "Ghi nhớ <place>nơi sống</place> để chọn tuyến xe ở chặng 2 và <food>thức ăn</food> để nhặt ở chặng 3.",
     keyQuestion: "Quan trọng",
@@ -78,9 +114,6 @@ export const busTrip = {
     listen: "Nghe tiếng tôi",
     stopListening: "Dừng nghe",
     toStop: "Ra trạm xe buýt",
-    fieldDone: "Đã hoàn thành chuyến đi thực tế",
-    fieldNote:
-      "Bấm nút này khi bạn đã đi đủ bốn bàn ở sự kiện để nhận giấy chứng nhận.",
   },
   cutscene: {
     label: "Đang đến Bến xe Eneden",
@@ -104,6 +137,7 @@ export const busTrip = {
     route: "Đi {province}",
     tried: "Đã thử",
     reread: "Xem lại cuộc trò chuyện",
+    rereadPage: "Xem lại trang {name}",
     hide: "Ẩn cuộc trò chuyện",
     departing: "Xe đang lăn bánh…",
     wrongTitle: "Ôi, xe đi sai đường rồi!",
@@ -150,7 +184,6 @@ export const busTrip = {
     certifies: "Chứng nhận hành khách",
     body: "đã đưa {name} về tới vườn an toàn trên Chuyến xe Eneden.",
     score: "Điểm chặng đường: {score}",
-    field: "Hoàn thành chuyến đi thực tế",
     ticketNo: "Vé số {number}",
     ticketPending: "Đang lấy số vé…",
     ticketOffline: "Chưa có mạng. Số vé sẽ được gửi khi có mạng trở lại.",
@@ -168,13 +201,13 @@ export const busTrip = {
     signLabel: "Ký tên",
     signPlaceholder: "Tên của bạn",
     signHint: "Đã ký thì không sửa được nữa.",
+    signedAs: "Ký tên: {name}",
     sign: "Ký tên và gửi lời hứa",
     pledgeQuote: "“{text}”",
     signedBy: "— {name}",
     pledgeSending: "Đang gửi lời hứa lên màn hình…",
     pledgeOffline: "Chưa có mạng. Lời hứa sẽ được gửi khi có mạng trở lại.",
     pledgeSent: "Lời hứa đã lên màn hình chuyến xe.",
-    pledgeField: "Bạn đã ký thẻ cam kết ở bàn 4 rồi. Cảm ơn lời hứa của bạn!",
     share: "Chia sẻ giấy chứng nhận",
     shareText: "Mình vừa đưa {name} về vườn an toàn trên Chuyến xe Eneden!",
     playAgain: "Chơi lại với vé mới",

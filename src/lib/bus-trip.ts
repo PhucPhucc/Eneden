@@ -163,6 +163,13 @@ function cleanLine(value: string): string {
     .trim();
 }
 
+/** The name typed before the draw; it signs the pledge at stage 4. */
+export function normalizePlayerName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = cleanLine(value);
+  return name.length > 0 && [...name].length <= PLEDGE_NAME_MAX ? name : null;
+}
+
 /**
  * A pledge as typed by a player, cleaned up for the TV wall; null when either
  * part is missing or too long.

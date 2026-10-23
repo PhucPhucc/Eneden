@@ -21,12 +21,12 @@ import type { BusTripPledge } from "@/types/bus-trip";
 
 import type { TicketStatus } from "./ArrivalCertificate";
 import { TripLeaf } from "./trip-art";
+import {
+  TRIP_CARD as CARD,
+  TRIP_FIELD as FIELD,
+  TRIP_SUBMIT,
+} from "./trip-form";
 
-const CARD =
-  "rounded-[24px] border-[1.5px] border-trip-earth/70 bg-trip-card shadow-trip-soft";
-// `text-base` keeps iOS from zooming into the field on focus.
-const FIELD =
-  "mt-2 w-full rounded-2xl border-[1.5px] border-trip-earth/70 bg-trip-cream px-4 py-3 text-base font-normal text-trip-earth outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-trip-muted/75 focus:border-trip-green focus:ring-4 focus:ring-trip-green/20";
 /** Counter turns rust over this share of the limit. */
 const NEAR_LIMIT = 0.9;
 
@@ -36,12 +36,15 @@ const NEAR_LIMIT = 0.9;
  */
 export function ArrivalPledge({
   name,
+  signer,
   pledge,
   sent,
   status,
   onSign,
 }: {
   name: string;
+  /** Typed at stage 1; tickets from before that step sign by hand here. */
+  signer?: string;
   pledge?: BusTripPledge;
   sent: boolean;
   status: TicketStatus;
@@ -52,7 +55,7 @@ export function ArrivalPledge({
   const reduced = useReducedMotion();
   const [text, setText] = useState("");
   const [signature, setSignature] = useState("");
-  const draft = normalizePledge({ text, name: signature });
+  const draft = normalizePledge({ text, name: signer ?? signature });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -148,25 +151,32 @@ export function ArrivalPledge({
               })}
             </span>
           </label>
-          <label className="text-sm font-semibold">
-            {t("signLabel")}
-            <span className="relative block">
-              <PenLineIcon
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 left-4 mt-1 size-4 -translate-y-1/2 text-trip-muted"
-              />
-              <input
-                className={cn(FIELD, "pl-11")}
-                value={signature}
-                onChange={(event) => setSignature(event.target.value)}
-                placeholder={t("signPlaceholder")}
-                maxLength={PLEDGE_NAME_MAX}
-                autoComplete="name"
-                required
-                aria-describedby={`${id}-hint`}
-              />
-            </span>
-          </label>
+          {signer ? (
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <PenLineIcon aria-hidden className="size-4 text-trip-muted" />
+              {t("signedAs", { name: signer })}
+            </p>
+          ) : (
+            <label className="text-sm font-semibold">
+              {t("signLabel")}
+              <span className="relative block">
+                <PenLineIcon
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 left-4 mt-1 size-4 -translate-y-1/2 text-trip-muted"
+                />
+                <input
+                  className={cn(FIELD, "pl-11")}
+                  value={signature}
+                  onChange={(event) => setSignature(event.target.value)}
+                  placeholder={t("signPlaceholder")}
+                  maxLength={PLEDGE_NAME_MAX}
+                  autoComplete="name"
+                  required
+                  aria-describedby={`${id}-hint`}
+                />
+              </span>
+            </label>
+          )}
           <p
             id={`${id}-hint`}
             className="-mt-1 flex items-center gap-1.5 text-xs text-trip-muted"
@@ -174,11 +184,7 @@ export function ArrivalPledge({
             <LockIcon aria-hidden className="size-3.5 shrink-0" />
             {t("signHint")}
           </p>
-          <button
-            type="submit"
-            disabled={!draft}
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-trip-green px-6 text-base font-bold text-trip-cream shadow-trip transition-[background-color,color,box-shadow,scale] duration-200 ease-out hover:bg-trip-forest focus-visible:ring-4 focus-visible:ring-trip-green/40 focus-visible:ring-offset-2 focus-visible:ring-offset-trip-card focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-trip-earth/12 disabled:text-trip-earth/45 disabled:shadow-none disabled:active:scale-100"
-          >
+          <button type="submit" disabled={!draft} className={TRIP_SUBMIT}>
             <PenLineIcon aria-hidden className="size-5" />
             {t("sign")}
           </button>

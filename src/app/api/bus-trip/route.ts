@@ -85,7 +85,7 @@ async function allocateTicketNo(request: CompletionRequest): Promise<number> {
       ticketNo,
       animalSlug: request.animalSlug,
       via: request.via,
-      ...(request.score !== undefined ? { score: request.score } : {}),
+      score: request.score,
       ...(request.pledge ? { pledge: request.pledge } : {}),
       createdAt: FieldValue.serverTimestamp(),
     });

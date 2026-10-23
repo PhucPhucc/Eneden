@@ -18,6 +18,7 @@ import {
   isPlayableSpecies,
   MAX_ANSWER,
   MAX_QUESTION,
+  normalizePlayerName,
   openQuestions,
   parseBusTrip,
   parseBusTripEvent,
@@ -125,6 +126,7 @@ test("species documents the stages cannot play are rejected", () => {
   });
   reject({ sprites: { banner: "/images/bus-trip/a.png" } });
   reject({ sprites: { standing: "https://example.com/a.png" } });
+  reject({ sprites: { avatar: "https://example.com/otter.png" } });
   reject({ items: base.items.filter((item) => item.kind !== "trash") });
   reject({ items: [...base.items, base.items[0]] });
   reject({
@@ -137,11 +139,14 @@ test("species documents the stages cannot play are rejected", () => {
         standing:
           "https://res.cloudinary.com/qs1ntmt1/image/upload/v1/eneden/chuyen-xe/otter.png",
         road: "/images/bus-trip/road.png",
+        avatar:
+          "https://res.cloudinary.com/qs1ntmt1/image/upload/v1/eneden/chuyen-xe/otter-avatar.png",
       },
     },
     OTTER,
   );
   assert.equal(art.sprites.road, "/images/bus-trip/road.png");
+  assert.match(art.sprites.avatar ?? "", /otter-avatar\.png$/);
 });
 
 test("the chat keeps asked order and only offers questions still open", () => {
@@ -168,6 +173,13 @@ test("the chat keeps asked order and only offers questions still open", () => {
   assert.equal(typingDelay(""), 700);
   assert.equal(typingDelay("x".repeat(MAX_ANSWER)), 2200);
   assert.ok(typingDelay("x".repeat(100)) < typingDelay("x".repeat(150)));
+});
+
+test("the player's name is cleaned like a pledge signature", () => {
+  assert.equal(normalizePlayerName("  Nguyễn\n  Lan "), "Nguyễn Lan");
+  assert.equal(normalizePlayerName("🦦".repeat(40)), "🦦".repeat(40));
+  for (const bad of ["", "   ", "x".repeat(41), 7, null])
+    assert.equal(normalizePlayerName(bad), null, JSON.stringify(bad));
 });
 
 test("the route board has five provinces and marks the species' ones correct", () => {

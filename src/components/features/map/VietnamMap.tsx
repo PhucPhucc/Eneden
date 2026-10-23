@@ -20,7 +20,12 @@ import {
   type ZoomMoveEvent,
 } from "react-simple-maps";
 
-import { AnimalDiscoveryLayer } from "@/components/features/map/AnimalDiscoveryLayer";
+import { BusTripMapHunt } from "@/components/features/bus-trip/BusTripMapHunt";
+import { useBusTripHunt } from "@/components/features/bus-trip/use-bus-trip-hunt";
+import {
+  AnimalDiscoveryLayer,
+  type DiscoveryHunt,
+} from "@/components/features/map/AnimalDiscoveryLayer";
 import { ArchipelagoLayer } from "@/components/features/map/ArchipelagoLayer";
 import { MapDecorations } from "@/components/features/map/MapDecorations";
 import { MapDiscoveryPanel } from "@/components/features/map/MapDiscoveryPanel";
@@ -55,9 +60,10 @@ import { isMekongDeltaProvince } from "@/data/mekong-delta";
 import { getRegionSlugFromProvinceName } from "@/data/province-slugs";
 import { useMapIntroAnimation } from "@/hooks/use-map-intro-animation";
 import type { Locale } from "@/i18n/config";
+import { HUNT_HINT_AFTER } from "@/lib/bus-trip-storage";
 import { localize } from "@/lib/locale-text";
-import { buildDiscoveryPins } from "@/lib/map-discovery";
-import { useMapRegions, useParks } from "@/lib/queries";
+import { buildDiscoveryPins, type DiscoveryPin } from "@/lib/map-discovery";
+import { useBusTrip, useMapRegions, useParks } from "@/lib/queries";
 import { useMapStore } from "@/store/mapStore";
 import type { ProvinceCollection } from "@/types/geo";
 
@@ -186,6 +192,75 @@ export function VietnamMap({ locale }: VietnamMapProps) {
     },
     [mapZoomConfig, setMapPosition],
   );
+
+  // Bus trip stage 1: find the drawn animal among the "?" pins.
+  const busTrip = useBusTripHunt();
+  const searching = busTrip.step === "searching";
+  const huntSlug =
+    searching || busTrip.step === "found"
+      ? busTrip.progress?.animalSlug
+      : undefined;
+  const huntPins = useMemo(
+    () => pins.filter((pin) => pin.animal.slug === huntSlug),
+    [pins, huntSlug],
+  );
+  const misses = busTrip.progress?.misses ?? 0;
+  const hintPin =
+    searching && misses >= HUNT_HINT_AFTER ? huntPins[0] : undefined;
+  const flyToPin = (pin: DiscoveryPin | undefined) => {
+    const feature = pin
+      ? provinces.features.find(
+          (geo) =>
+            getRegionSlugFromProvinceName(geo.properties.name) ===
+            pin.regionSlug,
+        )
+      : undefined;
+    if (!pin || !feature) return;
+    animateToPosition(
+      {
+        coordinates: pin.coordinates,
+        zoom: computeProvinceFitZoom(
+          feature,
+          mapZoomConfig.projection.scale,
+          width,
+          height,
+          width < 640 ? 64 : 110,
+        ),
+      },
+      0.9,
+    );
+  };
+  const saveHunt = busTrip.save;
+  // The event's avatar for the animal; only fetched while searching.
+  const trip = useBusTrip(huntSlug ? (busTrip.progress?.eventCode ?? "") : "");
+  const huntAvatar = trip.data?.species.find(
+    (entry) => entry.animalSlug === huntSlug,
+  )?.sprites.avatar;
+  const hunt = useMemo((): DiscoveryHunt | undefined => {
+    const target = huntPins[0];
+    if (!huntSlug || !target) return undefined;
+    return {
+      targetSlug: huntSlug,
+      targetName: localize(target.animal, "name", locale),
+      targetImage: huntAvatar,
+      hintPinId: hintPin?.id,
+      onFound: () => {
+        if (searching) saveHunt({ found: true });
+      },
+      onMiss: () => {
+        if (searching) saveHunt({ misses: misses + 1 });
+      },
+    };
+  }, [
+    huntSlug,
+    huntPins,
+    huntAvatar,
+    hintPin,
+    locale,
+    searching,
+    saveHunt,
+    misses,
+  ]);
 
   const handleProvinceClick = (provinceName: string) => {
     const slug = getRegionSlugFromProvinceName(provinceName);
@@ -433,10 +508,11 @@ export function VietnamMap({ locale }: VietnamMapProps) {
             onSelect={setSelectedParkSlug}
           />
         ))}
-        <AnimalDiscoveryLayer pins={pins} locale={locale} />
+        <AnimalDiscoveryLayer pins={pins} locale={locale} hunt={hunt} />
       </>
     ),
     [
+      hunt,
       locale,
       mapZoomConfig.labelMinZoom,
       parks,
@@ -482,21 +558,24 @@ export function VietnamMap({ locale }: VietnamMapProps) {
           />
         </div>
       ) : null}
-      <MapDiscoveryPanel
-        locale={locale}
-        pins={pins}
-        status={discoveryStatus}
-        feedback={
-          regionsError ? (
-            <CatalogFeedback
-              error={regionsError}
-              onRetry={() => void refetchRegions()}
-            />
-          ) : null
-        }
-        selectedRegionName={selectedRegionName}
-        onOpenRegion={() => setRegionSheetOpen(true)}
-      />
+      {/* On phones the bus trip banner takes the top while the player searches. */}
+      <div className={huntSlug ? "max-sm:hidden" : undefined}>
+        <MapDiscoveryPanel
+          locale={locale}
+          pins={pins}
+          status={discoveryStatus}
+          feedback={
+            regionsError ? (
+              <CatalogFeedback
+                error={regionsError}
+                onRetry={() => void refetchRegions()}
+              />
+            ) : null
+          }
+          selectedRegionName={selectedRegionName}
+          onOpenRegion={() => setRegionSheetOpen(true)}
+        />
+      </div>
       <ComposableMap
         projection="geoMercator"
         projectionConfig={mapZoomConfig.projection}
@@ -521,6 +600,19 @@ export function VietnamMap({ locale }: VietnamMapProps) {
         </MapViewport>
       </ComposableMap>
 
+      {huntSlug && busTrip.progress ? (
+        <BusTripMapHunt
+          locale={locale}
+          eventCode={busTrip.progress.eventCode}
+          animalSlug={huntSlug}
+          name={hunt?.targetName}
+          image={huntAvatar ?? huntPins[0]?.animal.heroImage}
+          found={busTrip.step === "found"}
+          misses={misses}
+          hinting={!!hintPin}
+          onShowHint={() => flyToPin(hintPin)}
+        />
+      ) : null}
       <MapZoomControls
         position={position}
         minZoom={mapZoomConfig.minZoom}

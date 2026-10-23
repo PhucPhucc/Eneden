@@ -178,7 +178,8 @@ test("keeps react-simple-maps callbacks stable and never blocks input during ani
   assert.doesNotMatch(clickHandler, /isIntroPlaying|isProgrammaticAnimating/);
   assert.match(
     mapSource,
-    /<AnimalDiscoveryLayer pins=\{pins\} locale=\{locale\} \/>/,
+    // The only extra prop is the bus trip's hunt, never an animation flag.
+    /<AnimalDiscoveryLayer pins=\{pins\} locale=\{locale\} hunt=\{hunt\} \/>/,
   );
   assert.match(_introHookSource, /const stopAnimation = useCallback\(/);
   assert.doesNotMatch(

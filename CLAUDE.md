@@ -12,15 +12,6 @@ Eneden is a bilingual (vi/en) educational site about Mekong Delta wildlife: a si
 
 Run everything from the repo root with npm (Node 22+). Keep the `.npmrc` peer-dependency settings.
 
-```bash
-npm run dev            # webpack dev server, http://localhost:3000 (redirects to /vi)
-npm run build          # production build (webpack)
-npm run lint           # ESLint (lint:fix to autofix)
-npm run typecheck      # tsc --noEmit
-npm run format:check   # Prettier
-npm test               # node:test via tsx, explicit file list in package.json
-```
-
 Run a single test file with `node --import tsx --test src/lib/gamification.test.ts`.
 
 `npm test` runs only the files listed in the `test` script. A new `*.test.ts(x)` file must be added to that list.

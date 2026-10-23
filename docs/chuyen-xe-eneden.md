@@ -8,6 +8,15 @@ Tài liệu liên quan nhưng là trò chơi khác: `docs/nfc-council-game.md` (
 
 ## 1. Luồng chính: sự kiện ngoài đời (đã chốt)
 
+> **Đã bỏ trên nhánh `new-event` (2026-10-23):** trò chơi chỉ chơi online, gồm bốn chặng trên web.
+>
+> - Không còn nút "Đã hoàn thành chuyến đi thực tế".
+> - `/api/bus-trip` chỉ nhận `via: "game"`.
+> - Vé "field" lưu trên máy sẽ bị bốc lại.
+> - TV vẫn đọc được các vé "field" cũ.
+>
+> Các ghi chú về luồng giấy bên dưới chỉ còn để tham khảo.
+
 Sự kiện ngoài trời, có người hướng dẫn túc trực ở từng bàn. Người chơi là người lớn, không có trẻ em. Điện thoại **chỉ dùng ở chặng 1** và lúc kết thúc.
 
 1. Quét QR vào web, nhận ngẫu nhiên một con vật rồi **trò chuyện với nó** (con vật xưng "tôi", trả lời các câu hỏi về tên, nơi sống, thức ăn, vì sao nguy cấp…) để nắm thông tin. Sau đó người chơi được yêu cầu tắt điện thoại.
@@ -19,9 +28,25 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
 
 ## 2. Luồng phụ: trò chơi trên web (sẽ build)
 
-1. **Vé xe và trò chuyện (đã chốt 2026-10-08):** quét QR vào web, vé xe hiện to giữa màn hình rồi thu gọn lên đầu trang, sau đó mở khung chat kiểu Messenger. Con vật chào, người chơi chạm các câu hỏi gợi ý, con vật "đang soạn tin…" rồi trả lời. Câu trả lời soạn sẵn trong CMS, không gọi AI lúc chơi. Hỏi hết các câu thì con vật nói lời kết và hiện **hai nút**:
+1. **Tên, vé xe và đi tìm (nhánh `new-event`, 2026-10-22, đang đánh giá; thay cho bước trò chuyện bên dưới):**
+   - Vào trang, người chơi nhập tên (`progress.playerName`). Tên in trên vé và ký dưới lời hứa ở chặng 4, nên chặng 4 bỏ ô ký tên.
+   - Người chơi bốc vé như cũ. Vé hiện to rồi thu gọn, kèm màn nhiệm vụ: con vật đã đi lạc trên bản đồ. Bấm "Mở bản đồ" để sang `/map`.
+   - Trên `/map` có băng rôn nhiệm vụ (`BusTripMapHunt`). Người chơi mở từng dấu "?" để tìm.
+     - Mỗi dấu sai cộng `progress.misses`.
+     - Sai 3 lần (`HUNT_HINT_AFTER`) thì dấu đúng nhấp nháy, kèm nút "Chỉ chỗ" bay tới tỉnh có con vật.
+     - Mở đúng thì ghi `progress.found`. Hộp thoại chỉ có một nút "Đưa {tên} về nhà" dẫn sang trang con vật, không có "Để sau".
+   - Ở `/animal/[slug]`, người chơi đọc tới cuối trang (`BusTripLostAnimal`). Popup hiện ra: con vật đang lạc, đưa nó về nhé?
+     - Đồng ý thì ghi `progress.rescued` và quay về trang chuyen-xe. Ở đó vé được chuyển sang `stop`, phân cảnh trạm xe chạy, rồi tới chặng 2.
+     - Vào thẳng trang con vật mà chưa tìm thấy thì cuối trang chỉ nhắc quay lại bản đồ.
+   - Map và trang con vật tìm vé qua khoá `eneden.busTrip.active` (mã sự kiện). Stage vẫn là `ticket` suốt chặng 1, không thêm stage mới.
+   - Trang sự kiện (`(event)/layout.tsx`) tắt thẻ thành tựu. Nếu không tắt, các thẻ mở khoá khi đọc trang con vật sẽ che bảng tuyến ở chặng 2. Thẻ chưa xem vẫn nằm trong hàng đợi và hiện ở trang map hoặc trang con vật sau đó.
+   - Chặng 2 thay nút "Xem lại cuộc trò chuyện" bằng "Xem lại trang {tên}". Code chat (`AnimalChat`) và dữ liệu chat trong CMS vẫn giữ để so sánh.
+   - Ảnh tròn của con vật trong sự kiện dùng `sprites.avatar` nếu loài có ô này trong CMS, nếu không thì dùng ảnh cũ. Các chỗ dùng: vé, màn nhiệm vụ, băng rôn và hộp thoại trên bản đồ, popup lạc, trạm xe, chặng 3, vườn an toàn, TV.
+
+   **Bản trước: vé xe và trò chuyện (đã chốt 2026-10-08):** quét QR vào web, vé xe hiện to giữa màn hình rồi thu gọn lên đầu trang, sau đó mở khung chat kiểu Messenger. Con vật chào, người chơi chạm các câu hỏi gợi ý, con vật "đang soạn tin…" rồi trả lời. Câu trả lời soạn sẵn trong CMS, không gọi AI lúc chơi. Hỏi hết các câu thì con vật nói lời kết và hiện **hai nút**:
    - **"Ra trạm xe buýt"**: chơi tiếp trên web (chặng 2).
    - **"Đã hoàn thành chuyến đi thực tế"**: dành cho người vừa đi xong luồng chính, nhảy thẳng sang chặng 4.
+
 2. **Trạm xe buýt:** phân cảnh khoảng 6 giây (`StationCutscene`, có nút "Bỏ qua", không chạy khi giảm chuyển động hoặc khi tải lại trang): con vật đi dọc sân ga Bến xe Eneden (để lại dấu chân mực), dừng dưới mái ngói cong kiểu đình và đọc bảng giờ lật (split-flap; số, màu và tên tỉnh giống bảng ở chặng 2; các dòng lật lên lần lượt, mũi tên vàng chỉ từng tuyến, con vật nghĩ "Tuyến nào sẽ đưa tôi về nhà nhỉ?"). Trong lúc đó xe Eneden chạy vào bến và bấm còi, rồi khung hình phóng to vào bảng để sang chặng 2. Ở chặng 2 con vật đứng ở trạm, bên cạnh có **bảng tra cứu số xe và tuyến đường**. Người chơi chọn tuyến.
    - Đúng: hiệu ứng xe buýt chạy trên đường, sang chặng 3.
    - Sai: hiệu ứng xe buýt chạy sai đường, quay lại trạm. **Chọn lại không giới hạn.**
@@ -95,7 +120,7 @@ Sự kiện chỉ diễn ra một lần và đóng sau ngày 27/10, nên mọi d
 
 ```
 busTrip/{eventCode}                 nameVi, nameEn, opensAt, closesAt
-  species/{animalSlug}              enabled, version, greetingVi/En, chat[], sprites{}, items[]
+  species/{animalSlug}              enabled, version, greetingVi/En, chat[], sprites{} (gồm avatar), items[]
   completions/{ticketId}            ticketNo, animalSlug, via: "game" | "field", score?, pledge?{text,name}, createdAt
   stats/tickets                     count (số vé đã phát; tách khỏi doc sự kiện để CMS lưu không ghi đè)
 ```

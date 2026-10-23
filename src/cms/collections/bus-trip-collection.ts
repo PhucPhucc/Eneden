@@ -111,6 +111,10 @@ const speciesCollection = buildCollection({
         road: sprite("Mặt đường", "Lặp liền mạch theo chiều dọc"),
         garden: sprite("Vườn an toàn", "Cảnh chặng 4"),
         wrongWay: sprite("Đi sai đường", "Cảnh khi chọn sai tuyến"),
+        avatar: sprite(
+          "Avatar",
+          "Ảnh tròn đại diện con vật trong sự kiện (vé, bản đồ, popup, TV). Để trống thì dùng ảnh hiện tại.",
+        ),
       },
     },
     items: {

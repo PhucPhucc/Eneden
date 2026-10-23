@@ -15,14 +15,22 @@ const LazyUnlockFeedback = dynamic(
 
 interface EngagementProvidersProps {
   children: React.ReactNode;
+  /**
+   * Off on the event pages. Unlocks earned there stay queued and show on
+   * the next page that has the toasts.
+   */
+  unlockFeedback?: boolean;
 }
 
-export function EngagementProviders({ children }: EngagementProvidersProps) {
+export function EngagementProviders({
+  children,
+  unlockFeedback = true,
+}: EngagementProvidersProps) {
   return (
     <AuthProvider>
       <GamificationProvider>
         {children}
-        <LazyUnlockFeedback />
+        {unlockFeedback && <LazyUnlockFeedback />}
       </GamificationProvider>
     </AuthProvider>
   );

@@ -4,7 +4,7 @@ import {
   BusIcon,
   CircleHelpIcon,
   MapPinnedIcon,
-  MessageCircleIcon,
+  SearchIcon,
   StampIcon,
   XIcon,
 } from "lucide-react";
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import type { BusTripStage } from "@/types/bus-trip";
 
 const STEPS = [
-  { stage: "ticket", icon: MessageCircleIcon },
+  { stage: "ticket", icon: SearchIcon },
   { stage: "stop", icon: MapPinnedIcon },
   { stage: "road", icon: BusIcon },
   { stage: "arrival", icon: StampIcon },
@@ -157,9 +157,6 @@ export function BusTripGuide({ stage }: { stage: BusTripStage }) {
         </ol>
 
         <div className="flex flex-col gap-4 px-5 pb-5">
-          <p className="rounded-2xl border-2 border-dashed border-paper-edge bg-paper-card p-3 text-sm text-ink/80">
-            {t("field")}
-          </p>
           <p className="text-xs text-ink/60">{t("saved")}</p>
           <DialogClose asChild>
             <StickerButton type="button" tone="primary" className="self-end">
