@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { UT_LOOK } from "@/data/so-tay/portraits";
 import {
   BIRD_ART,
   GROUND_TEXTURES,
@@ -43,8 +44,6 @@ const ALL_SPRITES = [
 ];
 const GROUND = Object.keys(GROUND_TEXTURES) as GroundTexture[];
 const DEER_SHEET = "/mascots/eneden-deer-directions.webp";
-/** Út's look on the approved sheet: "gai" (girl) or "trai" (boy); a picker comes later. */
-const UT_LOOK = "gai";
 const UT_VIEWS: readonly UtView[] = ["truoc", "nghieng", "sau"];
 /** Long enough that the loading screen reads as a moment, not a flash. */
 const MIN_LOADING_MS = 900;

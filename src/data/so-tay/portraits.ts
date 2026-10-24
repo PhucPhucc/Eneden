@@ -21,7 +21,16 @@ const faces = (person: string, list: readonly Expression[]) =>
     list.map((face) => [face, `${DIR}/${person}_${face}.webp`]),
   ) as Partial<Record<Expression, string>>;
 
+/**
+ * Út's look on the approved sheet: "gai" (girl) or "trai" (boy). The world
+ * sprites and the dialogue portrait both follow it; a picker comes later.
+ */
+export const UT_LOOK: "gai" | "trai" = "gai";
+
 export const PORTRAITS: Partial<Record<Speaker, PortraitSet>> = {
+  // Only the approved sheet's smile so far: every face falls back to it
+  // until Út's expression sheet is made (met, soc, ha-hoc, hoang, hon-ho).
+  ut: { fallback: "cuoi", faces: faces(`ut-${UT_LOOK}`, ["cuoi"]) },
   ongNgoai: {
     fallback: "cuoi",
     faces: faces("ong-ngoai", [
