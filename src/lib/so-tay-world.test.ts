@@ -1,16 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PLAYER } from "@/data/ranger";
-import { AREA_TILES, AREAS, FLOCK, THINGS } from "@/data/so-tay/world";
+import { CRITTERS, PLAYER } from "@/data/ranger";
+import {
+  AREA_TILES,
+  AREAS,
+  CHAPTER_1_BEATS,
+  FLOCKS,
+  THINGS,
+} from "@/data/so-tay/world";
 import { distance, isBlockedAt, parseZoneMap } from "@/lib/ranger-world";
 import { seededRoller } from "@/lib/seeded-random";
 import {
+  callFlockHome,
   createWorldState,
   exitAt,
+  type FlockState,
   inRect,
   stepEdi,
   stepFlock,
+  stepWait,
   stepWalker,
   type WorldState,
   worldTarget,
@@ -63,11 +72,14 @@ test("every area parses and its people, exits and paddies are walkable", () => {
       }
     }
   }
-  for (const rect of FLOCK.patches) {
-    const map = maps[FLOCK.area];
-    for (let y = rect.y; y < rect.y + rect.height; y += 0.5) {
-      for (let x = rect.x; x < rect.x + rect.width; x += 0.5) {
-        assert.ok(!isBlockedAt(map, x, y, 0.3), `paddy ${x},${y}`);
+  // Walking flocks need dry land in every patch (the jacana walks on pads).
+  for (const flock of FLOCKS.filter(({ onWater }) => !onWater)) {
+    const map = maps[flock.area];
+    for (const rect of flock.patches) {
+      for (let y = rect.y; y < rect.y + rect.height; y += 0.5) {
+        for (let x = rect.x; x < rect.x + rect.width; x += 0.5) {
+          assert.ok(!isBlockedAt(map, x, y, 0.3), `${flock.id} ${x},${y}`);
+        }
       }
     }
   }
@@ -79,7 +91,7 @@ test("Út walks around solid people but can always step away", () => {
   const map = maps["nha-ngoai"];
   const state = createWorldState(
     { x: ongNgoai.at.x - 2, y: ongNgoai.at.y },
-    false,
+    [],
     roller(),
   );
   for (let i = 0; i < 120; i += 1) {
@@ -96,7 +108,7 @@ test("Út walks around solid people but can always step away", () => {
 });
 
 test("Edi glides after Út without jumps and waits instead of overlapping", () => {
-  const state = createWorldState({ x: 7.5, y: 12.5 }, false, roller());
+  const state = createWorldState({ x: 7.5, y: 12.5 }, [], roller());
   const start = { ...state.edi };
   // Standing still just after arriving: Edi stays put beside Út.
   for (let i = 0; i < 30; i += 1) stepEdi(state, 1 / 60);
@@ -122,22 +134,35 @@ test("Edi glides after Út without jumps and waits instead of overlapping", () =
 test("the action button prefers a usable thing in reach", () => {
   const state = createWorldState(
     { x: ongNgoai.at.x - 1.5, y: ongNgoai.at.y },
-    false,
+    [],
     roller(),
   );
-  const target = worldTarget(state, THINGS, () => true, false);
+  const target = worldTarget(
+    state,
+    THINGS,
+    () => true,
+    () => false,
+  );
   assert.equal(target?.kind === "thing" && target.thing.id, "ongNgoai");
   assert.equal(
-    worldTarget(state, THINGS, () => false, false),
+    worldTarget(
+      state,
+      THINGS,
+      () => false,
+      () => false,
+    ),
     null,
   );
 });
 
+const COOC = FLOCKS.find(({ id }) => id === "co-oc")!;
+const JACANA = FLOCKS.find(({ id }) => id === "ga-loi-nuoc")!;
+
 function flockWorld(seed = 3): WorldState {
-  const patch = FLOCK.patches[0];
+  const patch = COOC.patches[0];
   return createWorldState(
     { x: patch.x + patch.width / 2, y: patch.y + patch.height + 3 },
-    true,
+    [COOC],
     roller(seed),
   );
 }
@@ -147,41 +172,112 @@ const run = (
   pace: number,
   seconds: number,
   move = { x: 0, y: 0 },
+  area = COOC.area,
 ) => {
   const roll = roller(11);
-  const map = maps[FLOCK.area];
+  const map = maps[area];
   for (let t = 0; t < seconds; t += 1 / 30) {
     stepWalker(state, map, [], { ...move, pace }, 1 / 30);
-    stepFlock(state, map, 1 / 30, roll);
+    for (const flock of state.flocks)
+      stepFlock(state, flock, map, 1 / 30, roll);
   }
 };
 
+const always = () => true;
+
 test("a quiet player finds the flock calm enough to photograph", () => {
   const state = flockWorld();
-  assert.equal(state.birds.length, FLOCK.size);
-  assert.ok(state.birds.every((bird) => inRect(bird, FLOCK.patches[0])));
+  const [flock] = state.flocks;
+  assert.equal(flock.birds.length, COOC.size);
+  assert.ok(flock.birds.every((bird) => inRect(bird, COOC.patches[0])));
   run(state, 0.5, 1.2, { x: 0, y: -1 });
   run(state, 0, 0.5);
-  assert.equal(state.patch, 0);
-  assert.ok(state.birds.some(({ mood }) => mood === "calm"));
-  const target = worldTarget(state, [], () => true, true);
-  assert.equal(target?.kind, "photo");
+  assert.equal(flock.patch, 0);
+  assert.ok(flock.birds.some(({ mood }) => mood === "calm"));
+  const target = worldTarget(state, [], always, always);
+  assert.equal(target?.kind === "photo" && target.flock.id, "co-oc");
   // No photo before the quest asks for one.
   assert.equal(
-    worldTarget(state, [], () => true, false),
+    worldTarget(state, [], always, () => false),
     null,
   );
 });
 
-test("running at the flock sends it to the other paddy", () => {
+test("running at the flock sends it away, and calm brings it back", () => {
   const state = flockWorld();
+  const [flock] = state.flocks;
   run(state, 1, 1, { x: 0, y: -1 });
-  assert.equal(state.patch, 1);
-  assert.ok(state.birds.every(({ mood }) => mood === "flee"));
-  assert.equal(
-    worldTarget(state, [], () => true, true),
-    null,
-  );
-  run(state, 0, 6);
-  assert.ok(state.birds.every((bird) => inRect(bird, FLOCK.patches[1])));
+  assert.equal(flock.patch, 1);
+  assert.ok(flock.birds.every(({ mood }) => mood === "flee"));
+  assert.equal(worldTarget(state, [], always, always), null);
+  run(state, 0, 4);
+  assert.ok(flock.birds.every((bird) => inRect(bird, COOC.patches[1])));
+  // Út stays put, far from both paddies' birds: after a calm spell they return.
+  run(state, 0, (COOC.homeAfter ?? 0) + 3);
+  assert.equal(flock.patch, 0);
+});
+
+function jacanaWorld(held: boolean) {
+  // On the bank, south of the pond, out of reach of the reeds.
+  return createWorldState({ x: 17.5, y: 8 }, [JACANA], roller(5), () => held);
+}
+
+test("the jacana waits in the reeds until called onto the lily pads", () => {
+  const state = jacanaWorld(true);
+  const flock = state.flocks[0] as FlockState;
+  assert.equal(flock.patch, 1);
+  run(state, 0, JACANA.homeAfter! + 3, undefined, JACANA.area);
+  assert.equal(flock.patch, 1, "held: no going home by itself");
+
+  callFlockHome(flock, roller(2));
+  run(state, 0, 6, undefined, JACANA.area);
+  assert.equal(flock.patch, 0);
+  const [bird] = flock.birds;
+  assert.ok(inRect(bird, JACANA.patches[0]), "walked out over the water");
+});
+
+test("the jacana is only photographed out on the pads", () => {
+  const state = jacanaWorld(false);
+  const flock = state.flocks[0];
+  assert.equal(flock.patch, 0, "freed: it starts on the pads");
+  const [bird] = flock.birds;
+  state.player.x = bird.x;
+  state.player.y = bird.y + CRITTERS.personalSpace + 0.6;
+  run(state, 0, 0.3, undefined, JACANA.area);
+  assert.equal(bird.mood, "calm");
+  assert.equal(worldTarget(state, [], always, always)?.kind, "photo");
+
+  // Hiding in the reeds, calm or not, is not the photo the notebook wants.
+  flock.patch = 1;
+  assert.equal(worldTarget(state, [], always, always), null);
+});
+
+test("waiting fills only while standing still near the spot", () => {
+  const trigger = CHAPTER_1_BEATS.find(({ id }) => id === "q2-jacana")!
+    .trigger as {
+    kind: "wait";
+    at: { x: number; y: number };
+    radius: number;
+    seconds: number;
+  };
+  const still = {
+    x: trigger.at.x,
+    y: trigger.at.y + 3,
+    facing: 2,
+    pace: 0,
+    stride: 0,
+  } as const;
+  let progress = 0;
+  for (let t = 0; t < trigger.seconds / 2; t += 0.1) {
+    progress = stepWait(progress, still, trigger, 0.1);
+  }
+  assert.ok(Math.abs(progress - 0.5) < 0.05);
+  progress = stepWait(progress, { ...still, pace: 1 }, trigger, 0.5);
+  assert.ok(progress < 0.35, "moving drains it fast");
+  const far = { ...still, y: trigger.at.y + trigger.radius + 1 };
+  assert.equal(stepWait(0, far, trigger, 10), 0);
+  for (let t = 0; t < trigger.seconds + 1; t += 0.1) {
+    progress = stepWait(progress, still, trigger, 0.1);
+  }
+  assert.equal(progress, 1);
 });

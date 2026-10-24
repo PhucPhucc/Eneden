@@ -192,16 +192,20 @@ _Sổ hiện mục tiêu: "Ao nhà ngoại cạn trơ, chẳng có chim nào gh�
 
 _Gameplay: lấy cây giống súng và sen ở mé kênh (khu B), trồng vào 4 ô trong ao. Mỗi ô trồng xong là ao trong lên một chút. Đây là phần giới thiệu cơ chế vườn._
 
+_Trong game: 4 bụi (2 súng, 2 sen) ở mé kênh khu B, mỗi bụi giữ E để nhổ một cây giống; huy hiệu "Cây giống" đếm số đang cầm. 4 ô đất quanh ao khu A, giữ E để trồng; trồng ô cuối thì câu `q2.04` tự chạy._
+
 - `c1.q2.04` **Edi**: "Có lá nổi rồi nè. Giờ mình ngồi im chờ thử nha."
 
 _Thời gian trong game trôi qua: ông ngoại kể chuyện hồi đi tuần, màn hình chuyển chiều. Một con chim lông nâu đồng, đầu xanh lục bước ra trên lá súng._
+
+_Trong game: đứng yên trong vòng quanh ao khoảng 6 giây (đi là thanh chờ tụt nhanh). Trời ngả chiều dần; được nửa chừng thì con chim rời bụi cỏ góc ao bước ra lá súng, đủ thì cảnh `q2-jacana` chạy. Chạy ầm lại gần thì nó chui vô bụi cỏ, đứng yên một lúc nó ra lại._
 
 - `c1.q2.05` **Út** [há hốc]: "Ơ… nó đi trên lá thiệt kìa!"
 - `c1.q2.06` **Edi** [cười]: "Nhìn mấy ngón chân dài chưa! Như mang giày trượt tuyết vậy."
 
 _Gameplay: chụp ảnh hành vi "đi trên lá súng"._
 
-- `c1.q2.07` **Sổ tay** (trang gà lôi nước hiện màu): _"Gà lôi nước Ấn Độ. Ngón chân rất dài, chia đều sức nặng trên lá sen, lá súng. Ao mất cây thuỷ sinh là chim mất chỗ kiếm ăn, chỗ làm tổ."_
+- `c1.q2.07` **Sổ tay** (trang gà lôi nước hiện màu; cảnh `q2-snap`, chỉ chạy sau khi chụp được con chim đang ở trên lá súng): _"Gà lôi nước Ấn Độ. Ngón chân rất dài, chia đều sức nặng trên lá sen, lá súng. Ao mất cây thuỷ sinh là chim mất chỗ kiếm ăn, chỗ làm tổ."_
 - `c1.q2.08` **Ông ngoại** (khi Út đưa ảnh): "Đó! Ngoại nói có sai đâu. Mà con biết hông, ở loài này chim bố mới là đứa ấp trứng, giữ con."
 - `c1.q2.09` **Út**: "Ủa, ba nuôi con hả? Cũng dễ thương ghê."
 
@@ -519,7 +523,10 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - **Đàn cò ốc** (`stepFlock` trong `src/lib/so-tay-world.ts`): chạy lại gần thì cả đàn bay sang ruộng bên kia; đi khẽ thì chim đứng yên ăn, và chỉ chụp được con đang ăn. Ảnh cò lấy từ `heroImage` trên Firestore, dựng như ảnh giấy của M1.
    - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-a_*`, có sẵn `ut-b_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.
    - Bản lưu nằm trên máy (`eneden-so-tay-store`, `src/store/soTayStore.ts`), chưa đồng bộ Passport.
-   - Phần chơi hiện dừng sau cảnh `q2-pond`; mục tiêu tiếp theo báo phần trồng ao đang làm.
+     - **Nhiệm vụ 2** (đã làm, 2026-10-24): nhổ cây giống ở khu B, trồng 4 ô quanh ao khu A (ao đục trong dần, lá súng, lá sen nổi lên), đứng chờ bên ao, chụp gà lôi nước trên lá súng, đưa ảnh cho ông. Việc nhỏ (nhổ, trồng) lưu trong `tasks` của bản lưu. Nhịp truyện có thêm kiểu kích hoạt "đủ việc" (`tasks`) và "đứng chờ" (`wait`).
+   - **Đàn chim** khai báo ở `FLOCKS`: cò ốc (bị giật mình thì bay sang ruộng kia, yên một lúc thì bay về) và gà lôi nước (đi trên lá súng, trốn trong bụi cỏ, chỉ chụp tính khi đang ở trên lá).
+   - Hộp thoại bỏ qua phím bị giữ (sự kiện lặp): giữ Space để nói chuyện thì hộp thoại không tự lướt, phải bấm lại mới đọc tiếp.
+   - Phần chơi hiện dừng sau cảnh `q2-photo`; mục tiêu tiếp theo là đồng năng Tràm Chim (khu C, chưa làm).
 3. **Nhiều khu vực:** còn thiếu tấm nền vẽ sẵn và lớp đạo cụ cho khu C.
 4. **Manh mối:** vỏ ốc đã chạy như một nhịp "xem xét". Chưa ghi dòng riêng vào sổ.
 5. **Ảnh 3 bậc có điều kiện:** mở rộng `takePhoto` để kiểm cờ, giờ, vùng, việc đi khẽ, số con trong đàn.

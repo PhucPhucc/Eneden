@@ -122,10 +122,13 @@ export type ThingLook =
   | "shelf"
   | "crates"
   | "chest"
-  | "window";
+  | "window"
+  | "seedling"
+  | "plot";
 
 /** The prompt the action button shows next to a thing. */
-export type ThingVerb = "talk" | "inspect" | "search" | "climb" | "climbDown";
+export type ThingVerb =
+  "talk" | "inspect" | "search" | "climb" | "climbDown" | "pick" | "plant";
 
 /** Someone or something in an area the player can walk up to. */
 export interface WorldThing {
@@ -144,6 +147,10 @@ export interface WorldThing {
   note?: boolean;
   /** No "!" over it: the player has to find it (the notebook's chest). */
   secret?: boolean;
+  /** Water lily ("sung") or lotus ("sen"): a seedling, or what a plot grows. */
+  plant?: "sung" | "sen";
+  /** A pond plot: where its leaves float once planted (on the water). */
+  pad?: { x: number; y: number };
   /** A ladder or hatch: using it takes the player to another area. */
   leadsTo?: {
     area: AreaId;
@@ -172,6 +179,8 @@ export interface AreaDefinition {
   building?: "house" | "hut";
   /** Indoors: dim, lit by a window. */
   indoor?: boolean;
+  /** A pond that is murky until its plots are planted. */
+  pond?: Rect;
   exits: readonly AreaExit[];
 }
 
@@ -181,8 +190,17 @@ export type BeatTrigger =
   | { kind: "arrive" }
   /** Holding the action button next to a thing. */
   | { kind: "use"; thing: string }
-  /** A calm photo of the area's flock. */
-  | { kind: "photo" };
+  /** A calm photo of this species (a flock of the area). */
+  | { kind: "photo"; species: string }
+  /** Plays once all these one-off tasks (thing ids) are done. */
+  | { kind: "tasks"; tasks: readonly string[] }
+  /** Standing still near a spot for a while. */
+  | {
+      kind: "wait";
+      at: { x: number; y: number };
+      radius: number;
+      seconds: number;
+    };
 
 /**
  * One step of a quest: a trigger in an area that plays a dialogue scene.
@@ -202,4 +220,34 @@ export interface ChapterProgress {
   area: AreaId;
   done: readonly string[];
   flags: readonly StoryFlag[];
+  /** One-off tasks done, by thing id: seedlings pulled, plots planted. */
+  tasks: readonly string[];
+}
+
+/**
+ * Birds of one species in an area. Startled, the whole group moves to the
+ * patch farthest from the player; near a quiet player they stay calm.
+ */
+export interface FlockConfig {
+  id: string;
+  area: AreaId;
+  /** Catalog slug: its photo is the standee, its name the photo beat. */
+  slug: string;
+  size: number;
+  patches: readonly Rect[];
+  walkSpeed: number;
+  /** How fast it moves when startled (flying, or running for cover). */
+  fleeSpeed: number;
+  /** Walks on lily pads, so water does not stop it. */
+  onWater?: boolean;
+  /** Seconds of calm before a flock that moved away returns to patch 0. */
+  homeAfter?: number;
+  /** Where it starts while held: the jacana waits in the reeds. */
+  startPatch?: number;
+  /** Held in `startPatch` until this beat is done (or a wait calls it out). */
+  heldUntil?: string;
+  /** Photos only count in this patch ("walking on the lily pads"). */
+  photoPatch?: number;
+  /** In the area only once this beat is done. */
+  after?: string;
 }

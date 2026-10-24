@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, NotebookPen, RotateCcw } from "lucide-react";
+import { MapPin, NotebookPen, RotateCcw, Sprout } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -21,9 +21,11 @@ import {
   AREAS,
   CHAPTER_1_BEATS,
   EDI_JOINS_AFTER,
-  FLOCK,
+  FLOCKS,
   HOLD_SECONDS,
+  PLANTING_BEAT,
   THINGS,
+  WAIT_CALLS_FLOCK,
 } from "@/data/so-tay/world";
 import {
   COARSE_POINTER_QUERY,
@@ -31,24 +33,33 @@ import {
   useMediaQuery,
 } from "@/hooks/use-media-query";
 import { bindRangerKeyboard, keyboardMove } from "@/lib/ranger-input";
-import { clampInput, parseZoneMap } from "@/lib/ranger-world";
+import { clampInput, distance, parseZoneMap } from "@/lib/ranger-world";
 import { randomSeed, seededRoller } from "@/lib/seeded-random";
 import { type DialogueCursor, startScene } from "@/lib/so-tay-dialogue";
 import {
-  arrivalBeat,
+  autoBeat,
   beatForThing,
   completeBeat,
+  completeTask,
   enterArea,
   exitOpen,
   isDone,
+  isTaskDone,
   nextBeat,
   photoBeat,
+  plantPlot,
+  plotsPlanted,
+  seedlingsCarried,
+  waitBeat,
 } from "@/lib/so-tay-quest";
 import {
+  addFlocks,
+  callFlockHome,
   createWorldState,
   exitAt,
   stepEdi,
   stepFlock,
+  stepWait,
   stepWalker,
   type WorldState,
   type WorldTarget,
@@ -59,6 +70,7 @@ import type {
   AreaId,
   Beat,
   ChapterProgress,
+  FlockConfig,
   StoryFlag,
   ThingVerb,
   WorldThing,
@@ -86,12 +98,20 @@ const ARRIVAL_DELAY_MS = 600;
 
 type Notice =
   | { kind: "remind" }
-  | { kind: "startled" }
+  | { kind: "startled"; flock: string }
   | { kind: "area"; area: AreaId }
-  | { kind: "note"; thing: string };
+  | { kind: "note"; thing: string }
+  | { kind: "picked" }
+  | { kind: "planted" }
+  | { kind: "noSeedling" };
 
 interface Hud {
-  target: { verb: ThingVerb; thing: string } | { verb: "photo" } | null;
+  target:
+    | { verb: ThingVerb; thing: string }
+    | { verb: "photo"; flock: string }
+    | null;
+  /** Standing still by the pond for the wait beat. */
+  waiting: boolean;
 }
 
 const targetKey = (target: WorldTarget | null) =>
@@ -101,10 +121,45 @@ const targetKey = (target: WorldTarget | null) =>
       ? `thing:${target.thing.id}`
       : `photo:${target.bird.id}`;
 
-function enter(area: AreaId, at: { x: number; y: number }, seed: number) {
+/** Flocks the story has let into this area so far. */
+const flocksFor = (area: AreaId, progress: ChapterProgress) =>
+  FLOCKS.filter(
+    (flock) =>
+      flock.area === area && (!flock.after || isDone(progress, flock.after)),
+  );
+
+const isHeld = (progress: ChapterProgress) => (flock: FlockConfig) =>
+  flock.heldUntil !== undefined && !isDone(progress, flock.heldUntil);
+
+function enter(
+  area: AreaId,
+  at: { x: number; y: number },
+  seed: number,
+  progress: ChapterProgress,
+) {
   const inner = seededRoller(seed);
-  return createWorldState(at, area === FLOCK.area, () => inner.roll());
+  return createWorldState(
+    at,
+    flocksFor(area, progress),
+    () => inner.roll(),
+    isHeld(progress),
+  );
 }
+
+/** Pulling seedlings and planting the pond happen while this beat is open. */
+const planting = (progress: ChapterProgress) =>
+  !isDone(progress, PLANTING_BEAT) &&
+  BEATS.some(
+    (beat) =>
+      beat.id === PLANTING_BEAT &&
+      (beat.requires ?? []).every((id) => isDone(progress, id)),
+  );
+
+/** A one-off task this thing offers right now (pull it, plant it). */
+const taskOpen = (thing: WorldThing, progress: ChapterProgress) =>
+  (thing.verb === "pick" || thing.verb === "plant") &&
+  planting(progress) &&
+  !isTaskDone(progress, thing.id);
 
 const openBeat = (beat: Beat, progress: ChapterProgress) => ({
   beat,
@@ -124,6 +179,7 @@ const isUsable = (thing: WorldThing, progress: ChapterProgress) =>
   thing.person === true ||
   thing.note === true ||
   thing.leadsTo !== undefined ||
+  taskOpen(thing, progress) ||
   beatForThing(BEATS, progress, thing.id) !== null;
 
 /**
@@ -137,13 +193,20 @@ function questThings(things: readonly WorldThing[], progress: ChapterProgress) {
       .filter((thing) =>
         thing.leadsTo
           ? goal?.area === thing.leadsTo.area && leadsOpen(thing, progress)
-          : !thing.secret && beatForThing(BEATS, progress, thing.id) !== null,
+          : thing.verb === "plant"
+            ? taskOpen(thing, progress) && seedlingsCarried(progress) > 0
+            : taskOpen(thing, progress) ||
+              (!thing.secret &&
+                beatForThing(BEATS, progress, thing.id) !== null),
       )
       .map(({ id }) => id),
   );
 }
 
-/** Things whose beat is over, like the chest once the notebook is out. */
+/**
+ * Things used up: the chest once the notebook is out, seedlings pulled,
+ * plots planted.
+ */
 const emptiedThings = (
   things: readonly WorldThing[],
   progress: ChapterProgress,
@@ -152,11 +215,20 @@ const emptiedThings = (
     things
       .filter(
         (thing) =>
-          !thing.person &&
-          thingBeats(thing).some(({ id }) => isDone(progress, id)),
+          isTaskDone(progress, thing.id) ||
+          (!thing.person &&
+            thingBeats(thing).some(({ id }) => isDone(progress, id))),
       )
       .map(({ id }) => id),
   );
+
+/** Late-afternoon light by the pond once the jacana has come out. */
+function duskOf(progress: ChapterProgress) {
+  const wait = BEATS.find(
+    (beat) => beat.trigger.kind === "wait" && beat.area === progress.area,
+  );
+  return wait && isDone(progress, wait.id) ? 1 : 0;
+}
 
 const startOf = (area: AreaId) => ({
   x: MAPS[area].start.x + 0.5,
@@ -189,7 +261,7 @@ export function SoTayWorld({
   const [progress, setProgress] = useState(initial);
   const progressRef = useRef(initial);
   const [firstWorld] = useState(() =>
-    enter(initial.area, startOf(initial.area), randomSeed()),
+    enter(initial.area, startOf(initial.area), randomSeed(), initial),
   );
   const [firstRoll] = useState(() => seededRoller(randomSeed()));
   const worldRef = useRef<WorldState>(firstWorld);
@@ -203,6 +275,7 @@ export function SoTayWorld({
   const hudAtRef = useRef(0);
   const startledAtRef = useRef(-Infinity);
   const remindAtRef = useRef(-Infinity);
+  const waitRef = useRef(0);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -212,10 +285,14 @@ export function SoTayWorld({
   } | null>(null);
   const dialogueRef = useRef(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [hud, setHud] = useState<Hud>({ target: null });
+  const [hud, setHud] = useState<Hud>({ target: null, waiting: false });
 
   const goal = nextBeat(BEATS, progress);
-  const goalText = t(`objectives.${goal?.id ?? "more"}`);
+  const carried = seedlingsCarried(progress);
+  const goalText = t(`objectives.${goal?.id ?? "more"}`, {
+    planted: plotsPlanted(progress),
+    carried,
+  });
 
   const showNotice = (next: Notice) => {
     clearTimeout(noticeTimer.current);
@@ -237,7 +314,20 @@ export function SoTayWorld({
 
   const finishDialogue = (flags: readonly StoryFlag[]) => {
     if (!dialogue) return;
-    save(completeBeat(progressRef.current, dialogue.beat.id, flags));
+    const next = completeBeat(progressRef.current, dialogue.beat.id, flags);
+    save(next);
+    // The story may have let a bird in, or freed one (the jacana).
+    const world = worldRef.current;
+    addFlocks(
+      world,
+      flocksFor(next.area, next),
+      () => rollRef.current.roll(),
+      isHeld(next),
+    );
+    for (const flock of world.flocks) {
+      if (flock.held && !isHeld(next)(flock.config)) flock.held = false;
+    }
+    waitRef.current = 0;
     dialogueRef.current = false;
     setDialogue(null);
     canvasRef.current?.focus({ preventScroll: true });
@@ -246,11 +336,22 @@ export function SoTayWorld({
   const perform = (target: WorldTarget) => {
     const current = progressRef.current;
     if (target.kind === "photo") {
-      const beat = photoBeat(BEATS, current);
+      const beat = photoBeat(BEATS, current, target.flock.slug);
       if (beat) play(beat);
       return;
     }
     const { thing } = target;
+    if (taskOpen(thing, current)) {
+      if (thing.verb === "pick") {
+        save(completeTask(current, thing.id));
+        showNotice({ kind: "picked" });
+      } else {
+        const planted = plantPlot(current, thing.id);
+        if (planted) save(planted);
+        showNotice({ kind: planted ? "planted" : "noSeedling" });
+      }
+      return;
+    }
     if (thing.leadsTo) {
       if (leadsOpen(thing, current)) {
         changeArea(thing.leadsTo.area, thing.leadsTo.arrive);
@@ -266,23 +367,24 @@ export function SoTayWorld({
   };
 
   const changeArea = (to: AreaId, at: { x: number; y: number }) => {
-    worldRef.current = enter(to, at, randomSeed());
+    worldRef.current = enter(to, at, randomSeed(), progressRef.current);
+    waitRef.current = 0;
     holdRef.current = { key: "", progress: 0, consumed: false };
     save(enterArea(progressRef.current, to));
     showNotice({ kind: "area", area: to });
   };
 
-  // Arrival scenes: at the start and whenever the area changes.
-  const arrival = arrivalBeat(BEATS, progress);
+  // Scenes that play by themselves: on arriving, or once the last plot is in.
+  const auto = autoBeat(BEATS, progress);
   useEffect(() => {
-    if (!arrival) return;
+    if (!auto) return;
     const timer = setTimeout(() => {
       dialogueRef.current = true;
       heldRef.current = false;
-      setDialogue(openBeat(arrival, progressRef.current));
+      setDialogue(openBeat(auto, progressRef.current));
     }, ARRIVAL_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [arrival]);
+  }, [auto]);
 
   useGameCanvas(canvasRef, dialogue === null, (ctx, width, height, dt) => {
     const world = worldRef.current;
@@ -317,17 +419,36 @@ export function SoTayWorld({
         },
         dt,
       );
-      const wasCalm = !world.birds.some(({ mood }) => mood === "flee");
-      stepFlock(world, map, dt, () => rollRef.current.roll());
-      stepEdi(world, dt);
+      const roll = () => rollRef.current.roll();
       const now = performance.now();
-      if (
-        wasCalm &&
-        world.birds.some(({ mood }) => mood === "flee") &&
-        now - startledAtRef.current > 12_000
-      ) {
-        startledAtRef.current = now;
-        showNotice({ kind: "startled" });
+      for (const flock of world.flocks) {
+        const startled = stepFlock(world, flock, map, dt, roll);
+        if (startled && now - startledAtRef.current > 12_000) {
+          startledAtRef.current = now;
+          showNotice({ kind: "startled", flock: flock.config.id });
+        }
+      }
+      stepEdi(world, dt);
+
+      // Waiting by the pond: the jacana steps out, then its scene plays.
+      const wait = waitBeat(BEATS, current);
+      if (wait?.trigger.kind === "wait") {
+        waitRef.current = stepWait(
+          waitRef.current,
+          world.player,
+          wait.trigger,
+          dt,
+        );
+        if (waitRef.current >= WAIT_CALLS_FLOCK) {
+          for (const flock of world.flocks) {
+            if (flock.held) callFlockHome(flock, roll);
+          }
+        }
+        // Stays full (and the light stays golden) until the scene is over.
+        if (waitRef.current >= 1 && !dialogueRef.current) {
+          play(wait);
+          return;
+        }
       }
 
       const exit = exitAt(areaNow.exits, world.player);
@@ -350,7 +471,7 @@ export function SoTayWorld({
       world,
       things,
       (thing) => isUsable(thing, current),
-      photoBeat(BEATS, current) !== null,
+      (flock) => photoBeat(BEATS, current, flock.slug) !== null,
     );
     const hold = holdRef.current;
     const key = targetKey(target);
@@ -388,6 +509,9 @@ export function SoTayWorld({
         exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
         questThings: questThings(things, current),
         emptied: emptiedThings(things, current),
+        pondClarity: plotsPlanted(current) / 4,
+        // The light turns golden as the wait goes on.
+        dusk: Math.max(duskOf(current), waitRef.current),
         images: images.current,
         time: timeRef.current,
         target,
@@ -401,12 +525,16 @@ export function SoTayWorld({
     const now = performance.now();
     if (now - hudAtRef.current > HUD_EVERY_MS) {
       hudAtRef.current = now;
+      const wait = waitBeat(BEATS, current);
       setHud({
         target: !target
           ? null
           : target.kind === "photo"
-            ? { verb: "photo" }
+            ? { verb: "photo", flock: target.flock.id }
             : { verb: target.thing.verb, thing: target.thing.id },
+        waiting:
+          wait?.trigger.kind === "wait" &&
+          distance(world.player, wait.trigger.at) <= wait.trigger.radius,
       });
     }
   });
@@ -434,7 +562,7 @@ export function SoTayWorld({
   const action = !hud.target
     ? null
     : hud.target.verb === "photo"
-      ? t("world.prompt.photo")
+      ? t(`world.photo.${hud.target.flock}`)
       : t(`world.prompt.${hud.target.verb}`, {
           name: t(`world.things.${hud.target.thing}`),
         });
@@ -466,10 +594,18 @@ export function SoTayWorld({
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 sm:p-3">
         <div className="grid max-w-[min(26rem,70%)] gap-1.5">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink bg-paper-card px-2.5 py-0.5 font-cute text-xs font-bold text-ink sm:text-sm">
-            <MapPin className="size-4" aria-hidden />
-            {t(`world.areas.${progress.area}`)}
-          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink bg-paper-card px-2.5 py-0.5 font-cute text-xs font-bold text-ink sm:text-sm">
+              <MapPin className="size-4" aria-hidden />
+              {t(`world.areas.${progress.area}`)}
+            </span>
+            {carried > 0 ? (
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink bg-accent px-2.5 py-0.5 font-cute text-xs font-bold text-ink sm:text-sm">
+                <Sprout className="size-4" aria-hidden />
+                {t("world.carrying", { carried })}
+              </span>
+            ) : null}
+          </div>
           <div
             className={cn(
               STICKY_NOTE,
@@ -514,10 +650,12 @@ export function SoTayWorld({
               {notice.kind === "remind"
                 ? t("world.remind", { goal: goalText })
                 : notice.kind === "startled"
-                  ? t("world.startled")
+                  ? t(`world.startled.${notice.flock}`)
                   : notice.kind === "note"
                     ? t(`world.notes.${notice.thing}`)
-                    : t(`world.areas.${notice.area}`)}
+                    : notice.kind === "area"
+                      ? t(`world.areas.${notice.area}`)
+                      : t(`world.${notice.kind}`, { carried })}
             </motion.p>
           ) : null}
         </AnimatePresence>
@@ -541,7 +679,8 @@ export function SoTayWorld({
             aria-live="polite"
             className="mb-1 max-w-full rounded-2xl bg-ink/70 px-3 py-1 text-center text-xs text-paper-card empty:hidden sm:text-sm"
           >
-            {prompt ?? (touch ? "" : t("world.hint"))}
+            {prompt ??
+              (hud.waiting ? t("world.waiting") : touch ? "" : t("world.hint"))}
           </p>
           {touch ? (
             <div className="flex w-full items-end justify-between">

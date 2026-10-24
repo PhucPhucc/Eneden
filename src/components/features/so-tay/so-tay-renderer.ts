@@ -12,7 +12,12 @@ import { cameraOrigin, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
 import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
 import type { Facing, ZoneMap } from "@/types/ranger";
-import type { AreaDefinition, AreaExit, WorldThing } from "@/types/so-tay";
+import type {
+  AreaDefinition,
+  AreaExit,
+  Rect,
+  WorldThing,
+} from "@/types/so-tay";
 
 import {
   drawAtticWindow,
@@ -26,6 +31,10 @@ import {
   drawHut,
   drawIndoorLight,
   drawLadder,
+  drawLilyPads,
+  drawMurk,
+  drawPlotStake,
+  drawSeedlingClump,
   drawShelf,
   drawShells,
 } from "./so-tay-sprites";
@@ -37,8 +46,8 @@ export interface SoTayImages {
   deer?: HTMLImageElement;
   ut: Partial<Record<UtView, HTMLImageElement>>;
   ongHammock?: HTMLImageElement;
-  /** Photo of the flock's species, shown as M1 paper standees. */
-  bird?: HTMLImageElement;
+  /** Photos of the flocks' species by slug, shown as M1 paper standees. */
+  birds: Map<string, HTMLImageElement>;
 }
 
 export interface SoTayScene {
@@ -51,8 +60,12 @@ export interface SoTayScene {
   exits: readonly AreaExit[];
   /** Things with an open beat get a "!" over them. */
   questThings: ReadonlySet<string>;
-  /** Things already used up (the chest once the notebook is out). */
+  /** Things used up: the chest once open, seedlings pulled, plots planted. */
   emptied: ReadonlySet<string>;
+  /** 0 murky to 1 clear: how much of the area's pond is planted. */
+  pondClarity: number;
+  /** 0 day to 1 late afternoon (the wait by the pond). */
+  dusk: number;
   images: SoTayImages;
   time: number;
   target: WorldTarget | null;
@@ -114,6 +127,12 @@ function footprint(map: ZoneMap) {
   return found;
 }
 
+const inPond = (pond: Rect, tx: number, ty: number) =>
+  tx >= pond.x &&
+  tx < pond.x + pond.width &&
+  ty >= pond.y &&
+  ty < pond.y + pond.height;
+
 /** Which of Út's three drawings a facing uses, and whether to mirror it. */
 export function utView(facing: Facing): { view: UtView; flip: boolean } {
   if (facing === 0) return { view: "nghieng", flip: true };
@@ -131,6 +150,7 @@ export function drawSoTayScene(
 ) {
   const { map, state, images, reducedMotion } = scene;
   const indoor = scene.area.indoor === true;
+  const { pond } = scene.area;
   const { player } = state;
   const motion = reducedMotion ? 0 : scene.time;
   const s = tileSize(width, height);
@@ -165,6 +185,9 @@ export function drawSoTayScene(
       );
       if (kind === "water" && !reducedMotion) {
         drawWaterGlint(ctx, tx, ty, px, py, s, motion);
+      }
+      if (kind === "water" && pond && inPond(pond, tx, ty)) {
+        drawMurk(ctx, px, py, s, 1 - scene.pondClarity, hashNoise(tx, ty));
       }
     }
   }
@@ -249,10 +272,22 @@ export function drawSoTayScene(
   for (const thing of scene.things) {
     const x = sx(thing.at.x);
     const y = sy(thing.at.y);
+    const emptied = scene.emptied.has(thing.id);
+    const plant = thing.plant ?? "sung";
+    // A planted plot's leaves float on the pond, under anyone near them.
+    if (thing.pad && emptied) {
+      const pad = thing.pad;
+      items.push({
+        depth: pad.y - 0.6,
+        draw: () => drawLilyPads(ctx, sx(pad.x), sy(pad.y), s, plant, motion),
+      });
+    }
     items.push({
       // Things lying flat sort behind whoever stands on or near them.
       depth:
-        thing.look === "shells" || thing.look === "hatch"
+        thing.look === "shells" ||
+        thing.look === "hatch" ||
+        thing.look === "seedling"
           ? thing.at.y - 0.6
           : thing.look === "window"
             ? -1
@@ -277,9 +312,13 @@ export function drawSoTayScene(
         } else if (thing.look === "crates") {
           drawCrates(ctx, x, y, s);
         } else if (thing.look === "chest") {
-          drawChest(ctx, x, y, s, scene.emptied.has(thing.id));
+          drawChest(ctx, x, y, s, emptied);
         } else if (thing.look === "window") {
           drawAtticWindow(ctx, x, y, s, motion);
+        } else if (thing.look === "seedling") {
+          if (!emptied) drawSeedlingClump(ctx, x, y, s, plant, motion);
+        } else if (thing.look === "plot") {
+          if (!emptied) drawPlotStake(ctx, x, y, s, plant);
         } else {
           drawShells(ctx, x, y, s);
         }
@@ -287,21 +326,31 @@ export function drawSoTayScene(
     });
   }
 
-  for (const bird of state.birds) {
-    const flying = bird.mood === "flee";
-    const calm = bird.mood === "calm";
-    items.push({
-      depth: bird.y,
-      draw: () =>
-        drawStandee(ctx, images.bird, sx(bird.x), sy(bird.y), s * 0.75, {
-          tilt: calm
-            ? Math.sin(motion * 5 + bird.x) * 0.1
-            : flying
-              ? Math.sign(bird.target.x - bird.x) * 0.25
-              : 0,
-          lift: flying ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15) : 0,
-        }),
-    });
+  for (const flock of state.flocks) {
+    const image = images.birds.get(flock.config.slug);
+    const size = flock.config.size === 1 ? s * 0.7 : s * 0.75;
+    for (const bird of flock.birds) {
+      const fleeing = bird.mood === "flee";
+      const calm = bird.mood === "calm";
+      // Flocks fly when startled; a walker on the pads dashes instead.
+      const flies = fleeing && !flock.config.onWater;
+      items.push({
+        depth: bird.y,
+        draw: () =>
+          drawStandee(ctx, image, sx(bird.x), sy(bird.y), size, {
+            tilt: calm
+              ? Math.sin(motion * 5 + bird.x) * 0.1
+              : fleeing
+                ? Math.sign(bird.target.x - bird.x) * 0.25
+                : 0,
+            lift: flies
+              ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15)
+              : fleeing
+                ? Math.abs(Math.sin(motion * 14)) * s * 0.1
+                : 0,
+          }),
+      });
+    }
   }
 
   if (scene.withEdi) {
@@ -349,6 +398,13 @@ export function drawSoTayScene(
 
   items.sort((a, b) => a.depth - b.depth);
   for (const item of items) item.draw();
+
+  if (scene.dusk > 0) {
+    ctx.fillStyle = `rgba(255, 150, 70, ${0.2 * scene.dusk})`;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = `rgba(70, 40, 80, ${0.1 * scene.dusk})`;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   if (indoor) {
     const pane = scene.things.find(({ look }) => look === "window");

@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
-import { AREAS, CHAPTER_1_BEATS, THINGS } from "@/data/so-tay/world";
+import { AREAS, CHAPTER_1_BEATS, FLOCKS, THINGS } from "@/data/so-tay/world";
 import en from "@/messages/en";
 import vi from "@/messages/vi";
 import type { Speaker } from "@/types/so-tay";
@@ -79,6 +79,13 @@ for (const [locale, messages] of Object.entries({ vi, en })) {
         `soTay.world.prompt.${verb}`,
         ...(note ? [`soTay.world.notes.${id}`] : []),
       ]),
+      ...FLOCKS.flatMap(({ id }) => [
+        `soTay.world.photo.${id}`,
+        `soTay.world.startled.${id}`,
+      ]),
+      ...["picked", "planted", "noSeedling", "carrying", "waiting"].map(
+        (key) => `soTay.world.${key}`,
+      ),
       "soTay.world.hold",
       "soTay.world.press",
       "soTay.world.keys.keyboard",

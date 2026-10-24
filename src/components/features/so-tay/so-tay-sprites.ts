@@ -582,3 +582,155 @@ export function drawIndoorLight(
   }
   ctx.drawImage(light, 0, 0);
 }
+
+const PLANT_FLOWER = { sung: "#9b6fd1", sen: "#f08fb0" } as const;
+
+/** One floating leaf: a round pad with its notch. */
+function drawPad(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  turn: number,
+) {
+  ctx.fillStyle = "#4f9a46";
+  ctx.strokeStyle = "#2f6a2c";
+  ctx.lineWidth = Math.max(1, r * 0.12);
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 0.55, 0, turn + 0.25, turn + Math.PI * 2 - 0.25);
+  ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+/**
+ * Water lily or lotus leaves on the pond, with a flower: súng opens flat
+ * on the water, sen holds a bud up on its stalk.
+ */
+export function drawLilyPads(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  plant: "sung" | "sen",
+  time: number,
+) {
+  const bob = Math.sin(time * 1.4 + x) * s * 0.015;
+  drawPad(ctx, x - s * 0.35, y + bob, s * 0.3, 0.4);
+  drawPad(ctx, x + s * 0.3, y - s * 0.12 - bob, s * 0.26, 2.1);
+  drawPad(ctx, x + s * 0.05, y + s * 0.28 + bob, s * 0.22, 4);
+  ctx.fillStyle = PLANT_FLOWER[plant];
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.025);
+  if (plant === "sung") {
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(
+        x + Math.cos(a) * s * 0.08,
+        y - s * 0.02 + Math.sin(a) * s * 0.05,
+        s * 0.08,
+        s * 0.04,
+        a,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+    ctx.fillStyle = "#f2d14a";
+    ctx.beginPath();
+    ctx.arc(x, y - s * 0.02, s * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = "#3f7a34";
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.05, y);
+    ctx.lineTo(x + s * 0.08, y - s * 0.55);
+    ctx.stroke();
+    ctx.fillStyle = PLANT_FLOWER.sen;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1, s * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.08, y - s * 0.82);
+    ctx.quadraticCurveTo(x + s * 0.24, y - s * 0.6, x + s * 0.08, y - s * 0.52);
+    ctx.quadraticCurveTo(x - s * 0.08, y - s * 0.6, x + s * 0.08, y - s * 0.82);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+/** A bamboo stake with a paper tag: an empty plot waiting for a seedling. */
+export function drawPlotStake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  plant: "sung" | "sen",
+) {
+  ctx.fillStyle = "rgba(90, 60, 30, 0.35)";
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.3, s * 0.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#b99a4e";
+  ctx.fillRect(x - s * 0.03, y - s * 0.6, s * 0.06, s * 0.6);
+  ctx.fillStyle = PAPER;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.025);
+  ctx.fillRect(x + s * 0.03, y - s * 0.58, s * 0.22, s * 0.16);
+  ctx.strokeRect(x + s * 0.03, y - s * 0.58, s * 0.22, s * 0.16);
+  ctx.fillStyle = PLANT_FLOWER[plant];
+  ctx.beginPath();
+  ctx.arc(x + s * 0.14, y - s * 0.5, s * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** A clump of water lily or lotus at the canal's edge, to pull a seedling from. */
+export function drawSeedlingClump(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  plant: "sung" | "sen",
+  time: number,
+) {
+  // Leaves out on the water just past the bank.
+  drawLilyPads(ctx, x, y + s * 0.45, s * 0.9, plant, time);
+  // Young leaves standing up out of the mud.
+  ctx.strokeStyle = "#3f7a34";
+  ctx.lineWidth = Math.max(1, s * 0.035);
+  for (const dx of [-0.25, 0.2]) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * s, y);
+    ctx.lineTo(x + dx * s * 1.2, y - s * 0.35);
+    ctx.stroke();
+    drawPad(ctx, x + dx * s * 1.2, y - s * 0.38, s * 0.13, 1);
+  }
+}
+
+/** Murky water over the pond until its plots are planted. */
+export function drawMurk(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  s: number,
+  murk: number,
+  noise: number,
+) {
+  if (murk <= 0) return;
+  ctx.fillStyle = `rgba(122, 104, 58, ${0.65 * murk})`;
+  ctx.fillRect(px, py, s + 1, s + 1);
+  ctx.fillStyle = `rgba(84, 92, 40, ${0.6 * murk})`;
+  ctx.beginPath();
+  ctx.ellipse(
+    px + s * (0.25 + noise * 0.5),
+    py + s * (0.3 + noise * 0.3),
+    s * 0.14,
+    s * 0.07,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+}

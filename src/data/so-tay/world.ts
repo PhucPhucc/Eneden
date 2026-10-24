@@ -3,7 +3,7 @@ import type {
   AreaDefinition,
   AreaId,
   Beat,
-  Rect,
+  FlockConfig,
   WorldThing,
 } from "@/types/so-tay";
 
@@ -32,18 +32,22 @@ export const AREA_TILES: Readonly<Record<string, TileKind>> = {
   W: "wall",
 };
 
-/** Area A: ông ngoại's house, the porch hammock and the jetty Út lands at. */
+/**
+ * Area A: ông ngoại's house, the porch hammock, the jetty Út lands at and
+ * the murky pond quest 2 brings back to life.
+ */
 const NHA_NGOAI: AreaDefinition = {
   id: "nha-ngoai",
   building: "house",
+  pond: { x: 14, y: 3, width: 6, height: 4 },
   rows: [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "T..T.....T......T....T...T",
     "T...HHHHHHH..........,,..T",
-    "T...HHHHHHH....::::..,,,.T",
-    "T...HHHHHHH...::::::..,..T",
-    "T...:::::::...::::::.....T",
-    "T......:.......::::......T",
+    "T...HHHHHHH....~~~~..,,,.T",
+    "T...HHHHHHH...~~~~~~..,..T",
+    "T...:::::::...~~~~~~.....T",
+    "T......:.......~~~~......T",
     "T......:.................T",
     "T......:.................:",
     "T......:::::::::::::::::::",
@@ -190,6 +194,43 @@ export const THINGS: readonly WorldThing[] = [
     note: true,
     secret: true,
   },
+  // Pond plots on the bank; their leaves float at `pad` once planted.
+  {
+    id: "plot-1",
+    area: "nha-ngoai",
+    at: { x: 14.5, y: 2.6 },
+    look: "plot",
+    verb: "plant",
+    plant: "sung",
+    pad: { x: 15.7, y: 3.7 },
+  },
+  {
+    id: "plot-2",
+    area: "nha-ngoai",
+    at: { x: 20.5, y: 4.6 },
+    look: "plot",
+    verb: "plant",
+    plant: "sen",
+    pad: { x: 18.9, y: 4.6 },
+  },
+  {
+    id: "plot-3",
+    area: "nha-ngoai",
+    at: { x: 13.5, y: 5.6 },
+    look: "plot",
+    verb: "plant",
+    plant: "sen",
+    pad: { x: 14.8, y: 5.4 },
+  },
+  {
+    id: "plot-4",
+    area: "nha-ngoai",
+    at: { x: 17.5, y: 7.6 },
+    look: "plot",
+    verb: "plant",
+    plant: "sung",
+    pad: { x: 17.2, y: 6.4 },
+  },
   {
     id: "coBa",
     area: "ruong-co-ba",
@@ -206,6 +247,22 @@ export const THINGS: readonly WorldThing[] = [
     look: "shells",
     verb: "inspect",
   },
+  // Water lily and lotus clumps on the canal bank: one seedling each.
+  ...(
+    [
+      [1, 2.5, "sung"],
+      [2, 4.5, "sen"],
+      [3, 7.5, "sung"],
+      [4, 11.5, "sen"],
+    ] as const
+  ).map(([n, x, plant]): WorldThing => ({
+    id: `seedling-${n}`,
+    area: "ruong-co-ba",
+    at: { x, y: 15.75 },
+    look: "seedling",
+    verb: "pick",
+    plant,
+  })),
 ];
 
 /**
@@ -252,7 +309,7 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     id: "q1-photo",
     area: "ruong-co-ba",
     scene: "q1-photo",
-    trigger: { kind: "photo" },
+    trigger: { kind: "photo", species: "co-oc" },
     requires: ["q1-shells"],
   },
   {
@@ -269,7 +326,38 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     trigger: { kind: "use", thing: "ongNgoai" },
     requires: ["q1-persuade"],
   },
+  {
+    id: "q2-plant",
+    area: "nha-ngoai",
+    scene: "q2-wait",
+    trigger: { kind: "tasks", tasks: ["plot-1", "plot-2", "plot-3", "plot-4"] },
+    requires: ["q2-pond"],
+  },
+  {
+    id: "q2-jacana",
+    area: "nha-ngoai",
+    scene: "q2-jacana",
+    trigger: { kind: "wait", at: { x: 17, y: 5 }, radius: 4.5, seconds: 6 },
+    requires: ["q2-plant"],
+  },
+  {
+    id: "q2-snap",
+    area: "nha-ngoai",
+    scene: "q2-snap",
+    trigger: { kind: "photo", species: "ga-loi-nuoc-an-do" },
+    requires: ["q2-jacana"],
+  },
+  {
+    id: "q2-photo",
+    area: "nha-ngoai",
+    scene: "q2-photo",
+    trigger: { kind: "use", thing: "ongNgoai" },
+    requires: ["q2-snap"],
+  },
 ];
+
+/** Seedlings are pulled in quest 2, while this beat is the open one. */
+export const PLANTING_BEAT = "q2-plant";
 
 /** Edi, the notebook's spirit, walks with Út once this beat is done. */
 export const EDI_JOINS_AFTER = "intro-notebook";
@@ -281,6 +369,8 @@ export const HOLD_SECONDS = {
   search: 0.8,
   climb: 0.6,
   climbDown: 0.6,
+  pick: 0.7,
+  plant: 0.9,
   photo: 1,
 } as const;
 
@@ -288,18 +378,46 @@ export const HOLD_SECONDS = {
 export const USE_REACH = 1.2;
 
 /**
- * The cò ốc flock in cô Ba's fields. It feeds in one paddy; a running
- * player sends it flying to the other, and a quiet one finds it calm
- * enough to photograph mid-meal.
+ * Birds in the world. The cò ốc feed in one paddy; a running player sends
+ * them flying to the other, a quiet one finds them calm enough to
+ * photograph mid-meal, and after a calm spell they fly back. The jacana
+ * hides in the reeds until the planted pond and a patient wait bring it
+ * out onto the lily pads.
  */
-export const FLOCK = {
-  area: "ruong-co-ba" as AreaId,
-  slug: "co-oc",
-  size: 5,
-  patches: [
-    { x: 10.4, y: 1.5, width: 7.2, height: 5.8 },
-    { x: 19.4, y: 10.5, width: 9.2, height: 5 },
-  ] satisfies Rect[],
-  walkSpeed: 0.5,
-  flySpeed: 6.5,
-};
+export const FLOCKS: readonly FlockConfig[] = [
+  {
+    id: "co-oc",
+    area: "ruong-co-ba",
+    slug: "co-oc",
+    size: 5,
+    patches: [
+      { x: 10.4, y: 1.5, width: 7.2, height: 5.8 },
+      { x: 19.4, y: 10.5, width: 9.2, height: 5 },
+    ],
+    walkSpeed: 0.5,
+    fleeSpeed: 6.5,
+    homeAfter: 8,
+  },
+  {
+    id: "ga-loi-nuoc",
+    area: "nha-ngoai",
+    slug: "ga-loi-nuoc-an-do",
+    size: 1,
+    patches: [
+      // On the lily pads, then the reeds at the pond's corner.
+      { x: 14.8, y: 3.4, width: 4.4, height: 2.9 },
+      { x: 21.2, y: 2.5, width: 1.8, height: 1.6 },
+    ],
+    walkSpeed: 0.35,
+    fleeSpeed: 2.4,
+    onWater: true,
+    homeAfter: 5,
+    startPatch: 1,
+    heldUntil: "q2-jacana",
+    photoPatch: 0,
+    after: "q2-plant",
+  },
+];
+
+/** The wait beat calls the jacana out of the reeds at this much progress. */
+export const WAIT_CALLS_FLOCK = 0.6;

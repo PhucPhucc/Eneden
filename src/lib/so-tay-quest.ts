@@ -1,5 +1,5 @@
 import { STORY_FLAGS } from "@/data/so-tay/chuong-1";
-import { AREAS } from "@/data/so-tay/world";
+import { AREAS, THINGS } from "@/data/so-tay/world";
 import { isRecord } from "@/lib/guards";
 import type {
   AreaExit,
@@ -16,7 +16,7 @@ import type {
  */
 
 export function createChapterProgress(): ChapterProgress {
-  return { area: "nha-ngoai", done: [], flags: [] };
+  return { area: "nha-ngoai", done: [], flags: [], tasks: [] };
 }
 
 const isOpen = (beat: Beat, done: readonly string[]) =>
@@ -46,11 +46,23 @@ function openHere(
   );
 }
 
-/** A beat that plays as soon as the player is in this area. */
-export const arrivalBeat = (
-  beats: readonly Beat[],
-  progress: ChapterProgress,
-) => openHere(beats, progress, (beat) => beat.trigger.kind === "arrive");
+/**
+ * A beat that plays by itself in this area: on arriving, or once all its
+ * tasks are done (the fourth plot planted).
+ */
+export const autoBeat = (beats: readonly Beat[], progress: ChapterProgress) =>
+  openHere(
+    beats,
+    progress,
+    ({ trigger }) =>
+      trigger.kind === "arrive" ||
+      (trigger.kind === "tasks" &&
+        trigger.tasks.every((task) => progress.tasks.includes(task))),
+  );
+
+/** An open "stand still and wait" beat in this area. */
+export const waitBeat = (beats: readonly Beat[], progress: ChapterProgress) =>
+  openHere(beats, progress, ({ trigger }) => trigger.kind === "wait");
 
 /** The beat using this thing plays, if one is open. */
 export const beatForThing = (
@@ -64,9 +76,41 @@ export const beatForThing = (
     ({ trigger }) => trigger.kind === "use" && trigger.thing === thing,
   );
 
-/** The beat a flock photo plays, if one is open. */
-export const photoBeat = (beats: readonly Beat[], progress: ChapterProgress) =>
-  openHere(beats, progress, (beat) => beat.trigger.kind === "photo");
+/** The beat a photo of this species plays, if one is open. */
+export const photoBeat = (
+  beats: readonly Beat[],
+  progress: ChapterProgress,
+  species: string,
+) =>
+  openHere(
+    beats,
+    progress,
+    ({ trigger }) => trigger.kind === "photo" && trigger.species === species,
+  );
+
+export const isTaskDone = (progress: ChapterProgress, thing: string) =>
+  progress.tasks.includes(thing);
+
+/** Marks a one-off task (a seedling pulled, a plot planted) done. */
+export const completeTask = (
+  progress: ChapterProgress,
+  thing: string,
+): ChapterProgress =>
+  isTaskDone(progress, thing)
+    ? progress
+    : { ...progress, tasks: [...progress.tasks, thing] };
+
+const countDone = (progress: ChapterProgress, verb: "pick" | "plant") =>
+  THINGS.filter(
+    (thing) => thing.verb === verb && isTaskDone(progress, thing.id),
+  ).length;
+
+/** Seedlings in Út's hands: pulled but not planted yet. */
+export const seedlingsCarried = (progress: ChapterProgress) =>
+  countDone(progress, "pick") - countDone(progress, "plant");
+
+export const plotsPlanted = (progress: ChapterProgress) =>
+  countDone(progress, "plant");
 
 /** Marks a beat done; `flags` are the ones its dialogue ended with. */
 export function completeBeat(
@@ -111,11 +155,36 @@ export function parseChapterProgress(
   if (!isRecord(value) || !isAreaId(value.area)) return null;
   if (!Array.isArray(value.done) || !Array.isArray(value.flags)) return null;
   const known = new Set(beats.map(({ id }) => id));
+  const taskThings = new Set(
+    THINGS.filter(({ verb }) => verb === "pick" || verb === "plant").map(
+      ({ id }) => id,
+    ),
+  );
+  // Saves from before quest 2 have no tasks yet.
+  const tasks: unknown[] = Array.isArray(value.tasks) ? value.tasks : [];
   return {
     area: value.area,
     done: value.done.filter(
       (id): id is string => typeof id === "string" && known.has(id),
     ),
     flags: [...new Set(value.flags.filter(isFlag))].sort(),
+    tasks: [
+      ...new Set(
+        tasks.filter(
+          (id): id is string => typeof id === "string" && taskThings.has(id),
+        ),
+      ),
+    ],
   };
+}
+
+/** Plants a plot with a carried seedling; null with empty hands. */
+export function plantPlot(
+  progress: ChapterProgress,
+  plot: string,
+): ChapterProgress | null {
+  if (seedlingsCarried(progress) <= 0 || isTaskDone(progress, plot)) {
+    return null;
+  }
+  return completeTask(progress, plot);
 }

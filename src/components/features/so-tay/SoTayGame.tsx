@@ -11,9 +11,9 @@ import {
   JournalPage,
   stickerButton,
 } from "@/components/ui/journal";
-import { FLOCK } from "@/data/so-tay/world";
+import { FLOCKS } from "@/data/so-tay/world";
 import { cloudinaryImageUrl } from "@/lib/cloudinary";
-import { useAnimalBySlug } from "@/lib/queries";
+import { useAllAnimals } from "@/lib/queries";
 import { useSoTayStore, useSoTayStoreHydrated } from "@/store/soTayStore";
 
 import type { SoTayImages, UtView } from "./so-tay-renderer";
@@ -43,8 +43,8 @@ export function SoTayGame() {
   const progress = useSoTayStore((state) => state.progress);
   const save = useSoTayStore((state) => state.save);
   const restart = useSoTayStore((state) => state.restart);
-  const { data: bird } = useAnimalBySlug(FLOCK.slug);
-  const imagesRef = useRef<SoTayImages>({ ut: {} });
+  const { data: animals } = useAllAnimals();
+  const imagesRef = useRef<SoTayImages>({ ut: {}, birds: new Map() });
   // Bumped on restart, so the world starts fresh from the reset progress.
   const [run, setRun] = useState(0);
 
@@ -66,14 +66,17 @@ export function SoTayGame() {
     }
   }, []);
 
+  // The birds are paper standees of their catalog photos, as in M1.
   useEffect(() => {
     const images = imagesRef.current;
-    if (images.bird || !bird?.heroImage) return;
-    loadImage(
-      cloudinaryImageUrl(bird.heroImage, 256),
-      (image) => (images.bird = image),
-    );
-  }, [bird]);
+    for (const { slug } of FLOCKS) {
+      const animal = animals?.find((item) => item.slug === slug);
+      if (images.birds.has(slug) || !animal?.heroImage) continue;
+      loadImage(cloudinaryImageUrl(animal.heroImage, 256), (image) =>
+        images.birds.set(slug, image),
+      );
+    }
+  }, [animals]);
 
   return (
     <JournalPage className="px-3 py-6 sm:px-6 sm:py-8">

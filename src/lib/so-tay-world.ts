@@ -1,9 +1,9 @@
 import { CRITTERS, PLAYER } from "@/data/ranger";
-import { FLOCK, USE_REACH } from "@/data/so-tay/world";
+import { USE_REACH } from "@/data/so-tay/world";
 import { canPhotograph, isQuiet, pointAlongTrail } from "@/lib/ranger-ai";
 import { distance, facingFrom, moveWithCollision } from "@/lib/ranger-world";
 import type { Critter, Facing, Player, Vec, ZoneMap } from "@/types/ranger";
-import type { AreaExit, Rect, WorldThing } from "@/types/so-tay";
+import type { AreaExit, FlockConfig, Rect, WorldThing } from "@/types/so-tay";
 
 /**
  * One area of "Sổ Tay Của Ngoại" in play: Út walking, Edi trailing behind
@@ -17,14 +17,23 @@ export interface WorldState {
   trail: Vec[];
   /** Edi floats on its own, easing after Út so it never steps or snaps. */
   edi: Vec & { facing: Facing };
+  flocks: FlockState[];
+}
+
+export interface FlockState {
+  config: FlockConfig;
   birds: Critter[];
-  /** Index into `FLOCK.patches` where the flock is feeding. */
+  /** Index into `config.patches` where the flock is now. */
   patch: number;
+  /** Seconds since it last landed or was startled, for flying home. */
+  calm: number;
+  /** Kept in its start patch until called out (the jacana before the wait). */
+  held: boolean;
 }
 
 const TRAIL_STEP = 0.12;
 const TRAIL_LENGTH = 30;
-/** How far behind Út Edi floats, along her path. */
+/** How far behind Út Edi floats, along Út's path. */
 const EDI_GAP = 1.1;
 /** How quickly Edi closes in on its spot (per second, exponential). */
 const EDI_FOLLOW = 7;
@@ -55,33 +64,62 @@ const rectCenter = (rect: Rect): Vec => ({
   y: rect.y + rect.height / 2,
 });
 
+function createFlock(
+  config: FlockConfig,
+  roll: () => number,
+  held: boolean,
+): FlockState {
+  const patch = held ? (config.startPatch ?? 0) : 0;
+  return {
+    config,
+    patch,
+    calm: 0,
+    held,
+    birds: Array.from({ length: config.size }, (_, index) => {
+      const spot = pointIn(config.patches[patch], roll);
+      return {
+        id: `${config.id}-${index}`,
+        slug: config.slug,
+        ...spot,
+        mood: "wander",
+        target: spot,
+        timer: roll() * 2,
+        fade: 1,
+        leaving: false,
+      };
+    }),
+  };
+}
+
+/**
+ * `held` says which flocks wait in their start patch until called (the
+ * jacana in the reeds before the player has waited by the pond).
+ */
 export function createWorldState(
   at: Vec,
-  withFlock: boolean,
+  flocks: readonly FlockConfig[],
   roll: () => number,
+  held: (config: FlockConfig) => boolean = () => false,
 ): WorldState {
-  const birds: Critter[] = withFlock
-    ? Array.from({ length: FLOCK.size }, (_, index) => {
-        const spot = pointIn(FLOCK.patches[0], roll);
-        return {
-          id: `bird-${index}`,
-          slug: FLOCK.slug,
-          ...spot,
-          mood: "wander",
-          target: spot,
-          timer: roll() * 2,
-          fade: 1,
-          leaving: false,
-        };
-      })
-    : [];
   return {
     player: { ...at, facing: 2, pace: 0, stride: 0 },
     trail: [{ ...at }],
     edi: { x: at.x - 0.6, y: at.y + 0.5, facing: 2 },
-    birds,
-    patch: 0,
+    flocks: flocks.map((config) => createFlock(config, roll, held(config))),
   };
+}
+
+/** Adds flocks the story has just let in (the jacana once the pond is planted). */
+export function addFlocks(
+  state: WorldState,
+  flocks: readonly FlockConfig[],
+  roll: () => number,
+  held: (config: FlockConfig) => boolean = () => false,
+): void {
+  for (const config of flocks) {
+    if (state.flocks.some((flock) => flock.config.id === config.id)) continue;
+    state.flocks.push(createFlock(config, roll, held(config)));
+  }
 }
 
 /**
@@ -129,7 +167,7 @@ export function stepWalker(
 
 /**
  * Moves Edi towards a spot a little way back along Út's path. The path
- * starts at Út herself (not the last trail point), so the spot slides
+ * starts at Út (not at the last trail point), so the spot slides
  * smoothly, and Edi eases after it. Just after arriving, when the path is
  * still shorter than the gap, Edi waits instead of floating onto Út.
  */
@@ -155,17 +193,29 @@ export const exitAt = (exits: readonly AreaExit[], at: Vec) =>
   exits.find((exit) => inRect(at, exit.rect)) ?? null;
 
 export type WorldTarget =
-  { kind: "thing"; thing: WorldThing } | { kind: "photo"; bird: Critter };
+  | { kind: "thing"; thing: WorldThing }
+  | { kind: "photo"; bird: Critter; flock: FlockConfig };
+
+/** A bird worth a photo: calm (feeding), in its photo patch, in range. */
+function photographable(flock: FlockState, bird: Critter, player: Player) {
+  const { photoPatch } = flock.config;
+  return (
+    bird.mood === "calm" &&
+    (photoPatch === undefined || flock.patch === photoPatch) &&
+    canPhotograph(bird, player)
+  );
+}
 
 /**
  * What the action button does now: the nearest thing in reach that is
- * worth using (`usable`), else a photo of a calm, feeding bird.
+ * worth using (`usable`), else a photo of a calm bird whose photo the
+ * story is waiting for (`photoOpen`).
  */
 export function worldTarget(
   state: WorldState,
   things: readonly WorldThing[],
   usable: (thing: WorldThing) => boolean,
-  photoOpen: boolean,
+  photoOpen: (flock: FlockConfig) => boolean,
 ): WorldTarget | null {
   const { player } = state;
   const thing = things
@@ -176,26 +226,52 @@ export function worldTarget(
     )
     .sort((a, b) => distance(a.at, player) - distance(b.at, player))[0];
   if (thing) return { kind: "thing", thing };
-  if (!photoOpen || !isQuiet(player)) return null;
-  const bird = state.birds
-    .filter((item) => item.mood === "calm" && canPhotograph(item, player))
-    .sort((a, b) => distance(a, player) - distance(b, player))[0];
-  return bird ? { kind: "photo", bird } : null;
+  if (!isQuiet(player)) return null;
+  const found = state.flocks
+    .filter((flock) => photoOpen(flock.config))
+    .flatMap((flock) =>
+      flock.birds
+        .filter((bird) => photographable(flock, bird, player))
+        .map((bird) => ({ bird, flock: flock.config })),
+    )
+    .sort((a, b) => distance(a.bird, player) - distance(b.bird, player))[0];
+  return found ? { kind: "photo", ...found } : null;
+}
+
+/** Sends a flock to one of its patches, moving at its flee speed. */
+function sendFlock(flock: FlockState, patch: number, roll: () => number) {
+  flock.patch = patch;
+  flock.calm = 0;
+  for (const bird of flock.birds) {
+    bird.mood = "flee";
+    bird.target = pointIn(flock.config.patches[patch], roll);
+  }
+}
+
+/** Calls a held flock out to its first patch (the jacana onto the pads). */
+export function callFlockHome(flock: FlockState, roll: () => number): void {
+  flock.held = false;
+  if (flock.patch !== 0) sendFlock(flock, 0, roll);
 }
 
 /**
- * The flock: a bird that feels the player too close, or hears them running,
- * takes the whole flock to the other paddy. Near a quiet player birds stay
- * calm and feed; otherwise they wander inside their paddy.
+ * One flock: a bird that feels the player too close, or hears them
+ * running, takes the whole flock to the patch farthest from the player.
+ * Near a quiet player birds stay calm; otherwise they wander inside their
+ * patch, and after `homeAfter` calm seconds an away flock returns. A held
+ * flock only ever runs back to its start patch. Returns whether the flock
+ * was startled this step.
  */
 export function stepFlock(
   state: WorldState,
+  flock: FlockState,
   map: ZoneMap,
   dt: number,
   roll: () => number,
-): void {
-  const { player, birds } = state;
-  if (!birds.length) return;
+): boolean {
+  const { player } = state;
+  const { birds, config } = flock;
+  if (!birds.length) return false;
   const quiet = isQuiet(player);
   const flying = birds.some(({ mood }) => mood === "flee");
   const startled =
@@ -208,28 +284,36 @@ export function stepFlock(
     });
 
   if (startled) {
-    // The paddy farthest from the player.
-    state.patch = FLOCK.patches
-      .map((rect, index) => ({
-        index,
-        gap: distance(rectCenter(rect), player),
-      }))
-      .sort((a, b) => b.gap - a.gap)[0].index;
-    for (const bird of birds) {
-      bird.mood = "flee";
-      bird.target = pointIn(FLOCK.patches[state.patch], roll);
+    const farthest = flock.held
+      ? (config.startPatch ?? 0)
+      : config.patches
+          .map((rect, index) => ({
+            index,
+            gap: distance(rectCenter(rect), player),
+          }))
+          .sort((a, b) => b.gap - a.gap)[0].index;
+    sendFlock(flock, farthest, roll);
+  } else if (!flying) {
+    flock.calm += dt;
+    if (
+      !flock.held &&
+      flock.patch !== 0 &&
+      config.homeAfter !== undefined &&
+      flock.calm >= config.homeAfter
+    ) {
+      sendFlock(flock, 0, roll);
     }
   }
 
-  const patch = FLOCK.patches[state.patch];
+  const patch = config.patches[flock.patch];
   for (const bird of birds) {
     bird.timer -= dt;
     if (bird.mood === "flee") {
-      // Flying: straight over dikes and water.
+      // Straight over dikes and water: flying, or a jacana's dash.
       const dx = bird.target.x - bird.x;
       const dy = bird.target.y - bird.y;
       const left = Math.hypot(dx, dy);
-      const step = Math.min(left, FLOCK.flySpeed * dt);
+      const step = Math.min(left, config.fleeSpeed * dt);
       if (left > 0.05) {
         bird.x += (dx / left) * step;
         bird.y += (dy / left) * step;
@@ -252,16 +336,31 @@ export function stepFlock(
     const dy = bird.target.y - bird.y;
     const left = Math.hypot(dx, dy);
     if (left > 0.05) {
-      const step = Math.min(left, FLOCK.walkSpeed * dt);
-      const next = moveWithCollision(
-        map,
-        bird,
-        (dx / left) * step,
-        (dy / left) * step,
-        BIRD_RADIUS,
-      );
+      const step = Math.min(left, config.walkSpeed * dt);
+      const sx = (dx / left) * step;
+      const sy = (dy / left) * step;
+      const next = config.onWater
+        ? { x: bird.x + sx, y: bird.y + sy }
+        : moveWithCollision(map, bird, sx, sy, BIRD_RADIUS);
       bird.x = next.x;
       bird.y = next.y;
     }
   }
+  return startled;
+}
+
+/**
+ * Progress (0–1) of a "stand still and wait" beat: it fills while Út
+ * stands still within `radius` of the spot and drains fast on moving off.
+ */
+export function stepWait(
+  progress: number,
+  player: Player,
+  trigger: { at: Vec; radius: number; seconds: number },
+  dt: number,
+): number {
+  const waiting =
+    player.pace === 0 && distance(player, trigger.at) <= trigger.radius;
+  const change = (dt / trigger.seconds) * (waiting ? 1 : -3);
+  return Math.min(1, Math.max(0, progress + change));
 }

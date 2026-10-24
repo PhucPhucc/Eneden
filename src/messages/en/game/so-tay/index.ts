@@ -53,6 +53,14 @@ export const soTay = {
       chest: "the chest",
       coBa: "Aunt Ba",
       shells: "the snail shells",
+      "seedling-1": "the water lily clump",
+      "seedling-2": "the lotus clump",
+      "seedling-3": "the water lily clump",
+      "seedling-4": "the lotus clump",
+      "plot-1": "the plot by the pond",
+      "plot-2": "the plot by the pond",
+      "plot-3": "the plot by the pond",
+      "plot-4": "the plot by the pond",
     },
     prompt: {
       talk: "talk to {name}",
@@ -60,7 +68,8 @@ export const soTay = {
       search: "search {name}",
       climb: "climb up to {name}",
       climbDown: "climb down to {name}",
-      photo: "photograph a feeding openbill",
+      pick: "pull a seedling from {name}",
+      plant: "plant a seedling in {name}",
     },
     hold: "Hold {key} to {action}",
     press: "Press {key} to {action}",
@@ -76,8 +85,21 @@ export const soTay = {
     action: "Interact",
     joystick: "Joystick",
     remind: "Edi whispers: {goal}",
-    startled:
-      "The openbills took fright and flew to another field. Walk softly!",
+    photo: {
+      "co-oc": "photograph a feeding openbill",
+      "ga-loi-nuoc": "photograph the bird walking on the lily pads",
+    },
+    startled: {
+      "co-oc":
+        "The openbills took fright and flew to another field. Walk softly; stay still and they will come back.",
+      "ga-loi-nuoc":
+        "The bird darted into the reeds. Stay still and it will come out again.",
+    },
+    carrying: "Seedlings: {carried}",
+    picked: "Pulled a seedling. Carrying {carried}.",
+    planted: "One plot planted. The pond looks a little clearer.",
+    noSeedling: "Empty-handed. Pull some seedlings by Aunt Ba's canal first.",
+    waiting: "Stay still and wait…",
     restart: "Start over",
     script: "Read the script",
   },
@@ -91,7 +113,12 @@ export const soTay = {
     "q1-photo": "Sneak up on the flock and photograph one eating a snail.",
     "q1-persuade": "Go back and show Aunt Ba the photo.",
     "q2-pond": "Grandpa's pond has dried up and no birds visit. Ask Grandpa.",
-    more: "Pull up a few water lily seedlings by the canal. This part is still being built.",
+    "q2-plant":
+      "Pull water lily and lotus seedlings by Aunt Ba's canal and plant the 4 plots around the pond. Planted {planted}/4.",
+    "q2-jacana": "Stand still by the pond and see who comes.",
+    "q2-snap": "Sneak closer and photograph the bird walking on the lily pads.",
+    "q2-photo": "Show Grandpa the photo.",
+    more: "Head to the Tràm Chim sedge fields. This part is still being built.",
   },
   c1: chuong1,
 } as const;

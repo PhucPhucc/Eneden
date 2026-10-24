@@ -217,6 +217,20 @@ export function DialogueBox({
   const view = viewOf(chapter, cursor);
   const sectionRef = useRef<HTMLElement>(null);
 
+  // A key held down in the world (Space to talk or search) auto-repeats
+  // once the dialogue is open. Those repeats must not read on or pick a
+  // choice: only a fresh press counts. Capturing at the window runs before
+  // every other listener, and preventDefault stops a focused button too.
+  useEffect(() => {
+    const swallowRepeats = (event: KeyboardEvent) => {
+      if (!event.repeat) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener("keydown", swallowRepeats, true);
+    return () => window.removeEventListener("keydown", swallowRepeats, true);
+  }, []);
+
   // Take keyboard focus for each scene, so Space reads on instead of
   // pressing whatever button opened the scene.
   useEffect(() => {

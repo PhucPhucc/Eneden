@@ -97,8 +97,9 @@ export const CHAPTER_1: Chapter = {
     "q2-jacana": [
       { line: "q2.05", by: "ut", face: "ha-hoc" },
       { line: "q2.06", by: "edi", face: "hanh-phuc" },
-      { line: "q2.07", by: "notebook" },
     ],
+    // After the photo "walking on the lily pads": the page colours in.
+    "q2-snap": [{ line: "q2.07", by: "notebook" }],
     "q2-photo": [
       { line: "q2.08", by: "ongNgoai", face: "cuoi" },
       { line: "q2.09", by: "ut" },
