@@ -84,9 +84,15 @@ for (const [locale, messages] of Object.entries({ vi, en })) {
         `soTay.world.photo.${id}`,
         `soTay.world.startled.${id}`,
       ]),
-      ...["picked", "planted", "noSeedling", "carrying", "waiting"].map(
-        (key) => `soTay.world.${key}`,
-      ),
+      ...[
+        "picked",
+        "planted",
+        "noSeedling",
+        "untangled",
+        "nest",
+        "carrying",
+        "waiting",
+      ].map((key) => `soTay.world.${key}`),
       ...PHOTO_TIERS.map((tier) => `soTay.notebook.tiers.${tier}`),
       ...NOTEBOOK.filter(({ species }) => species).flatMap(({ id }) =>
         PHOTO_TIERS.map((tier) => `soTay.notebook.hints.${id}.${tier}`),

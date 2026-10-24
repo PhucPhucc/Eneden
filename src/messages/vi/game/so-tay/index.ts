@@ -42,6 +42,7 @@ export const soTay = {
       "nha-ngoai": "Nhà ông ngoại",
       "gac-xep": "Gác xép",
       "ruong-co-ba": "Ruộng cô Ba",
+      "dong-nang": "Đồng năng Tràm Chim",
     },
     things: {
       ongNgoai: "ông ngoại",
@@ -61,6 +62,12 @@ export const soTay = {
       "plot-2": "ô đất ven ao",
       "plot-3": "ô đất ven ao",
       "plot-4": "ô đất ven ao",
+      chiMai: "chị Mai",
+      "net-1": "tấm lưới",
+      "net-2": "tấm lưới",
+      "net-3": "tấm lưới",
+      boat: "chiếc xuồng",
+      chuTu: "chú Tư",
     },
     prompt: {
       talk: "nói chuyện với {name}",
@@ -70,6 +77,7 @@ export const soTay = {
       climbDown: "leo xuống {name}",
       pick: "nhổ một cây giống ở {name}",
       plant: "trồng cây giống vào {name}",
+      untangle: "gỡ {name}",
     },
     hold: "Giữ {key} để {action}",
     press: "Nhấn {key} để {action}",
@@ -80,6 +88,7 @@ export const soTay = {
         "Cái nón kiểm lâm cũ với cặp ống nhòm của ngoại, bụi phủ dày. Không có cuốn sổ nào.",
       crates: "Toàn giấy báo cũ với lưới đánh cá rách. Không thấy cuốn sổ đâu.",
       chest: "Rương trống trơn, chỉ còn mùi giấy cũ.",
+      boat: "Chiếc xuồng ba lá buộc vào gốc tràm. Không thấy chủ đâu.",
     },
     hint: "WASD hoặc phím mũi tên để đi, Shift để đi khẽ, E để tương tác",
     action: "Tương tác",
@@ -88,17 +97,26 @@ export const soTay = {
     photo: {
       "co-oc": "chụp con cò đang ăn",
       "ga-loi-nuoc": "chụp con chim đang đi trên lá súng",
+      "bo-nong": "chụp đàn bồ nông trên cây",
+      "giang-sen": "chụp con giang sen đang lội nước",
     },
     startled: {
       "co-oc":
         "Đàn cò giật mình bay sang ruộng khác. Đi khẽ thôi, đứng yên một lúc tụi nó sẽ bay về.",
       "ga-loi-nuoc":
         "Con chim giật mình chạy vô bụi cỏ. Đứng yên một lúc nó sẽ ra lại.",
+      "bo-nong":
+        "Đàn bồ nông giật mình bay ra hồ. Đứng yên một lúc, tụi nó sẽ về cây.",
+      "giang-sen":
+        "Giang sen giật mình bay qua đồng năng. Đi khẽ thôi, lát nó về hồ.",
     },
     carrying: "Cây giống: {carried}",
     picked: "Nhổ được một cây giống. Đang cầm {carried} cây.",
     planted: "Trồng xong một ô. Nước ao trong lên một chút.",
     noSeedling: "Tay không rồi. Ra mé kênh nhà cô Ba nhổ cây giống đã.",
+    untangled:
+      "{left, plural, =0 {Gỡ xong tấm lưới cuối cùng. Đồng năng sạch lưới rồi.} other {Gỡ xong một tấm lưới. Còn # tấm nữa đâu đó trong đồng.}}",
+    nest: "Đàn bồ nông hoảng hốt rời tổ. Sổ tay ghi: lần sau mình đứng ngoài vòng cờ đỏ nhé.",
     waiting: "Đứng yên, chờ thử…",
     script: "Xem thoại",
   },
@@ -116,7 +134,16 @@ export const soTay = {
     "q2-jacana": "Đứng yên bên ao, chờ coi có ai ghé.",
     "q2-snap": "Đi khẽ lại gần, chụp con chim đang đi trên lá súng.",
     "q2-photo": "Đưa ảnh cho ông ngoại coi.",
-    more: "Đi tới đồng năng Tràm Chim. Phần này đang được làm tiếp.",
+    "q3-arrive": "Ra đồng năng Tràm Chim: đi hết bờ ruộng cô Ba về phía đông.",
+    "q3-net":
+      "Đồng năng im quá. Đi một vòng coi có chuyện gì, để ý kỹ từng đám năng.",
+    "q3-station": "Đưa con trích cồ về trạm kiểm lâm cho chị Mai.",
+    "q3-boat": "Xem chiếc xuồng ai buộc ở gốc tràm mé kênh.",
+    "q3-tu": "Có người đang tới…",
+    "q3-nest-warning": "Đứng ngoài vòng cờ đỏ quanh cây làm tổ.",
+    "q3-snap-bo-nong": "Đi khẽ, đứng ngoài vòng cờ, chụp đàn bồ nông trên cây.",
+    "q3-snap-giang-sen": "Đi khẽ lại gần hồ cạn, chụp con giang sen.",
+    more: 'Còn nữa: nhiệm vụ 4 "Tiếng gọi bạn đời" đang được làm tiếp.',
   },
   notebook: {
     eyebrow: "Sổ tay thực địa · Tràm Chim",

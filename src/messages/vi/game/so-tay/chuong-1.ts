@@ -106,6 +106,12 @@ export const chuong1 = {
     C10: "Chú… còn chèo được hông ta. Mấy chục năm rồi.",
     C11: "Mầy chèo giỏi nhất xóm mà. Tay mầy quên chứ cái xuồng đâu có quên.",
     C12: "Chú Tư đưa hai cuộn lưới cho chị Mai.",
+    f1: "Bánh ngọt với nước ngọt.",
+    f2: "Cây cỏ dưới nước, hạt, với mấy con sâu bọ nhỏ.",
+    f3: "Mì gói trụng sơ.",
+    fw: "Hông được đâu em, đồ ăn của người đâu hợp với chim hoang dã. Mở sổ coi lại trang trích cồ thử.",
+    n1: "Bồ nông chân xám. Cái túi da dưới mỏ xúc cá như cái vợt. Làm tổ trên cây cao gần nước: đứng xa mà ngó.",
+    n2: "Giang sen. Đứng thì tưởng chim trắng, dang cánh mới lộ lông hồng. Mò mồi bằng mỏ trong nước đục.",
   },
   q4: {
     "01": "Ơ… sếu! Con sếu thiệt kìa Edi!",

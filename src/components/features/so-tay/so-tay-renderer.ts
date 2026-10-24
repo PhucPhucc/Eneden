@@ -9,7 +9,8 @@ import {
   drawWaterGlint,
 } from "@/components/features/ranger/ranger-sprites";
 import { BIRD_ART, type BirdPose, PERSON_ART } from "@/data/so-tay/sprites";
-import { cameraOrigin, tileAt } from "@/lib/ranger-world";
+import { clamp } from "@/lib/math";
+import { cameraOrigin, distance, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
 import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
 import type { Facing, ZoneMap } from "@/types/ranger";
@@ -34,7 +35,10 @@ import {
   drawLadder,
   drawLilyPads,
   drawMurk,
+  drawNestRing,
+  drawNet,
   drawPlotStake,
+  drawSampan,
   drawSeedlingClump,
   drawShelf,
   drawShells,
@@ -91,6 +95,8 @@ const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
   crates: 2.1,
   shelf: 2.2,
   window: 1.5,
+  net: 1.75,
+  boat: 1.1,
 };
 
 /** A steady per-bird phase, so a flock does not step and feed in unison. */
@@ -221,6 +227,12 @@ export function drawSoTayScene(
     }
   }
 
+  // The nesting trees' limit ring, on the ground.
+  const { nest } = scene.area;
+  if (nest) {
+    drawNestRing(ctx, sx(nest.at.x), sy(nest.at.y), nest.ring, s, motion);
+  }
+
   const items: Drawable[] = [];
   const sway = Math.sin(motion * 1.3);
   for (let ty = y0; ty <= y1; ty += 1) {
@@ -301,7 +313,10 @@ export function drawSoTayScene(
           ? thing.at.y - 0.6
           : thing.look === "window"
             ? -1
-            : thing.at.y,
+            : // On the water past the bank: in front of the bank's trees.
+              thing.look === "boat"
+              ? thing.at.y + 1
+              : thing.at.y,
       draw: () => {
         if (thing.look === "ongHammock") {
           if (
@@ -313,8 +328,12 @@ export function drawSoTayScene(
           }
         } else if (thing.look === "attic") {
           drawLadder(ctx, x, y, s);
-        } else if (thing.look === "coBa") {
-          const art = PERSON_ART.coBa;
+        } else if (
+          thing.look === "coBa" ||
+          thing.look === "chiMai" ||
+          thing.look === "chuTu"
+        ) {
+          const art = PERSON_ART[thing.look];
           if (
             !drawFigure(
               ctx,
@@ -323,13 +342,32 @@ export function drawSoTayScene(
               y,
               s * art.height,
               {
-                tilt: Math.sin(motion * 1.6) * 0.012,
+                tilt: Math.sin(motion * 1.6 + thing.at.x) * 0.012,
                 shadow: s * 0.7,
               },
             )
           ) {
             drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
           }
+        } else if (thing.look === "net") {
+          if (!emptied) {
+            const caught = thing.caught
+              ? BIRD_ART[thing.caught]?.poses.stand
+              : undefined;
+            drawNet(
+              ctx,
+              x,
+              y,
+              s,
+              thing.lurk
+                ? clamp((thing.lurk - distance(thing.at, player)) / 0.8, 0, 1)
+                : 1,
+              caught ? images.sprites.get(caught) : undefined,
+              motion,
+            );
+          }
+        } else if (thing.look === "boat") {
+          drawSampan(ctx, x, y, s, motion);
         } else if (thing.look === "hatch") {
           drawHatch(ctx, x, y, s);
         } else if (thing.look === "shelf") {
@@ -355,11 +393,14 @@ export function drawSoTayScene(
     const image = images.birds.get(flock.config.slug);
     const art = BIRD_ART[flock.config.slug];
     const size = flock.config.size === 1 ? s * 0.7 : s * 0.75;
+    const { perch } = flock.config;
     for (const bird of flock.birds) {
       const fleeing = bird.mood === "flee";
       const calm = bird.mood === "calm";
       // Flocks fly when startled; a walker on the pads dashes instead.
-      const flies = fleeing && !flock.config.onWater;
+      const flies = fleeing && !flock.config.runs;
+      // Up in the nesting trees: drawn over their canopy, with no shadow.
+      const perched = !fleeing && perch?.patch === flock.patch;
       const dx = bird.target.x - bird.x;
       const walking =
         fleeing ||
@@ -379,17 +420,19 @@ export function drawSoTayScene(
       const sprite =
         art && images.sprites.get(art.poses[pose] ?? art.poses.stand);
       items.push({
-        depth: bird.y,
+        depth: perched ? bird.y + 1.2 : bird.y,
         draw: () => {
           const flight = flies
             ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15)
-            : 0;
+            : perched
+              ? s * perch.height
+              : 0;
           if (
             sprite &&
             drawFigure(ctx, sprite, sx(bird.x), sy(bird.y), s * art.height, {
               flip: dx < 0,
               lift: flight,
-              shadow: s * art.height * 0.45,
+              shadow: perched ? 0 : s * art.height * 0.45,
             })
           ) {
             return;
@@ -409,6 +452,31 @@ export function drawSoTayScene(
         },
       });
     }
+  }
+
+  const { escort } = state;
+  const escortArt = escort && BIRD_ART[escort.slug];
+  if (escort && escortArt) {
+    const pose =
+      Math.sin(escort.stride * 9) > 0 && escortArt.poses.walk
+        ? escortArt.poses.walk
+        : escortArt.poses.stand;
+    items.push({
+      depth: escort.y,
+      draw: () =>
+        drawFigure(
+          ctx,
+          images.sprites.get(pose),
+          sx(escort.x),
+          sy(escort.y),
+          s * escortArt.height,
+          {
+            flip: escort.flip,
+            lift: Math.abs(Math.sin(escort.stride * 9)) * s * 0.05,
+            shadow: s * 0.35,
+          },
+        ),
+    });
   }
 
   if (scene.withEdi) {

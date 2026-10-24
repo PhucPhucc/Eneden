@@ -7,6 +7,7 @@ import type {
   Beat,
   ChapterProgress,
   StoryFlag,
+  WorldThing,
 } from "@/types/so-tay";
 
 /**
@@ -23,12 +24,17 @@ const isOpen = (beat: Beat, done: readonly string[]) =>
   !done.includes(beat.id) &&
   (beat.requires ?? []).every((id) => done.includes(id));
 
-/** The goal on screen: the first open beat, or null once all are done. */
+/**
+ * The goal on screen: the first open beat that is not a side beat, or null
+ * once all are done.
+ */
 export function nextBeat(
   beats: readonly Beat[],
   progress: ChapterProgress,
 ): Beat | null {
-  return beats.find((beat) => isOpen(beat, progress.done)) ?? null;
+  return (
+    beats.find((beat) => !beat.optional && isOpen(beat, progress.done)) ?? null
+  );
 }
 
 function openHere(
@@ -64,6 +70,20 @@ export const autoBeat = (beats: readonly Beat[], progress: ChapterProgress) =>
 export const waitBeat = (beats: readonly Beat[], progress: ChapterProgress) =>
   openHere(beats, progress, ({ trigger }) => trigger.kind === "wait");
 
+/** An open "come near" beat whose spot is within reach of `at`. */
+export const nearBeat = (
+  beats: readonly Beat[],
+  progress: ChapterProgress,
+  at: { x: number; y: number },
+) =>
+  openHere(
+    beats,
+    progress,
+    ({ trigger }) =>
+      trigger.kind === "near" &&
+      Math.hypot(at.x - trigger.at.x, at.y - trigger.at.y) <= trigger.radius,
+  );
+
 /** The beat using this thing plays, if one is open. */
 export const beatForThing = (
   beats: readonly Beat[],
@@ -90,6 +110,15 @@ export const photoBeat = (
 
 export const isTaskDone = (progress: ChapterProgress, thing: string) =>
   progress.tasks.includes(thing);
+
+/** Seedlings, pond plots and nets: things that are used up once. */
+export const isTaskThing = (thing: WorldThing) =>
+  thing.verb === "pick" || thing.verb === "plant" || thing.task !== undefined;
+
+/** Whether the story has this thing in the world now (chú Tư comes and goes). */
+export const isPresent = (thing: WorldThing, progress: ChapterProgress) =>
+  (!thing.after || isDone(progress, thing.after)) &&
+  (!thing.until || !isDone(progress, thing.until));
 
 /** Marks a one-off task (a seedling pulled, a plot planted) done. */
 export const completeTask = (
@@ -127,6 +156,15 @@ export function completeBeat(
   };
 }
 
+/** Sets a flag the world raised itself (walking into the nest ring). */
+export const addFlag = (
+  progress: ChapterProgress,
+  flag: StoryFlag,
+): ChapterProgress =>
+  progress.flags.includes(flag)
+    ? progress
+    : { ...progress, flags: [...progress.flags, flag].sort() };
+
 export const enterArea = (
   progress: ChapterProgress,
   area: AreaId,
@@ -155,11 +193,7 @@ export function parseChapterProgress(
   if (!isRecord(value) || !isAreaId(value.area)) return null;
   if (!Array.isArray(value.done) || !Array.isArray(value.flags)) return null;
   const known = new Set(beats.map(({ id }) => id));
-  const taskThings = new Set(
-    THINGS.filter(({ verb }) => verb === "pick" || verb === "plant").map(
-      ({ id }) => id,
-    ),
-  );
+  const taskThings = new Set(THINGS.filter(isTaskThing).map(({ id }) => id));
   // Saves from before quest 2 have no tasks yet.
   const tasks: unknown[] = Array.isArray(value.tasks) ? value.tasks : [];
   return {

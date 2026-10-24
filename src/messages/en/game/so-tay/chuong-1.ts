@@ -106,6 +106,12 @@ export const chuong1 = {
     C10: "Can I… still row? It's been decades.",
     C11: "You were the best rower in the village. Your hands may forget, but the boat won't.",
     C12: "Uncle Tư hands both rolls of net to Mai.",
+    f1: "Cake and a soft drink.",
+    f2: "Water plants, seeds and a few little bugs.",
+    f3: "Some instant noodles.",
+    fw: "Not that, people food isn't right for a wild bird. Check the swamphen page in the notebook.",
+    n1: "Spot-billed pelican. The skin pouch under its bill scoops fish like a net. Nests in tall trees near water: watch from afar.",
+    n2: "Painted stork. Standing, it looks like a white bird; only with wings open does the pink show. Feels for food with its bill in muddy water.",
   },
   q4: {
     "01": "Whoa… a crane! A real crane, Edi!",

@@ -3,6 +3,7 @@ import type {
   AreaDefinition,
   AreaId,
   Beat,
+  EscortConfig,
   FlockConfig,
   WorldThing,
 } from "@/types/so-tay";
@@ -14,7 +15,7 @@ import type {
  *   .  grass             ,  rice paddy or sedge (walkable)
  *   T  trees             ~  canal or pond (blocked)
  *   :  dirt path, dike   b  jetty
- *   H  house or hut      P  start (in the attic: the hatch)
+ *   H  house, hut or station   P  start (in the attic: the hatch)
  *   =  plank floor       W  wall
  *
  * Positions are in tiles; things stand at their feet.
@@ -103,7 +104,7 @@ const RUONG_CO_BA: AreaDefinition = {
     "T........:,,,,,,,,:,,,,,,,,,,T",
     "T........:,,,,,,,,:,,,,,,,,,,T",
     "T........::::::::::::::::::::T",
-    ":P:::::::::::::::::::::::::::T",
+    ":P::::::::::::::::::::::::::::",
     "T........:,,,,,,,,:,,,,,,,,,,T",
     "T..,,....:,,,,,,,,:,,,,,,,,,,T",
     "T.,,,,...:,,,,,,,,:,,,,,,,,,,T",
@@ -119,6 +120,52 @@ const RUONG_CO_BA: AreaDefinition = {
       to: "nha-ngoai",
       arrive: { x: 23.5, y: 9.5 },
     },
+    {
+      rect: { x: 29, y: 9, width: 1, height: 1 },
+      to: "dong-nang",
+      arrive: { x: 2.5, y: 9.5 },
+      requires: "q2-photo",
+    },
+  ],
+};
+
+/**
+ * Area C: the Tràm Chim sedge meadow. The ranger station by the entrance,
+ * a shallow lake, the nesting trees with their limit ring, cajuput along
+ * the canal where a sampan is tied.
+ */
+const DONG_NANG: AreaDefinition = {
+  id: "dong-nang",
+  building: "hut",
+  nest: { at: { x: 28.5, y: 4.2 }, ring: 3 },
+  rows: [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "T.........,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T..HHHHH..,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T..HHHHH..,,,,~~~~~~~,,,,,,TTT,,,T",
+    "T..HHHHH..,,,~~~~~~~~~,,,,,TTT,,,T",
+    "T....:....,,,~~~~~~~~~,,,,,,,,,,,T",
+    "T....:....,,,,~~~~~~~,,,,,,,,,,,,T",
+    "T....:....,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T....:...T,,,,,,,,,,,,,,,,,,,,,,,T",
+    ":P::::::::::::::::::::::::::,,,,,T",
+    "T........,,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T..T.....,,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T.TT.....,,,,,,,,,,,,,,,,,,,,,TT,T",
+    "T........,,,,,,,,,,,,,,,,,,,,,TTTT",
+    "T........,,,,,,,,,,,,,,,,,,,,,,TTT",
+    "T..T.....,,,,,,,,,,,,,,,,,,,,,,,TT",
+    "TT.......,,,,,,,,,,,,,,,,,,,,,,,,T",
+    "TTT..T...,,,,,,,,,,,,,,,,,,,,,,,,T",
+    "T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T",
+    "T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T",
+  ],
+  exits: [
+    {
+      rect: { x: 0, y: 9, width: 1, height: 1 },
+      to: "ruong-co-ba",
+      arrive: { x: 27.5, y: 9.5 },
+    },
   ],
 };
 
@@ -126,6 +173,7 @@ export const AREAS: Readonly<Record<AreaId, AreaDefinition>> = {
   "nha-ngoai": NHA_NGOAI,
   "gac-xep": GAC_XEP,
   "ruong-co-ba": RUONG_CO_BA,
+  "dong-nang": DONG_NANG,
 };
 
 export const THINGS: readonly WorldThing[] = [
@@ -263,11 +311,75 @@ export const THINGS: readonly WorldThing[] = [
     verb: "pick",
     plant,
   })),
+  {
+    id: "chiMai",
+    area: "dong-nang",
+    at: { x: 6.6, y: 5.7 },
+    look: "chiMai",
+    verb: "talk",
+    solid: 0.45,
+    person: true,
+  },
+  // Fine nylon bird nets in the sedge: seen only up close. The swamphen
+  // is caught in the second, which the dike leads past after the first.
+  {
+    id: "net-1",
+    area: "dong-nang",
+    at: { x: 12.5, y: 11.6 },
+    look: "net",
+    verb: "untangle",
+    solid: 0.8,
+    task: { after: "q3-arrive" },
+    secret: true,
+    lurk: 2.6,
+  },
+  {
+    id: "net-2",
+    area: "dong-nang",
+    at: { x: 20.5, y: 14.2 },
+    look: "net",
+    verb: "untangle",
+    solid: 0.8,
+    secret: true,
+    lurk: 2.6,
+    caught: "trich-co",
+  },
+  {
+    id: "net-3",
+    area: "dong-nang",
+    at: { x: 24.5, y: 6.6 },
+    look: "net",
+    verb: "untangle",
+    solid: 0.8,
+    task: { after: "q3-arrive" },
+    secret: true,
+    lurk: 2.6,
+  },
+  {
+    id: "boat",
+    area: "dong-nang",
+    at: { x: 6.5, y: 17.55 },
+    look: "boat",
+    verb: "inspect",
+    solid: 0.6,
+    note: true,
+    until: "q3-tu",
+  },
+  {
+    id: "chuTu",
+    area: "dong-nang",
+    at: { x: 9.5, y: 16.6 },
+    look: "chuTu",
+    verb: "talk",
+    solid: 0.45,
+    after: "q3-boat",
+    until: "q3-tu",
+  },
 ];
 
 /**
- * Chapter 1 so far: the opening and quest 1, then ông's story about the
- * pond (quest 2 starts there). Order matters: the first open beat is the
+ * Chapter 1 so far: the opening, quests 1–2 and quest 3 in the sedge
+ * meadow. Order matters: the first open beat that is not optional is the
  * goal on screen.
  */
 export const CHAPTER_1_BEATS: readonly Beat[] = [
@@ -354,7 +466,75 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     trigger: { kind: "use", thing: "ongNgoai" },
     requires: ["q2-snap"],
   },
+  {
+    id: "q3-arrive",
+    area: "dong-nang",
+    scene: "q3-arrive",
+    trigger: { kind: "arrive" },
+    requires: ["q2-photo"],
+  },
+  {
+    id: "q3-net",
+    area: "dong-nang",
+    scene: "q3-net",
+    trigger: { kind: "use", thing: "net-2" },
+    requires: ["q3-arrive"],
+  },
+  {
+    // Chị Mai takes the swamphen in; feeding it is a choice in her scene.
+    id: "q3-station",
+    area: "dong-nang",
+    scene: "q3-station",
+    trigger: { kind: "use", thing: "chiMai" },
+    requires: ["q3-net"],
+  },
+  {
+    id: "q3-boat",
+    area: "dong-nang",
+    scene: "q3-boat",
+    trigger: { kind: "use", thing: "boat" },
+    requires: ["q3-station"],
+  },
+  {
+    // Chú Tư wades out of the sedge as soon as Út has looked in the boat.
+    id: "q3-tu",
+    area: "dong-nang",
+    scene: "q3-tu",
+    trigger: { kind: "arrive" },
+    requires: ["q3-boat"],
+  },
+  {
+    id: "q3-nest-warning",
+    area: "dong-nang",
+    scene: "q3-nest-warning",
+    trigger: { kind: "near", at: { x: 28.5, y: 4.2 }, radius: 5.5 },
+    requires: ["q3-arrive"],
+    optional: true,
+  },
+  {
+    id: "q3-snap-bo-nong",
+    area: "dong-nang",
+    scene: "q3-snap-bo-nong",
+    trigger: { kind: "photo", species: "bo-nong-chan-xam" },
+    requires: ["q3-arrive"],
+    optional: true,
+  },
+  {
+    id: "q3-snap-giang-sen",
+    area: "dong-nang",
+    scene: "q3-snap-giang-sen",
+    trigger: { kind: "photo", species: "giang-sen" },
+    requires: ["q3-arrive"],
+    optional: true,
+  },
 ];
+
+/** The swamphen freed from the net walks behind Út to chị Mai. */
+export const ESCORT: EscortConfig = {
+  slug: "trich-co",
+  after: "q3-net",
+  until: "q3-station",
+};
 
 /** Seedlings are pulled in quest 2, while this beat is the open one. */
 export const PLANTING_BEAT = "q2-plant";
@@ -371,6 +551,7 @@ export const HOLD_SECONDS = {
   climbDown: 0.6,
   pick: 0.7,
   plant: 0.9,
+  untangle: 1.2,
   photo: 1,
 } as const;
 
@@ -416,6 +597,39 @@ export const FLOCKS: readonly FlockConfig[] = [
     heldUntil: "q2-jacana",
     photoPatch: 0,
     after: "q2-plant",
+    runs: true,
+  },
+  {
+    // Perched on the nesting trees; scared off, they swim on the lake.
+    id: "bo-nong",
+    area: "dong-nang",
+    slug: "bo-nong-chan-xam",
+    size: 3,
+    patches: [
+      { x: 27.3, y: 3.4, width: 2.4, height: 1.2 },
+      { x: 14.6, y: 4.1, width: 6, height: 1.6 },
+    ],
+    walkSpeed: 0.15,
+    fleeSpeed: 5,
+    onWater: true,
+    homeAfter: 14,
+    perch: { patch: 0, height: 1.5 },
+    nesting: true,
+  },
+  {
+    // Wading in the shallow lake; startled, they fly over the sedge.
+    id: "giang-sen",
+    area: "dong-nang",
+    slug: "giang-sen",
+    size: 2,
+    patches: [
+      { x: 14.4, y: 3.6, width: 6.2, height: 2.6 },
+      { x: 22, y: 15, width: 6, height: 2 },
+    ],
+    walkSpeed: 0.3,
+    fleeSpeed: 5.5,
+    onWater: true,
+    homeAfter: 9,
   },
 ];
 

@@ -103,7 +103,7 @@ export interface Chapter {
 
 /* ---- The walkable world (src/lib/so-tay-world.ts, so-tay-quest.ts) ---- */
 
-export type AreaId = "nha-ngoai" | "gac-xep" | "ruong-co-ba";
+export type AreaId = "nha-ngoai" | "gac-xep" | "ruong-co-ba" | "dong-nang";
 
 export interface Rect {
   x: number;
@@ -117,6 +117,8 @@ export type ThingLook =
   | "ongHammock"
   | "attic"
   | "coBa"
+  | "chiMai"
+  | "chuTu"
   | "shells"
   | "hatch"
   | "shelf"
@@ -124,11 +126,20 @@ export type ThingLook =
   | "chest"
   | "window"
   | "seedling"
-  | "plot";
+  | "plot"
+  | "net"
+  | "boat";
 
 /** The prompt the action button shows next to a thing. */
 export type ThingVerb =
-  "talk" | "inspect" | "search" | "climb" | "climbDown" | "pick" | "plant";
+  | "talk"
+  | "inspect"
+  | "search"
+  | "climb"
+  | "climbDown"
+  | "pick"
+  | "plant"
+  | "untangle";
 
 /** Someone or something in an area the player can walk up to. */
 export interface WorldThing {
@@ -151,6 +162,16 @@ export interface WorldThing {
   plant?: "sung" | "sen";
   /** A pond plot: where its leaves float once planted (on the water). */
   pad?: { x: number; y: number };
+  /** In the world only once this beat is done (chú Tư after the boat). */
+  after?: string;
+  /** Gone once this beat is done (chú Tư and his boat leave). */
+  until?: string;
+  /** A one-off task (a net to take down), open once this beat is done. */
+  task?: { after: string };
+  /** Hard to see: drawn only within this many tiles (a fine bird net). */
+  lurk?: number;
+  /** A bird (catalog slug) caught in it until it is used. */
+  caught?: string;
   /** A ladder or hatch: using it takes the player to another area. */
   leadsTo?: {
     area: AreaId;
@@ -181,6 +202,11 @@ export interface AreaDefinition {
   indoor?: boolean;
   /** A pond that is murky until its plots are planted. */
   pond?: Rect;
+  /**
+   * Nesting trees with a limit ring: stepping inside `ring` tiles of `at`
+   * scares the nesting birds off (flag `nest.disturbed`).
+   */
+  nest?: { at: { x: number; y: number }; ring: number };
   exits: readonly AreaExit[];
 }
 
@@ -194,6 +220,8 @@ export type BeatTrigger =
   | { kind: "photo"; species: string }
   /** Plays once all these one-off tasks (thing ids) are done. */
   | { kind: "tasks"; tasks: readonly string[] }
+  /** Walking within `radius` tiles of a spot. */
+  | { kind: "near"; at: { x: number; y: number }; radius: number }
   /** Standing still near a spot for a while. */
   | {
       kind: "wait";
@@ -213,6 +241,8 @@ export interface Beat {
   scene: string;
   trigger: BeatTrigger;
   requires?: readonly string[];
+  /** A side beat (a warning, an extra photo): never the goal on screen. */
+  optional?: boolean;
 }
 
 /** Saved chapter state: where the player is and what has happened. */
@@ -250,4 +280,20 @@ export interface FlockConfig {
   photoPatch?: number;
   /** In the area only once this beat is done. */
   after?: string;
+  /** Startled, it runs for cover instead of flying (the jacana). */
+  runs?: boolean;
+  /** Perched this many tiles up while in this patch (pelicans in the trees). */
+  perch?: { patch: number; height: number };
+  /** Nests in the area's nesting trees: leaves them if the ring is crossed. */
+  nesting?: boolean;
+}
+
+/**
+ * A rescued bird walking behind Út, from the beat that frees it to the
+ * beat that hands it over (the swamphen to chị Mai's station).
+ */
+export interface EscortConfig {
+  slug: string;
+  after: string;
+  until: string;
 }

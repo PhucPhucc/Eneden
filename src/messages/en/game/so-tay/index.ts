@@ -42,6 +42,7 @@ export const soTay = {
       "nha-ngoai": "Grandpa's house",
       "gac-xep": "The attic",
       "ruong-co-ba": "Aunt Ba's rice fields",
+      "dong-nang": "Tràm Chim sedge fields",
     },
     things: {
       ongNgoai: "Grandpa",
@@ -61,6 +62,12 @@ export const soTay = {
       "plot-2": "the plot by the pond",
       "plot-3": "the plot by the pond",
       "plot-4": "the plot by the pond",
+      chiMai: "Mai",
+      "net-1": "the net",
+      "net-2": "the net",
+      "net-3": "the net",
+      boat: "the sampan",
+      chuTu: "Uncle Tư",
     },
     prompt: {
       talk: "talk to {name}",
@@ -70,6 +77,7 @@ export const soTay = {
       climbDown: "climb down to {name}",
       pick: "pull a seedling from {name}",
       plant: "plant a seedling in {name}",
+      untangle: "take down {name}",
     },
     hold: "Hold {key} to {action}",
     press: "Press {key} to {action}",
@@ -80,6 +88,7 @@ export const soTay = {
         "Grandpa's old ranger cap and binoculars, thick with dust. No notebook here.",
       crates: "Old newspapers and torn fishing net. No notebook in here.",
       chest: "The chest is empty now; it still smells of old paper.",
+      boat: "A sampan tied to a cajuput trunk. Its owner is nowhere to be seen.",
     },
     hint: "WASD or arrow keys to walk, Shift to sneak, E to interact",
     action: "Interact",
@@ -88,17 +97,26 @@ export const soTay = {
     photo: {
       "co-oc": "photograph a feeding openbill",
       "ga-loi-nuoc": "photograph the bird walking on the lily pads",
+      "bo-nong": "photograph the pelicans in the trees",
+      "giang-sen": "photograph the painted stork wading",
     },
     startled: {
       "co-oc":
         "The openbills took fright and flew to another field. Walk softly; stay still and they will come back.",
       "ga-loi-nuoc":
         "The bird darted into the reeds. Stay still and it will come out again.",
+      "bo-nong":
+        "The pelicans took fright and flew to the lake. Stay still and they will return to the trees.",
+      "giang-sen":
+        "The stork took fright and flew over the sedge. Walk softly; it will come back to the lake.",
     },
     carrying: "Seedlings: {carried}",
     picked: "Pulled a seedling. Carrying {carried}.",
     planted: "One plot planted. The pond looks a little clearer.",
     noSeedling: "Empty-handed. Pull some seedlings by Aunt Ba's canal first.",
+    untangled:
+      "{left, plural, =0 {That was the last net. The sedge fields are clear.} one {Net taken down. # more somewhere in the fields.} other {Net taken down. # more somewhere in the fields.}}",
+    nest: "The pelicans fled their nests in a panic. The notebook notes: next time, stay outside the red flags.",
     waiting: "Stay still and wait…",
     script: "Read the script",
   },
@@ -117,7 +135,19 @@ export const soTay = {
     "q2-jacana": "Stand still by the pond and see who comes.",
     "q2-snap": "Sneak closer and photograph the bird walking on the lily pads.",
     "q2-photo": "Show Grandpa the photo.",
-    more: "Head to the Tràm Chim sedge fields. This part is still being built.",
+    "q3-arrive":
+      "Go to the Tràm Chim sedge fields: follow Aunt Ba's dike east.",
+    "q3-net":
+      "The sedge fields are too quiet. Look around, and check every clump of sedge closely.",
+    "q3-station": "Take the swamphen to Mai at the ranger station.",
+    "q3-boat": "Look at the sampan someone tied to a cajuput by the canal.",
+    "q3-tu": "Someone is coming…",
+    "q3-nest-warning": "Stay outside the red flags around the nesting trees.",
+    "q3-snap-bo-nong":
+      "Walk softly, stay outside the flags, and photograph the pelicans in the trees.",
+    "q3-snap-giang-sen":
+      "Walk softly up to the shallow lake and photograph the painted stork.",
+    more: 'To be continued: quest 4, "The mate\'s call", is still being built.',
   },
   notebook: {
     eyebrow: "Field notebook · Tràm Chim",

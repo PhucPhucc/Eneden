@@ -17,7 +17,10 @@ import {
   exitAt,
   type FlockState,
   inRect,
+  scareFlock,
+  setEscort,
   stepEdi,
+  stepEscort,
   stepFlock,
   stepWait,
   stepWalker,
@@ -137,9 +140,10 @@ test("the action button prefers a usable thing in reach", () => {
     [],
     roller(),
   );
+  const here = THINGS.filter(({ area }) => area === ongNgoai.area);
   const target = worldTarget(
     state,
-    THINGS,
+    here,
     () => true,
     () => false,
   );
@@ -280,4 +284,34 @@ test("waiting fills only while standing still near the spot", () => {
     progress = stepWait(progress, still, trigger, 0.1);
   }
   assert.equal(progress, 1);
+});
+
+test("the freed swamphen walks behind Út without stepping onto Út", () => {
+  const map = maps["dong-nang"];
+  const state = createWorldState({ x: 3, y: 9.5 }, [], roller());
+  setEscort(state, "trich-co");
+  for (let t = 0; t < 3; t += 1 / 30) {
+    stepWalker(state, map, [], { x: 1, y: 0, pace: 1 }, 1 / 30);
+    stepEscort(state, 1 / 30);
+    assert.ok(distance(state.escort!, state.player) > 0.8);
+  }
+  assert.ok(state.escort!.x < state.player.x, "it follows from behind");
+  assert.equal(state.escort!.flip, false, "facing the way it walks");
+  setEscort(state, null);
+  assert.equal(state.escort, null);
+});
+
+test("crossing the nest ring sends the pelicans from their trees to the lake", () => {
+  const pelicans = FLOCKS.find(({ nesting }) => nesting)!;
+  const nest = AREAS["dong-nang"].nest!;
+  const state = createWorldState(
+    { x: nest.at.x - nest.ring + 0.5, y: nest.at.y + 1 },
+    [pelicans],
+    roller(),
+  );
+  const [flock] = state.flocks;
+  assert.equal(flock.patch, pelicans.perch?.patch);
+  scareFlock(flock, state.player, roller());
+  assert.equal(flock.patch, 1);
+  assert.ok(flock.birds.every(({ mood }) => mood === "flee"));
 });

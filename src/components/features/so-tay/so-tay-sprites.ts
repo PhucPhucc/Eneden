@@ -734,3 +734,208 @@ export function drawMurk(
   );
   ctx.fill();
 }
+
+/**
+ * A fine nylon bird net strung between two bamboo poles, 2 tiles wide.
+ * Faint by design: `alpha` fades it in as Út comes near. `caught` is drawn
+ * tangled in the mesh (the swamphen), mesh over it.
+ */
+export function drawNet(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  alpha: number,
+  caught?: HTMLImageElement,
+  time = 0,
+) {
+  if (alpha <= 0) return;
+  const half = s;
+  const top = y - s * 1.35;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (caught?.complete && caught.naturalWidth) {
+    const height = s * 0.62;
+    const width = (caught.naturalWidth / caught.naturalHeight) * height;
+    ctx.save();
+    ctx.translate(x + s * 0.1, y - s * 0.3);
+    ctx.rotate(-0.35 + Math.sin(time * 6) * 0.05);
+    ctx.drawImage(caught, -width / 2, -height, width, height);
+    ctx.restore();
+  }
+  // Poles.
+  ctx.strokeStyle = "#8a6a32";
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  ctx.lineCap = "round";
+  for (const dx of [-half, half]) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx, y);
+    ctx.lineTo(x + dx, top - s * 0.1);
+    ctx.stroke();
+  }
+  // Mesh: a sagging diamond grid that catches the light.
+  ctx.strokeStyle = "rgba(235, 240, 245, 0.75)";
+  ctx.lineWidth = Math.max(0.6, s * 0.012);
+  const cells = 9;
+  const sag = (u: number) => Math.sin(u * Math.PI) * s * 0.12;
+  for (let i = -cells; i <= cells; i += 1) {
+    ctx.beginPath();
+    for (let step = 0; step <= cells; step += 1) {
+      const v = step / cells;
+      const u = Math.min(1, Math.max(0, (i + step) / cells));
+      const px = x - half + u * half * 2;
+      const py = top + v * (y - s * 0.15 - top) + sag(u);
+      if (step === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let step = 0; step <= cells; step += 1) {
+      const v = step / cells;
+      const u = Math.min(1, Math.max(0, (i - step + cells) / cells));
+      const px = x - half + u * half * 2;
+      const py = top + v * (y - s * 0.15 - top) + sag(u);
+      if (step === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  // Top and bottom cords.
+  ctx.strokeStyle = "rgba(245, 245, 240, 0.9)";
+  ctx.lineWidth = Math.max(1, s * 0.02);
+  for (const py of [top, y - s * 0.15]) {
+    ctx.beginPath();
+    ctx.moveTo(x - half, py);
+    ctx.quadraticCurveTo(x, py + s * 0.12, x + half, py);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * A sampan tied at the bank, bow to the right, with a roll of net, a
+ * bamboo basket and a school exercise book on the thwart.
+ */
+export function drawSampan(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  time: number,
+) {
+  const bob = Math.sin(time * 1.4) * s * 0.03;
+  const w = s * 1.5;
+  // `y` is the bank; the hull floats on the water just below it.
+  const base = y + s * 1.05 + bob;
+  ctx.save();
+  // Ripples.
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.lineWidth = Math.max(1, s * 0.025);
+  ctx.beginPath();
+  ctx.ellipse(x, base + s * 0.08, w * 1.05, s * 0.16, 0, 0, Math.PI);
+  ctx.stroke();
+  // Hull.
+  ctx.fillStyle = "#7a5230";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.035);
+  ctx.beginPath();
+  ctx.moveTo(x - w, base - s * 0.42);
+  ctx.quadraticCurveTo(x - w * 0.6, base + s * 0.05, x, base + s * 0.05);
+  ctx.quadraticCurveTo(
+    x + w * 0.65,
+    base + s * 0.05,
+    x + w * 1.08,
+    base - s * 0.5,
+  );
+  ctx.lineTo(x + w * 0.85, base - s * 0.34);
+  ctx.lineTo(x - w * 0.82, base - s * 0.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Inside of the hull.
+  ctx.fillStyle = "#4e321c";
+  ctx.beginPath();
+  ctx.ellipse(x, base - s * 0.33, w * 0.82, s * 0.13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Roll of net, basket and the exercise book.
+  ctx.fillStyle = "rgba(225, 228, 232, 0.9)";
+  ctx.beginPath();
+  ctx.ellipse(
+    x - w * 0.4,
+    base - s * 0.42,
+    s * 0.3,
+    s * 0.14,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+  ctx.strokeStyle = "rgba(120, 120, 120, 0.6)";
+  ctx.lineWidth = Math.max(0.6, s * 0.012);
+  for (let i = -2; i <= 2; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.4 + i * s * 0.1, base - s * 0.54);
+    ctx.lineTo(x - w * 0.4 + i * s * 0.1 + s * 0.08, base - s * 0.3);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#c9a35c";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.025);
+  ctx.beginPath();
+  ctx.roundRect(x + w * 0.15, base - s * 0.62, s * 0.3, s * 0.26, s * 0.06);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(x - w * 0.05, base - s * 0.45, s * 0.2, s * 0.12);
+  ctx.strokeRect(x - w * 0.05, base - s * 0.45, s * 0.2, s * 0.12);
+  // Mooring rope to the bank.
+  ctx.strokeStyle = "#b99a4e";
+  ctx.lineWidth = Math.max(1, s * 0.03);
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.95, base - s * 0.42);
+  ctx.quadraticCurveTo(x - w * 1.1, y - s * 0.1, x - w * 0.9, y - s * 0.55);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * The nesting trees' limit ring: a dashed ink ellipse on the ground with
+ * small flags, `radius` tiles around the trees.
+ */
+export function drawNestRing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  s: number,
+  time: number,
+) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(184, 67, 47, 0.75)";
+  ctx.lineWidth = Math.max(1.5, s * 0.05);
+  ctx.setLineDash([s * 0.28, s * 0.2]);
+  ctx.lineDashOffset = -time * s * 0.3;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius * s, radius * s, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (i / 8) * Math.PI * 2 + 0.2;
+    const fx = x + Math.cos(angle) * radius * s;
+    const fy = y + Math.sin(angle) * radius * s;
+    ctx.strokeStyle = "#8a6a32";
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx, fy - s * 0.45);
+    ctx.stroke();
+    ctx.fillStyle = "#c4362e";
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - s * 0.45);
+    ctx.lineTo(fx + s * 0.22, fy - s * 0.37);
+    ctx.lineTo(fx, fy - s * 0.29);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}

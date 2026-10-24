@@ -67,9 +67,28 @@ export const NOTEBOOK: readonly NotebookSpecies[] = [
     entries: [{ line: "q2.07", after: "q2-snap" }],
     photos: { behaviour: "q2-snap" },
   },
-  { id: "giang-sen", species: true, entries: [], photos: {} },
-  { id: "trich-co", species: true, entries: [], photos: {} },
-  { id: "bo-nong-chan-xam", species: true, entries: [], photos: {} },
+  {
+    // Freed from the net in quest 3.
+    id: "trich-co",
+    species: true,
+    metAfter: "q3-net",
+    entries: [],
+    photos: {},
+  },
+  {
+    id: "giang-sen",
+    species: true,
+    metAfter: "q3-snap-giang-sen",
+    entries: [{ line: "q3.n2", after: "q3-snap-giang-sen" }],
+    photos: { common: "q3-snap-giang-sen" },
+  },
+  {
+    id: "bo-nong-chan-xam",
+    species: true,
+    metAfter: "q3-snap-bo-nong",
+    entries: [{ line: "q3.n1", after: "q3-snap-bo-nong" }],
+    photos: { common: "q3-snap-bo-nong" },
+  },
   {
     // What Út finds in quest 3 that is not about a bird.
     id: "manh-moi",

@@ -18,6 +18,16 @@ export interface WorldState {
   /** Edi floats on its own, easing after Út so it never steps or snaps. */
   edi: Vec & { facing: Facing };
   flocks: FlockState[];
+  /** A rescued bird walking behind Edi (the swamphen), if any. */
+  escort: Escort | null;
+}
+
+export interface Escort extends Vec {
+  slug: string;
+  /** Walking left: the sprite is flipped. */
+  flip: boolean;
+  /** Tiles walked, for the stepping pose. */
+  stride: number;
 }
 
 export interface FlockState {
@@ -39,6 +49,10 @@ const EDI_GAP = 1.1;
 const EDI_FOLLOW = 7;
 /** Edi turns only when drifting faster than this (tiles per second). */
 const EDI_TURN_SPEED = 0.8;
+/** How far behind Út an escorted bird walks, behind Edi. */
+const ESCORT_GAP = 2;
+/** A bird walks: it closes in more slowly than Edi floats. */
+const ESCORT_FOLLOW = 4;
 const BIRD_RADIUS = 0.3;
 
 export interface MoveInput {
@@ -106,7 +120,41 @@ export function createWorldState(
     trail: [{ ...at }],
     edi: { x: at.x - 0.6, y: at.y + 0.5, facing: 2 },
     flocks: flocks.map((config) => createFlock(config, roll, held(config))),
+    escort: null,
   };
+}
+
+/** A freed bird starts walking behind Út; null ends the escort. */
+export function setEscort(state: WorldState, slug: string | null): void {
+  if (!slug) {
+    state.escort = null;
+    return;
+  }
+  if (state.escort?.slug === slug) return;
+  const { player } = state;
+  state.escort = {
+    x: player.x - 0.4,
+    y: player.y + 0.8,
+    slug,
+    flip: false,
+    stride: 0,
+  };
+}
+
+/** The escorted bird walks to a spot further back along Út's path. */
+export function stepEscort(state: WorldState, dt: number): void {
+  const { escort, player } = state;
+  if (!escort || dt <= 0) return;
+  const target = pointAlongTrail([player, ...state.trail], ESCORT_GAP);
+  // Just arrived, with a short path: wait rather than walk onto Út.
+  if (distance(target, player) < ESCORT_GAP - 0.05) return;
+  const k = 1 - Math.exp(-ESCORT_FOLLOW * dt);
+  const dx = (target.x - escort.x) * k;
+  const dy = (target.y - escort.y) * k;
+  escort.x += dx;
+  escort.y += dy;
+  escort.stride += Math.hypot(dx, dy);
+  if (Math.abs(dx) / dt > EDI_TURN_SPEED) escort.flip = dx < 0;
 }
 
 /** Adds flocks the story has just let in (the jacana once the pond is planted). */
@@ -248,6 +296,24 @@ function sendFlock(flock: FlockState, patch: number, roll: () => number) {
   }
 }
 
+/** The flock's patch farthest from `from`. */
+const farthestPatch = (config: FlockConfig, from: Vec) =>
+  config.patches
+    .map((rect, index) => ({ index, gap: distance(rectCenter(rect), from) }))
+    .sort((a, b) => b.gap - a.gap)[0].index;
+
+/**
+ * Scares a flock off to its patch farthest from Út, whatever the pace:
+ * nesting birds leaving their trees when Út crosses the limit ring.
+ */
+export function scareFlock(
+  flock: FlockState,
+  from: Vec,
+  roll: () => number,
+): void {
+  sendFlock(flock, farthestPatch(flock.config, from), roll);
+}
+
 /** Calls a held flock out to its first patch (the jacana onto the pads). */
 export function callFlockHome(flock: FlockState, roll: () => number): void {
   flock.held = false;
@@ -284,15 +350,11 @@ export function stepFlock(
     });
 
   if (startled) {
-    const farthest = flock.held
-      ? (config.startPatch ?? 0)
-      : config.patches
-          .map((rect, index) => ({
-            index,
-            gap: distance(rectCenter(rect), player),
-          }))
-          .sort((a, b) => b.gap - a.gap)[0].index;
-    sendFlock(flock, farthest, roll);
+    sendFlock(
+      flock,
+      flock.held ? (config.startPatch ?? 0) : farthestPatch(config, player),
+      roll,
+    );
   } else if (!flying) {
     flock.calm += dt;
     if (

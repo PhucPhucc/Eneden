@@ -232,9 +232,22 @@ _Gỡ xong, con trích cồ đi theo Út (cơ chế hộ tống của M1) về t
 - `c1.q3.05` **Chị Mai** [mệt]: "Em là cháu ông Năm hả? Trời, lại lưới nữa… Tuần này chị gỡ năm tấm rồi."
 - `c1.q3.06` **Chị Mai**: "Em phụ chị cho nó ăn nha. Trích cồ ăn gì, em biết hông?"
 
-_Gameplay: chọn thức ăn (cơ chế chăm sóc của M1). Đáp án đúng: thực vật thuỷ sinh, hạt, côn trùng._
+_Gameplay: chọn thức ăn (một lựa chọn trong hội thoại). Đáp án đúng: thực vật thuỷ sinh, hạt, côn trùng (Firestore `trich-co.dietDetails`). Chọn sai thì chị Mai nhắc rồi cho chọn lại._
+
+▸ `c1.q3.f1` "Bánh ngọt với nước ngọt."
+
+▸ `c1.q3.f2` "Cây cỏ dưới nước, hạt, với mấy con sâu bọ nhỏ." (đúng)
+
+▸ `c1.q3.f3` "Mì gói trụng sơ."
+
+- `c1.q3.fw` **Chị Mai** [nghiêm] (khi sai): "Hông được đâu em, đồ ăn của người đâu hợp với chim hoang dã. Mở sổ coi lại trang trích cồ thử."
 
 - `c1.q3.07` **Chị Mai** (khi đúng): "Giỏi! Nó ăn cả cây cỏ dưới nước lẫn mấy con sâu bọ nhỏ. Để chị giữ nó vài bữa rồi thả."
+
+**Ảnh không bắt buộc trong đồng năng** (đi khẽ, đứng ngoài vòng giới hạn). Chụp được thì trang loài trong sổ tô màu lại, kèm một dòng ghi chép cũ của ông:
+
+- `c1.q3.n1` **Sổ tay** (chụp đàn bồ nông trên cây làm tổ): _"Bồ nông chân xám. Cái túi da dưới mỏ xúc cá như cái vợt. Làm tổ trên cây cao gần nước: đứng xa mà ngó."_
+- `c1.q3.n2` **Sổ tay** (chụp giang sen ở hồ cạn): _"Giang sen. Đứng thì tưởng chim trắng, dang cánh mới lộ lông hồng. Mò mồi bằng mỏ trong nước đục."_
 
 _Manh mối: ở mép đồng, một chiếc xuồng ba lá buộc vào gốc tràm. Giữ nút để xem bên trong._
 
@@ -531,7 +544,7 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Thiết kế ban đầu của mục này:
    - Khung chân dung cùng chữ, tối đa 2 câu mỗi khung, nút tiếp và bỏ qua, có lựa chọn.
    - Kịch bản (thứ tự câu, người nói, biểu cảm, lựa chọn, cờ) đặt trong `src/data/`. Chữ đặt trong `src/messages/{vi,en}/` với khoá đúng mã ở mục 5 (ví dụ `soTay.c1.intro.03`).
-2. **Thế giới đi lại, nhiệm vụ và cờ** (đã làm phần mở đầu và nhiệm vụ 1, 2026-10-24):
+2. **Thế giới đi lại, nhiệm vụ và cờ** (đã làm mở đầu và nhiệm vụ 1–3, 2026-10-24):
    - Chơi ở `/vi/so-tay` (chỉ có ở môi trường dev). Thoại xem riêng ở `/vi/so-tay/kich-ban`.
    - **Toàn màn hình** (`SoTayGame.tsx`, các màn ở `GameScreens.tsx`): màn hình tải (chờ hình nhân vật, danh mục loài, bản lưu và phông chữ; có mẹo chơi) rồi tới menu chính với tên game ở giữa trên cảnh bình minh đồng năng (sếu múa, Út, Edi): Chơi tiếp (khi có bản lưu), Chơi mới (hỏi lại nếu đã có tiến trình), Kết thúc, Cài đặt, và link về trang Eneden. Trong game, nút menu (hoặc Esc) mở menu tạm dừng: chơi tiếp, cài đặt, về menu chính.
    - **Cài đặt** (lưu chung với bản lưu, `src/lib/so-tay-settings.ts`): âm lượng nhạc nền (giữ sẵn cho nhạc sẽ thêm sau), tốc độ chữ (chậm, vừa, nhanh, hiện ngay), ngôn ngữ, xoá toàn bộ dữ liệu (bấm hai lần).
@@ -542,7 +555,7 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Edi có vị trí riêng, lướt mượt theo Út (`stepEdi`), không nhảy theo từng điểm vết chân.
    - **Khu A** (nhà ông ngoại: võng, thang lên gác) và **khu B** (ruộng cô Ba: cô Ba, vỏ ốc, đàn cò ốc). Bản đồ dạng chuỗi ký tự, dùng lại engine M1 (`parseZoneMap` nhận bảng ký tự riêng). Lối sang khu B mở sau khi lấy được sổ. Chưa có tấm nền vẽ sẵn: nền vẫn vẽ bằng code như M1.
    - **Đàn cò ốc** (`stepFlock` trong `src/lib/so-tay-world.ts`): chạy lại gần thì cả đàn bay sang ruộng bên kia; đi khẽ thì chim đứng yên ăn, và chỉ chụp được con đang ăn. Ảnh cò lấy từ `heroImage` trên Firestore, dựng như ảnh giấy của M1.
-   - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-gai_*`, có sẵn `ut-trai_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.
+   - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-gai_*`, có sẵn `ut-trai_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba, chị Mai, chú Tư và các loài chim dùng sprite màu nước (`src/data/so-tay/sprites.ts`); chim đổi tư thế theo trạng thái (đứng, bước, kiếm ăn, bay).
    - Bản lưu nằm trên máy (`eneden-so-tay-store`, `src/store/soTayStore.ts`), chưa đồng bộ Passport.
      - **Nhiệm vụ 2** (đã làm, 2026-10-24): nhổ cây giống ở khu B, trồng 4 ô quanh ao khu A (ao đục trong dần, lá súng, lá sen nổi lên), đứng chờ bên ao, chụp gà lôi nước trên lá súng, đưa ảnh cho ông. Việc nhỏ (nhổ, trồng) lưu trong `tasks` của bản lưu. Nhịp truyện có thêm kiểu kích hoạt "đủ việc" (`tasks`) và "đứng chờ" (`wait`).
    - **Đàn chim** khai báo ở `FLOCKS`: cò ốc (bị giật mình thì bay sang ruộng kia, yên một lúc thì bay về) và gà lôi nước (đi trên lá súng, trốn trong bụi cỏ, chỉ chụp tính khi đang ở trên lá).
@@ -555,14 +568,21 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Nút "Sổ tay" ở góc trên bên phải (hiện sau khi lấy được sổ), phím N để mở, đóng, mũi tên để lật trang, Esc để đóng; mở sổ thì thế giới dừng; Space không làm gì trong sổ (tránh lỡ tay). Có chấm đỏ khi sổ có ghi chép mới từ lần mở trước.
    - Câu thoại của "Sổ tay" mở sổ ra đúng trang và câu được viết dần vào "Ghi chép của ngoại".
    - Hộp thoại bỏ qua phím bị giữ (sự kiện lặp): giữ Space để nói chuyện thì hộp thoại không tự lướt, phải bấm lại mới đọc tiếp.
-   - Phần chơi hiện dừng sau cảnh `q2-photo`; mục tiêu tiếp theo là đồng năng Tràm Chim (khu C, chưa làm).
-3. **Nhiều khu vực:** còn thiếu tấm nền vẽ sẵn và lớp đạo cụ cho khu C.
+   - **Nhiệm vụ 3** (đã làm, 2026-10-24), khu C đồng năng Tràm Chim, mở sau `q2-photo` ở cuối bờ ruộng cô Ba:
+     - Trạm kiểm lâm (tạm dùng hình chòi) với chị Mai, hồ cạn có giang sen, cụm cây làm tổ có bồ nông đậu trên ngọn, bờ kênh có rừng tràm và chiếc xuồng buộc gốc tràm.
+     - 3 tấm lưới cước (`look: "net"`), chỉ hiện khi lại gần (`lurk`), giữ E để gỡ. Tấm 1 và 3 là việc nhỏ (`task`), tấm 2 có con trích cồ mắc lưới (`caught`) và chạy cảnh `q3-net`. Gỡ xong, trích cồ đi theo Út (`ESCORT`, `stepEscort`) tới chị Mai.
+     - Ở trạm, chọn thức ăn cho trích cồ bằng lựa chọn trong hội thoại: chọn sai thì chị Mai nhắc mở sổ coi lại, rồi chọn lại.
+     - Xem xuồng (`q3-boat`, ghi trang "Manh mối") thì chú Tư lội ra (`q3-tu` tự chạy), rồi tới lựa chọn lớn A, B, C. Sau cảnh đó chú Tư và xuồng rời đi (`after`, `until` trên vật).
+     - **Vòng giới hạn khu làm tổ** (`nest` của khu): vòng cờ đỏ trên mặt đất. Lại gần thì Edi nhắc (`q3-nest-warning`, kiểu kích hoạt `near`). Bước vào trong thì đàn bồ nông bay ra hồ, đặt cờ `nest.disturbed` và hiện lời nhắc của sổ.
+     - Nhịp phụ (`optional`) không bao giờ là mục tiêu trên màn hình: lời nhắc khu làm tổ, ảnh bồ nông và ảnh giang sen (mở trang sổ, kèm ghi chép cũ của ông).
+   - Phần chơi hiện dừng sau cảnh `q3-tu`; tiếp theo là nhiệm vụ 4 (sếu bị thương ở trạm, chuẩn bị bãi thả, cao trào múa) và kết chương.
+3. **Nhiều khu vực:** khu C đã chơi được trên nền vẽ bằng code. Còn thiếu tấm nền vẽ sẵn, hình trạm kiểm lâm và hàng cột điện (nhiệm vụ 4).
 4. **Manh mối:** vỏ ốc đã chạy như một nhịp "xem xét". Chưa ghi dòng riêng vào sổ.
 5. **Ảnh 3 bậc có điều kiện:** mở rộng `takePhoto` để kiểm cờ, giờ, vùng, việc đi khẽ, số con trong đàn.
 6. **NPC người:** đứng yên, có biểu cảm, có hội thoại.
 7. **Phân cảnh:** camera lia, chờ, chạy khung múa, dừng ở khung ngắm để chụp. Có nút bỏ qua và tôn trọng chế độ giảm chuyển động.
 8. **Vườn:** 4 ô trồng ở ao; khách ghé theo trạng thái vườn và theo cờ (ví dụ chú Tư chèo ngang).
-9. **Vòng giới hạn khu làm tổ:** vào trong thì đặt cờ `nest.disturbed`.
+9. **Vòng giới hạn khu làm tổ:** đã làm ở nhiệm vụ 3. Còn thiếu: khoá ảnh "khoảnh khắc" của giang sen và bồ nông khi có cờ `nest.disturbed`.
 10. **Sprite từ CMS:** đọc sprite theo loài, có ảnh giấy dựng đứng làm dự phòng.
 11. **Thẻ "Ngoài đời thật":** hiện sau cao trào, có link sang trang loài.
 

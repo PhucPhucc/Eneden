@@ -3,7 +3,9 @@ import { test } from "node:test";
 
 import { CHAPTER_1, STORY_FLAGS } from "@/data/so-tay/chuong-1";
 import { AREAS, CHAPTER_1_BEATS, THINGS } from "@/data/so-tay/world";
+import { advance, choose, startScene, viewOf } from "@/lib/so-tay-dialogue";
 import {
+  addFlag,
   autoBeat,
   beatForThing,
   completeBeat,
@@ -11,6 +13,8 @@ import {
   createChapterProgress,
   enterArea,
   exitOpen,
+  isPresent,
+  nearBeat,
   nextBeat,
   parseChapterProgress,
   photoBeat,
@@ -199,7 +203,81 @@ test("quest 2: pull seedlings, plant the pond, wait, photograph the jacana", () 
   progress = completeBeat(progress, "q2-snap", []);
   assert.equal(beatForThing(BEATS, progress, "ongNgoai")?.id, "q2-photo");
   progress = completeBeat(progress, "q2-photo", []);
-  assert.equal(nextBeat(BEATS, progress), null);
+  assert.equal(nextBeat(BEATS, progress)?.id, "q3-arrive");
+});
+
+const QUEST_2_DONE = BEATS.slice(
+  0,
+  BEATS.findIndex(({ id }) => id === "q2-photo") + 1,
+).map(({ id }) => id);
+
+const thing = (id: string) => THINGS.find((item) => item.id === id)!;
+
+test("quest 3: a net, the swamphen to chị Mai, the boat, then chú Tư", () => {
+  let progress: ChapterProgress = {
+    ...createChapterProgress(),
+    area: "dong-nang",
+    done: QUEST_2_DONE,
+  };
+  assert.equal(autoBeat(BEATS, progress)?.id, "q3-arrive");
+  progress = completeBeat(progress, "q3-arrive", []);
+
+  assert.equal(nextBeat(BEATS, progress)?.id, "q3-net");
+  assert.equal(beatForThing(BEATS, progress, "chiMai"), null);
+  assert.equal(beatForThing(BEATS, progress, "net-2")?.id, "q3-net");
+  progress = completeBeat(progress, "q3-net", []);
+
+  assert.equal(beatForThing(BEATS, progress, "chiMai")?.id, "q3-station");
+  progress = completeBeat(progress, "q3-station", []);
+  assert.equal(isPresent(thing("chuTu"), progress), false);
+  assert.equal(beatForThing(BEATS, progress, "boat")?.id, "q3-boat");
+  progress = completeBeat(progress, "q3-boat", []);
+
+  // Chú Tư wades out by himself, then he and his boat are gone.
+  assert.equal(isPresent(thing("chuTu"), progress), true);
+  assert.equal(autoBeat(BEATS, progress)?.id, "q3-tu");
+  progress = completeBeat(progress, "q3-tu", ["tu.reported"]);
+  assert.equal(isPresent(thing("chuTu"), progress), false);
+  assert.equal(isPresent(thing("boat"), progress), false);
+  assert.equal(
+    nextBeat(BEATS, progress),
+    null,
+    "side beats are never the goal",
+  );
+});
+
+test("the nest warning and photos are side beats near the trees", () => {
+  const progress = completeBeat(
+    { ...createChapterProgress(), area: "dong-nang", done: QUEST_2_DONE },
+    "q3-arrive",
+    [],
+  );
+  assert.equal(nearBeat(BEATS, progress, { x: 3, y: 9.5 }), null);
+  assert.equal(
+    nearBeat(BEATS, progress, { x: 25, y: 6 })?.id,
+    "q3-nest-warning",
+  );
+  assert.equal(
+    photoBeat(BEATS, progress, "bo-nong-chan-xam")?.id,
+    "q3-snap-bo-nong",
+  );
+  assert.equal(nextBeat(BEATS, progress)?.id, "q3-net");
+  const once = addFlag(progress, "nest.disturbed");
+  assert.deepEqual(addFlag(once, "nest.disturbed").flags, ["nest.disturbed"]);
+});
+
+test("feeding the swamphen: a wrong answer asks again, the right one ends it", () => {
+  let cursor = startScene(CHAPTER_1, "q3-station");
+  cursor = advance(CHAPTER_1, advance(CHAPTER_1, cursor));
+  cursor = choose(CHAPTER_1, cursor, "q3.f1");
+  const wrong = viewOf(CHAPTER_1, cursor);
+  assert.equal(wrong.kind === "line" && wrong.step.line, "q3.fw");
+  cursor = advance(CHAPTER_1, cursor);
+  assert.equal(viewOf(CHAPTER_1, cursor).kind, "choice");
+  cursor = choose(CHAPTER_1, cursor, "q3.f2");
+  const right = viewOf(CHAPTER_1, cursor);
+  assert.equal(right.kind === "line" && right.step.line, "q3.07");
+  assert.equal(viewOf(CHAPTER_1, advance(CHAPTER_1, cursor)).kind, "done");
 });
 
 test("planting tasks are saved and checked", () => {
@@ -208,11 +286,11 @@ test("planting tasks are saved and checked", () => {
       area: "nha-ngoai",
       done: QUEST_1_DONE,
       flags: [],
-      tasks: ["seedling-1", "plot-1", "seedling-1", "chest", 7],
+      tasks: ["seedling-1", "plot-1", "seedling-1", "chest", 7, "net-3"],
     },
     BEATS,
   );
-  assert.deepEqual(saved?.tasks, ["seedling-1", "plot-1"]);
+  assert.deepEqual(saved?.tasks, ["seedling-1", "plot-1", "net-3"]);
 });
 
 test("the jacana's notebook page colours in only after its photo", () => {

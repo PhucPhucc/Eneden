@@ -114,8 +114,26 @@ export const CHAPTER_1: Chapter = {
     "q3-station": [
       { line: "q3.05", by: "chiMai", face: "met" },
       { line: "q3.06", by: "chiMai" },
+      { go: "q3-feed" },
+    ],
+    // Feeding the swamphen (diet from Firestore trich-co.dietDetails).
+    "q3-feed": [
+      {
+        choose: [
+          { option: "q3.f1", go: "q3-feed-wrong" },
+          { option: "q3.f2", go: "q3-fed" },
+          { option: "q3.f3", go: "q3-feed-wrong" },
+        ],
+      },
+    ],
+    "q3-feed-wrong": [
+      { line: "q3.fw", by: "chiMai", face: "nghiem" },
+      { go: "q3-feed" },
     ],
     "q3-fed": [{ line: "q3.07", by: "chiMai", face: "cuoi" }],
+    // Optional photos in the meadow: ông's old note colours the page in.
+    "q3-snap-bo-nong": [{ line: "q3.n1", by: "notebook" }],
+    "q3-snap-giang-sen": [{ line: "q3.n2", by: "notebook" }],
     "q3-boat": [
       { line: "q3.08", by: "notebook" },
       { line: "q3.09", by: "notebook" },

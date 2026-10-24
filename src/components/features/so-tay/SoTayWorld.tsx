@@ -17,6 +17,7 @@ import {
   AREAS,
   CHAPTER_1_BEATS,
   EDI_JOINS_AFTER,
+  ESCORT,
   FLOCKS,
   HOLD_SECONDS,
   PLANTING_BEAT,
@@ -34,6 +35,7 @@ import { randomSeed, seededRoller } from "@/lib/seeded-random";
 import { type DialogueCursor, startScene, viewOf } from "@/lib/so-tay-dialogue";
 import { isNotebookFound, newlyMet, notebookSize } from "@/lib/so-tay-notebook";
 import {
+  addFlag,
   autoBeat,
   beatForThing,
   completeBeat,
@@ -41,7 +43,9 @@ import {
   enterArea,
   exitOpen,
   isDone,
+  isPresent,
   isTaskDone,
+  nearBeat,
   nextBeat,
   photoBeat,
   plantPlot,
@@ -54,7 +58,10 @@ import {
   callFlockHome,
   createWorldState,
   exitAt,
+  scareFlock,
+  setEscort,
   stepEdi,
+  stepEscort,
   stepFlock,
   stepWait,
   stepWalker,
@@ -105,7 +112,9 @@ type Notice =
   | { kind: "note"; thing: string }
   | { kind: "picked" }
   | { kind: "planted" }
-  | { kind: "noSeedling" };
+  | { kind: "noSeedling" }
+  | { kind: "untangled" }
+  | { kind: "nest" };
 
 interface Hud {
   target:
@@ -133,6 +142,25 @@ const flocksFor = (area: AreaId, progress: ChapterProgress) =>
 const isHeld = (progress: ChapterProgress) => (flock: FlockConfig) =>
   flock.heldUntil !== undefined && !isDone(progress, flock.heldUntil);
 
+/** What the story has in this area right now. */
+const thingsIn = (area: AreaId, progress: ChapterProgress) =>
+  THINGS.filter((thing) => thing.area === area && isPresent(thing, progress));
+
+/** The rescued bird walking with Út, if the story is at that point. */
+const escortOf = (progress: ChapterProgress) =>
+  isDone(progress, ESCORT.after) && !isDone(progress, ESCORT.until)
+    ? ESCORT.slug
+    : null;
+
+/** Bird nets still up in the meadow: tasks not done, or a beat not played. */
+const netsLeft = (progress: ChapterProgress) =>
+  THINGS.filter(
+    (thing) =>
+      thing.look === "net" &&
+      !isTaskDone(progress, thing.id) &&
+      !thingBeats(thing).some(({ id }) => isDone(progress, id)),
+  ).length;
+
 function enter(
   area: AreaId,
   at: { x: number; y: number },
@@ -140,12 +168,14 @@ function enter(
   progress: ChapterProgress,
 ) {
   const inner = seededRoller(seed);
-  return createWorldState(
+  const world = createWorldState(
     at,
     flocksFor(area, progress),
     () => inner.roll(),
     isHeld(progress),
   );
+  setEscort(world, escortOf(progress));
+  return world;
 }
 
 /** Pulling seedlings and planting the pond happen while this beat is open. */
@@ -157,11 +187,12 @@ const planting = (progress: ChapterProgress) =>
       (beat.requires ?? []).every((id) => isDone(progress, id)),
   );
 
-/** A one-off task this thing offers right now (pull it, plant it). */
+/** A one-off task this thing offers right now (pull it, plant it, take it down). */
 const taskOpen = (thing: WorldThing, progress: ChapterProgress) =>
-  (thing.verb === "pick" || thing.verb === "plant") &&
-  planting(progress) &&
-  !isTaskDone(progress, thing.id);
+  !isTaskDone(progress, thing.id) &&
+  (thing.task
+    ? isDone(progress, thing.task.after)
+    : (thing.verb === "pick" || thing.verb === "plant") && planting(progress));
 
 const openBeat = (beat: Beat, progress: ChapterProgress) => ({
   beat,
@@ -197,8 +228,8 @@ function questThings(things: readonly WorldThing[], progress: ChapterProgress) {
           ? goal?.area === thing.leadsTo.area && leadsOpen(thing, progress)
           : thing.verb === "plant"
             ? taskOpen(thing, progress) && seedlingsCarried(progress) > 0
-            : taskOpen(thing, progress) ||
-              (!thing.secret &&
+            : !thing.secret &&
+              (taskOpen(thing, progress) ||
                 beatForThing(BEATS, progress, thing.id) !== null),
       )
       .map(({ id }) => id),
@@ -297,6 +328,8 @@ export function SoTayWorld({
   const startledAtRef = useRef(-Infinity);
   const remindAtRef = useRef(-Infinity);
   const waitRef = useRef(0);
+  /** Út is inside the nest ring (scares the birds once per crossing). */
+  const nestRef = useRef(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -355,6 +388,8 @@ export function SoTayWorld({
     for (const flock of world.flocks) {
       if (flock.held && !isHeld(next)(flock.config)) flock.held = false;
     }
+    // The freed swamphen follows Út until chị Mai takes it in.
+    setEscort(world, escortOf(next));
     waitRef.current = 0;
     dialogueRef.current = false;
     setDialogue(null);
@@ -373,9 +408,9 @@ export function SoTayWorld({
     }
     const { thing } = target;
     if (taskOpen(thing, current)) {
-      if (thing.verb === "pick") {
+      if (thing.verb === "pick" || thing.verb === "untangle") {
         save(completeTask(current, thing.id));
-        showNotice({ kind: "picked" });
+        showNotice({ kind: thing.verb === "pick" ? "picked" : "untangled" });
       } else {
         const planted = plantPlot(current, thing.id);
         if (planted) save(planted);
@@ -462,7 +497,7 @@ export function SoTayWorld({
       const current = progressRef.current;
       const areaNow = AREAS[current.area];
       const map = MAPS[current.area];
-      const things = THINGS.filter((thing) => thing.area === current.area);
+      const things = thingsIn(current.area, current);
       timeRef.current += dt || 1 / 60;
 
       if (dt > 0) {
@@ -500,6 +535,29 @@ export function SoTayWorld({
           }
         }
         stepEdi(world, dt);
+        stepEscort(world, dt);
+
+        // Crossing the nesting trees' ring sends the nesting birds off.
+        const { nest } = areaNow;
+        const inRing =
+          nest !== undefined && distance(world.player, nest.at) < nest.ring;
+        if (inRing && !nestRef.current) {
+          for (const flock of world.flocks) {
+            if (flock.config.nesting) scareFlock(flock, world.player, roll);
+          }
+          if (!current.flags.includes("nest.disturbed")) {
+            save(addFlag(current, "nest.disturbed"));
+          }
+          showNotice({ kind: "nest" });
+        }
+        nestRef.current = inRing;
+
+        // Coming near a spot: Edi's warning by the nesting trees.
+        const near = nearBeat(BEATS, current, world.player);
+        if (near && !dialogueRef.current) {
+          play(near);
+          return;
+        }
 
         // Waiting by the pond: the jacana steps out, then its scene plays.
         const wait = waitBeat(BEATS, current);
@@ -754,7 +812,10 @@ export function SoTayWorld({
                     ? t(`world.notes.${notice.thing}`)
                     : notice.kind === "area"
                       ? t(`world.areas.${notice.area}`)
-                      : t(`world.${notice.kind}`, { carried })}
+                      : t(`world.${notice.kind}`, {
+                          carried,
+                          left: netsLeft(progress),
+                        })}
             </motion.p>
           ) : null}
         </AnimatePresence>
