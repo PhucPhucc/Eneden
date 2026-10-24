@@ -4,7 +4,7 @@
  *
  * Usage:
  *   npm run sprites -- <sheet.png> <out-dir> [--threshold 238] [--min-area 0.01] [--gap 1]
- *   npm run sprites -- <sheet.png> <out-dir> --boxes <boxes.json>
+ *   npm run sprites -- <sheet.png> <out-dir> --boxes <boxes.json> [--mask]
  *
  * - A sheet on plain white gets its background keyed out from the border,
  *   so white inside an inked outline stays.
@@ -15,6 +15,9 @@
  * - Figures drawn touching each other come out merged. Copy `boxes.json`,
  *   split the merged boxes by hand and run again with `--boxes`: each box
  *   is then cut as drawn (background still keyed out).
+ * - For animation frames add `--mask`: give every box the same size and
+ *   baseline; each keeps only the parts centred inside it (a jump's shadow,
+ *   a tossed tuft of grass), not a neighbour's wing reaching in.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,6 +27,7 @@ import sharp from "sharp";
 import {
   type Box,
   clearHaze,
+  cropBoxByComponents,
   cropComponent,
   findComponents,
   hasTransparency,
@@ -101,9 +105,15 @@ async function main() {
   let dropped = 0;
   if (boxesFile) {
     const given = JSON.parse(await readFile(boxesFile, "utf8")) as NamedBox[];
+    const found = process.argv.includes("--mask")
+      ? findComponents(image, { gap: option("gap", 1) })
+      : null;
     for (const [index, box] of given.entries()) {
       const file = box.file ?? `${String(index + 1).padStart(2, "0")}.png`;
-      await png(cropBox(image, box)).toFile(join(outDir, file));
+      const cut = found
+        ? cropBoxByComponents(image, box, found)
+        : cropBox(image, box);
+      await png(cut).toFile(join(outDir, file));
       boxes.push({ ...box, file });
     }
   } else {

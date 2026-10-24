@@ -275,6 +275,55 @@ export function cropComponent(
   return { width, height, data };
 }
 
+/**
+ * Cuts a fixed box that keeps only the components centred inside it: a
+ * figure's detached shadow or a tossed tuft of grass comes along, a
+ * neighbour's wing reaching in does not. Areas past the sheet edge stay
+ * transparent, so every frame of an animation gets the same size.
+ */
+export function cropBoxByComponents(
+  image: RgbaImage,
+  box: Box,
+  found: { components: Component[]; labels: Int32Array; cols: number },
+  { cell = 4 }: { cell?: number } = {},
+): RgbaImage {
+  const inside = new Set(
+    found.components
+      .filter(({ box: c }) => {
+        const cx = c.x + c.width / 2;
+        const cy = c.y + c.height / 2;
+        return (
+          cx >= box.x &&
+          cx < box.x + box.width &&
+          cy >= box.y &&
+          cy < box.y + box.height
+        );
+      })
+      .map(({ label }) => label),
+  );
+  const width = Math.round(box.width);
+  const height = Math.round(box.height);
+  const left = Math.round(box.x);
+  const top = Math.round(box.y);
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    const sy = top + y;
+    if (sy < 0 || sy >= image.height) continue;
+    for (let x = 0; x < width; x += 1) {
+      const sx = left + x;
+      if (sx < 0 || sx >= image.width) continue;
+      const label =
+        found.labels[
+          Math.floor(sy / cell) * found.cols + Math.floor(sx / cell)
+        ];
+      if (!inside.has(label)) continue;
+      const from = (sy * image.width + sx) * 4;
+      data.set(image.data.subarray(from, from + 4), (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
 /** Whether a sheet already carries real transparency. */
 export function hasTransparency(image: RgbaImage): boolean {
   for (let i = 3; i < image.data.length; i += 4) {

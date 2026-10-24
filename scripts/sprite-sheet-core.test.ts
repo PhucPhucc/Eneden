@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   clearHaze,
+  cropBoxByComponents,
   cropComponent,
   findComponents,
   hasTransparency,
@@ -117,4 +118,23 @@ test("separate figures are found, grouped with stray strands and read in order",
   let opaque = 0;
   for (let i = 3; i < crop.data.length; i += 4) if (crop.data[i]) opaque += 1;
   assert.equal(opaque, 20 * 30 + 2 * 2);
+});
+
+test("animation boxes keep a detached shadow and drop a neighbour's wing", () => {
+  const image = sheet(100, 60);
+  paint(image, 10, 5, 12, 30, INK); // jumping bird
+  paint(image, 8, 48, 16, 3, [200, 200, 200, 255]); // its shadow, detached
+  paint(image, 30, 10, 30, 30, INK); // the next bird, reaching into box 1
+  keyWhiteBackground(image);
+  const found = findComponents(image, { gap: 1 });
+  const frame = cropBoxByComponents(
+    image,
+    { x: -10, y: 0, width: 50, height: 60 },
+    found,
+  );
+  assert.equal(frame.width, 50, "same size even past the sheet edge");
+  const opaqueAt = (x: number, y: number) => frame.data[(y * 50 + x) * 4 + 3];
+  assert.equal(opaqueAt(25, 20), 255, "bird kept");
+  assert.ok(opaqueAt(25, 49) > 0, "shadow kept");
+  assert.equal(opaqueAt(45, 20), 0, "neighbour masked out");
 });

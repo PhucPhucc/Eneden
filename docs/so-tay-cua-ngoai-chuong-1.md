@@ -433,6 +433,17 @@ Không thêm tên hoạ sĩ hay xưởng phim vào prompt. Với nền khu vực
 - Tấm đã có nền trong suốt: chỉ lọc lớp mờ nhạt quanh hình.
 - Mỗi hình ra một file `01.png`, `02.png`… theo thứ tự đọc, kèm `preview.jpg` đánh số và `boxes.json`.
 - Hình vẽ dính nhau (như các chân dung chạm vai) sẽ bị gộp. Khi đó sửa `boxes.json`: chia khung và ghi tên file vào trường `file`, rồi chạy lại với `--boxes <boxes.json>`.
+- Khung hoạt hình (như 4 khung múa của sếu) cần cùng cỡ và cùng đường chân: chia các khung đều nhau, cùng `y` và `height`, rồi chạy `--boxes <boxes.json> --mask`. `--mask` chỉ giữ những mảng hình chạm vào khung, nên bóng đổ hay bụi cỏ tách rời bị bỏ, còn khung vẫn giữ nguyên cỡ để các khung chồng khít lên nhau. Ví dụ: `characters/game/boxes/seu-dau-do_mua.json`.
+
+**Sprite sếu đã cắt** (`public/images/games/so-tay/sprites/`, WebP):
+
+| File                                                            | Nguồn                                     | Dùng ở                                  |
+| --------------------------------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| `seu-dau-do_dung`, `_goi`, `_dao-cu-nang`, `_di`, `_vo-canh`    | `Sarus Crane Watercolor Pose Sheet-1.png` | Đứng, gọi bầy, đào củ năng, đi, vỗ cánh |
+| `seu-dau-do_mua-1` … `_mua-4` (424×640, chung khung)            | `Sarus Crane Dance Sheet.png`             | Cảnh sếu múa cuối quest 4               |
+| `seu-dau-do_bang-canh`, `_trong-long`, `dao-cu_long-van-chuyen` | `Sarus Crane Injured Sheet.png`           | Quest 3: sếu bị thương, lồng vận chuyển |
+
+Tấm múa và tấm bị thương có một dải cổ sẫm màu dưới phần da đỏ, không khớp bảng đã duyệt. Cần sửa tay hoặc tạo lại với câu _"no dark band on the neck; the red bare skin goes straight into the white neck ring"_.
 
 Để cắt tự động được, thêm vào prompt: _"leave clear white space between figures; figures must not touch or overlap"_.
 
