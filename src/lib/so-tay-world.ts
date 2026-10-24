@@ -1,5 +1,5 @@
 import { CRITTERS, PLAYER } from "@/data/ranger";
-import { USE_REACH } from "@/data/so-tay/world";
+import { USE_REACH, WALK_SPEED } from "@/data/so-tay/world";
 import { canPhotograph, isQuiet, pointAlongTrail } from "@/lib/ranger-ai";
 import { distance, facingFrom, moveWithCollision } from "@/lib/ranger-world";
 import type { Critter, Facing, Player, Vec, ZoneMap } from "@/types/ranger";
@@ -202,7 +202,7 @@ export function stepWalker(
   const length = Math.hypot(input.x, input.y);
   player.pace = length > 0 ? input.pace : 0;
   if (!length) return;
-  const step = PLAYER.speed * input.pace * dt;
+  const step = WALK_SPEED * input.pace * dt;
   const dx = (input.x / length) * step;
   const dy = (input.y / length) * step;
   let next = moveWithCollision(map, player, dx, 0, PLAYER.radius);

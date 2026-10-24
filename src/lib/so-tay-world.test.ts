@@ -8,6 +8,7 @@ import {
   CHAPTER_1_BEATS,
   FLOCKS,
   THINGS,
+  WALK_SPEED,
 } from "@/data/so-tay/world";
 import { distance, isBlockedAt, parseZoneMap } from "@/lib/ranger-world";
 import { seededRoller } from "@/lib/seeded-random";
@@ -128,7 +129,7 @@ test("Edi glides after Út without jumps and waits instead of overlapping", () =
     biggest = Math.max(biggest, distance(before, state.edi));
   }
   // Út covers 0.07 tiles a frame; Edi never moves much more than that.
-  assert.ok(biggest < PLAYER.speed / 60 + 0.03, `jumped ${biggest}`);
+  assert.ok(biggest < WALK_SPEED / 60 + 0.03, `jumped ${biggest}`);
   assert.ok(state.edi.y > state.player.y + 0.8, "Edi is behind");
   assert.ok(Math.abs(state.edi.x - state.player.x) < 0.05);
   assert.equal(state.edi.facing, 6, "faces the way it drifts (north)");

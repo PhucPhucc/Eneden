@@ -769,6 +769,12 @@ export const HOLD_SECONDS = {
   photo: 1,
 } as const;
 
+/**
+ * Út's running speed in tiles per second (a bit brisker than M1's ranger,
+ * `PLAYER.speed` 4.2); sneaking scales it down by the input pace.
+ */
+export const WALK_SPEED = 4.8;
+
 /** Tiles from a thing (past its `solid` edge) the action button reaches. */
 export const USE_REACH = 1.2;
 
