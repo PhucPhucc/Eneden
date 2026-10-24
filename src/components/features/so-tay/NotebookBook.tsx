@@ -14,16 +14,9 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import {
-  Eyebrow,
-  INK_SHADOW,
-  RubberStamp,
-  StickerButton,
-  StickerIconButton,
-  STICKY_NOTE,
-  Tape,
-} from "@/components/ui/journal";
-import { RedListBadge } from "@/components/ui/RedListBadge";
+import { JournalMarkdown } from "@/components/features/details/sections/JournalChrome";
+import { stampSlam } from "@/components/ui/journal";
+import { WILDLIFE_HOTLINE } from "@/data/ranger";
 import {
   NOTEBOOK,
   type NotebookSpecies,
@@ -40,30 +33,28 @@ import {
 } from "@/lib/so-tay-notebook";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
-import type { RedListStatus } from "@/types/region";
 import type { ChapterProgress } from "@/types/so-tay";
 
+import {
+  HAND,
+  NOTEBOOK_THEME,
+  notebookHand,
+  RED_LIST_COLOR,
+  RED_LIST_SCALE,
+} from "./notebook-theme";
+
 /**
- * ông's field notebook as a book: a leather cover, two paper pages and a
- * spine. Species pages follow the field-guide spread (taped photo and ID
- * card on the left, handwritten notes and Út's photos on the right). Used
- * both when the player opens the notebook and when the story writes a line
- * into it.
+ * ông's notebook as a field-guide Pokédex, laid out like the "Gặp Là Giữ"
+ * notebook page: an index strip of numbered stamps, then one page per
+ * species (taped photo and ID card on the left; ông's notes, "meet it",
+ * threats and what to do on the right). A species not met again is a
+ * faded page with only its shadow; meeting it fills the page in.
  */
 
 export type NotebookAnimals = ReadonlyMap<string, Animal>;
 
-const RED_LIST_SCALE: readonly RedListStatus[] = [
-  "LC",
-  "NT",
-  "VU",
-  "EN",
-  "CR",
-  "EW",
-  "EX",
-];
-
 const SPECIES_PAGES = NOTEBOOK.filter(({ species }) => species);
+const RULES = ["far", "buy", "feed", "report", "safe"] as const;
 
 /** Pages the book shows: every species, and the clue page once it has lines. */
 export function visiblePages(progress: ChapterProgress) {
@@ -72,321 +63,234 @@ export function visiblePages(progress: ChapterProgress) {
   );
 }
 
-/** Cover, spine and two pages; on phones the pages stack and scroll. */
-function BookFrame({
-  header,
-  left,
-  right,
-  footer,
-  pageKey,
-  notesFirst = false,
-}: {
-  header: ReactNode;
-  left: ReactNode;
-  right: ReactNode;
-  footer: ReactNode;
-  pageKey: string;
-  /** On phones, where the pages stack, put the notes page on top. */
-  notesFirst?: boolean;
-}) {
-  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+const pad = (n: number) => String(n).padStart(3, "0");
+
+const BUTTON =
+  "inline-flex items-center gap-1 rounded-full border-[1.5px] border-(--nb-ink) px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--nb-silt) disabled:cursor-default disabled:opacity-45";
+const BUTTON_PLAIN = cn(BUTTON, "bg-transparent hover:bg-(--nb-paper-2)");
+const BUTTON_SOLID = cn(
+  BUTTON,
+  "bg-(--nb-ink) text-(--nb-paper) hover:border-(--nb-river) hover:bg-(--nb-river)",
+);
+const H3 = "font-cute text-xl leading-tight font-bold text-(--nb-ink)";
+const TAPE =
+  "before:absolute before:-top-2.5 before:left-1/2 before:h-[22px] before:w-[84px] before:-translate-x-1/2 before:-rotate-3 before:bg-(--nb-silt)/35 before:content-['']";
+
+/** The overlay and the notebook's paper; everything inside uses its palette. */
+function Shell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
+      role="dialog"
+      aria-modal
+      aria-label={label}
       className={cn(
-        "relative flex max-h-full w-full max-w-5xl flex-col rounded-[22px] border-2 border-ink bg-[#7a4e2a] p-1.5 sm:p-2.5",
-        INK_SHADOW.lg,
+        "light absolute inset-0 z-30 flex items-center justify-center bg-ink/50 p-2 sm:p-4",
+        notebookHand.variable,
       )}
     >
-      {/* Ribbon bookmark hanging off the top edge. */}
-      <span
-        aria-hidden
-        className="absolute -top-1 right-20 h-12 w-4 bg-primary [clip-path:polygon(0_0,100%_0,100%_100%,50%_80%,0_100%)]"
-      />
-      <div className="flex items-center justify-between gap-3 px-2 pt-1 pb-2 text-paper-card">
-        {header}
-      </div>
-      <div className="relative min-h-0 flex-1 overflow-y-auto rounded-2xl bg-paper-card">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={pageKey}
-            initial={reducedMotion ? false : { opacity: 0, x: 14 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, x: -14 }}
-            transition={{ duration: 0.18 }}
-            className="grid md:grid-cols-2"
-          >
-            <div className="p-4 sm:p-6 md:pr-8">{left}</div>
-            <div
-              className={cn(
-                "border-dashed border-paper-edge bg-(image:--gradient-notebook) bg-local p-4 sm:p-6 md:border-0 md:pl-8",
-                notesFirst ? "order-first border-b-2 md:order-0" : "border-t-2",
-              )}
-            >
-              {right}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-        {/* The spine's shadow between the two pages. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-10 -translate-x-1/2 bg-linear-to-r from-transparent via-ink/15 to-transparent md:block"
-        />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 text-paper-card">
-        {footer}
-      </div>
-    </div>
-  );
-}
-
-/** A taped photo; faded pages show it grey, with a "fading" stamp. */
-function PagePhoto({
-  animal,
-  faded,
-  caption,
-}: {
-  animal: Animal | undefined;
-  faded: boolean;
-  caption: string;
-}) {
-  const t = useTranslations("soTay.notebook");
-  const locale = useLocale();
-  return (
-    <figure className="relative mx-auto w-full max-w-sm -rotate-1 bg-white p-2.5 pb-2 shadow-(--shadow-photo)">
-      <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
-      <div className="relative aspect-4/3 overflow-hidden bg-muted">
-        {animal?.heroImage ? (
-          <img
-            src={cloudinaryImageUrl(animal.heroImage, 640)}
-            alt={localize(animal, "name", locale)}
-            className={cn(
-              "size-full object-cover",
-              faded && "opacity-60 grayscale",
-            )}
-          />
-        ) : null}
-        {faded ? (
-          <RubberStamp
-            tone="faded"
-            size="lg"
-            className="absolute right-2 bottom-2 rotate-12 bg-paper-card/70 font-cute text-xs leading-tight font-bold"
-          >
-            {t("fading")}
-          </RubberStamp>
-        ) : null}
-      </div>
-      {caption ? (
-        <figcaption className="px-1 pt-2 font-cute text-base leading-snug text-ink/80">
-          {caption}
-        </figcaption>
-      ) : null}
-    </figure>
-  );
-}
-
-function IdCard({ animal }: { animal: Animal }) {
-  const t = useTranslations("soTay.notebook");
-  const status = useTranslations("landing.species.status");
-  const locale = useLocale();
-  const number = new Intl.NumberFormat(locale);
-  const profile = animal.profile;
-  const rows: [string, ReactNode][] = [
-    [t("scientific"), <i key="sci">{animal.scientificName}</i>],
-  ];
-  if (profile?.lengthCm) {
-    rows.push([
-      t("length"),
-      t("lengthValue", { value: number.format(profile.lengthCm) }),
-    ]);
-  }
-  if (profile?.weightKg) {
-    rows.push([
-      t("weight"),
-      t("weightValue", { value: number.format(profile.weightKg) }),
-    ]);
-  }
-  const diet = profile ? localize(profile, "diet", locale) : "";
-  if (diet) rows.push([t("diet"), diet]);
-  const habitat = profile ? localize(profile, "habitat", locale) : "";
-  if (habitat) rows.push([t("habitat"), habitat]);
-
-  return (
-    <div className="overflow-hidden rounded-xl border-2 border-ink bg-paper-card">
-      <p className="bg-ink px-3 py-1.5 text-xs font-semibold tracking-widest text-paper-card uppercase">
-        {t("idCard")}
-      </p>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] text-sm">
-        {rows.map(([label, value], index) => (
-          <div key={label} className="contents">
-            <dt
-              className={cn(
-                "px-3 py-2 font-semibold text-ink/70",
-                index > 0 && "border-t border-dashed border-paper-edge",
-              )}
-            >
-              {label}
-            </dt>
-            <dd
-              className={cn(
-                "px-3 py-2 text-ink",
-                index > 0 && "border-t border-dashed border-paper-edge",
-              )}
-            >
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <div className="grid gap-2 border-t-2 border-ink px-3 py-3">
-        <div className="grid grid-cols-7 gap-1" aria-hidden>
-          {RED_LIST_SCALE.map((code) =>
-            code === animal.redListStatus ? (
-              <RedListBadge
-                key={code}
-                status={code}
-                className="scale-110 justify-center font-bold shadow-sm"
-              />
-            ) : (
-              <span
-                key={code}
-                className="rounded-md bg-paper-edge/40 py-0.5 text-center text-xs font-medium text-ink/45"
-              >
-                {code}
-              </span>
-            ),
-          )}
-        </div>
-        <p className="text-xs text-ink/70">
-          {t.rich("redList", {
-            status: status(animal.redListStatus),
-            code: animal.redListStatus,
-            b: (chunks) => <b className="text-ink">{chunks}</b>,
-          })}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** Left page of a species: title, taped photo and ID card. */
-function SpeciesLeft({
-  page,
-  animal,
-  progress,
-  number,
-}: {
-  page: NotebookSpecies;
-  animal: Animal | undefined;
-  progress: ChapterProgress;
-  number: string;
-}) {
-  const t = useTranslations("soTay.notebook");
-  const locale = useLocale();
-  const faded = !isMet(page, progress);
-  if (!animal) {
-    return <p className="font-cute text-ink/70">{t("missing")}</p>;
-  }
-  return (
-    <div className={cn("grid gap-5", faded && "text-ink/70")}>
-      <header className="flex items-start justify-between gap-3 border-b-2 border-ink pb-3">
-        <div className="min-w-0">
-          <h3 className="font-display text-3xl leading-tight font-bold text-ink">
-            {localize(animal, "name", locale)}
-          </h3>
-          <p className="text-sm text-ink/70 italic">{animal.scientificName}</p>
-        </div>
-        <span className="shrink-0 font-cute text-sm text-ink/60">{number}</span>
-      </header>
-      <PagePhoto
-        animal={animal}
-        faded={faded}
-        caption={localize(animal, "tagline", locale)}
-      />
-      <IdCard animal={animal} />
-    </div>
-  );
-}
-
-/** One of the three photos a species page asks for. */
-function PhotoSlot({
-  page,
-  tier,
-  animal,
-  progress,
-}: {
-  page: NotebookSpecies;
-  tier: (typeof PHOTO_TIERS)[number];
-  animal: Animal | undefined;
-  progress: ChapterProgress;
-}) {
-  const t = useTranslations("soTay.notebook");
-  const taken = isPhotoTaken(page, tier, progress);
-  return (
-    <figure className="grid content-start gap-1">
       <div
-        className={cn(
-          "relative grid aspect-square place-items-center overflow-hidden rounded-md",
-          taken
-            ? "rotate-1 border-4 border-white bg-muted shadow-(--shadow-photo)"
-            : "border-2 border-dashed border-ink/30 bg-paper-card/60",
-        )}
+        style={NOTEBOOK_THEME}
+        className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-(--nb-paper) text-(--nb-ink) shadow-[0_18px_50px_rgba(20,28,16,.45)]"
       >
-        {taken && animal?.heroImage ? (
-          <>
-            <img
-              src={cloudinaryImageUrl(animal.heroImage, 240)}
-              alt=""
-              className="size-full object-cover"
-            />
-            <span className="absolute top-1 right-1 rotate-6 rounded-sm bg-primary px-1.5 text-[0.65rem] font-bold text-primary-foreground">
-              {t("taken")}
-            </span>
-          </>
-        ) : (
-          <Camera className="size-6 text-ink/30" aria-hidden />
-        )}
+        {children}
       </div>
-      <figcaption className="text-[0.7rem] leading-tight">
-        <b className="block text-ink/80">{t(`tiers.${tier}`)}</b>
-        <span className="font-cute text-ink/60">
-          {t(`hints.${page.id}.${tier}`)}
-        </span>
-      </figcaption>
-    </figure>
+    </div>
   );
 }
 
-/** Right page: the handwritten notes, then Út's photos and a link out. */
-function NotesRight({
-  page,
+/** Title bar: eyebrow, the notebook's name and a status line on the right. */
+function CoverBar({ aside, action }: { aside: ReactNode; action?: ReactNode }) {
+  const t = useTranslations("soTay.notebook");
+  return (
+    <header className="flex shrink-0 flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b-2 border-dashed border-(--nb-rule) px-4 pt-3 pb-2.5 sm:px-6">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold tracking-[.08em] text-(--nb-ink-soft) uppercase">
+          {t("eyebrow")}
+        </p>
+        <h2 className="font-cute text-2xl leading-none font-extrabold sm:text-3xl">
+          {t.rich("titleRich", {
+            accent: (chunks) => (
+              <span className="text-(--nb-silt)">{chunks}</span>
+            ),
+          })}
+        </h2>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className={cn(HAND, "text-lg text-(--nb-ink-soft)")}>
+          {aside}
+        </span>
+        {action}
+      </div>
+    </header>
+  );
+}
+
+/** The species photo, or its shadow on a faded page. */
+function SpeciesImage({
   animal,
+  width,
+  locked,
+}: {
+  animal: Animal | undefined;
+  width: number;
+  locked: boolean;
+}) {
+  const locale = useLocale();
+  if (!animal?.heroImage) return null;
+  return (
+    <img
+      src={cloudinaryImageUrl(animal.heroImage, width)}
+      alt={locked ? "" : localize(animal, "name", locale)}
+      className={cn(
+        "size-full object-cover",
+        // Smudged ink: the photo is there, but blurred and washed out.
+        locked && "opacity-45 blur-[5px] grayscale sepia-[.35]",
+      )}
+    />
+  );
+}
+
+/** The index of numbered stamps, like a Pokédex list. */
+function StampStrip({
+  pages,
+  index,
+  animals,
+  progress,
+  fresh,
+  onPick,
+}: {
+  pages: readonly NotebookSpecies[];
+  index: number;
+  animals: NotebookAnimals;
+  progress: ChapterProgress;
+  fresh?: string;
+  onPick: (index: number) => void;
+}) {
+  const t = useTranslations("soTay.notebook");
+  const locale = useLocale();
+  const stripRef = useRef<HTMLElement>(null);
+  // Keep the open page's stamp in view (scrolling only the strip itself).
+  useEffect(() => {
+    const strip = stripRef.current;
+    const stamp = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !stamp) return;
+    const left = stamp.offsetLeft - strip.offsetLeft;
+    if (
+      left < strip.scrollLeft ||
+      left + stamp.offsetWidth > strip.scrollLeft + strip.clientWidth
+    ) {
+      strip.scrollTo({ left: left - 16 });
+    }
+  }, [index]);
+  return (
+    <nav
+      ref={stripRef}
+      aria-label={t("index")}
+      className="flex shrink-0 gap-2.5 overflow-x-auto px-4 py-3 sm:px-6"
+    >
+      {pages.map((page, i) => {
+        const animal = animals.get(page.id);
+        const met = isMet(page, progress);
+        return (
+          <button
+            key={page.id}
+            type="button"
+            aria-current={i === index}
+            onClick={() => onPick(i)}
+            className={cn(
+              "relative grid w-28 shrink-0 content-start gap-1 rounded-md border border-(--nb-rule) bg-(--nb-sheet) p-2 pb-2.5 text-left transition-transform hover:-translate-y-0.5 hover:-rotate-[.6deg] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--nb-silt) md:w-auto md:flex-1",
+              i === index &&
+                "border-(--nb-silt) shadow-[0_0_0_2px_var(--nb-silt)]",
+            )}
+          >
+            <span className="grid aspect-5/4 place-items-center overflow-hidden rounded-[3px] bg-(--nb-plate)">
+              {page.species ? (
+                <SpeciesImage animal={animal} width={240} locked={!met} />
+              ) : (
+                <Search className="size-6 text-(--nb-ink-soft)" aria-hidden />
+              )}
+            </span>
+            <span className={cn(HAND, "text-[.95rem] text-(--nb-ink-soft)")}>
+              {t("number", { n: pad(i + 1) })}
+            </span>
+            <span className="font-cute text-[1.02rem] leading-tight font-bold">
+              {page.species
+                ? animal
+                  ? localize(animal, "name", locale)
+                  : t("unknown")
+                : t("clues")}
+            </span>
+            {page.species ? (
+              met && animal ? (
+                <span
+                  className={cn(
+                    "w-fit rounded-full px-2 text-[.72rem] font-semibold text-white",
+                    RED_LIST_COLOR[animal.redListStatus],
+                  )}
+                >
+                  {animal.redListStatus}
+                </span>
+              ) : (
+                <span className="w-fit rounded-full bg-(--nb-paper-2) px-2 text-[.72rem] font-semibold text-(--nb-ink-soft)">
+                  {t("notMet")}
+                </span>
+              )
+            ) : null}
+            {met ? (
+              <span
+                className={cn(
+                  HAND,
+                  "absolute top-1.5 right-1.5 rotate-6 rounded-[3px] px-1.5 text-[.85rem] text-white",
+                  fresh === page.id ? "bg-(--nb-crest)" : "bg-(--nb-good)",
+                )}
+              >
+                {t("recorded")}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** "Ghi chép của ngoại": the notebook's own lines, in handwriting. */
+function NotesCard({
+  page,
   progress,
   writing,
-  showLink,
 }: {
   page: NotebookSpecies;
-  animal: Animal | undefined;
   progress: ChapterProgress;
   writing?: { line: string; text: ReactNode };
-  showLink: boolean;
 }) {
   const t = useTranslations("soTay");
-  const locale = useLocale();
   const lines = pageLines(page, progress, writing?.line);
+  const writingRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    writingRef.current?.scrollIntoView({ block: "nearest" });
+  }, [writing?.line]);
+  if (!lines.length && !page.species) return null;
   return (
-    <div className="grid gap-5">
-      <h4 className="flex items-center gap-2 font-cute text-xl font-bold text-primary">
-        <NotebookPen className="size-5" aria-hidden />
+    <section
+      className={cn(
+        "relative rounded-[3px] bg-(--nb-plate) px-4 pt-5 pb-4 shadow-[0_6px_16px_rgba(30,40,20,.12)]",
+        TAPE,
+      )}
+    >
+      <h3 className={cn(H3, "mb-1 flex items-center gap-2")}>
+        <NotebookPen className="size-5 text-(--nb-river)" aria-hidden />
         {t("notebook.notes")}
-      </h4>
+      </h3>
       {lines.length ? (
-        <ul className="grid font-cute text-lg leading-8 text-ink">
+        <ul className={cn(HAND, "grid gap-1 text-xl leading-snug")}>
           {lines.map(({ line, writing: now }) => (
             <li
               key={line}
+              ref={now ? writingRef : undefined}
               className={cn(
-                "relative pl-5 before:absolute before:left-0 before:content-['–']",
-                now && "text-primary",
+                "text-(--nb-river)",
+                now && "rounded bg-(--nb-silt)/10 px-1",
               )}
             >
               {now && writing ? (
@@ -394,7 +298,7 @@ function NotesRight({
                   {writing.text}
                   <span
                     aria-hidden
-                    className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-primary align-middle"
+                    className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-(--nb-river) align-middle"
                   />
                 </>
               ) : (
@@ -404,233 +308,516 @@ function NotesRight({
           ))}
         </ul>
       ) : (
-        <p className="font-cute text-lg leading-8 text-ink/60">
+        <p className={cn(HAND, "text-lg text-(--nb-ink-soft)")}>
           {t("notebook.noNotes")}
         </p>
       )}
-      {page.species ? (
-        <div className="grid gap-2">
-          <p className="font-cute font-bold text-ink/80">
-            {t("notebook.photos")}
-          </p>
-          <div className="grid grid-cols-3 gap-3">
-            {PHOTO_TIERS.map((tier) => (
-              <PhotoSlot
-                key={tier}
-                page={page}
-                tier={tier}
-                animal={animal}
-                progress={progress}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-      {showLink && page.species ? (
-        <Link
-          href={`/${locale}/animal/${page.id}`}
-          className="inline-flex w-fit items-center gap-1 font-cute font-bold text-primary hover:underline"
-        >
-          {t("notebook.readMore")}
-          <ArrowUpRight className="size-4" aria-hidden />
-        </Link>
+    </section>
+  );
+}
+
+function RedListScale({ status }: { status?: Animal["redListStatus"] }) {
+  const t = useTranslations("soTay.notebook");
+  const label = useTranslations("landing.species.status");
+  return (
+    <div className="grid gap-2 border-t-[1.5px] border-(--nb-ink) p-3">
+      <div className="grid grid-cols-7 gap-[3px]" aria-hidden>
+        {RED_LIST_SCALE.map((code) => (
+          <span
+            key={code}
+            className={cn(
+              "rounded-[3px] py-[5px] text-center text-[.72rem] font-bold",
+              code === status
+                ? cn(
+                    "scale-110 text-white shadow-[0_2px_6px_rgba(0,0,0,.2)]",
+                    RED_LIST_COLOR[code],
+                  )
+                : "bg-(--nb-paper-2) text-(--nb-ink-soft)",
+            )}
+          >
+            {code}
+          </span>
+        ))}
+      </div>
+      {status ? (
+        <small className="text-[.85rem] text-(--nb-ink-soft)">
+          {t.rich("redList", {
+            status: label(status),
+            code: status,
+            b: (chunks) => <b className="text-(--nb-ink)">{chunks}</b>,
+          })}
+        </small>
       ) : null}
     </div>
   );
 }
 
-/** Left page of the clue page: no species, just Út's own heading. */
-function CluesLeft({ number }: { number: string }) {
+function IdCard({
+  animal,
+  locked,
+}: {
+  animal: Animal | undefined;
+  locked: boolean;
+}) {
+  const t = useTranslations("soTay.notebook");
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale);
+  const unknown = t("unknown");
+  const rows: [string, ReactNode][] = [];
+  if (locked || !animal) {
+    for (const key of ["scientific", "length", "diet", "habitat"] as const) {
+      rows.push([t(key), unknown]);
+    }
+  } else {
+    rows.push([t("scientific"), <i key="sci">{animal.scientificName}</i>]);
+    const identification = animal.identification ?? [];
+    if (identification.length) {
+      for (const row of identification) {
+        rows.push([
+          localize(row, "label", locale),
+          localize(row, "value", locale),
+        ]);
+      }
+    } else {
+      const { profile } = animal;
+      if (profile?.lengthCm) {
+        rows.push([
+          t("length"),
+          t("lengthValue", { value: number.format(profile.lengthCm) }),
+        ]);
+      }
+      if (profile?.weightKg) {
+        rows.push([
+          t("weight"),
+          t("weightValue", { value: number.format(profile.weightKg) }),
+        ]);
+      }
+    }
+    const diet = animal.profile ? localize(animal.profile, "diet", locale) : "";
+    if (diet) rows.push([t("diet"), diet]);
+  }
+
+  return (
+    <div className="overflow-hidden rounded-md border-[1.5px] border-(--nb-ink)">
+      <h3 className="bg-(--nb-ink) px-3 py-1.5 font-sans text-[.8rem] font-semibold tracking-[.1em] text-(--nb-paper) uppercase">
+        {t("idCard")}
+      </h3>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)]">
+        {rows.map(([label, value], index) => (
+          <div key={`${label}-${index}`} className="contents">
+            <dt
+              className={cn(
+                "px-3 py-2 text-[.88rem] font-semibold text-(--nb-ink-soft)",
+                index > 0 && "border-t border-dashed border-(--nb-rule)",
+              )}
+            >
+              {label}
+            </dt>
+            <dd
+              className={cn(
+                "px-3 py-2 text-[.95rem]",
+                index > 0 && "border-t border-dashed border-(--nb-rule)",
+              )}
+            >
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <RedListScale
+        status={locked || !animal ? undefined : animal.redListStatus}
+      />
+    </div>
+  );
+}
+
+function PhotoSlots({
+  page,
+  animal,
+  progress,
+}: {
+  page: NotebookSpecies;
+  animal: Animal | undefined;
+  progress: ChapterProgress;
+}) {
   const t = useTranslations("soTay.notebook");
   return (
-    <div className="grid gap-4">
-      <header className="flex items-start justify-between gap-3 border-b-2 border-ink pb-3">
-        <h3 className="flex items-center gap-2 font-display text-3xl font-bold text-ink">
-          <Search className="size-6" aria-hidden />
-          {t("clues")}
-        </h3>
-        <span className="font-cute text-sm text-ink/60">{number}</span>
-      </header>
-      <p className={cn(STICKY_NOTE, "-rotate-1 px-4 py-3 font-cute text-lg")}>
-        {t("cluesNote")}
-      </p>
-    </div>
+    <section className="grid gap-2">
+      <h3 className={H3}>{t("photos")}</h3>
+      <div className="grid grid-cols-3 gap-3">
+        {PHOTO_TIERS.map((tier) => {
+          const taken = isPhotoTaken(page, tier, progress);
+          return (
+            <figure key={tier} className="grid content-start gap-1">
+              <div
+                className={cn(
+                  "relative grid aspect-square place-items-center overflow-hidden rounded-[3px]",
+                  taken
+                    ? "rotate-1 bg-(--nb-plate) p-1.5 shadow-[0_6px_16px_rgba(30,40,20,.14)]"
+                    : "border-2 border-dashed border-(--nb-rule) bg-(--nb-sheet)",
+                )}
+              >
+                {taken ? (
+                  <>
+                    <SpeciesImage animal={animal} width={240} locked={false} />
+                    <span
+                      className={cn(
+                        HAND,
+                        "absolute top-1 right-1 rotate-6 rounded-[3px] bg-(--nb-good) px-1.5 text-sm text-white",
+                      )}
+                    >
+                      {t("taken")}
+                    </span>
+                  </>
+                ) : (
+                  <Camera className="size-6 text-(--nb-rule)" aria-hidden />
+                )}
+              </div>
+              <figcaption className="text-[.75rem] leading-tight">
+                <b className="block">{t(`tiers.${tier}`)}</b>
+                <span
+                  className={cn(HAND, "text-[.95rem] text-(--nb-ink-soft)")}
+                >
+                  {t(`hints.${page.id}.${tier}`)}
+                </span>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
-/** Both pages for one notebook page, species or clues (no hooks: a plain builder). */
-function pageSpread({
+/** "Nếu gặp ngoài đời": the five rules, and the hotline. */
+function ActBox() {
+  const t = useTranslations("soTay.notebook");
+  return (
+    <section className="rounded-lg bg-(--nb-river-soft) px-5 py-4">
+      <h3 className={cn(H3, "text-(--nb-river)")}>{t("act")}</h3>
+      <ul className="mt-2 grid gap-2.5">
+        {RULES.map((rule) => (
+          <li
+            key={rule}
+            className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-2.5 before:mt-1 before:size-[18px] before:rounded before:border-2 before:border-(--nb-river) before:bg-[linear-gradient(135deg,transparent_45%,var(--nb-river)_45%,var(--nb-river)_60%,transparent_60%)] before:content-['']"
+          >
+            <span>{t(`rules.${rule}`)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[.9rem] text-(--nb-ink-soft)">
+        {t.rich("hotline", {
+          hotline: WILDLIFE_HOTLINE,
+          b: (chunks) => (
+            <b className="text-[1.05rem] text-(--nb-river)">{chunks}</b>
+          ),
+        })}
+      </p>
+    </section>
+  );
+}
+
+/** What a faded page still says: what to look for out in the fields. */
+function LockedNote({ page }: { page: NotebookSpecies }) {
+  const t = useTranslations("soTay.notebook");
+  return (
+    <section className="rounded-lg border-2 border-dashed border-(--nb-rule) p-4">
+      <h3 className={H3}>{t("locked.title")}</h3>
+      <p className="mt-1">{t("locked.body")}</p>
+      <p className="mt-3 font-semibold text-(--nb-ink-soft)">
+        {t("locked.look")}
+      </p>
+      <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
+        {PHOTO_TIERS.map((tier) => (
+          <div key={tier} className="contents">
+            <dt className="text-sm font-semibold text-(--nb-ink-soft)">
+              {t(`tiers.${tier}`)}
+            </dt>
+            <dd className={cn(HAND, "text-lg")}>
+              {t(`hints.${page.id}.${tier}`)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * One species page. Met: everything. Not met: the shadow, "???" and what
+ * to look for. `fresh` slams the "recorded" stamp on a new discovery.
+ */
+function SpeciesSheet({
   page,
-  animals,
+  animal,
+  progress,
+  number,
+  writing,
+  fresh = false,
+}: {
+  page: NotebookSpecies;
+  animal: Animal | undefined;
+  progress: ChapterProgress;
+  number: string;
+  writing?: { line: string; text: ReactNode };
+  fresh?: boolean;
+}) {
+  const t = useTranslations("soTay.notebook");
+  const locale = useLocale();
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const locked = !isMet(page, progress);
+  if (!animal) {
+    return (
+      <p className={cn(HAND, "p-6 text-lg text-(--nb-ink-soft)")}>
+        {t("missing")}
+      </p>
+    );
+  }
+  const site = animal.mekongDistribution?.[0];
+  const fact = animal.facts[0];
+  const threats = animal.threatCards ?? [];
+  const caption = locked
+    ? t("locked.caption")
+    : fact
+      ? localize(fact, "title", locale).replace(/\*\*/g, "")
+      : localize(animal, "tagline", locale);
+
+  return (
+    <article className="rounded-lg bg-(--nb-sheet) p-4 shadow-[0_1px_0_var(--nb-rule),0_14px_40px_rgba(30,40,20,.08)] sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
+        <div className="min-w-0">
+          <h2
+            className={cn(
+              "font-cute text-3xl leading-none font-extrabold sm:text-[2.1rem]",
+              locked && "text-(--nb-ink-soft)",
+            )}
+          >
+            {localize(animal, "name", locale)}
+          </h2>
+          <p className="text-(--nb-ink-soft) italic">
+            {locked ? t("unknown") : animal.scientificName}
+          </p>
+          {!locked && site ? (
+            <p className={cn(HAND, "text-lg text-(--nb-river)")}>
+              {t("sites", { site: localize(site, "site", locale) })}
+            </p>
+          ) : null}
+        </div>
+        <span
+          className={cn(HAND, "text-xl whitespace-nowrap text-(--nb-ink-soft)")}
+        >
+          {number}
+        </span>
+      </div>
+
+      <div className="mt-6 grid gap-[clamp(20px,4vw,44px)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid content-start gap-5">
+          <figure
+            className={cn(
+              "relative m-0 -rotate-1 rounded-[3px] bg-(--nb-plate) p-2.5 pb-2 shadow-[0_6px_16px_rgba(30,40,20,.14)]",
+              TAPE,
+            )}
+          >
+            <div className="aspect-5/4 overflow-hidden rounded-[2px] bg-(--nb-paper-2)">
+              <SpeciesImage animal={animal} width={640} locked={locked} />
+            </div>
+            <figcaption
+              className={cn(
+                HAND,
+                "px-1 pt-1.5 text-lg leading-snug text-[#3f4a3a]",
+              )}
+            >
+              {caption}
+            </figcaption>
+            <AnimatePresence>
+              {fresh ? (
+                <motion.span
+                  {...(reducedMotion ? {} : stampSlam(-8))}
+                  className="absolute -top-3 -right-3 rounded-lg border-4 border-double border-(--nb-crest) bg-(--nb-sheet)/85 px-3 py-1 font-cute text-lg font-extrabold tracking-wide text-(--nb-crest) uppercase"
+                >
+                  {t("discovery.stamp")}
+                </motion.span>
+              ) : locked ? (
+                <span className="absolute top-3 right-3 rotate-12 rounded-full border-2 border-double border-(--nb-crest)/70 bg-(--nb-sheet)/80 px-2.5 py-1 font-cute text-sm font-bold text-(--nb-crest)/80">
+                  {t("fading")}
+                </span>
+              ) : null}
+            </AnimatePresence>
+          </figure>
+          <IdCard animal={animal} locked={locked} />
+        </div>
+
+        <div className="grid min-w-0 content-start gap-[22px]">
+          <NotesCard page={page} progress={progress} writing={writing} />
+          {locked ? (
+            <LockedNote page={page} />
+          ) : (
+            <>
+              <section className="border-l-[3px] border-(--nb-rule) pl-4">
+                <h3 className={cn(H3, "mb-1.5")}>{t("meet")}</h3>
+                <JournalMarkdown
+                  text={localize(animal, "description", locale)}
+                  className="space-y-2"
+                  paragraphClassName="max-w-[65ch]"
+                />
+              </section>
+              {threats.length ? (
+                <section className="border-l-[3px] border-(--nb-rule) pl-4">
+                  <h3 className={cn(H3, "mb-1.5")}>{t("why")}</h3>
+                  <ul className="grid gap-1.5">
+                    {threats.map((card, index) => (
+                      <li
+                        key={`${card.kind}-${index}`}
+                        className="text-(--nb-ink-soft)"
+                      >
+                        {localize(card, "description", locale) ? (
+                          t.rich("threat", {
+                            title: localize(card, "title", locale),
+                            description: localize(card, "description", locale),
+                            b: (chunks) => (
+                              <b className="text-(--nb-ink)">{chunks}</b>
+                            ),
+                          })
+                        ) : (
+                          <b className="text-(--nb-ink)">
+                            {localize(card, "title", locale)}
+                          </b>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              <ActBox />
+              <PhotoSlots page={page} animal={animal} progress={progress} />
+              {writing ? null : (
+                <Link
+                  href={`/${locale}/animal/${page.id}`}
+                  className="inline-flex w-fit items-center gap-1 font-semibold text-(--nb-river) hover:underline"
+                >
+                  {t("readMore")}
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The clue page: Út's own finds, no species. */
+function ClueSheet({
+  page,
   progress,
   number,
   writing,
 }: {
   page: NotebookSpecies;
-  animals: NotebookAnimals;
   progress: ChapterProgress;
   number: string;
   writing?: { line: string; text: ReactNode };
 }) {
-  const animal = animals.get(page.id);
-  return {
-    left: page.species ? (
-      <SpeciesLeft
-        page={page}
-        animal={animal}
-        progress={progress}
-        number={number}
-      />
-    ) : (
-      <CluesLeft number={number} />
-    ),
-    right: (
-      <NotesRight
-        page={page}
-        animal={animal}
-        progress={progress}
-        writing={writing}
-        showLink={!writing}
-      />
-    ),
-  };
-}
-
-/** The opening spread's left page: the cover note. */
-function ContentsLeft({ progress }: { progress: ChapterProgress }) {
   const t = useTranslations("soTay.notebook");
   return (
-    <div className="grid content-start gap-5">
-      <Eyebrow>{t("eyebrow")}</Eyebrow>
-      <h3 className="font-display text-4xl leading-tight font-bold text-ink sm:text-5xl">
-        {t("title")}
-      </h3>
-      <p
-        className={cn(
-          STICKY_NOTE,
-          "max-w-sm -rotate-2 px-4 py-3 font-cute text-lg leading-snug",
-        )}
-      >
-        {t("intro")}
+    <article className="grid gap-5 rounded-lg bg-(--nb-sheet) p-4 sm:p-8">
+      <div className="flex items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
+        <h2 className="flex items-center gap-2 font-cute text-3xl font-extrabold">
+          <Search className="size-7" aria-hidden />
+          {t("clues")}
+        </h2>
+        <span className={cn(HAND, "text-xl text-(--nb-ink-soft)")}>
+          {number}
+        </span>
+      </div>
+      <p className={cn(HAND, "text-lg text-(--nb-ink-soft)")}>
+        {t("cluesNote")}
       </p>
-      <p className="font-cute text-xl text-primary">
-        {t("progress", {
-          met: metCount(progress),
-          total: SPECIES_PAGES.length,
-        })}
-      </p>
-    </div>
+      <NotesCard page={page} progress={progress} writing={writing} />
+    </article>
   );
 }
 
-/** The opening spread's right page: a contents page of stamps. */
-function ContentsRight({
-  pages,
-  animals,
-  progress,
-  onOpen,
-}: {
-  pages: readonly NotebookSpecies[];
+function Sheet(props: {
+  page: NotebookSpecies;
   animals: NotebookAnimals;
   progress: ChapterProgress;
-  onOpen: (index: number) => void;
+  number: string;
+  writing?: { line: string; text: ReactNode };
+  fresh?: boolean;
 }) {
-  const t = useTranslations("soTay.notebook");
-  const locale = useLocale();
-  return (
-    <div className="grid gap-3">
-      <h4 className="font-cute text-xl font-bold text-primary">
-        {t("contents")}
-      </h4>
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {pages.map((page, index) => {
-          const animal = animals.get(page.id);
-          const met = isMet(page, progress);
-          return (
-            <li key={page.id}>
-              <button
-                type="button"
-                onClick={() => onOpen(index + 1)}
-                className="grid w-full gap-1 rounded-lg border border-paper-edge bg-paper-card p-2 text-left transition-transform hover:-translate-y-0.5 hover:-rotate-1 focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <span className="grid aspect-5/4 place-items-center overflow-hidden rounded bg-muted">
-                  {page.species && animal?.heroImage ? (
-                    <img
-                      src={cloudinaryImageUrl(animal.heroImage, 240)}
-                      alt=""
-                      className={cn(
-                        "size-full object-cover",
-                        !met && "opacity-60 grayscale",
-                      )}
-                    />
-                  ) : (
-                    <Search className="size-6 text-ink/50" aria-hidden />
-                  )}
-                </span>
-                <span className="font-cute text-xs text-ink/60">
-                  {index + 1}
-                </span>
-                <span className="text-sm leading-tight font-bold text-ink">
-                  {page.species
-                    ? animal
-                      ? localize(animal, "name", locale)
-                      : page.id
-                    : t("clues")}
-                </span>
-                {page.species ? (
-                  <span
-                    className={cn(
-                      "w-fit rounded-full px-2 text-[0.7rem] font-semibold",
-                      met
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-paper-edge/50 text-ink/60",
-                    )}
-                  >
-                    {met ? t("met") : t("fading")}
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+  return props.page.species ? (
+    <SpeciesSheet {...props} animal={props.animals.get(props.page.id)} />
+  ) : (
+    <ClueSheet {...props} />
   );
+}
+
+/** The page to open on: a fresh discovery, else the last species met. */
+function startIndex(
+  pages: readonly NotebookSpecies[],
+  progress: ChapterProgress,
+  startAt?: string,
+) {
+  const asked = startAt ? pages.findIndex(({ id }) => id === startAt) : -1;
+  if (asked >= 0) return asked;
+  const lastMet = pages.findLastIndex((page) => isMet(page, progress));
+  return Math.max(0, lastMet);
 }
 
 /**
- * The notebook the player opens from the HUD. Pages: contents, then each
- * visible page. Escape closes; the arrow keys turn pages.
+ * The notebook the player opens from the HUD, or that opens by itself on
+ * a new discovery (`discovery`: that page, with its stamp). Escape closes;
+ * the arrow keys turn pages.
  */
 export function NotebookBook({
   progress,
   animals,
   onClose,
+  discovery,
 }: {
   progress: ChapterProgress;
   animals: NotebookAnimals;
   onClose: () => void;
+  discovery?: string;
 }) {
   const t = useTranslations("soTay.notebook");
+  const locale = useLocale();
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const pages = visiblePages(progress);
-  const total = pages.length + 1;
-  const [index, setIndex] = useState(0);
-  const sectionRef = useRef<HTMLElement>(null);
+  const [index, setIndex] = useState(() =>
+    startIndex(pages, progress, discovery),
+  );
+  const scrollRef = useRef<HTMLDivElement>(null);
   const turn = (by: number) =>
-    setIndex((current) => Math.min(total - 1, Math.max(0, current + by)));
+    setIndex((current) =>
+      Math.min(pages.length - 1, Math.max(0, current + by)),
+    );
 
+  // Focus the page, not the close button: a Space still held or pressed
+  // twice after the last dialogue line must not close a fresh discovery.
   useEffect(() => {
-    sectionRef.current?.focus({ preventScroll: true });
+    scrollRef.current?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [index]);
 
-  // On the window: a clicked contents stamp unmounts and takes focus with it.
+  // On the window: a clicked stamp or button may lose focus to the body.
   const keysRef = useRef({ onClose, turn });
   useEffect(() => {
     keysRef.current = { onClose, turn };
   });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") keysRef.current.onClose();
+      const onButton = (event.target as HTMLElement | null)?.closest(
+        "button, a",
+      );
+      // Players read the story on with Space and often press it once more:
+      // in the notebook it must not page the discovery out of view.
+      if (event.key === " " && !onButton) event.preventDefault();
+      else if (event.key === "Escape") keysRef.current.onClose();
       else if (event.key === "ArrowRight") keysRef.current.turn(1);
       else if (event.key === "ArrowLeft") keysRef.current.turn(-1);
       else return;
@@ -640,82 +827,103 @@ export function NotebookBook({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const number = t("page", { n: index + 1, total });
-  const spread =
-    index === 0
-      ? {
-          left: <ContentsLeft progress={progress} />,
-          right: (
-            <ContentsRight
-              pages={pages}
-              animals={animals}
-              progress={progress}
-              onOpen={setIndex}
-            />
-          ),
-        }
-      : pageSpread({
-          page: pages[index - 1],
-          animals,
-          progress,
-          number,
-        });
+  const page = pages[index];
+  const nameOf = (item: NotebookSpecies) => {
+    const animal = animals.get(item.id);
+    return item.species
+      ? animal
+        ? localize(animal, "name", locale)
+        : t("unknown")
+      : t("clues");
+  };
+  const prev = pages[index - 1];
+  const next = pages[index + 1];
 
   return (
-    <section
-      ref={sectionRef}
-      role="dialog"
-      aria-modal
-      aria-label={t("title")}
-      tabIndex={-1}
-      className="absolute inset-0 z-30 flex items-center justify-center bg-ink/45 p-2 outline-none sm:p-4"
-    >
-      <BookFrame
-        pageKey={String(index)}
-        header={
-          <>
-            <span className="flex items-center gap-2 font-cute font-bold">
-              <NotebookPen className="size-4" aria-hidden />
-              {t("title")}
+    <Shell label={t("title")}>
+      <CoverBar
+        aside={
+          discovery && discovery === page?.id ? (
+            <span className="font-cute text-xl font-extrabold text-(--nb-crest)">
+              {t("discovery.title")}
             </span>
-            <StickerIconButton
-              size="sm"
-              onClick={onClose}
-              aria-label={t("close")}
-            >
-              <X className="size-4" aria-hidden />
-            </StickerIconButton>
-          </>
+          ) : (
+            t("progress", {
+              met: metCount(progress),
+              total: SPECIES_PAGES.length,
+            })
+          )
         }
-        left={spread.left}
-        right={spread.right}
-        footer={
-          <>
-            <StickerButton
-              size="sm"
-              disabled={index === 0}
-              onClick={() => turn(-1)}
-            >
-              <ChevronLeft className="size-4" aria-hidden />
-              <span className="sr-only sm:not-sr-only">{t("prev")}</span>
-            </StickerButton>
-            <span className="hidden font-cute text-xs opacity-80 sm:block">
-              {t("keys")}
-            </span>
-            <span className="font-cute text-sm sm:hidden">{number}</span>
-            <StickerButton
-              size="sm"
-              tone="primary"
-              disabled={index === total - 1}
-              onClick={() => turn(1)}
-            >
-              <span className="sr-only sm:not-sr-only">{t("next")}</span>
-              <ChevronRight className="size-4" aria-hidden />
-            </StickerButton>
-          </>
+        action={
+          <button type="button" onClick={onClose} className={BUTTON_PLAIN}>
+            <X className="size-4" aria-hidden />
+            {t("close")}
+          </button>
         }
       />
-    </section>
+      <StampStrip
+        pages={pages}
+        index={index}
+        animals={animals}
+        progress={progress}
+        fresh={discovery}
+        onPick={setIndex}
+      />
+      <div
+        ref={scrollRef}
+        tabIndex={-1}
+        className="min-h-0 flex-1 overflow-y-auto px-3 outline-none sm:px-6"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={page?.id}
+            initial={reducedMotion ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: -16 }}
+            transition={{ duration: 0.18 }}
+          >
+            {page ? (
+              <Sheet
+                page={page}
+                animals={animals}
+                progress={progress}
+                number={t("pageOf", {
+                  n: pad(index + 1),
+                  total: pad(pages.length),
+                })}
+                fresh={discovery === page.id}
+              />
+            ) : null}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <nav
+        aria-label={t("keys")}
+        className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6"
+      >
+        <button
+          type="button"
+          disabled={!prev}
+          onClick={() => turn(-1)}
+          className={cn(BUTTON_PLAIN, "max-w-[45%]")}
+        >
+          <ChevronLeft className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{prev ? nameOf(prev) : t("prev")}</span>
+        </button>
+        <span className={cn(HAND, "hidden text-(--nb-ink-soft) sm:block")}>
+          {t("keys")}
+        </span>
+        <button
+          type="button"
+          disabled={!next}
+          onClick={() => turn(1)}
+          className={cn(BUTTON_SOLID, "max-w-[45%]")}
+        >
+          <span className="truncate">{next ? nameOf(next) : t("next")}</span>
+          <ChevronRight className="size-4 shrink-0" aria-hidden />
+        </button>
+      </nav>
+    </Shell>
   );
 }
 
@@ -743,37 +951,34 @@ export function NotebookWriting({
   if (!page) return null;
   const pages = visiblePages(progress);
   const at = pages.indexOf(page);
-  const number = t("notebook.page", {
-    n: (at < 0 ? pages.length : at) + 2,
-    total: pages.length + 1,
-  });
-  const spread = pageSpread({
-    page,
-    animals,
-    progress,
-    number,
-    writing: { line, text },
-  });
   return (
-    <BookFrame
-      pageKey={page.id}
-      notesFirst
-      header={
-        <span className="flex items-center gap-2 font-cute font-bold">
-          <NotebookPen className="size-4" aria-hidden />
-          {t("notebook.writing")}
-        </span>
-      }
-      left={spread.left}
-      right={spread.right}
-      footer={
-        <>
-          <span className="hidden font-cute text-xs opacity-80 sm:block">
-            {t("ui.hint")}
+    <Shell label={t("notebook.writing")}>
+      <CoverBar
+        aside={
+          <span className="inline-flex items-center gap-1.5">
+            <NotebookPen className="size-4" aria-hidden />
+            {t("notebook.writing")}
           </span>
-          <span className="ml-auto">{next}</span>
-        </>
-      }
-    />
+        }
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-3 sm:px-6">
+        <Sheet
+          page={page}
+          animals={animals}
+          progress={progress}
+          number={t("notebook.pageOf", {
+            n: pad((at < 0 ? pages.length : at) + 1),
+            total: pad(Math.max(pages.length, at + 1)),
+          })}
+          writing={{ line, text }}
+        />
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <span className={cn(HAND, "hidden text-(--nb-ink-soft) sm:block")}>
+          {t("ui.hint")}
+        </span>
+        <span className="ml-auto">{next}</span>
+      </div>
+    </Shell>
   );
 }

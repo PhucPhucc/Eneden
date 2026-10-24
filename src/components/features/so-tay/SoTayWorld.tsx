@@ -36,7 +36,7 @@ import { bindRangerKeyboard, keyboardMove } from "@/lib/ranger-input";
 import { clampInput, distance, parseZoneMap } from "@/lib/ranger-world";
 import { randomSeed, seededRoller } from "@/lib/seeded-random";
 import { type DialogueCursor, startScene, viewOf } from "@/lib/so-tay-dialogue";
-import { isNotebookFound, notebookSize } from "@/lib/so-tay-notebook";
+import { isNotebookFound, newlyMet, notebookSize } from "@/lib/so-tay-notebook";
 import {
   autoBeat,
   beatForThing,
@@ -294,6 +294,8 @@ export function SoTayWorld({
   } | null>(null);
   const dialogueRef = useRef(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
+  /** A species just recorded: the notebook opens on it with a stamp. */
+  const [discovery, setDiscovery] = useState<string | undefined>();
   const notebookRef = useRef(false);
   // What the notebook held when last opened: more since then shows a mark.
   const [seenSize, setSeenSize] = useState(() => notebookSize(initial));
@@ -327,7 +329,8 @@ export function SoTayWorld({
 
   const finishDialogue = (flags: readonly StoryFlag[]) => {
     if (!dialogue) return;
-    const next = completeBeat(progressRef.current, dialogue.beat.id, flags);
+    const before = progressRef.current;
+    const next = completeBeat(before, dialogue.beat.id, flags);
     save(next);
     // The story may have let a bird in, or freed one (the jacana).
     const world = worldRef.current;
@@ -344,6 +347,9 @@ export function SoTayWorld({
     dialogueRef.current = false;
     setDialogue(null);
     canvasRef.current?.focus({ preventScroll: true });
+    // A species just recorded opens the notebook on its page, Pokédex-style.
+    const [found] = newlyMet(before, next);
+    if (found) toggleNotebook(true, found);
   };
 
   const perform = (target: WorldTarget) => {
@@ -399,10 +405,11 @@ export function SoTayWorld({
     return () => clearTimeout(timer);
   }, [auto]);
 
-  const toggleNotebook = (open: boolean) => {
+  const toggleNotebook = (open: boolean, discovered?: string) => {
     notebookRef.current = open;
     heldRef.current = false;
     setNotebookOpen(open);
+    setDiscovery(open ? discovered : undefined);
     if (open) setSeenSize(notebookSize(progressRef.current));
     else canvasRef.current?.focus({ preventScroll: true });
   };
@@ -421,6 +428,7 @@ export function SoTayWorld({
       notebookRef.current = open;
       heldRef.current = false;
       setNotebookOpen(open);
+      setDiscovery(undefined);
       if (open) setSeenSize(notebookSize(progressRef.current));
       else canvasRef.current?.focus({ preventScroll: true });
     };
@@ -734,8 +742,10 @@ export function SoTayWorld({
 
       {notebookOpen ? (
         <NotebookBook
+          key={discovery ?? "browse"}
           progress={progress}
           animals={animals}
+          discovery={discovery}
           onClose={() => toggleNotebook(false)}
         />
       ) : null}
@@ -745,7 +755,7 @@ export function SoTayWorld({
           className={cn(
             // A notebook line opens the whole book over the game.
             writingInBook
-              ? "absolute inset-0 z-20 bg-ink/45 p-2 sm:p-4"
+              ? "absolute inset-0 z-20"
               : "absolute inset-x-0 bottom-0 mx-auto max-w-3xl p-3 sm:p-4",
           )}
         >

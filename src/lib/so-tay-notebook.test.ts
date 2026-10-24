@@ -10,6 +10,7 @@ import {
   isNotebookFound,
   isPhotoTaken,
   metCount,
+  newlyMet,
   notebookSize,
   pageLines,
   pageOfLine,
@@ -87,4 +88,12 @@ test("while a line is written, the page shows it and the lines before it", () =>
     { line: "intro.08", writing: false },
     { line: "intro.09", writing: true },
   ]);
+});
+
+test("a photo beat discovers its species, once", () => {
+  const before = at("intro-notebook", "q1-shells");
+  const after = at("intro-notebook", "q1-shells", "q1-photo");
+  assert.deepEqual(newlyMet(before, after), ["co-oc"]);
+  assert.deepEqual(newlyMet(after, after), []);
+  assert.deepEqual(newlyMet(before, at("intro-notebook", "q1-shells")), []);
 });

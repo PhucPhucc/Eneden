@@ -77,3 +77,9 @@ export const notebookSize = (progress: ChapterProgress) =>
         .length,
     0,
   );
+
+/** Pages that colour in between two saves: the species just discovered. */
+export const newlyMet = (before: ChapterProgress, after: ChapterProgress) =>
+  NOTEBOOK.filter((page) => !isMet(page, before) && isMet(page, after)).map(
+    ({ id }) => id,
+  );
