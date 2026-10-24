@@ -128,7 +128,11 @@ export type ThingLook =
   | "seedling"
   | "plot"
   | "net"
-  | "boat";
+  | "boat"
+  | "pen"
+  | "spot"
+  | "cage"
+  | "dance";
 
 /** The prompt the action button shows next to a thing. */
 export type ThingVerb =
@@ -139,7 +143,9 @@ export type ThingVerb =
   | "climbDown"
   | "pick"
   | "plant"
-  | "untangle";
+  | "untangle"
+  | "open"
+  | "snap";
 
 /** Someone or something in an area the player can walk up to. */
 export interface WorldThing {
@@ -207,6 +213,8 @@ export interface AreaDefinition {
    * scares the nesting birds off (flag `nest.disturbed`).
    */
   nest?: { at: { x: number; y: number }; ring: number };
+  /** Electricity poles, wired in order (the line the crane flew into). */
+  poles?: readonly { x: number; y: number }[];
   exits: readonly AreaExit[];
 }
 
@@ -243,6 +251,10 @@ export interface Beat {
   requires?: readonly string[];
   /** A side beat (a warning, an extra photo): never the goal on screen. */
   optional?: boolean;
+  /** Plays every time and is never marked done (a wrong release site). */
+  repeat?: boolean;
+  /** Closed once this beat is done. */
+  until?: string;
 }
 
 /** Saved chapter state: where the player is and what has happened. */
@@ -280,6 +292,10 @@ export interface FlockConfig {
   photoPatch?: number;
   /** In the area only once this beat is done. */
   after?: string;
+  /** Gone once this beat is done (the lone crane, once its mate is out). */
+  until?: string;
+  /** Calls with its neck up: ink waves rise over it (the lone crane). */
+  calls?: boolean;
   /** Startled, it runs for cover instead of flying (the jacana). */
   runs?: boolean;
   /** Perched this many tiles up while in this patch (pelicans in the trees). */

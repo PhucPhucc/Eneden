@@ -939,3 +939,144 @@ export function drawNestRing(
   }
   ctx.restore();
 }
+
+/** A wooden electricity pole with a crossarm; `top` is where wires hang. */
+export function drawPowerPole(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+) {
+  drawShadow(ctx, x, y, s * 0.35, 0.25);
+  const top = y - s * 3.1;
+  ctx.fillStyle = "#6e5233";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.03);
+  ctx.beginPath();
+  ctx.rect(x - s * 0.07, top, s * 0.14, y - top);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.rect(x - s * 0.55, top + s * 0.18, s * 1.1, s * 0.1);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e8e2d2";
+  for (const dx of [-0.45, 0.45]) {
+    ctx.beginPath();
+    ctx.arc(x + dx * s, top + s * 0.14, s * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** The two wires from one pole to the next, sagging. */
+export function drawPowerWires(
+  ctx: CanvasRenderingContext2D,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  s: number,
+) {
+  ctx.strokeStyle = "rgba(40, 32, 24, 0.75)";
+  ctx.lineWidth = Math.max(1, s * 0.022);
+  for (const dx of [-0.45, 0.45]) {
+    const ax = from.x + dx * s;
+    const bx = to.x + dx * s;
+    const ay = from.y - s * 2.96;
+    const by = to.y - s * 2.96;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + s * 0.45, bx, by);
+    ctx.stroke();
+  }
+}
+
+/** A release-site stake with a strip of red cloth fluttering. */
+export function drawReleaseStake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  time: number,
+) {
+  drawShadow(ctx, x, y, s * 0.3, 0.25);
+  ctx.strokeStyle = "#8a6a32";
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y - s * 1.1);
+  ctx.stroke();
+  const wave = Math.sin(time * 4 + x) * s * 0.05;
+  ctx.fillStyle = "#c4362e";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(x, y - s * 1.08);
+  ctx.quadraticCurveTo(
+    x + s * 0.2,
+    y - s * 1.0 + wave,
+    x + s * 0.42,
+    y - s * 0.98,
+  );
+  ctx.lineTo(x + s * 0.4, y - s * 0.84 + wave);
+  ctx.quadraticCurveTo(x + s * 0.2, y - s * 0.86, x, y - s * 0.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+/** A low bamboo pen around the injured crane: `back` behind it, else in front. */
+export function drawPenFence(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  back: boolean,
+) {
+  const w = s * 0.95;
+  const rail = back ? y - s * 0.55 : y + s * 0.25;
+  const height = s * 0.75;
+  ctx.strokeStyle = "#9a7a3c";
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.max(1.5, s * 0.05);
+  for (let i = 0; i <= 6; i += 1) {
+    const px = x - w + (i / 6) * w * 2;
+    ctx.beginPath();
+    ctx.moveTo(px, rail);
+    ctx.lineTo(px, rail - height);
+    ctx.stroke();
+  }
+  ctx.lineWidth = Math.max(1, s * 0.035);
+  for (const dy of [0.25, 0.65]) {
+    ctx.beginPath();
+    ctx.moveTo(x - w, rail - height * dy);
+    ctx.lineTo(x + w, rail - height * dy);
+    ctx.stroke();
+  }
+}
+
+/**
+ * A crane's call drawn as ink waves rising from its bill: arcs that grow
+ * and fade (docs: "tiếng gọi vẽ thành sóng mực trên trời").
+ */
+export function drawCallWaves(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  time: number,
+  facing: 1 | -1 = 1,
+) {
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let i = 0; i < 3; i += 1) {
+    const phase = (time * 0.7 + i / 3) % 1;
+    const radius = s * (0.3 + phase * 1.4);
+    ctx.strokeStyle = `rgba(58, 42, 26, ${0.55 * (1 - phase)})`;
+    ctx.lineWidth = Math.max(1, s * 0.05 * (1 - phase * 0.6));
+    ctx.beginPath();
+    const mid = facing === 1 ? -Math.PI / 4 : (-Math.PI * 3) / 4;
+    ctx.arc(x, y, radius, mid - 0.6, mid + 0.6);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

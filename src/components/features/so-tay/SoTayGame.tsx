@@ -220,6 +220,7 @@ export function SoTayGame() {
                 onSave={save}
                 paused={paused}
                 onPause={() => setPaused(true)}
+                onMenu={toMenu}
                 charsPerSecond={CHARS_PER_SECOND[settings.textSpeed]}
               />
               {paused && panel === null ? (

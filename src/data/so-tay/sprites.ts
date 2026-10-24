@@ -18,6 +18,16 @@ export interface BirdArt {
 }
 
 export const BIRD_ART: Readonly<Record<string, BirdArt>> = {
+  "seu-dau-do": {
+    height: 1.75,
+    poses: {
+      // Neck up, calling for its mate; digging sedge tubers when calm.
+      stand: "seu-dau-do_goi",
+      walk: "seu-dau-do_di",
+      feed: "seu-dau-do_dao-cu-nang",
+      fly: "seu-dau-do_vo-canh",
+    },
+  },
   "co-oc": { height: 0.9, poses: { stand: "co-oc_dung" } },
   "ga-loi-nuoc-an-do": {
     height: 0.55,
@@ -48,8 +58,31 @@ export const PERSON_ART = {
   chuTu: { sprite: "chu-tu_truoc", height: 2.1 },
 } as const;
 
+/** Quest 4 props: the crane in its pen, in the cage, then the cage empty. */
+export const PROP_ART = {
+  pen: { sprite: "seu-dau-do_bang-canh", height: 1.75 },
+  cage: { sprite: "seu-dau-do_trong-long", height: 1.6 },
+  cageEmpty: { sprite: "dao-cu_long-van-chuyen", height: 1.1 },
+} as const;
+
+/** The pair dancing after the release: jump, wings open, bow, toss grass. */
+export const CRANE_DANCE = {
+  frames: [
+    "seu-dau-do_mua-1",
+    "seu-dau-do_mua-2",
+    "seu-dau-do_mua-3",
+    "seu-dau-do_mua-4",
+  ],
+  // Frames share one box with room for the jump: taller than a standing bird.
+  height: 2.5,
+  /** Seconds per frame. */
+  frameSeconds: 0.32,
+} as const;
+
 /** Every sprite name above, for the loading screen to fetch up front. */
 export const WORLD_SPRITES: readonly string[] = [
   ...Object.values(BIRD_ART).flatMap(({ poses }) => Object.values(poses)),
   ...Object.values(PERSON_ART).map(({ sprite }) => sprite),
+  ...Object.values(PROP_ART).map(({ sprite }) => sprite),
+  ...CRANE_DANCE.frames,
 ];

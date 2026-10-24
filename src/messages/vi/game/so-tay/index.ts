@@ -67,6 +67,13 @@ export const soTay = {
       "net-2": "tấm lưới",
       "net-3": "tấm lưới",
       boat: "chiếc xuồng",
+      cranePen: "chuồng sau trạm",
+      "spot-1": "bãi cắm cọc cờ",
+      "spot-2": "bãi cắm cọc cờ",
+      "spot-3": "bãi cắm cọc cờ",
+      cage: "cửa lồng",
+      chiMaiField: "chị Mai",
+      dance: "điệu múa của cặp sếu",
       chuTu: "chú Tư",
     },
     prompt: {
@@ -78,6 +85,8 @@ export const soTay = {
       pick: "nhổ một cây giống ở {name}",
       plant: "trồng cây giống vào {name}",
       untangle: "gỡ {name}",
+      open: "mở {name}",
+      snap: "chụp {name}",
     },
     hold: "Giữ {key} để {action}",
     press: "Nhấn {key} để {action}",
@@ -89,6 +98,8 @@ export const soTay = {
       crates: "Toàn giấy báo cũ với lưới đánh cá rách. Không thấy cuốn sổ đâu.",
       chest: "Rương trống trơn, chỉ còn mùi giấy cũ.",
       boat: "Chiếc xuồng ba lá buộc vào gốc tràm. Không thấy chủ đâu.",
+      cranePen:
+        "Một con chim xám bạc cao lêu khêu, đầu đỏ, một bên cánh băng trắng, đứng im trong chuồng.",
     },
     hint: "WASD hoặc phím mũi tên để đi, Shift để đi khẽ, E để tương tác",
     action: "Tương tác",
@@ -99,6 +110,7 @@ export const soTay = {
       "ga-loi-nuoc": "chụp con chim đang đi trên lá súng",
       "bo-nong": "chụp đàn bồ nông trên cây",
       "giang-sen": "chụp con giang sen đang lội nước",
+      seu: "chụp con sếu đang gọi bạn",
     },
     startled: {
       "co-oc":
@@ -109,6 +121,7 @@ export const soTay = {
         "Đàn bồ nông giật mình bay ra hồ. Đứng yên một lúc, tụi nó sẽ về cây.",
       "giang-sen":
         "Giang sen giật mình bay qua đồng năng. Đi khẽ thôi, lát nó về hồ.",
+      seu: "Con sếu giật mình bay ra xa. Đi khẽ, đứng yên một lúc nó sẽ quay lại.",
     },
     carrying: "Cây giống: {carried}",
     picked: "Nhổ được một cây giống. Đang cầm {carried} cây.",
@@ -143,7 +156,18 @@ export const soTay = {
     "q3-nest-warning": "Đứng ngoài vòng cờ đỏ quanh cây làm tổ.",
     "q3-snap-bo-nong": "Đi khẽ, đứng ngoài vòng cờ, chụp đàn bồ nông trên cây.",
     "q3-snap-giang-sen": "Đi khẽ lại gần hồ cạn, chụp con giang sen.",
-    more: 'Còn nữa: nhiệm vụ 4 "Tiếng gọi bạn đời" đang được làm tiếp.',
+    "q4-crane": "Về trạm kiểm lâm gặp chị Mai.",
+    "q4-calling":
+      "Ra đồng năng tìm con sếu đang gọi bạn. Đi khẽ lại gần, chụp một tấm.",
+    "q4-right-spot":
+      "Chuẩn bị nơi thả: đồng đã sạch lưới, cô Ba đã bớt xịt nên củ năng sạch thuốc. Còn lại: chọn một trong 3 bãi cắm cọc cờ.",
+    "q4-release": "Mở cửa lồng cho con sếu ra.",
+    "q4-dance": "Đi khẽ lại gần, chụp khoảnh khắc cặp sếu múa.",
+    end: "Về nhà, đưa ảnh cho ông ngoại coi.",
+    "q4-wrong-spot-1": "Chọn bãi thả.",
+    "q4-wrong-spot-2": "Chọn bãi thả.",
+    "q4-digging": "Chờ con sếu cúi xuống đào củ năng, chụp thêm một tấm.",
+    more: "Chương 1 đã xong. Chơi mới để thử lựa chọn khác, hoặc mở sổ coi lại các trang.",
   },
   notebook: {
     eyebrow: "Sổ tay thực địa · Tràm Chim",
@@ -303,7 +327,6 @@ export const soTay = {
       "Lựa chọn của Út dẫn tới những kết thúc khác nhau. Chơi lại để mở hết.",
     count: "Đã mở {n}/{total}",
     locked: "Chưa mở",
-    soon: "Cảnh kết chương 1 đang được làm tiếp.",
     list: {
       "c1-xuong": {
         title: "Chiếc xuồng chở khách",
@@ -316,6 +339,12 @@ export const soTay = {
         hint: "Hoàn thành chương 1.",
       },
     },
+  },
+  chapterEnd: {
+    title: "Hết chương 1",
+    replay:
+      "Chơi mới và chọn khác với chú Tư để mở kết thúc còn lại. Sổ tay và các kết thúc đã mở vẫn được giữ.",
+    stay: "Đi dạo tiếp",
   },
   c1: chuong1,
 } as const;

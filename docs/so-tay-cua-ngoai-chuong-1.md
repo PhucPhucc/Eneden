@@ -575,7 +575,7 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Thiết kế ban đầu của mục này:
    - Khung chân dung cùng chữ, tối đa 2 câu mỗi khung, nút tiếp và bỏ qua, có lựa chọn.
    - Kịch bản (thứ tự câu, người nói, biểu cảm, lựa chọn, cờ) đặt trong `src/data/`. Chữ đặt trong `src/messages/{vi,en}/` với khoá đúng mã ở mục 5 (ví dụ `soTay.c1.intro.03`).
-2. **Thế giới đi lại, nhiệm vụ và cờ** (đã làm mở đầu và nhiệm vụ 1–3, 2026-10-24):
+2. **Thế giới đi lại, nhiệm vụ và cờ** (cả chương 1 chơi được từ đầu tới kết, 2026-10-24):
    - Chơi ở `/vi/so-tay` (chỉ có ở môi trường dev). Thoại xem riêng ở `/vi/so-tay/kich-ban`.
    - **Toàn màn hình** (`SoTayGame.tsx`, các màn ở `GameScreens.tsx`): màn hình tải (chờ hình nhân vật, danh mục loài, bản lưu và phông chữ; có mẹo chơi) rồi tới menu chính với tên game ở giữa trên cảnh bình minh đồng năng (sếu múa, Út, Edi): Chơi tiếp (khi có bản lưu), Chơi mới (hỏi lại nếu đã có tiến trình), Kết thúc, Cài đặt, và link về trang Eneden. Trong game, nút menu (hoặc Esc) mở menu tạm dừng: chơi tiếp, cài đặt, về menu chính.
    - **Cài đặt** (lưu chung với bản lưu, `src/lib/so-tay-settings.ts`): âm lượng nhạc nền (giữ sẵn cho nhạc sẽ thêm sau), tốc độ chữ (chậm, vừa, nhanh, hiện ngay), ngôn ngữ, xoá toàn bộ dữ liệu (bấm hai lần).
@@ -606,7 +606,13 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
      - Xem xuồng (`q3-boat`, ghi trang "Manh mối") thì chú Tư lội ra (`q3-tu` tự chạy), rồi tới lựa chọn lớn A, B, C. Sau cảnh đó chú Tư và xuồng rời đi (`after`, `until` trên vật).
      - **Vòng giới hạn khu làm tổ** (`nest` của khu): vòng cờ đỏ trên mặt đất. Lại gần thì Edi nhắc (`q3-nest-warning`, kiểu kích hoạt `near`). Bước vào trong thì đàn bồ nông bay ra hồ, đặt cờ `nest.disturbed` và hiện lời nhắc của sổ.
      - Nhịp phụ (`optional`) không bao giờ là mục tiêu trên màn hình: lời nhắc khu làm tổ, ảnh bồ nông và ảnh giang sen (mở trang sổ, kèm ghi chép cũ của ông).
-   - Phần chơi hiện dừng sau cảnh `q3-tu`; tiếp theo là nhiệm vụ 4 (sếu bị thương ở trạm, chuẩn bị bãi thả, cao trào múa) và kết chương.
+   - **Nhiệm vụ 4 và kết chương** (đã làm, 2026-10-24):
+     - Sau cảnh chú Tư, sau trạm có chuồng với con sếu băng cánh. Nói chuyện với chị Mai chạy `q4-crane`.
+     - Con sếu còn lại xuất hiện ngoài đồng (đàn `seu`), ngước cổ gọi, tiếng gọi vẽ thành sóng mực. Đi khẽ lại gần chụp ảnh thường (`q4-calling`, mở trang sếu trong sổ). Chụp thêm lúc nó cúi đào củ năng là ảnh hành vi (`q4-digging`, không bắt buộc).
+     - Mục tiêu "Chuẩn bị nơi thả" ghi sẵn hai việc đã xong (đồng sạch lưới, cô Ba bớt xịt). Còn lại là chọn 1 trong 3 cọc cờ: hai bãi gần hàng cột điện ven kênh thì Edi nhắc, chọn lại được bao nhiêu lần cũng được (nhịp `repeat`). Bãi xa dây điện thì chị Mai đồng ý.
+     - Chị Mai mang lồng ra bãi. Giữ E mở cửa lồng chạy cảnh thả, rồi hai con sếu múa (4 khung `seu-dau-do_mua-*`, hai con lệch nhịp, quay vào nhau). Giữ E chụp khoảnh khắc chạy `q4-dance`, có nhánh chú Tư theo cờ `tu.newJob`.
+     - Về nhà đưa ảnh cho ông (`end`), có thẻ "Ngoài đời thật". Xong thì hiện thẻ "Hết chương 1" với kết thúc vừa đạt, nút về menu chính hoặc đi dạo tiếp. Kết thúc được lưu vào bộ sưu tập ở menu.
+   - Còn thiếu so với kịch bản: phân cảnh chú Tư chèo xuồng chở mọi người ra bãi thả và chèo ngang vườn sau kết chương (hiện chỉ có thoại); khoá khoảnh khắc giang sen, bồ nông khi có `nest.disturbed`; thẻ chia sẻ 9:16.
 3. **Nhiều khu vực:** khu C đã chơi được trên nền vẽ bằng code. Còn thiếu tấm nền vẽ sẵn, hình trạm kiểm lâm và hàng cột điện (nhiệm vụ 4).
 4. **Manh mối:** vỏ ốc đã chạy như một nhịp "xem xét". Chưa ghi dòng riêng vào sổ.
 5. **Ảnh 3 bậc có điều kiện:** mở rộng `takePhoto` để kiểm cờ, giờ, vùng, việc đi khẽ, số con trong đàn.

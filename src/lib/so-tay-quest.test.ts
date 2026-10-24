@@ -240,8 +240,8 @@ test("quest 3: a net, the swamphen to chị Mai, the boat, then chú Tư", () =>
   assert.equal(isPresent(thing("chuTu"), progress), false);
   assert.equal(isPresent(thing("boat"), progress), false);
   assert.equal(
-    nextBeat(BEATS, progress),
-    null,
+    nextBeat(BEATS, progress)?.id,
+    "q4-crane",
     "side beats are never the goal",
   );
 });
@@ -300,4 +300,46 @@ test("the jacana's notebook page colours in only after its photo", () => {
     jacana.every((step) => !("line" in step) || step.by !== "notebook"),
   );
   assert.deepEqual(snap, [{ line: "q2.07", by: "notebook" }]);
+});
+
+test("quest 4 and the ending: photo, release site, cage, dance, ông", () => {
+  let progress: ChapterProgress = {
+    ...createChapterProgress(),
+    area: "dong-nang",
+    done: [...QUEST_2_DONE, "q3-arrive", "q3-net", "q3-station", "q3-boat"],
+    flags: ["coBa.lessSpray"],
+  };
+  progress = completeBeat(progress, "q3-tu", ["coBa.lessSpray", "tu.reported"]);
+  assert.equal(beatForThing(BEATS, progress, "chiMai")?.id, "q4-crane");
+  progress = completeBeat(progress, "q4-crane", progress.flags);
+  assert.equal(beatForThing(BEATS, progress, "spot-3"), null, "photo first");
+  assert.equal(photoBeat(BEATS, progress, "seu-dau-do")?.id, "q4-calling");
+  progress = completeBeat(progress, "q4-calling", progress.flags);
+  assert.equal(photoBeat(BEATS, progress, "seu-dau-do")?.id, "q4-digging");
+
+  // A site by the power line plays its warning every time, and stays open.
+  const wrong = beatForThing(BEATS, progress, "spot-1")!;
+  assert.equal(wrong.scene, "q4-wrong-spot");
+  const after = completeBeat(progress, wrong, progress.flags);
+  assert.deepEqual(after.done, progress.done);
+  assert.equal(beatForThing(BEATS, after, "spot-1")?.id, wrong.id);
+
+  progress = completeBeat(progress, "q4-right-spot", progress.flags);
+  assert.equal(beatForThing(BEATS, progress, "spot-2"), null, "closed now");
+  assert.equal(isPresent(thing("spot-3"), progress), false);
+  assert.equal(isPresent(thing("cage"), progress), true);
+  assert.equal(isPresent(thing("chiMai"), progress), false);
+  assert.equal(isPresent(thing("chiMaiField"), progress), true);
+  progress = completeBeat(progress, "q4-release", progress.flags);
+  assert.equal(photoBeat(BEATS, progress, "seu-dau-do"), null);
+  assert.equal(beatForThing(BEATS, progress, "dance")?.id, "q4-dance");
+  progress = completeBeat(progress, "q4-dance", progress.flags);
+
+  assert.equal(nextBeat(BEATS, progress)?.id, "end");
+  progress = completeBeat(
+    enterArea(progress, "nha-ngoai"),
+    "end",
+    progress.flags,
+  );
+  assert.equal(nextBeat(BEATS, progress), null);
 });

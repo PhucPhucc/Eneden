@@ -138,6 +138,13 @@ const DONG_NANG: AreaDefinition = {
   id: "dong-nang",
   building: "hut",
   nest: { at: { x: 28.5, y: 4.2 }, ring: 3 },
+  // The power line along the canal, where the crane was hurt.
+  poles: [
+    { x: 13.5, y: 17.4 },
+    { x: 18.5, y: 17.4 },
+    { x: 23.5, y: 17.4 },
+    { x: 28.5, y: 17.4 },
+  ],
   rows: [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "T.........,,,,,,,,,,,,,,,,,,,,,,,T",
@@ -319,6 +326,65 @@ export const THINGS: readonly WorldThing[] = [
     verb: "talk",
     solid: 0.45,
     person: true,
+    // She carries the crane out to the release site.
+    until: "q4-right-spot",
+  },
+  {
+    // The injured crane in its pen behind the station.
+    id: "cranePen",
+    area: "dong-nang",
+    at: { x: 8.8, y: 3.6 },
+    look: "pen",
+    verb: "inspect",
+    solid: 0.7,
+    note: true,
+    after: "q3-tu",
+    until: "q4-right-spot",
+  },
+  // Three release sites; two are near the power line.
+  ...(
+    [
+      [1, 21.5, 16.1],
+      [2, 28.5, 15.9],
+      [3, 16.5, 12.4],
+    ] as const
+  ).map(([n, x, y]): WorldThing => ({
+    id: `spot-${n}`,
+    area: "dong-nang",
+    at: { x, y },
+    look: "spot",
+    verb: "inspect",
+    after: "q4-crane",
+    until: "q4-right-spot",
+  })),
+  {
+    id: "cage",
+    area: "dong-nang",
+    at: { x: 16.5, y: 12.2 },
+    look: "cage",
+    verb: "open",
+    solid: 0.6,
+    after: "q4-right-spot",
+  },
+  {
+    id: "chiMaiField",
+    area: "dong-nang",
+    at: { x: 14.9, y: 12.9 },
+    look: "chiMai",
+    verb: "talk",
+    solid: 0.45,
+    person: true,
+    after: "q4-right-spot",
+  },
+  {
+    // The pair, reunited, dancing just past the open cage.
+    id: "dance",
+    area: "dong-nang",
+    at: { x: 18.4, y: 13.4 },
+    look: "dance",
+    verb: "snap",
+    solid: 0.9,
+    after: "q4-release",
   },
   // Fine nylon bird nets in the sedge: seen only up close. The swamphen
   // is caught in the second, which the dike leads past after the first.
@@ -378,8 +444,8 @@ export const THINGS: readonly WorldThing[] = [
 ];
 
 /**
- * Chapter 1 so far: the opening, quests 1–2 and quest 3 in the sedge
- * meadow. Order matters: the first open beat that is not optional is the
+ * Chapter 1: the opening, quests 1–4 and the ending at ông's hammock.
+ * Order matters: the first open beat that is not optional is the
  * goal on screen.
  */
 export const CHAPTER_1_BEATS: readonly Beat[] = [
@@ -504,6 +570,70 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     requires: ["q3-boat"],
   },
   {
+    id: "q4-crane",
+    area: "dong-nang",
+    scene: "q4-crane",
+    trigger: { kind: "use", thing: "chiMai" },
+    requires: ["q3-tu"],
+  },
+  {
+    // The lone crane calling for its mate, out in the meadow.
+    id: "q4-calling",
+    area: "dong-nang",
+    scene: "q4-calling",
+    trigger: { kind: "photo", species: "seu-dau-do" },
+    requires: ["q4-crane"],
+  },
+  {
+    // Nets are gone and cô Ba sprays less, so: pick a release site.
+    id: "q4-right-spot",
+    area: "dong-nang",
+    scene: "q4-right-spot",
+    trigger: { kind: "use", thing: "spot-3" },
+    requires: ["q4-calling"],
+  },
+  {
+    id: "q4-release",
+    area: "dong-nang",
+    scene: "q4-release",
+    trigger: { kind: "use", thing: "cage" },
+    requires: ["q4-right-spot"],
+  },
+  {
+    id: "q4-dance",
+    area: "dong-nang",
+    scene: "q4-dance",
+    trigger: { kind: "use", thing: "dance" },
+    requires: ["q4-release"],
+  },
+  {
+    id: "end",
+    area: "nha-ngoai",
+    scene: "end",
+    trigger: { kind: "use", thing: "ongNgoai" },
+    requires: ["q4-dance"],
+  },
+  ...(["spot-1", "spot-2"] as const).map((spot): Beat => ({
+    id: `q4-wrong-${spot}`,
+    area: "dong-nang",
+    scene: "q4-wrong-spot",
+    trigger: { kind: "use", thing: spot },
+    requires: ["q4-calling"],
+    optional: true,
+    repeat: true,
+    until: "q4-right-spot",
+  })),
+  {
+    // Once its first photo is in, the crane is seen digging up sedge tubers.
+    id: "q4-digging",
+    area: "dong-nang",
+    scene: "q4-digging",
+    trigger: { kind: "photo", species: "seu-dau-do" },
+    requires: ["q4-calling"],
+    optional: true,
+    until: "q4-release",
+  },
+  {
     id: "q3-nest-warning",
     area: "dong-nang",
     scene: "q3-nest-warning",
@@ -552,6 +682,8 @@ export const HOLD_SECONDS = {
   pick: 0.7,
   plant: 0.9,
   untangle: 1.2,
+  open: 0.8,
+  snap: 1,
   photo: 1,
 } as const;
 
@@ -615,6 +747,23 @@ export const FLOCKS: readonly FlockConfig[] = [
     homeAfter: 14,
     perch: { patch: 0, height: 1.5 },
     nesting: true,
+  },
+  {
+    // The crane whose mate is in the station: alone in the meadow, calling.
+    id: "seu",
+    area: "dong-nang",
+    slug: "seu-dau-do",
+    size: 1,
+    patches: [
+      { x: 18.6, y: 10.8, width: 4.4, height: 2 },
+      { x: 10.5, y: 13.2, width: 3.5, height: 2.2 },
+    ],
+    walkSpeed: 0.25,
+    fleeSpeed: 4,
+    homeAfter: 8,
+    after: "q4-crane",
+    until: "q4-release",
+    calls: true,
   },
   {
     // Wading in the shallow lake; startled, they fly over the sedge.

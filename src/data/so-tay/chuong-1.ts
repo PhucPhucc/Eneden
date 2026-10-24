@@ -212,6 +212,9 @@ export const CHAPTER_1: Chapter = {
       { line: "q4.13", by: "chiMai" },
       { line: "q4.14", by: "narration" },
       { line: "q4.15", by: "narration" },
+    ],
+    // After the photo of the dance (the "moment" of the crane's page).
+    "q4-dance": [
       { line: "q4.16", by: "edi", face: "nghen" },
       { line: "q4.17", by: "chiMai", face: "cuoi-mat-do" },
       { when: "tu.newJob", go: "q4-tu-boat", else: "q4-tu-far" },

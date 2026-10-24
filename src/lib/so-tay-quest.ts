@@ -22,7 +22,8 @@ export function createChapterProgress(): ChapterProgress {
 
 const isOpen = (beat: Beat, done: readonly string[]) =>
   !done.includes(beat.id) &&
-  (beat.requires ?? []).every((id) => done.includes(id));
+  (beat.requires ?? []).every((id) => done.includes(id)) &&
+  (!beat.until || !done.includes(beat.until));
 
 /**
  * The goal on screen: the first open beat that is not a side beat, or null
@@ -141,17 +142,23 @@ export const seedlingsCarried = (progress: ChapterProgress) =>
 export const plotsPlanted = (progress: ChapterProgress) =>
   countDone(progress, "plant");
 
-/** Marks a beat done; `flags` are the ones its dialogue ended with. */
+/**
+ * Marks a beat done; `flags` are the ones its dialogue ended with. A
+ * repeating beat (a wrong release site) keeps its flags but stays open.
+ */
 export function completeBeat(
   progress: ChapterProgress,
-  beatId: string,
+  beat: string | Beat,
   flags: readonly StoryFlag[],
 ): ChapterProgress {
+  const id = typeof beat === "string" ? beat : beat.id;
+  const repeats = typeof beat !== "string" && beat.repeat === true;
   return {
     ...progress,
-    done: progress.done.includes(beatId)
-      ? progress.done
-      : [...progress.done, beatId],
+    done:
+      repeats || progress.done.includes(id)
+        ? progress.done
+        : [...progress.done, id],
     flags: [...new Set(flags)].sort(),
   };
 }

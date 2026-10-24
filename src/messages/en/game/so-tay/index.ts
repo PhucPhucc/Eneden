@@ -67,6 +67,13 @@ export const soTay = {
       "net-2": "the net",
       "net-3": "the net",
       boat: "the sampan",
+      cranePen: "the pen behind the station",
+      "spot-1": "the flagged site",
+      "spot-2": "the flagged site",
+      "spot-3": "the flagged site",
+      cage: "the cage door",
+      chiMaiField: "Mai",
+      dance: "the cranes' dance",
       chuTu: "Uncle Tư",
     },
     prompt: {
@@ -78,6 +85,8 @@ export const soTay = {
       pick: "pull a seedling from {name}",
       plant: "plant a seedling in {name}",
       untangle: "take down {name}",
+      open: "open {name}",
+      snap: "photograph {name}",
     },
     hold: "Hold {key} to {action}",
     press: "Press {key} to {action}",
@@ -89,6 +98,8 @@ export const soTay = {
       crates: "Old newspapers and torn fishing net. No notebook in here.",
       chest: "The chest is empty now; it still smells of old paper.",
       boat: "A sampan tied to a cajuput trunk. Its owner is nowhere to be seen.",
+      cranePen:
+        "A tall, silver-grey bird with a red head and one wing bandaged white stands still in the pen.",
     },
     hint: "WASD or arrow keys to walk, Shift to sneak, E to interact",
     action: "Interact",
@@ -99,6 +110,7 @@ export const soTay = {
       "ga-loi-nuoc": "photograph the bird walking on the lily pads",
       "bo-nong": "photograph the pelicans in the trees",
       "giang-sen": "photograph the painted stork wading",
+      seu: "photograph the crane calling for its mate",
     },
     startled: {
       "co-oc":
@@ -109,6 +121,7 @@ export const soTay = {
         "The pelicans took fright and flew to the lake. Stay still and they will return to the trees.",
       "giang-sen":
         "The stork took fright and flew over the sedge. Walk softly; it will come back to the lake.",
+      seu: "The crane took fright and flew off. Walk softly; stay still and it will come back.",
     },
     carrying: "Seedlings: {carried}",
     picked: "Pulled a seedling. Carrying {carried}.",
@@ -147,7 +160,19 @@ export const soTay = {
       "Walk softly, stay outside the flags, and photograph the pelicans in the trees.",
     "q3-snap-giang-sen":
       "Walk softly up to the shallow lake and photograph the painted stork.",
-    more: 'To be continued: quest 4, "The mate\'s call", is still being built.',
+    "q4-crane": "Go back to the ranger station and see Mai.",
+    "q4-calling":
+      "Find the crane calling for its mate in the sedge fields. Walk softly up and take a photo.",
+    "q4-right-spot":
+      "Get the release ready: the fields are clear of nets, and Aunt Ba sprays less, so the sedge tubers are clean. Last step: pick one of the 3 flagged sites.",
+    "q4-release": "Open the cage and let the crane out.",
+    "q4-dance": "Walk softly closer and photograph the pair dancing.",
+    end: "Go home and show Grandpa the photo.",
+    "q4-wrong-spot-1": "Pick a release site.",
+    "q4-wrong-spot-2": "Pick a release site.",
+    "q4-digging":
+      "Wait for the crane to dig up sedge tubers, and take another photo.",
+    more: "Chapter 1 is complete. Start a new game to try other choices, or leaf through the notebook.",
   },
   notebook: {
     eyebrow: "Field notebook · Tràm Chim",
@@ -309,7 +334,6 @@ export const soTay = {
       "Út's choices lead to different endings. Play again to unlock them all.",
     count: "Unlocked {n}/{total}",
     locked: "Locked",
-    soon: "The end of chapter 1 is still being built.",
     list: {
       "c1-xuong": {
         title: "The boat with passengers",
@@ -322,6 +346,12 @@ export const soTay = {
         hint: "Finish chapter 1.",
       },
     },
+  },
+  chapterEnd: {
+    title: "End of chapter 1",
+    replay:
+      "Start a new game and choose differently with Uncle Tư to unlock the other ending. Your notebook and endings are kept.",
+    stay: "Keep walking",
   },
   c1: chuong1,
 } as const;

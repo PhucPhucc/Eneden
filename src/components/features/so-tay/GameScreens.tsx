@@ -461,7 +461,6 @@ export function EndingsPanel({
           );
         })}
       </ol>
-      <p className="text-xs text-ink/60">{t("soon")}</p>
     </Panel>
   );
 }

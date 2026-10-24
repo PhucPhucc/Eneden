@@ -105,14 +105,11 @@ test("looking away from Uncle Tư backfires once, then is no longer offered", ()
 
 test("the climax and the ending follow Uncle Tư's new job", () => {
   const withJob: StoryFlag[] = ["tu.reported", "tu.newJob"];
-  const boat = playLines(
-    CHAPTER_1,
-    startScene(CHAPTER_1, "q4-release", withJob),
-  );
+  const boat = playLines(CHAPTER_1, startScene(CHAPTER_1, "q4-dance", withJob));
   assert.deepEqual(boat.shown.slice(-2), ["q4.18", "q4.19"]);
   const far = playLines(
     CHAPTER_1,
-    startScene(CHAPTER_1, "q4-release", ["tu.reported"]),
+    startScene(CHAPTER_1, "q4-dance", ["tu.reported"]),
   );
   assert.deepEqual(far.shown.slice(-2), ["q4.20", "q4.21"]);
 

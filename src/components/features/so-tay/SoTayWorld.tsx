@@ -1,6 +1,13 @@
 "use client";
 
-import { BookOpen, MapPin, Menu, NotebookPen, Sprout } from "lucide-react";
+import {
+  BookOpen,
+  MapPin,
+  Menu,
+  NotebookPen,
+  Sprout,
+  Trophy,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -53,6 +60,7 @@ import {
   seedlingsCarried,
   waitBeat,
 } from "@/lib/so-tay-quest";
+import { reachedEndings } from "@/lib/so-tay-settings";
 import {
   addFlocks,
   callFlockHome,
@@ -101,6 +109,8 @@ const MAPS = Object.fromEntries(
 ) as Record<AreaId, ReturnType<typeof parseZoneMap>>;
 
 const HUD_EVERY_MS = 200;
+/** The scene that ends chapter 1 and decides its ending. */
+const FINAL_BEAT = "end";
 const NOTICE_MS = 4500;
 /** A beat of quiet before an arrival scene, so the area shows first. */
 const ARRIVAL_DELAY_MS = 600;
@@ -136,7 +146,9 @@ const targetKey = (target: WorldTarget | null) =>
 const flocksFor = (area: AreaId, progress: ChapterProgress) =>
   FLOCKS.filter(
     (flock) =>
-      flock.area === area && (!flock.after || isDone(progress, flock.after)),
+      flock.area === area &&
+      (!flock.after || isDone(progress, flock.after)) &&
+      (!flock.until || !isDone(progress, flock.until)),
   );
 
 const isHeld = (progress: ChapterProgress) => (flock: FlockConfig) =>
@@ -281,6 +293,7 @@ export function SoTayWorld({
   paused,
   onPause,
   charsPerSecond,
+  onMenu,
 }: {
   progress: ChapterProgress;
   images: RefObject<SoTayImages>;
@@ -293,6 +306,8 @@ export function SoTayWorld({
   onPause: () => void;
   /** Dialogue typewriter speed, from the settings. */
   charsPerSecond: number;
+  /** Back to the main menu (from the end-of-chapter card). */
+  onMenu: () => void;
 }) {
   const t = useTranslations("soTay");
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
@@ -345,6 +360,7 @@ export function SoTayWorld({
   // What the notebook held when last opened: more since then shows a mark.
   const [seenSize, setSeenSize] = useState(() => notebookSize(initial));
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [chapterEnd, setChapterEnd] = useState(false);
   const [hud, setHud] = useState<Hud>({ target: null, waiting: false });
 
   const goal = nextBeat(BEATS, progress);
@@ -375,16 +391,14 @@ export function SoTayWorld({
   const finishDialogue = (flags: readonly StoryFlag[]) => {
     if (!dialogue) return;
     const before = progressRef.current;
-    const next = completeBeat(before, dialogue.beat.id, flags);
+    const next = completeBeat(before, dialogue.beat, flags);
     save(next);
-    // The story may have let a bird in, or freed one (the jacana).
+    // The story may have let a bird in, freed one (the jacana) or taken
+    // one out (the lone crane, once its mate is released).
     const world = worldRef.current;
-    addFlocks(
-      world,
-      flocksFor(next.area, next),
-      () => rollRef.current.roll(),
-      isHeld(next),
-    );
+    const flocks = flocksFor(next.area, next);
+    world.flocks = world.flocks.filter(({ config }) => flocks.includes(config));
+    addFlocks(world, flocks, () => rollRef.current.roll(), isHeld(next));
     for (const flock of world.flocks) {
       if (flock.held && !isHeld(next)(flock.config)) flock.held = false;
     }
@@ -397,6 +411,8 @@ export function SoTayWorld({
     // A species just recorded opens the notebook on its page, Pokédex-style.
     const [found] = newlyMet(before, next);
     if (found) toggleNotebook(true, found);
+    // The chapter's last scene: show which ending this was.
+    else if (dialogue.beat.id === FINAL_BEAT) setChapterEnd(true);
   };
 
   const perform = (target: WorldTarget) => {
@@ -491,7 +507,7 @@ export function SoTayWorld({
 
   useGameCanvas(
     canvasRef,
-    dialogue === null && !notebookOpen && !paused,
+    dialogue === null && !notebookOpen && !paused && !chapterEnd,
     (ctx, width, height, dt) => {
       const world = worldRef.current;
       const current = progressRef.current;
@@ -821,6 +837,17 @@ export function SoTayWorld({
         </AnimatePresence>
       </div>
 
+      {chapterEnd ? (
+        <ChapterEndCard
+          progress={progress}
+          onStay={() => {
+            setChapterEnd(false);
+            canvasRef.current?.focus({ preventScroll: true });
+          }}
+          onMenu={onMenu}
+        />
+      ) : null}
+
       {notebookOpen ? (
         <NotebookBook
           key={discovery ?? "browse"}
@@ -893,6 +920,59 @@ export function SoTayWorld({
           ) : null}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The end of chapter 1: the ending reached, then the menu or a last walk. */
+function ChapterEndCard({
+  progress,
+  onStay,
+  onMenu,
+}: {
+  progress: ChapterProgress;
+  onStay: () => void;
+  onMenu: () => void;
+}) {
+  const t = useTranslations("soTay");
+  const [ending] = reachedEndings(progress);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="so-tay-chapter-end"
+      className="absolute inset-0 z-30 grid place-items-center bg-ink/55 p-4"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16, rotate: -1 }}
+        animate={{ opacity: 1, y: 0, rotate: 0 }}
+        className="grid w-full max-w-md gap-4 rounded-3xl border-2 border-ink bg-paper-card p-6 text-center text-ink shadow-[6px_6px_0_var(--ink)]"
+      >
+        <p className="font-cute text-xs font-bold tracking-wide text-ink/60 uppercase">
+          {t("menu.chapter")}
+        </p>
+        <h2 id="so-tay-chapter-end" className="font-display text-3xl font-bold">
+          {t("chapterEnd.title")}
+        </h2>
+        {ending ? (
+          <div className="grid gap-1 rounded-2xl border-2 border-ink bg-paper p-4">
+            <p className="flex items-center justify-center gap-2 font-cute font-bold">
+              <Trophy className="size-4 text-primary" aria-hidden />
+              {t(`endings.list.${ending}.title`)}
+            </p>
+            <p className="text-sm text-ink/80">
+              {t(`endings.list.${ending}.body`)}
+            </p>
+          </div>
+        ) : null}
+        <p className="text-sm text-ink/75">{t("chapterEnd.replay")}</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <StickerButton tone="primary" onClick={onMenu} autoFocus>
+            {t("menu.toMenu")}
+          </StickerButton>
+          <StickerButton onClick={onStay}>{t("chapterEnd.stay")}</StickerButton>
+        </div>
+      </motion.div>
     </div>
   );
 }

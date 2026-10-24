@@ -43,12 +43,17 @@ export const NOTEBOOK: readonly NotebookSpecies[] = [
     // ông's own page, faded: the cranes come back at the chapter's climax.
     id: "seu-dau-do",
     species: true,
+    metAfter: "q4-calling",
     entries: [
       { line: "intro.08", after: "intro-notebook" },
       { line: "intro.09", after: "intro-notebook" },
       { line: "end.06", after: "end" },
     ],
-    photos: {},
+    photos: {
+      common: "q4-calling",
+      behaviour: "q4-digging",
+      moment: "q4-dance",
+    },
   },
   {
     id: "co-oc",

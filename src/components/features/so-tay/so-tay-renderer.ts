@@ -8,7 +8,13 @@ import {
   drawStandee,
   drawWaterGlint,
 } from "@/components/features/ranger/ranger-sprites";
-import { BIRD_ART, type BirdPose, PERSON_ART } from "@/data/so-tay/sprites";
+import {
+  BIRD_ART,
+  type BirdPose,
+  CRANE_DANCE,
+  PERSON_ART,
+  PROP_ART,
+} from "@/data/so-tay/sprites";
 import { clamp } from "@/lib/math";
 import { cameraOrigin, distance, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
@@ -23,6 +29,7 @@ import type {
 
 import {
   drawAtticWindow,
+  drawCallWaves,
   drawChest,
   drawCrates,
   drawEdi,
@@ -37,7 +44,11 @@ import {
   drawMurk,
   drawNestRing,
   drawNet,
+  drawPenFence,
   drawPlotStake,
+  drawPowerPole,
+  drawPowerWires,
+  drawReleaseStake,
   drawSampan,
   drawSeedlingClump,
   drawShelf,
@@ -97,6 +108,10 @@ const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
   window: 1.5,
   net: 1.75,
   boat: 1.1,
+  pen: 2,
+  spot: 1.4,
+  cage: 1.8,
+  dance: 2.3,
 };
 
 /** A steady per-bird phase, so a flock does not step and feed in unison. */
@@ -274,6 +289,32 @@ export function drawSoTayScene(
     }
   }
 
+  // The power line: poles stand among the sedge, wires hang over them.
+  const poles = scene.area.poles ?? [];
+  for (const pole of poles) {
+    items.push({
+      depth: pole.y,
+      draw: () => drawPowerPole(ctx, sx(pole.x), sy(pole.y), s),
+    });
+  }
+  if (poles.length > 1) {
+    items.push({
+      depth: Math.max(...poles.map(({ y }) => y)) + 0.01,
+      draw: () => {
+        for (let i = 1; i < poles.length; i += 1) {
+          const from = poles[i - 1];
+          const to = poles[i];
+          drawPowerWires(
+            ctx,
+            { x: sx(from.x), y: sy(from.y) },
+            { x: sx(to.x), y: sy(to.y) },
+            s,
+          );
+        }
+      },
+    });
+  }
+
   const building = footprint(map);
   const drawBuilding = scene.area.building === "house" ? drawHouse : drawHut;
   if (scene.area.building && Number.isFinite(building.x)) {
@@ -368,6 +409,50 @@ export function drawSoTayScene(
           }
         } else if (thing.look === "boat") {
           drawSampan(ctx, x, y, s, motion);
+        } else if (thing.look === "pen") {
+          drawPenFence(ctx, x, y, s, true);
+          drawFigure(
+            ctx,
+            images.sprites.get(PROP_ART.pen.sprite),
+            x,
+            y,
+            s * PROP_ART.pen.height,
+            { shadow: s * 0.6 },
+          );
+          drawPenFence(ctx, x, y, s, false);
+        } else if (thing.look === "spot") {
+          drawReleaseStake(ctx, x, y, s, motion);
+        } else if (thing.look === "cage") {
+          const art = emptied ? PROP_ART.cageEmpty : PROP_ART.cage;
+          drawFigure(
+            ctx,
+            images.sprites.get(art.sprite),
+            x,
+            y,
+            s * art.height,
+            {
+              shadow: s * 1.1,
+            },
+          );
+        } else if (thing.look === "dance") {
+          // The pair face each other; frames run out of step.
+          const { frames, frameSeconds, height } = CRANE_DANCE;
+          for (const [dx, flip, offset] of [
+            [-0.75, false, 0],
+            [0.75, true, 2],
+          ] as const) {
+            const frame = reducedMotion
+              ? offset
+              : Math.floor(motion / frameSeconds + offset) % frames.length;
+            drawFigure(
+              ctx,
+              images.sprites.get(frames[frame]),
+              x + dx * s,
+              y,
+              s * height,
+              { flip, shadow: s * 0.6 },
+            );
+          }
         } else if (thing.look === "hatch") {
           drawHatch(ctx, x, y, s);
         } else if (thing.look === "shelf") {
@@ -435,6 +520,17 @@ export function drawSoTayScene(
               shadow: perched ? 0 : s * art.height * 0.45,
             })
           ) {
+            // The lone crane calls with its neck up: ink waves over its bill.
+            if (flock.config.calls && pose === "stand") {
+              drawCallWaves(
+                ctx,
+                sx(bird.x) + (dx < 0 ? -1 : 1) * s * art.height * 0.12,
+                sy(bird.y) - s * art.height * 0.98,
+                s,
+                motion,
+                dx < 0 ? -1 : 1,
+              );
+            }
             return;
           }
           drawStandee(ctx, image, sx(bird.x), sy(bird.y), size, {
