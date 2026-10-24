@@ -81,6 +81,7 @@ const JOURNAL_FEATURES = [
   "library",
   "shop",
   "ranger",
+  "so-tay",
 ];
 
 const JOURNAL_FILES = [

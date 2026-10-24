@@ -491,7 +491,11 @@ Thay tên khoa học, đặc điểm và tư thế theo bảng trên.
 
 Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/components/features/ranger/*`.
 
-1. **Hội thoại:**
+1. **Hội thoại** (đã làm, 2026-10-24):
+   - Kịch bản 36 cảnh ở `src/data/so-tay/chuong-1.ts`. Bộ chạy hội thoại ở `src/lib/so-tay-dialogue.ts`, có test. Hộp thoại ở `src/components/features/so-tay/DialogueBox.tsx`; chân dung khai báo trong `src/data/so-tay/portraits.ts`.
+   - Chữ nằm ở `src/messages/{vi,en}/game/so-tay/`.
+   - Xem thử ở `/vi/so-tay`, chỉ có ở môi trường dev.
+   - Thiết kế ban đầu của mục này:
    - Khung chân dung cùng chữ, tối đa 2 câu mỗi khung, nút tiếp và bỏ qua, có lựa chọn.
    - Kịch bản (thứ tự câu, người nói, biểu cảm, lựa chọn, cờ) đặt trong `src/data/`. Chữ đặt trong `src/messages/{vi,en}/` với khoá đúng mã ở mục 5 (ví dụ `soTay.c1.intro.03`).
 2. **Nhiệm vụ và cờ:** trạng thái chương lưu trong bản lưu (`ranger-progress.ts` lên version mới), mục tiêu hiện trong sổ.
