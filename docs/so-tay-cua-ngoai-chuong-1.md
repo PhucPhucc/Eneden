@@ -337,8 +337,9 @@ _Nếu có cờ `tu.newJob`: chú Tư chèo xuồng chở chị Mai, Út và cá
 - `c1.q4.17` **Chị Mai** [mắt đỏ]: "Sếu chỉ ở lại những nơi nước còn sạch, thức ăn còn nhiều. Tụi nó về là đồng mình đang khoẻ lên đó em."
 - `c1.q4.18` **Chú Tư** (nếu có `tu.newJob`) [nhìn đăm đăm, giọng khàn]: "Mấy chục năm rồi… chú mới thấy lại."
 - `c1.q4.19` **Chú Tư** (nếu có `tu.newJob`) [lau mắt, cười]: "Mai mốt chú chở khách ra coi. Mà ai lội vô đám năng phá tụi nó là chú la à nghen."
-- `c1.q4.20` _Nếu chỉ có `tu.reported`: trên bờ đê xa, chú Tư đứng nhìn một lúc rồi quay đi._
-  - **Edi** [lặng]: "Chú Tư cũng thấy rồi đó… Không biết giờ chú sống sao ta."
+- _Nếu chỉ có `tu.reported`:_
+  - `c1.q4.20` _Trên bờ đê xa, chú Tư đứng nhìn một lúc rồi quay đi._
+  - `c1.q4.21` **Edi** [lặng]: "Chú Tư cũng thấy rồi đó… Không biết giờ chú sống sao ta."
 
 ### Kết chương (khoảng 2 phút, khu A)
 
