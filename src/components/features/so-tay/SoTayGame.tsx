@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { BIRD_ART, spriteUrl, WORLD_SPRITES } from "@/data/so-tay/sprites";
 import { FLOCKS } from "@/data/so-tay/world";
 import { cloudinaryImageUrl } from "@/lib/cloudinary";
 import { useAllAnimals } from "@/lib/queries";
@@ -64,7 +65,11 @@ export function SoTayGame() {
     () => new Map((animals ?? []).map((animal) => [animal.slug, animal])),
     [animals],
   );
-  const imagesRef = useRef<SoTayImages>({ ut: {}, birds: new Map() });
+  const imagesRef = useRef<SoTayImages>({
+    ut: {},
+    birds: new Map(),
+    sprites: new Map(),
+  });
   const [screen, setScreen] = useState<Screen>("loading");
   const [panel, setPanel] = useState<Panel>(null);
   const [paused, setPaused] = useState(false);
@@ -75,7 +80,8 @@ export function SoTayGame() {
   const [fontsReady, setFontsReady] = useState(false);
 
   // The world's sprites and the menu's art: the loading screen counts them.
-  const artCount = 2 + UT_VIEWS.length + MENU_IMAGES.length;
+  const artCount =
+    2 + UT_VIEWS.length + WORLD_SPRITES.length + MENU_IMAGES.length;
   useEffect(() => {
     const images = imagesRef.current;
     const count = <T,>(promise: Promise<T>) =>
@@ -98,18 +104,25 @@ export function SoTayGame() {
         },
       );
     }
+    for (const name of WORLD_SPRITES) {
+      void count(loadImage(spriteUrl(name))).then((image) => {
+        if (image) images.sprites.set(name, image);
+      });
+    }
     for (const src of MENU_IMAGES) void count(loadImage(src));
     const timer = setTimeout(() => setMinTimeDone(true), MIN_LOADING_MS);
     void document.fonts.ready.then(() => setFontsReady(true));
     return () => clearTimeout(timer);
   }, []);
 
-  // The birds are paper standees of their catalog photos, as in M1.
+  // Birds without watercolor art yet are paper standees of their photos.
   useEffect(() => {
     const images = imagesRef.current;
     for (const { slug } of FLOCKS) {
       const animal = animals?.find((item) => item.slug === slug);
-      if (images.birds.has(slug) || !animal?.heroImage) continue;
+      if (BIRD_ART[slug] || images.birds.has(slug) || !animal?.heroImage) {
+        continue;
+      }
       void loadImage(cloudinaryImageUrl(animal.heroImage, 256)).then(
         (image) => {
           if (image) images.birds.set(slug, image);

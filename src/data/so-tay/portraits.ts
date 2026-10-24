@@ -5,8 +5,8 @@ import type { Expression, Speaker } from "@/types/so-tay";
  * `<person>_<expression>.webp` (the naming on the character board). A face
  * without art falls back to the person's default, then to a paper badge.
  *
- * Ông ngoại's faces are cut from the approved sheet and are only ~170 px
- * wide: replace them with the 768 px portraits when those are made.
+ * Faces are cut from the approved sheets (ông's are ~170 px wide, the
+ * others up to 320 px): replace them with 768 px portraits when made.
  */
 const DIR = "/images/games/so-tay/portraits";
 
@@ -32,6 +32,30 @@ export const PORTRAITS: Partial<Record<Speaker, PortraitSet>> = {
       "cuoi-lon",
       "nguong",
     ]),
+  },
+  coBa: {
+    fallback: "kho-chiu",
+    faces: faces("co-ba", ["gian", "kho-chiu", "ngac-nhien", "cuoi"]),
+  },
+  chuTu: {
+    fallback: "xau-ho",
+    faces: {
+      ...faces("chu-tu", [
+        "giat-minh",
+        "xau-ho",
+        "nho-lai",
+        "khoc",
+        "cuoi-meo",
+        "vay-tay",
+      ]),
+      // Holding back tears: his sheet draws it as the downcast, wet-eyed look.
+      nghen: `${DIR}/chu-tu_xau-ho.webp`,
+    },
+  },
+  chiMai: {
+    // Her sheet has no plain smile yet: "cuoi" falls back to this.
+    fallback: "nghiem",
+    faces: faces("chi-mai", ["met", "nghiem", "cuoi-mat-do"]),
   },
 };
 

@@ -8,6 +8,7 @@ import {
   drawStandee,
   drawWaterGlint,
 } from "@/components/features/ranger/ranger-sprites";
+import { BIRD_ART, type BirdPose, PERSON_ART } from "@/data/so-tay/sprites";
 import { cameraOrigin, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
 import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
@@ -48,6 +49,8 @@ export interface SoTayImages {
   ongHammock?: HTMLImageElement;
   /** Photos of the flocks' species by slug, shown as M1 paper standees. */
   birds: Map<string, HTMLImageElement>;
+  /** World sprites by name (`data/so-tay/sprites.ts`); photos stand in. */
+  sprites: Map<string, HTMLImageElement>;
 }
 
 export interface SoTayScene {
@@ -89,6 +92,13 @@ const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
   shelf: 2.2,
   window: 1.5,
 };
+
+/** A steady per-bird phase, so a flock does not step and feed in unison. */
+function birdOffset(id: string): number {
+  let sum = 0;
+  for (const char of id) sum += char.charCodeAt(0);
+  return hashNoise(sum) * 6;
+}
 
 interface Drawable {
   depth: number;
@@ -304,7 +314,22 @@ export function drawSoTayScene(
         } else if (thing.look === "attic") {
           drawLadder(ctx, x, y, s);
         } else if (thing.look === "coBa") {
-          drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
+          const art = PERSON_ART.coBa;
+          if (
+            !drawFigure(
+              ctx,
+              images.sprites.get(art.sprite),
+              x,
+              y,
+              s * art.height,
+              {
+                tilt: Math.sin(motion * 1.6) * 0.012,
+                shadow: s * 0.7,
+              },
+            )
+          ) {
+            drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
+          }
         } else if (thing.look === "hatch") {
           drawHatch(ctx, x, y, s);
         } else if (thing.look === "shelf") {
@@ -328,27 +353,60 @@ export function drawSoTayScene(
 
   for (const flock of state.flocks) {
     const image = images.birds.get(flock.config.slug);
+    const art = BIRD_ART[flock.config.slug];
     const size = flock.config.size === 1 ? s * 0.7 : s * 0.75;
     for (const bird of flock.birds) {
       const fleeing = bird.mood === "flee";
       const calm = bird.mood === "calm";
       // Flocks fly when startled; a walker on the pads dashes instead.
       const flies = fleeing && !flock.config.onWater;
+      const dx = bird.target.x - bird.x;
+      const walking =
+        fleeing ||
+        (bird.mood === "wander" &&
+          Math.hypot(dx, bird.target.y - bird.y) > 0.05);
+      // Steps alternate with the standing pose; a calm bird stops to feed.
+      const phase = motion + birdOffset(bird.id);
+      const pose: BirdPose = flies
+        ? "fly"
+        : walking
+          ? Math.sin(phase * (fleeing ? 16 : 7)) > 0
+            ? "walk"
+            : "stand"
+          : calm && Math.sin(phase * 0.8) > 0.2
+            ? "feed"
+            : "stand";
+      const sprite =
+        art && images.sprites.get(art.poses[pose] ?? art.poses.stand);
       items.push({
         depth: bird.y,
-        draw: () =>
+        draw: () => {
+          const flight = flies
+            ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15)
+            : 0;
+          if (
+            sprite &&
+            drawFigure(ctx, sprite, sx(bird.x), sy(bird.y), s * art.height, {
+              flip: dx < 0,
+              lift: flight,
+              shadow: s * art.height * 0.45,
+            })
+          ) {
+            return;
+          }
           drawStandee(ctx, image, sx(bird.x), sy(bird.y), size, {
             tilt: calm
               ? Math.sin(motion * 5 + bird.x) * 0.1
               : fleeing
-                ? Math.sign(bird.target.x - bird.x) * 0.25
+                ? Math.sign(dx) * 0.25
                 : 0,
             lift: flies
-              ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15)
+              ? flight
               : fleeing
                 ? Math.abs(Math.sin(motion * 14)) * s * 0.1
                 : 0,
-          }),
+          });
+        },
       });
     }
   }
