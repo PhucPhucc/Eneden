@@ -425,7 +425,7 @@ _Trang sếu trong sổ được tô màu lại, đóng con dấu "Đồng Tháp
 - Nhân vật và đạo cụ: nền trong suốt, WebP hoặc PNG.
   - Nhân vật vẽ trong ô 512×512, chân đặt ở giữa đáy. Út khoảng 3,2 đầu, người lớn khoảng 3,5–4 đầu.
   - Chân dung hội thoại 768×768.
-- Nền khu vực khoảng 2048×1536, góc nhìn 3/4 từ trên. **Không vẽ nhân vật, động vật hay chữ lên nền.**
+- Bối cảnh **không** vẽ thành một tấm nền lớn cho cả khu (xem "Nền và đạo cụ"): game ráp khu từ tile mặt đất và đạo cụ rời theo bản đồ chữ trong `src/data/so-tay/world.ts`. **Không vẽ nhân vật, động vật hay chữ lên tile hay đạo cụ.**
 - Upload qua CMS. Ô nào trống thì game dùng tạm ảnh giấy dựng đứng của M1.
 
 ### Đoạn mở đầu dùng chung cho mọi prompt (tiếng Anh cho model ảnh)
@@ -517,15 +517,46 @@ Thay tên khoa học, đặc điểm và tư thế theo bảng trên.
 
 ### Nền và đạo cụ
 
-| Asset                  | Prompt (nối sau đoạn mở đầu, bỏ "transparent background")                                                                                                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Khu A, nhà ông ngoại   | "Mekong Delta garden house with a wooden veranda and hammock, coconut palms, a small empty muddy pond in front, a canal with a moored sampan, dirt path; game map background, no people, no animals"                                                                       |
-| Khu A, ao đã phục hồi  | Cùng khung hình, "the pond now full of water lilies and lotus leaves" (dùng ảnh trước làm ảnh tham chiếu để giữ bố cục)                                                                                                                                                    |
-| Khu A, gác xép         | "Dusty wooden attic with an old green ranger cap, binoculars and a brown leather field notebook on a crate, warm light through slats; game map background, no people"                                                                                                      |
-| Khu B, ruộng           | "Flooded rice paddies with earthen dikes, a small thatched field hut, a canal edge with water lilies, scattered empty apple-snail shells on the dike; game map background, no people, no animals"                                                                          |
-| Khu C, Tràm Chim       | "Vast seasonally flooded spike-rush meadow, cajuput (melaleuca) forest patches, a stand of tall nesting trees, a shallow lake, a small ranger station on stilts with a crane enclosure, a line of power poles at the far edge; game map background, no people, no animals" |
-| Phân cảnh mở đầu       | "A small wooden boat travelling down a Mekong canal lined with water hyacinth and nipa palms, wide shot"                                                                                                                                                                   |
-| Đạo cụ (mỗi món 1 ảnh) | Lưới cước giăng giữa hai cọc; xuồng ba lá có cuộn lưới, giỏ tre và cuốn tập học trò; bình xịt thuốc; vỏ ốc bươu vàng rỗng; cây giống súng và sen; củ năng; cây tràm (3 biến thể); bụi năng (3 biến thể); lồng vận chuyển của trạm; điện thoại cục gạch; nón đan cỏ bàng    |
+**Vì sao không dùng một tấm nền lớn cho cả khu** (lượt thử 2026-10-24, tấm "Mekong Riverside Garden Homestead"):
+
+- Góc nhìn chéo kiểu isometric, trong khi bản đồ là lưới ô vuông và nhân vật nhìn thẳng 3/4. Nhân vật đặt lên sẽ lệch phối cảnh, va chạm không khớp với hình.
+- Bố cục do AI tự chọn (ao, kênh, nhà nằm chỗ khác bản đồ). Mỗi lần sửa bản đồ (như mở lối sang khu C) lại phải vẽ lại cả tấm.
+- Quá chi tiết và đậm màu so với nét màu nước nhạt của nhân vật, nên nhân vật chìm vào nền.
+
+Cách làm thay thế: **tile mặt đất** (texture lát kín) cộng **đạo cụ rời** (nhà, cây, hàng rào, xuồng…) trên nền trắng, cắt bằng `npm run sprites` như nhân vật. Mép nước, mép đường vẫn vẽ bằng code nên không cần tile chuyển tiếp.
+
+**1. Tile mặt đất.** Mỗi loại một ảnh vuông (1024×1024 trở lên), tên `nen_<loại>.png`. Game lát ảnh lặp lại, mỗi ảnh phủ khoảng 4×4 ô; nếu AI vẽ chưa liền mép thì đội xử lý cho liền khi cắt.
+
+Đoạn prompt chung cho tile (thay đoạn mở đầu ở trên):
+
+> Seamless tileable square texture, seen straight from above (90° top-down, completely flat, no perspective, no horizon), even soft light, no cast shadows, small evenly scattered details with no single object standing out, no border, no vignette, the left edge continues into the right edge and the top into the bottom. Soft pale hand-painted watercolor with a faint brown ink texture, same saturation as the attached approved sheet of Út. No text, no watermark.
+
+| File                | Nội dung (nối sau đoạn chung)                                                                              | Dùng ở                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `nen_co.png`        | "short garden grass with a few tiny clover leaves and bare earth specks"                                   | Khu A, B, C (`.`)           |
+| `nen_duong-dat.png` | "packed light-ochre earth path, small pebbles, faint footprints"                                           | Lối đi, bờ đê (`:`)         |
+| `nen_ruong-lua.png` | "flooded rice paddy: rows of young green rice tufts standing in shallow muddy water"                       | Ruộng khu B (`,`)           |
+| `nen_dong-nang.png` | "seasonally flooded spike-rush meadow: dense thin upright sedge stems with small patches of shallow water" | Đồng năng khu C (`,`)       |
+| `nen_nuoc-kenh.png` | "calm brown-green Mekong canal water with soft ripples and a few small floating leaves"                    | Kênh, hồ, ao đã trong (`~`) |
+| `nen_ao-duc.png`    | "drying pond bed: cracked grey-brown mud with shallow murky puddles"                                       | Ao khu A trước khi trồng    |
+| `nen_san-van.png`   | "old wooden attic floor planks running left to right, dusty, warm brown"                                   | Gác xép (`=`)               |
+
+**2. Đạo cụ rời.** Gom theo tấm, mỗi tấm 4–8 món. Đoạn prompt chung cho đạo cụ (nối sau đoạn mở đầu ở trên, gắn bảng Út làm ảnh tham chiếu):
+
+> Prop sheet for a top-down 2D game. Every object is drawn front-facing in 3/4 top-down view, as in classic top-down RPGs: the camera looks down at about 45° and the object's front edge is horizontal. NOT isometric, NOT rotated diagonally. Each object is isolated and complete, standing on an invisible flat ground line, with no ground patch and no cast shadow. All objects on the sheet share one scale. Leave clear white space between objects; objects must not touch or overlap.
+
+| File                   | Các món (nối sau đoạn chung)                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dao-cu_nha-ngoai.png` | "One Mekong Delta wooden house seen straight from the front: terracotta tile roof, a veranda along the whole front with wooden posts, three steps in the middle, bamboo blinds, a few potted flowers and clay water jars; the veranda is empty (no hammock, no people). Wide shape, about 7 wide by 5 tall."                                   |
+| `dao-cu_choi-tram.png` | "1) a small thatched rice-field hut on four bamboo posts with a raised floor; 2) a small wooden ranger station on stilts with plain green shutters, a short ladder and a blank wooden board by the door (no text, no emblem); 3) a low bamboo-and-wire enclosure fence segment"                                                                |
+| `dao-cu_cay.png`       | "2 coconut palms (one straight, one leaning), 2 banana plant clumps, 3 cajuput (melaleuca) trees with pale papery peeling bark and narrow grey-green leaves, 1 tall old tree whose wide crown holds several large stick nests of colonial waterbirds (no birds)"                                                                               |
+| `dao-cu_bo-kenh.png`   | "a small wooden plank jetty on posts; an empty three-plank sampan seen from the side with its bow to the right; a straight bamboo fence segment, a short one and a fence gate; a floating clump of water hyacinth; floating lotus leaves with one pink flower; floating water lily pads with one purple flower"                                |
+| `dao-cu_dong.png`      | "3 clumps of spike-rush sedge of different sizes; 2 tufts of young rice; 2 wooden electricity poles with a crossarm and short cut-off wires; a small pile of empty golden apple snail shells; a small mound of dug earth"                                                                                                                      |
+| `dao-cu_gac-xep.png`   | "a wooden wall shelf holding an old green ranger cap with no badge and a pair of binoculars; stacked wooden crates with old newspapers and a torn fishing net; a small wooden chest, closed; the same chest open and empty; a small attic window with light coming through the slats; a square floor hatch with a ladder top, seen from above" |
+
+Nhỏ, đặc thù cho truyện, có thể vẽ riêng sau: lưới cước giăng giữa hai cọc (đang vẽ bằng code), bình xịt thuốc, củ năng, điện thoại cục gạch, nón đan cỏ bàng.
+
+**Phân cảnh** (một bức tranh, không ráp vào bản đồ nên vẫn vẽ cả tấm, bỏ cụm "plain pure white background"): mở đầu, "A small wooden boat travelling down a Mekong canal lined with water hyacinth and nipa palms, wide shot".
 
 **Tổng cho bản thử:**
 
