@@ -44,8 +44,9 @@ const SPRITES = "/images/games/so-tay/sprites";
 const DANCE_FRAMES = [1, 2, 3, 4].map(
   (n) => `${SPRITES}/seu-dau-do_mua-${n}.webp`,
 );
+const UT_SIDE = `${SPRITES}/ut-gai_nghieng.webp`;
 /** Images the menu shows; loading waits for them. */
-export const MENU_IMAGES = [...DANCE_FRAMES, `${SPRITES}/ut-a_nghieng.webp`];
+export const MENU_IMAGES = [...DANCE_FRAMES, UT_SIDE];
 
 /** Edi's head from the mascot sheet (centre cell), floating. */
 function EdiHead({ className }: { className?: string }) {
@@ -149,7 +150,7 @@ function MenuBackdrop() {
       </div>
       <CraneDance className="absolute -right-[8%] bottom-[11%] h-[26%] max-h-[420px] opacity-90 drop-shadow-[0_10px_8px_rgba(30,40,20,.25)] sm:right-[10%] sm:h-[48%] sm:opacity-100" />
       <img
-        src={`${SPRITES}/ut-a_nghieng.webp`}
+        src={UT_SIDE}
         alt=""
         className="absolute bottom-[12%] left-[6%] hidden h-[32%] max-h-[280px] -scale-x-100 drop-shadow-[0_10px_8px_rgba(30,40,20,.25)] sm:block sm:left-[12%]"
       />

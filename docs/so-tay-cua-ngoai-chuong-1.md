@@ -423,13 +423,15 @@ Không thêm tên hoạ sĩ hay xưởng phim vào prompt. Với nền khu vực
 
 **Đã chốt sau lượt thử đầu (2026-10-24):**
 
-- **Bảng Út đã duyệt** (`characters/game/Watercolor Chibi Character Turnaround Sheet.png`). Từ nay mọi hình mới đều gắn bảng này làm ảnh tham chiếu và thêm câu: _"Use the attached approved sheet of Út as the style reference and match it exactly: same soft, pale watercolor, same thin brown ink line weight, same face construction, same saturation."_
+- **Bảng Út đã duyệt** (`characters/game/ut_bang-thiet-ke.png`). Từ nay mọi hình mới đều gắn bảng này làm ảnh tham chiếu và thêm câu: _"Use the attached approved sheet of Út as the style reference and match it exactly: same soft, pale watercolor, same thin brown ink line weight, same face construction, same saturation."_
 - **Tỉ lệ:** Út giữ nét trẻ con, cao khoảng 3,2 đầu. Người lớn cao khoảng 3,5–4 đầu.
 - **Nền trắng trơn**, không dùng "nền trong suốt". Lượt thử ông ngoại ra nền ca-rô bị vẽ cứng vào ảnh, không tách được.
 - **Lớp cắt của Út:** đội tự cắt mỗi góc (trước, nghiêng, sau) thành 3 lớp: thân trên, chân trái, chân phải. Hông vẽ chồng lên nhau một chút. Góc nghiêng trái thì lật ngược góc nghiêng phải. Không cần AI vẽ mảnh rời.
 - **Ông ngoại:** bó bột **chân trái** trong mọi hình; mũ thời trẻ **không phù hiệu**; đậm màu ngang bảng Út. Lượt thử đầu đậm hơn khoảng 25% và có một tư thế bó nhầm chân.
 
 ### Cắt tấm hình thành từng sprite
+
+Ảnh gốc để trong `characters/game/`, đặt tên theo quy ước ở `characters/README.md` (`<nhân-vật>_<nội-dung>.png`, ví dụ `seu-dau-do_tu-the.png`).
 
 `npm run sprites -- <tấm.png> <thư-mục-ra>` (script `scripts/sprite-sheet.ts`):
 
@@ -441,11 +443,11 @@ Không thêm tên hoạ sĩ hay xưởng phim vào prompt. Với nền khu vực
 
 **Sprite sếu đã cắt** (`public/images/games/so-tay/sprites/`, WebP):
 
-| File                                                            | Nguồn                                     | Dùng ở                                  |
-| --------------------------------------------------------------- | ----------------------------------------- | --------------------------------------- |
-| `seu-dau-do_dung`, `_goi`, `_dao-cu-nang`, `_di`, `_vo-canh`    | `Sarus Crane Watercolor Pose Sheet-1.png` | Đứng, gọi bầy, đào củ năng, đi, vỗ cánh |
-| `seu-dau-do_mua-1` … `_mua-4` (424×640, chung khung)            | `Sarus Crane Dance Sheet.png`             | Cảnh sếu múa cuối quest 4               |
-| `seu-dau-do_bang-canh`, `_trong-long`, `dao-cu_long-van-chuyen` | `Sarus Crane Injured Sheet.png`           | Quest 3: sếu bị thương, lồng vận chuyển |
+| File                                                            | Nguồn                      | Dùng ở                                  |
+| --------------------------------------------------------------- | -------------------------- | --------------------------------------- |
+| `seu-dau-do_dung`, `_goi`, `_dao-cu-nang`, `_di`, `_vo-canh`    | `seu-dau-do_tu-the.png`    | Đứng, gọi bầy, đào củ năng, đi, vỗ cánh |
+| `seu-dau-do_mua-1` … `_mua-4` (424×640, chung khung)            | `seu-dau-do_mua.png`       | Cảnh sếu múa cuối quest 4               |
+| `seu-dau-do_bang-canh`, `_trong-long`, `dao-cu_long-van-chuyen` | `seu-dau-do_bi-thuong.png` | Quest 3: sếu bị thương, lồng vận chuyển |
 
 Tấm múa và tấm bị thương có một dải cổ sẫm màu dưới phần da đỏ, không khớp bảng đã duyệt. Cần sửa tay hoặc tạo lại với câu _"no dark band on the neck; the red bare skin goes straight into the white neck ring"_.
 
@@ -524,7 +526,7 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Edi có vị trí riêng, lướt mượt theo Út (`stepEdi`), không nhảy theo từng điểm vết chân.
    - **Khu A** (nhà ông ngoại: võng, thang lên gác) và **khu B** (ruộng cô Ba: cô Ba, vỏ ốc, đàn cò ốc). Bản đồ dạng chuỗi ký tự, dùng lại engine M1 (`parseZoneMap` nhận bảng ký tự riêng). Lối sang khu B mở sau khi lấy được sổ. Chưa có tấm nền vẽ sẵn: nền vẫn vẽ bằng code như M1.
    - **Đàn cò ốc** (`stepFlock` trong `src/lib/so-tay-world.ts`): chạy lại gần thì cả đàn bay sang ruộng bên kia; đi khẽ thì chim đứng yên ăn, và chỉ chụp được con đang ăn. Ảnh cò lấy từ `heroImage` trên Firestore, dựng như ảnh giấy của M1.
-   - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-a_*`, có sẵn `ut-b_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.
+   - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-gai_*`, có sẵn `ut-trai_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.
    - Bản lưu nằm trên máy (`eneden-so-tay-store`, `src/store/soTayStore.ts`), chưa đồng bộ Passport.
      - **Nhiệm vụ 2** (đã làm, 2026-10-24): nhổ cây giống ở khu B, trồng 4 ô quanh ao khu A (ao đục trong dần, lá súng, lá sen nổi lên), đứng chờ bên ao, chụp gà lôi nước trên lá súng, đưa ảnh cho ông. Việc nhỏ (nhổ, trồng) lưu trong `tasks` của bản lưu. Nhịp truyện có thêm kiểu kích hoạt "đủ việc" (`tasks`) và "đứng chờ" (`wait`).
    - **Đàn chim** khai báo ở `FLOCKS`: cò ốc (bị giật mình thì bay sang ruộng kia, yên một lúc thì bay về) và gà lôi nước (đi trên lá súng, trốn trong bụi cỏ, chỉ chụp tính khi đang ở trên lá).

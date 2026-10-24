@@ -25,8 +25,8 @@ import { SoTayWorld } from "./SoTayWorld";
 
 const SPRITES = "/images/games/so-tay/sprites";
 const DEER_SHEET = "/mascots/eneden-deer-directions.webp";
-/** Út's look: "a" or "b" on the approved sheet; a picker comes later. */
-const UT_LOOK = "a";
+/** Út's look on the approved sheet: "gai" (girl) or "trai" (boy); a picker comes later. */
+const UT_LOOK = "gai";
 const UT_VIEWS: readonly UtView[] = ["truoc", "nghieng", "sau"];
 /** Long enough that the loading screen reads as a moment, not a flash. */
 const MIN_LOADING_MS = 900;

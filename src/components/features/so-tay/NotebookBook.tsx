@@ -105,7 +105,8 @@ function Shell({
       <div
         style={{ ...NOTEBOOK_THEME, ...LEATHER }}
         className={cn(
-          "relative flex max-h-full w-full max-w-5xl rounded-[24px] p-3 sm:p-5 sm:pl-8",
+          // A fixed height, so short pages and long ones make the same book.
+          "relative flex h-full max-h-[54rem] w-full max-w-5xl rounded-[24px] p-3 sm:p-5 sm:pl-8",
           tabs && "pt-12 sm:pt-12 md:pt-5 md:pr-[5.75rem]",
         )}
       >
@@ -608,7 +609,7 @@ function SpeciesSheet({
       : localize(animal, "tagline", locale);
 
   return (
-    <article style={AGED_SHEET} className="rounded-lg p-4 sm:p-8">
+    <article style={AGED_SHEET} className="min-h-full rounded-lg p-4 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
         <div className="min-w-0">
           <h2
@@ -746,7 +747,10 @@ function ClueSheet({
 }) {
   const t = useTranslations("soTay.notebook");
   return (
-    <article style={AGED_SHEET} className="grid gap-5 rounded-lg p-4 sm:p-8">
+    <article
+      style={AGED_SHEET}
+      className="grid min-h-full content-start gap-5 rounded-lg p-4 sm:p-8"
+    >
       <div className="flex items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
         <h2 className="flex items-center gap-2 font-cute text-3xl font-extrabold">
           <Search className="size-7" aria-hidden />
@@ -911,6 +915,8 @@ export function NotebookBook({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -16 }}
             transition={{ duration: 0.18 }}
+            // The sheet fills the book even when the page is short.
+            className="min-h-full"
           >
             {page ? (
               <Sheet
