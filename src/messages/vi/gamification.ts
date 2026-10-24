@@ -72,6 +72,14 @@ export const gamification = {
       title: "Học giả thực địa",
       description: "Hoàn thành nhật ký của 3 loài.",
     },
+    "first-rescue": {
+      title: "Ca cứu hộ đầu tiên",
+      description: "Cứu một con vật trong Kiểm Lâm Mê Kông.",
+    },
+    "rescue-team": {
+      title: "Đội cứu hộ",
+      description: "Cứu 5 loài khác nhau trong Kiểm Lâm Mê Kông.",
+    },
     "first-game": {
       title: "Ván game đầu tiên",
       description: "Thắng một trò chơi về động vật.",

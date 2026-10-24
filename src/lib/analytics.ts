@@ -13,6 +13,7 @@ export const ANALYTICS_FEATURES = [
   "park",
   "passport",
   "busTrip",
+  "ranger",
   "shop",
   "news",
   "about",
@@ -88,6 +89,8 @@ export function featureFromPath(pathname: string): AnalyticsFeature | null {
       return "passport";
     case "chuyen-xe":
       return "busTrip";
+    case "kiem-lam":
+      return "ranger";
     case "shop":
       return "shop";
     case "news":

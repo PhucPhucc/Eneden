@@ -80,6 +80,7 @@ const JOURNAL_FEATURES = [
   "bus-trip",
   "library",
   "shop",
+  "ranger",
 ];
 
 const JOURNAL_FILES = [

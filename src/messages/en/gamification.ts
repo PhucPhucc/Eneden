@@ -72,6 +72,14 @@ export const gamification = {
       title: "Field scholar",
       description: "Complete 3 species journals.",
     },
+    "first-rescue": {
+      title: "First rescue",
+      description: "Rescue an animal in Mekong Ranger.",
+    },
+    "rescue-team": {
+      title: "Rescue team",
+      description: "Rescue 5 different species in Mekong Ranger.",
+    },
     "first-game": {
       title: "First game",
       description: "Win a wildlife game.",

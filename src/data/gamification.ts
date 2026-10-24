@@ -134,6 +134,20 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     rule: { kind: "count", metric: "pledges", target: PLEDGE_IDS.length },
   },
   {
+    id: "first-rescue",
+    category: "conservation",
+    rarity: "common",
+    emoji: "🩹",
+    rule: { kind: "count", metric: "rescuedAnimals", target: 1 },
+  },
+  {
+    id: "rescue-team",
+    category: "conservation",
+    rarity: "rare",
+    emoji: "🚑",
+    rule: { kind: "count", metric: "rescuedAnimals", target: 5 },
+  },
+  {
     id: "passport-synced",
     category: "community",
     rarity: "common",

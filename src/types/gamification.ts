@@ -37,6 +37,7 @@ export type CountMetric =
   | "visitedParks"
   | "visitedRegions"
   | "pledges"
+  | "rescuedAnimals"
   | "synced";
 
 /** Metrics that need the Firestore catalog; claimed on the passport page. */
@@ -76,6 +77,7 @@ export type ProgressEvent =
   | { kind: "park"; park: string }
   | { kind: "region"; region: string }
   | { kind: "pledge"; pledge: PledgeId }
+  | { kind: "rescue"; animal: string }
   | { kind: "synced" }
   | { kind: "milestone"; achievementId: string };
 

@@ -40,6 +40,8 @@ interface UserStoreState {
   syncJournal: (input: AnimalInput & { tasks: JournalTaskId[] }) => void;
   completeAnimalGame: (input: AnimalInput & { gameId: string }) => void;
   shareAnimal: (input: AnimalInput) => void;
+  /** Kiểm Lâm Mê Kông: a rescue earns achievements and the species' game stamp. */
+  rescueAnimal: (input: AnimalInput) => void;
   visitPark: (input: { parkSlug: string; name?: LocalizedName }) => void;
   visitRegion: (input: { regionSlug: string; name?: LocalizedName }) => void;
   /** A promise from the landing page; it earns achievements, not stamps. */
@@ -50,6 +52,9 @@ interface UserStoreState {
   setSyncStatus: (status: SyncStatus, error?: string) => void;
   dismissUnlock: (id: string) => void;
 }
+
+/** Game id of Kiểm Lâm Mê Kông in `game:` events. */
+export const RANGER_GAME_ID = "ranger";
 
 type PersistedUserStoreState = Pick<UserStoreState, "events">;
 
@@ -152,6 +157,17 @@ export const useUserStore = create<UserStoreState>()(
       shareAnimal: ({ animalSlug, name }) =>
         set((state) =>
           applyEvents(state, () => [progressKeys.share(animalSlug)], { name }),
+        ),
+      rescueAnimal: ({ animalSlug, name }) =>
+        set((state) =>
+          applyEvents(
+            state,
+            () => [
+              progressKeys.rescue(animalSlug),
+              progressKeys.game(animalSlug, RANGER_GAME_ID),
+            ],
+            { name },
+          ),
         ),
       visitPark: ({ parkSlug, name }) =>
         set((state) =>

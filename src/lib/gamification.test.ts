@@ -218,3 +218,23 @@ test("pledges earn achievements but no passport stamp", () => {
   });
   assert.ok(getUnlockedAchievementIds(all).includes("delta-promise"));
 });
+
+test("ranger rescues earn achievements by distinct species, not a stamp", () => {
+  const rescues = ["rua-rang", "seu-dau-do", "co-oc", "meo-ca", "bo-bien"].map(
+    progressKeys.rescue,
+  );
+  assert.deepEqual(parseProgressEvent(rescues[0]), {
+    kind: "rescue",
+    animal: "rua-rang",
+  });
+  assert.equal(stampKeyOf(rescues[0]), null);
+  assert.deepEqual(diffUnlocks([], rescues.slice(0, 1)).achievements, [
+    "first-rescue",
+  ]);
+  assert.equal(getCountMetrics(rescues).rescuedAnimals, 5);
+  assert.ok(getUnlockedAchievementIds(rescues).includes("rescue-team"));
+  assert.equal(
+    getUnlockedAchievementIds(rescues.slice(0, 4)).includes("rescue-team"),
+    false,
+  );
+});

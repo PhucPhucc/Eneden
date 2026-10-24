@@ -43,6 +43,8 @@ export const progressKeys = {
   game: (animal: string, gameId: string) =>
     `game:${slug(animal, "animal")}:${slug(gameId, "game")}`,
   share: (animal: string) => `share:${slug(animal, "animal")}`,
+  /** Kiểm Lâm Mê Kông: an animal of this species brought to the station. */
+  rescue: (animal: string) => `rescue:${slug(animal, "animal")}`,
   park: (park: string) => `park:${slug(park, "park")}`,
   region: (region: string) => `region:${slug(region, "region")}`,
   pledge: (pledge: PledgeId) => {
@@ -101,6 +103,7 @@ export const parseProgressEvent = (key: string): ProgressEvent | null => {
     case "explore":
     case "journal":
     case "share":
+    case "rescue":
       return { kind, animal: first };
     case "park":
       return { kind, park: first };
@@ -216,6 +219,7 @@ export const getCountMetrics = (
     visitedParks: 0,
     visitedRegions: 0,
     pledges: 0,
+    rescuedAnimals: 0,
     synced: 0,
   };
 
@@ -247,6 +251,9 @@ export const getCountMetrics = (
         break;
       case "pledge":
         metrics.pledges += 1;
+        break;
+      case "rescue":
+        metrics.rescuedAnimals += 1;
         break;
       case "synced":
         metrics.synced = 1;

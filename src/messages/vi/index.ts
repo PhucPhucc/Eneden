@@ -17,6 +17,7 @@ import { nav } from "./nav";
 import { news } from "./news";
 import { park } from "./park";
 import { passport } from "./passport";
+import { ranger } from "./ranger";
 import { share } from "./share";
 import { shop } from "./shop";
 
@@ -41,6 +42,7 @@ const messages = {
   share,
   shop,
   busTrip,
+  ranger,
   adminAnalytics,
 } as const;
 

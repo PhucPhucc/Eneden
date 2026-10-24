@@ -94,6 +94,7 @@ export const adminAnalytics = {
     park: "Vườn quốc gia",
     passport: "Hộ chiếu",
     busTrip: "Chuyến xe Eneden",
+    ranger: "Kiểm Lâm Mê Kông",
     shop: "Cửa hàng",
     news: "Tin tức",
     about: "Giới thiệu",
