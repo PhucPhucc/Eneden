@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
+import { AREAS, CHAPTER_1_BEATS, THINGS } from "@/data/so-tay/world";
 import en from "@/messages/en";
 import vi from "@/messages/vi";
 import type { Speaker } from "@/types/so-tay";
@@ -66,5 +67,21 @@ for (const [locale, messages] of Object.entries({ vi, en })) {
         "string",
         speaker,
       );
+  });
+
+  test(`${locale}: every goal, area, thing and prompt in the world has copy`, () => {
+    const keys = [
+      ...CHAPTER_1_BEATS.map(({ id }) => `soTay.objectives.${id}`),
+      "soTay.objectives.more",
+      ...Object.keys(AREAS).map((id) => `soTay.world.areas.${id}`),
+      ...THINGS.flatMap(({ id, verb }) => [
+        `soTay.world.things.${id}`,
+        `soTay.world.prompt.${verb}`,
+      ]),
+    ];
+    assert.deepEqual(
+      keys.filter((key) => typeof resolve(messages, key) !== "string"),
+      [],
+    );
   });
 }

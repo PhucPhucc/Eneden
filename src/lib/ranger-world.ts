@@ -6,7 +6,7 @@ import type { Facing, TileKind, Vec, ZoneMap } from "@/types/ranger";
  * covers [tx, tx + 1) × [ty, ty + 1), and an actor's position is its feet.
  */
 
-const CHAR_TILES: Record<string, TileKind> = {
+export const CHAR_TILES: Readonly<Record<string, TileKind>> = {
   ".": "grass",
   ",": "sedge",
   T: "tree",
@@ -20,14 +20,18 @@ const CHAR_TILES: Record<string, TileKind> = {
 
 const BLOCKING: ReadonlySet<TileKind> = new Set(["tree", "water", "station"]);
 
-export function parseZoneMap(rows: readonly string[]): ZoneMap {
+/** `chars` maps each map character to a tile; "P" also marks the start. */
+export function parseZoneMap(
+  rows: readonly string[],
+  chars: Readonly<Record<string, TileKind>> = CHAR_TILES,
+): ZoneMap {
   const width = rows[0]?.length ?? 0;
   const tiles: TileKind[] = [];
   let start: Vec | null = null;
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`Map row ${y} has wrong width`);
     [...row].forEach((char, x) => {
-      const tile = CHAR_TILES[char];
+      const tile = chars[char];
       if (!tile) throw new Error(`Unknown map tile "${char}" at ${x},${y}`);
       if (char === "P") start = { x, y };
       tiles.push(tile);

@@ -13,20 +13,12 @@ import {
   PaperCard,
   StickerButton,
 } from "@/components/ui/journal";
-import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
+import { CHAPTER_1, STORY_FLAGS } from "@/data/so-tay/chuong-1";
 import { type DialogueCursor, startScene } from "@/lib/so-tay-dialogue";
 import { cn } from "@/lib/utils";
 import type { StoryFlag } from "@/types/so-tay";
 
 import { DialogueBox } from "./DialogueBox";
-
-const FLAGS: readonly StoryFlag[] = [
-  "coBa.lessSpray",
-  "tu.reported",
-  "tu.newJob",
-  "tu.ignoredOnce",
-  "nest.disturbed",
-];
 
 const SCENES = Object.keys(CHAPTER_1.scenes);
 
@@ -68,7 +60,7 @@ export function SoTayPreview() {
           <PaperCard variant="dashed" className="grid content-start gap-5 p-4">
             <div className="grid gap-2">
               <p className="font-cute font-bold">{t("flags")}</p>
-              {FLAGS.map((flag) => (
+              {STORY_FLAGS.map((flag) => (
                 <label key={flag} className="flex items-center gap-2 text-sm">
                   <input
                     id={`flag-${flag}`}

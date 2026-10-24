@@ -469,7 +469,7 @@ export function drawStandee(
 }
 
 /** Sheet cell for each facing: the sheet has no back view, so north looks up. */
-const HEAD_CELL: Record<Facing, number> = {
+export const DEER_FACING_CELL: Readonly<Record<Facing, number>> = {
   0: 5,
   1: 8,
   2: 4,
@@ -545,7 +545,7 @@ export function drawRanger(
   // Head from the mascot sheet (3×3 cells of 360px; art spans y 20–300).
   if (sheet?.complete && sheet.naturalWidth) {
     const cell = sheet.naturalWidth / 3;
-    const index = HEAD_CELL[facing];
+    const index = DEER_FACING_CELL[facing];
     const sx = (index % 3) * cell;
     const sy = Math.floor(index / 3) * cell + cell * 0.055;
     const sh = cell * 0.78;

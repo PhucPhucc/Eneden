@@ -509,9 +509,16 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Thiết kế ban đầu của mục này:
    - Khung chân dung cùng chữ, tối đa 2 câu mỗi khung, nút tiếp và bỏ qua, có lựa chọn.
    - Kịch bản (thứ tự câu, người nói, biểu cảm, lựa chọn, cờ) đặt trong `src/data/`. Chữ đặt trong `src/messages/{vi,en}/` với khoá đúng mã ở mục 5 (ví dụ `soTay.c1.intro.03`).
-2. **Nhiệm vụ và cờ:** trạng thái chương lưu trong bản lưu (`ranger-progress.ts` lên version mới), mục tiêu hiện trong sổ.
-3. **Nhiều khu vực:** nền vẽ sẵn, lưới va chạm và lớp đạo cụ sắp theo chiều sâu; chuyển khu ở mép bản đồ.
-4. **Manh mối:** vật xem xét được, ghi một dòng vào sổ.
+2. **Thế giới đi lại, nhiệm vụ và cờ** (đã làm phần mở đầu và nhiệm vụ 1, 2026-10-24):
+   - Chơi ở `/vi/so-tay` (chỉ có ở môi trường dev). Thoại xem riêng ở `/vi/so-tay/kich-ban`.
+   - **Nhịp truyện (beat):** mỗi nhịp gồm khu, điều kiện kích hoạt (vừa vào khu / giữ nút cạnh một người hay vật / chụp đàn chim) và cảnh thoại. Nhịp mở theo thứ tự `requires`; nhịp mở đầu tiên chính là mục tiêu hiện trên mảnh giấy ghi chú (`soTay.objectives.<id>`). Khai báo ở `src/data/so-tay/world.ts`, logic ở `src/lib/so-tay-quest.ts`, có test.
+   - **Khu A** (nhà ông ngoại: võng, thang lên gác) và **khu B** (ruộng cô Ba: cô Ba, vỏ ốc, đàn cò ốc). Bản đồ dạng chuỗi ký tự, dùng lại engine M1 (`parseZoneMap` nhận bảng ký tự riêng). Lối sang khu B mở sau khi lấy được sổ. Chưa có tấm nền vẽ sẵn: nền vẫn vẽ bằng code như M1.
+   - **Đàn cò ốc** (`stepFlock` trong `src/lib/so-tay-world.ts`): chạy lại gần thì cả đàn bay sang ruộng bên kia; đi khẽ thì chim đứng yên ăn, và chỉ chụp được con đang ăn. Ảnh cò lấy từ `heroImage` trên Firestore, dựng như ảnh giấy của M1.
+   - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-a_*`, có sẵn `ut-b_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.
+   - Bản lưu nằm trên máy (`eneden-so-tay-store`, `src/store/soTayStore.ts`), chưa đồng bộ Passport.
+   - Phần chơi hiện dừng sau cảnh `q2-pond`; mục tiêu tiếp theo báo phần trồng ao đang làm.
+3. **Nhiều khu vực:** còn thiếu tấm nền vẽ sẵn và lớp đạo cụ cho khu C.
+4. **Manh mối:** vỏ ốc đã chạy như một nhịp "xem xét". Chưa ghi dòng riêng vào sổ.
 5. **Ảnh 3 bậc có điều kiện:** mở rộng `takePhoto` để kiểm cờ, giờ, vùng, việc đi khẽ, số con trong đàn.
 6. **NPC người:** đứng yên, có biểu cảm, có hội thoại.
 7. **Phân cảnh:** camera lia, chờ, chạy khung múa, dừng ở khung ngắm để chụp. Có nút bỏ qua và tôn trọng chế độ giảm chuyển động.

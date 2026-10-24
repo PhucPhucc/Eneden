@@ -1,0 +1,339 @@
+import { tileSize } from "@/components/features/ranger/ranger-renderer";
+import {
+  drawCajuput,
+  drawGroundTile,
+  drawMarker,
+  drawRanger,
+  drawSedgeBlades,
+  drawStandee,
+  drawWaterGlint,
+} from "@/components/features/ranger/ranger-sprites";
+import { cameraOrigin, tileAt } from "@/lib/ranger-world";
+import { hashNoise } from "@/lib/seeded-random";
+import { ediSpot, type WorldState, type WorldTarget } from "@/lib/so-tay-world";
+import type { Facing, ZoneMap } from "@/types/ranger";
+import type { AreaDefinition, AreaExit, WorldThing } from "@/types/so-tay";
+
+import {
+  drawEdi,
+  drawFarmer,
+  drawFigure,
+  drawHouse,
+  drawHut,
+  drawLadder,
+  drawShells,
+} from "./so-tay-sprites";
+
+export type UtView = "truoc" | "nghieng" | "sau";
+
+export interface SoTayImages {
+  /** Mascot directions sheet, for Edi. */
+  deer?: HTMLImageElement;
+  ut: Partial<Record<UtView, HTMLImageElement>>;
+  ongHammock?: HTMLImageElement;
+  /** Photo of the flock's species, shown as M1 paper standees. */
+  bird?: HTMLImageElement;
+}
+
+export interface SoTayScene {
+  area: AreaDefinition;
+  map: ZoneMap;
+  state: WorldState;
+  /** Things in this area. */
+  things: readonly WorldThing[];
+  /** Exits open right now, marked on the ground. */
+  exits: readonly AreaExit[];
+  /** Things with an open beat get a "!" over them. */
+  questThings: ReadonlySet<string>;
+  images: SoTayImages;
+  time: number;
+  target: WorldTarget | null;
+  hold: number;
+  withEdi: boolean;
+  reducedMotion: boolean;
+}
+
+interface Drawable {
+  depth: number;
+  draw: () => void;
+}
+
+/** The building's footprint: its "H" tiles. */
+const footprints = new WeakMap<
+  ZoneMap,
+  { x: number; y: number; width: number; depth: number }
+>();
+
+function footprint(map: ZoneMap) {
+  let found = footprints.get(map);
+  if (found) return found;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  map.tiles.forEach((tile, index) => {
+    if (tile !== "station") return;
+    const x = index % map.width;
+    const y = Math.floor(index / map.width);
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  });
+  found = {
+    x: (minX + maxX + 1) / 2,
+    y: maxY + 1,
+    width: maxX - minX + 1,
+    depth: maxY - minY + 1,
+  };
+  footprints.set(map, found);
+  return found;
+}
+
+/** Which of Út's three drawings a facing uses, and whether to mirror it. */
+export function utView(facing: Facing): { view: UtView; flip: boolean } {
+  if (facing === 0) return { view: "nghieng", flip: true };
+  if (facing === 4) return { view: "nghieng", flip: false };
+  if (facing >= 5) return { view: "sau", flip: false };
+  return { view: "truoc", flip: false };
+}
+
+export function drawSoTayScene(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  scene: SoTayScene,
+) {
+  const { map, state, images, reducedMotion } = scene;
+  const { player } = state;
+  const motion = reducedMotion ? 0 : scene.time;
+  const s = tileSize(width, height);
+  const origin = cameraOrigin(player, width / s, height / s, map);
+  const ox = Math.round(origin.x * s);
+  const oy = Math.round(origin.y * s);
+  const sx = (x: number) => x * s - ox;
+  const sy = (y: number) => y * s - oy;
+
+  ctx.fillStyle = "#2f5a2a";
+  ctx.fillRect(0, 0, width, height);
+
+  const x0 = Math.max(0, Math.floor(origin.x) - 1);
+  const y0 = Math.max(0, Math.floor(origin.y) - 1);
+  const x1 = Math.min(map.width - 1, Math.ceil(origin.x + width / s) + 1);
+  const y1 = Math.min(map.height - 1, Math.ceil(origin.y + height / s) + 3);
+  for (let ty = y0; ty <= y1; ty += 1) {
+    for (let tx = x0; tx <= x1; tx += 1) {
+      const kind = tileAt(map, tx, ty);
+      const px = sx(tx);
+      const py = sy(ty);
+      drawGroundTile(ctx, kind, tileAt(map, tx, ty - 1), tx, ty, px, py, s);
+      if (kind === "water" && !reducedMotion) {
+        drawWaterGlint(ctx, tx, ty, px, py, s, motion);
+      }
+    }
+  }
+
+  // Open exits: chevrons on the ground pointing out.
+  for (const exit of scene.exits) {
+    const { rect } = exit;
+    const cx = rect.x + rect.width / 2;
+    const cy = rect.y + rect.height / 2;
+    const dir = cx < map.width / 2 ? -1 : 1;
+    const pulse = 0.45 + 0.35 * Math.abs(Math.sin(motion * 2.5));
+    ctx.strokeStyle = `rgba(255, 250, 240, ${pulse})`;
+    ctx.lineWidth = Math.max(2, s * 0.08);
+    ctx.lineCap = "round";
+    for (const offset of [-0.25, 0.15]) {
+      ctx.beginPath();
+      ctx.moveTo(sx(cx + offset * dir), sy(cy - 0.3));
+      ctx.lineTo(sx(cx + (offset + 0.25) * dir), sy(cy));
+      ctx.lineTo(sx(cx + offset * dir), sy(cy + 0.3));
+      ctx.stroke();
+    }
+  }
+
+  const items: Drawable[] = [];
+  const sway = Math.sin(motion * 1.3);
+  for (let ty = y0; ty <= y1; ty += 1) {
+    for (let tx = x0; tx <= x1; tx += 1) {
+      const kind = tileAt(map, tx, ty);
+      if (kind === "tree") {
+        const foot = { x: tx + 0.5, y: ty + 0.85 };
+        const hides =
+          foot.y > player.y &&
+          foot.y - player.y < 2.4 &&
+          Math.abs(foot.x - player.x) < 1.1;
+        items.push({
+          depth: foot.y,
+          draw: () =>
+            drawCajuput(
+              ctx,
+              sx(foot.x),
+              sy(foot.y),
+              s,
+              hashNoise(tx, ty * 3),
+              hides ? 0.45 : 1,
+            ),
+        });
+      } else if (kind === "sedge") {
+        items.push({
+          depth: ty + 1,
+          draw: () =>
+            drawSedgeBlades(
+              ctx,
+              tx,
+              ty,
+              sx(tx),
+              sy(ty + 1),
+              s,
+              sway + hashNoise(tx, ty),
+            ),
+        });
+      }
+    }
+  }
+
+  const building = footprint(map);
+  if (Number.isFinite(building.x)) {
+    items.push({
+      depth: building.y,
+      draw: () =>
+        (scene.area.building === "house" ? drawHouse : drawHut)(
+          ctx,
+          sx(building.x),
+          sy(building.y),
+          s,
+          building.width,
+          building.depth,
+        ),
+    });
+  }
+
+  for (const thing of scene.things) {
+    const x = sx(thing.at.x);
+    const y = sy(thing.at.y);
+    items.push({
+      depth: thing.look === "shells" ? thing.at.y - 0.5 : thing.at.y,
+      draw: () => {
+        if (thing.look === "ongHammock") {
+          if (
+            !drawFigure(ctx, images.ongHammock, x, y, s * 1.6, {
+              tilt: Math.sin(motion * 1.1) * 0.015,
+            })
+          ) {
+            drawFarmer(ctx, x, y, s, 0);
+          }
+        } else if (thing.look === "attic") {
+          drawLadder(ctx, x, y, s);
+        } else if (thing.look === "coBa") {
+          drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
+        } else {
+          drawShells(ctx, x, y, s);
+        }
+      },
+    });
+  }
+
+  for (const bird of state.birds) {
+    const flying = bird.mood === "flee";
+    const calm = bird.mood === "calm";
+    items.push({
+      depth: bird.y,
+      draw: () =>
+        drawStandee(ctx, images.bird, sx(bird.x), sy(bird.y), s * 0.75, {
+          tilt: calm
+            ? Math.sin(motion * 5 + bird.x) * 0.1
+            : flying
+              ? Math.sign(bird.target.x - bird.x) * 0.25
+              : 0,
+          lift: flying ? s * (0.9 + Math.abs(Math.sin(motion * 12)) * 0.15) : 0,
+        }),
+    });
+  }
+
+  if (scene.withEdi) {
+    const edi = ediSpot(state);
+    items.push({
+      depth: edi.y,
+      draw: () =>
+        drawEdi(
+          ctx,
+          images.deer,
+          sx(edi.x),
+          sy(edi.y),
+          s,
+          player.facing,
+          motion,
+        ),
+    });
+  }
+
+  const moving = player.pace > 0;
+  const step = Math.sin(player.stride * 7);
+  items.push({
+    depth: player.y,
+    draw: () => {
+      const { view, flip } = utView(player.facing);
+      const drawn = drawFigure(
+        ctx,
+        images.ut[view],
+        sx(player.x),
+        sy(player.y),
+        s * 1.55,
+        {
+          flip,
+          lift: moving ? Math.abs(step) * s * 0.06 : 0,
+          tilt: moving ? step * 0.045 : 0,
+          shadow: s * 0.6,
+        },
+      );
+      if (!drawn) {
+        drawRanger(
+          ctx,
+          images.deer,
+          sx(player.x),
+          sy(player.y),
+          s,
+          player.facing,
+          player.stride,
+          moving,
+        );
+      }
+    },
+  });
+
+  items.sort((a, b) => a.depth - b.depth);
+  for (const item of items) item.draw();
+
+  // "!" over whoever moves the story on; the targeted one shows hold progress.
+  const targetThing =
+    scene.target?.kind === "thing" ? scene.target.thing.id : null;
+  for (const thing of scene.things) {
+    const isTarget = thing.id === targetThing;
+    if (!isTarget && !scene.questThings.has(thing.id)) continue;
+    const lift =
+      thing.look === "attic" ? 2.8 : thing.look === "shells" ? 0.9 : 2;
+    // The "trap" tag is M1's yellow "!" tag.
+    drawMarker(
+      ctx,
+      "trap",
+      sx(thing.at.x),
+      sy(thing.at.y - lift),
+      isTarget ? s : s * 0.8,
+      Math.abs(Math.sin(motion * 4)),
+      isTarget ? scene.hold : 0,
+    );
+  }
+  if (scene.target?.kind === "photo") {
+    const { bird } = scene.target;
+    drawMarker(
+      ctx,
+      "photo",
+      sx(bird.x),
+      sy(bird.y - 1.4),
+      s,
+      Math.abs(Math.sin(motion * 4)),
+      scene.hold,
+    );
+  }
+}

@@ -1,6 +1,6 @@
 # Thiết kế game: "Sổ Tay Của Ngoại"
 
-Trạng thái: hướng đi và các quyết định mở đã chốt ngày 2026-10-24 (xem "Quyết định đã chốt"). Kịch bản chương 1: `docs/so-tay-cua-ngoai-chuong-1.md`. Đây là **game cốt truyện trọn vẹn, chơi lại được** (không cập nhật nội dung liên tục, không gacha), cho người chơi 12–22 tuổi, đồ hoạ làm bằng AI rồi đội duyệt. Chưa viết code cho thiết kế này. Bước tiếp theo nằm ở mục "Việc tiếp theo".
+Trạng thái: hướng đi và các quyết định mở đã chốt ngày 2026-10-24 (xem "Quyết định đã chốt"). Kịch bản chương 1: `docs/so-tay-cua-ngoai-chuong-1.md`. Đây là **game cốt truyện trọn vẹn, chơi lại được** (không cập nhật nội dung liên tục, không gacha), cho người chơi 12–22 tuổi, đồ hoạ làm bằng AI rồi đội duyệt. Đã có bản chơi được phần mở đầu và nhiệm vụ 1 (xem mục 9 của tài liệu chương 1). Bước tiếp theo nằm ở mục "Việc tiếp theo".
 
 ## Bối cảnh
 

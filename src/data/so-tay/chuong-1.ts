@@ -1,4 +1,13 @@
-import type { Chapter } from "@/types/so-tay";
+import type { Chapter, StoryFlag } from "@/types/so-tay";
+
+/** Every story flag, in the order of the flag table (section 7). */
+export const STORY_FLAGS: readonly StoryFlag[] = [
+  "coBa.lessSpray",
+  "tu.reported",
+  "tu.newJob",
+  "tu.ignoredOnce",
+  "nest.disturbed",
+];
 
 /**
  * Chapter 1 "Tiếng gọi trên đồng năng" (docs/so-tay-cua-ngoai-chuong-1.md,

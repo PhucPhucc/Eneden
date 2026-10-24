@@ -100,3 +100,84 @@ export interface Chapter {
   /** Scene ids → steps. A scene that runs out hands control back to play. */
   scenes: Record<string, ScriptStep[]>;
 }
+
+/* ---- The walkable world (src/lib/so-tay-world.ts, so-tay-quest.ts) ---- */
+
+export type AreaId = "nha-ngoai" | "ruong-co-ba";
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** How a thing is drawn; people without world art yet are drawn in code. */
+export type ThingLook = "ongHammock" | "attic" | "coBa" | "shells";
+
+/** The prompt the action button shows next to a thing. */
+export type ThingVerb = "talk" | "inspect" | "climb";
+
+/** Someone or something in an area the player can walk up to. */
+export interface WorldThing {
+  /** Also the `soTay.world.things.<id>` name key. */
+  id: string;
+  area: AreaId;
+  /** Where it stands, in tiles (feet). */
+  at: { x: number; y: number };
+  look: ThingLook;
+  verb: ThingVerb;
+  /** Nobody walks closer than this (tiles); omit for things on the ground. */
+  solid?: number;
+  /** People can be talked to between beats: Edi then repeats the goal. */
+  person?: boolean;
+}
+
+/** An edge of an area that leads into another. */
+export interface AreaExit {
+  /** Stepping into this rect leaves the area. */
+  rect: Rect;
+  to: AreaId;
+  /** Where the player appears in the next area. */
+  arrive: { x: number; y: number };
+  /** Closed until this beat is done (the next area is not built yet if absent from the beats). */
+  requires?: string;
+}
+
+export interface AreaDefinition {
+  id: AreaId;
+  /** Text map, one character per tile (legend in src/data/so-tay/world.ts). */
+  rows: readonly string[];
+  /** The building on the "H" tiles. */
+  building: "house" | "hut";
+  exits: readonly AreaExit[];
+}
+
+/** What sets a beat off. */
+export type BeatTrigger =
+  /** Plays as soon as the player is in the area. */
+  | { kind: "arrive" }
+  /** Holding the action button next to a thing. */
+  | { kind: "use"; thing: string }
+  /** A calm photo of the area's flock. */
+  | { kind: "photo" };
+
+/**
+ * One step of a quest: a trigger in an area that plays a dialogue scene.
+ * Beats unlock in order through `requires`; the first open one is the goal
+ * shown in the notebook (`soTay.objectives.<id>`).
+ */
+export interface Beat {
+  id: string;
+  area: AreaId;
+  scene: string;
+  trigger: BeatTrigger;
+  requires?: readonly string[];
+}
+
+/** Saved chapter state: where the player is and what has happened. */
+export interface ChapterProgress {
+  area: AreaId;
+  done: readonly string[];
+  flags: readonly StoryFlag[];
+}
