@@ -32,7 +32,11 @@ import type {
   WorldThing,
 } from "@/types/so-tay";
 
-import { drawTexturedGround, type GroundImages } from "./so-tay-ground";
+import {
+  drawCachedGround,
+  type GroundCache,
+  type GroundImages,
+} from "./so-tay-ground";
 import {
   drawAtticWindow,
   drawCallWaves,
@@ -104,6 +108,8 @@ export interface SoTayScene {
 /** Offscreen canvas for indoor lighting, reused between frames. */
 export interface SoTaySceneCache {
   light?: HTMLCanvasElement;
+  /** The current area's painted ground. */
+  ground?: GroundCache;
 }
 
 /** How high over a thing's feet its "!" floats, in tiles. */
@@ -208,13 +214,14 @@ export function drawSoTayScene(
   const y0 = Math.max(0, Math.floor(origin.y) - 1);
   const x1 = Math.min(map.width - 1, Math.ceil(origin.x + width / s) + 1);
   const y1 = Math.min(map.height - 1, Math.ceil(origin.y + height / s) + 3);
-  const textured = drawTexturedGround(
+  const textured = drawCachedGround(
     ctx,
     map,
     scene.area,
     images.ground,
-    { x0, y0, x1, y1, s, ox, oy },
+    { s, ox, oy, width, height },
     scene.pondClarity,
+    cache,
   );
   for (let ty = y0; ty <= y1; ty += 1) {
     for (let tx = x0; tx <= x1; tx += 1) {

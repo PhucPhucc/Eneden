@@ -98,6 +98,10 @@ export const soTay = {
       crates: "Old newspapers and torn fishing net. No notebook in here.",
       chest: "The chest is empty now; it still smells of old paper.",
       boat: "A sampan tied to a cajuput trunk. Its owner is nowhere to be seen.",
+      "spot-1": "A flag Mai put up to mark a release site.",
+      "spot-2": "A flag Mai put up to mark a release site.",
+      "spot-3":
+        "A flag Mai put up to mark a release site. With nets still in the fields, the crane can't go free yet.",
       cranePen:
         "A tall, silver-grey bird with a red head and one wing bandaged white stands still in the pen.",
     },
@@ -164,7 +168,7 @@ export const soTay = {
     "q4-calling":
       "Find the crane calling for its mate in the sedge fields. Walk softly up and take a photo.",
     "q4-right-spot":
-      "Get the release ready: the fields are clear of nets, and Aunt Ba sprays less, so the sedge tubers are clean. Last step: pick one of the 3 flagged sites.",
+      "{nets, plural, =0 {Get the release ready: the fields are clear of nets, and Aunt Ba sprays less, so the sedge tubers are clean. Last step: pick one of the 3 flagged sites.} one {Get the release ready: # net is still hidden in the sedge. Take it down before picking a site.} other {Get the release ready: # nets are still hidden in the sedge. Take them all down before picking a site.}}",
     "q4-release": "Open the cage and let the crane out.",
     "q4-dance": "Walk softly closer and photograph the pair dancing.",
     end: "Go home and show Grandpa the photo.",

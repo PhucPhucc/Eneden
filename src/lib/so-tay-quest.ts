@@ -20,10 +20,11 @@ export function createChapterProgress(): ChapterProgress {
   return { area: "nha-ngoai", done: [], flags: [], tasks: [] };
 }
 
-const isOpen = (beat: Beat, done: readonly string[]) =>
+const isOpen = (beat: Beat, { done, tasks }: ChapterProgress) =>
   !done.includes(beat.id) &&
   (beat.requires ?? []).every((id) => done.includes(id)) &&
-  (!beat.until || !done.includes(beat.until));
+  (!beat.until || !done.includes(beat.until)) &&
+  (beat.needs ?? []).every((task) => tasks.includes(task));
 
 /**
  * The goal on screen: the first open beat that is not a side beat, or null
@@ -33,9 +34,7 @@ export function nextBeat(
   beats: readonly Beat[],
   progress: ChapterProgress,
 ): Beat | null {
-  return (
-    beats.find((beat) => !beat.optional && isOpen(beat, progress.done)) ?? null
-  );
+  return beats.find((beat) => !beat.optional && isOpen(beat, progress)) ?? null;
 }
 
 function openHere(
@@ -46,9 +45,7 @@ function openHere(
   return (
     beats.find(
       (beat) =>
-        beat.area === progress.area &&
-        isOpen(beat, progress.done) &&
-        matches(beat),
+        beat.area === progress.area && isOpen(beat, progress) && matches(beat),
     ) ?? null
   );
 }

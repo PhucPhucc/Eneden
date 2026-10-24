@@ -197,7 +197,9 @@ export function SoTayGame() {
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 overflow-hidden bg-[#1f2e1a]",
+        // Phones: no double-tap zoom while tapping through dialogue, no
+        // text selection or image menu while holding a button.
+        "fixed inset-0 z-50 touch-manipulation overflow-hidden bg-[#1f2e1a] select-none [-webkit-touch-callout:none]",
         notebookHand.variable,
       )}
     >

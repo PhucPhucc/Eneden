@@ -436,6 +436,10 @@ export const THINGS: readonly WorldThing[] = [
     at: { x, y },
     look: "spot",
     verb: "inspect",
+    // With nets still up, the site only says what it is.
+    note: true,
+    // No "!" on any: picking the site away from the power line is the test.
+    secret: true,
     after: "q4-crane",
     until: "q4-right-spot",
   })),
@@ -673,6 +677,8 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     scene: "q4-right-spot",
     trigger: { kind: "use", thing: "spot-3" },
     requires: ["q4-calling"],
+    // The fields must really be clear of nets (the swamphen's came down in q3).
+    needs: ["net-1", "net-3"],
   },
   {
     id: "q4-release",

@@ -651,6 +651,12 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
   - Có lúc nào thấy giống "học bài" không?
   - Bạn có hiểu phần nào là chuyện thật, phần nào là truyện không?
 
+- **Kiểm tra trên điện thoại** (2026-10-25, Playwright WebKit giả lập iPhone 13, dọc và ngang): vào menu, chơi mới, cần điều khiển, nút bàn tay, hội thoại, sổ tay, menu tạm dừng đều chạy. Đã sửa:
+  - Mặt đất vẽ một lần vào bộ nhớ đệm cho cả khu (`drawCachedGround`), mỗi khung chỉ chép lại. Trên CPU giả lập chậm 4 lần: 20 → 60 khung/giây. Bộ nhớ đệm không vượt 16 triệu điểm ảnh (giới hạn canvas của Safari).
+  - Không phóng to khi chạm hai lần liên tiếp để đọc thoại, không bôi chọn chữ hay hiện menu lưu ảnh khi giữ nút (`touch-manipulation`, `select-none`, `-webkit-touch-callout: none`).
+  - Mảnh giấy mục tiêu gập lại được (tự mở lại khi có mục tiêu mới), nút "Sổ tay" không xuống dòng.
+- **Chơi trên iPhone thật:** trang `/so-tay` chỉ mở ở môi trường dev. Chạy `npm run dev -- -H 0.0.0.0`, rồi mở `http://<IP máy tính>:3000/vi/so-tay` trên iPhone cùng mạng Wi-Fi.
+
 ## 11. Quyết định và việc còn mở
 
 **Đã chốt (2026-10-24):**

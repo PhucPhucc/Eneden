@@ -262,3 +262,97 @@ export function drawTexturedGround(
   }
   return true;
 }
+
+/** The whole area's ground, painted once and copied each frame. */
+export interface GroundCache {
+  key: string;
+  canvas: HTMLCanvasElement;
+  /** Cache pixels per screen pixel: below 1 when the area is too big. */
+  scale: number;
+}
+
+/**
+ * Safari refuses canvases over 16,777,216 pixels (4096²), and a big one
+ * costs memory on phones: past this, the cache is painted smaller and
+ * stretched (soft watercolor textures hide it).
+ */
+const MAX_CACHE_PIXELS = 16_000_000;
+
+/**
+ * Draws the ground from a cache of the whole area, repainting it only when
+ * the area, the tile size or the pond changes. Per frame that is one
+ * `drawImage` instead of hundreds of pattern fills. Returns false while
+ * textures are still loading (nothing drawn; fall back to M1 tiles).
+ */
+export function drawCachedGround(
+  ctx: CanvasRenderingContext2D,
+  map: ZoneMap,
+  area: AreaDefinition,
+  images: GroundImages,
+  view: { s: number; ox: number; oy: number; width: number; height: number },
+  pondClarity: number,
+  holder: { ground?: GroundCache },
+): boolean {
+  const { s, ox, oy, width, height } = view;
+  const fullWidth = map.width * s;
+  const fullHeight = map.height * s;
+  const key = `${area.id}|${s}|${pondClarity}`;
+  let cache = holder.ground;
+  if (cache?.key !== key) {
+    const scale = Math.min(
+      1,
+      Math.sqrt(MAX_CACHE_PIXELS / (fullWidth * fullHeight)),
+    );
+    const canvas = cache?.canvas ?? document.createElement("canvas");
+    canvas.width = Math.ceil(fullWidth * scale);
+    canvas.height = Math.ceil(fullHeight * scale);
+    const painter = canvas.getContext("2d");
+    if (!painter) return false;
+    painter.setTransform(scale, 0, 0, scale, 0, 0);
+    const painted = drawTexturedGround(
+      painter,
+      map,
+      area,
+      images,
+      { x0: 0, y0: 0, x1: map.width - 1, y1: map.height - 1, s, ox: 0, oy: 0 },
+      pondClarity,
+    );
+    if (!painted) {
+      holder.ground = undefined;
+      return false;
+    }
+    cache = { key, canvas, scale };
+    holder.ground = cache;
+  }
+
+  // Copy only the part on screen, clipped to the area: Safari draws
+  // nothing for a source rectangle that runs past the image.
+  let left = ox;
+  let top = oy;
+  let destX = 0;
+  let destY = 0;
+  if (left < 0) {
+    destX = -left;
+    left = 0;
+  }
+  if (top < 0) {
+    destY = -top;
+    top = 0;
+  }
+  const copyWidth = Math.min(width - destX, fullWidth - left);
+  const copyHeight = Math.min(height - destY, fullHeight - top);
+  if (copyWidth <= 0 || copyHeight <= 0) return true;
+  const { scale } = cache;
+  ctx.drawImage(
+    cache.canvas,
+    left * scale,
+    top * scale,
+    copyWidth * scale,
+    copyHeight * scale,
+    destX,
+    destY,
+    copyWidth,
+    copyHeight,
+  );
+  return true;
+}

@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  ChevronDown,
   MapPin,
   Menu,
   NotebookPen,
@@ -364,10 +365,18 @@ export function SoTayWorld({
   const [hud, setHud] = useState<Hud>({ target: null, waiting: false });
 
   const goal = nextBeat(BEATS, progress);
+  // The goal note can be folded; it unfolds again whenever the goal changes.
+  const [goalFolded, setGoalFolded] = useState(false);
+  const [foldedFor, setFoldedFor] = useState(goal?.id);
+  if (foldedFor !== goal?.id) {
+    setFoldedFor(goal?.id);
+    setGoalFolded(false);
+  }
   const carried = seedlingsCarried(progress);
   const goalText = t(`objectives.${goal?.id ?? "more"}`, {
     planted: plotsPlanted(progress),
     carried,
+    nets: netsLeft(progress),
   });
 
   const showNotice = (next: Notice) => {
@@ -759,19 +768,34 @@ export function SoTayWorld({
               </span>
             ) : null}
           </div>
-          <div
+          {/* Tap to fold it away on a small screen; a new goal unfolds it. */}
+          <button
+            type="button"
+            onClick={() => {
+              setGoalFolded((folded) => !folded);
+              // Keys only reach the world through the canvas.
+              canvasRef.current?.focus({ preventScroll: true });
+            }}
+            aria-expanded={!goalFolded}
             className={cn(
               STICKY_NOTE,
-              "-rotate-1 px-3 py-2 text-sm sm:text-base",
+              "pointer-events-auto grid -rotate-1 justify-items-start px-3 py-2 text-left text-sm sm:text-base",
             )}
-            aria-live="polite"
           >
             <span className="flex items-center gap-1.5 font-cute text-xs font-bold text-ink/70">
               <NotebookPen className="size-3.5" aria-hidden />
               {t("world.goal")}
+              {goalFolded ? (
+                <ChevronDown className="size-3.5" aria-hidden />
+              ) : null}
             </span>
-            <span className="font-cute text-ink">{goalText}</span>
-          </div>
+            <span
+              aria-live="polite"
+              className={cn("font-cute text-ink", goalFolded && "sr-only")}
+            >
+              {goalText}
+            </span>
+          </button>
         </div>
         <div className="pointer-events-auto flex items-start gap-2">
           <StickerButton
@@ -792,7 +816,7 @@ export function SoTayWorld({
               onClick={() => toggleNotebook(!notebookOpen)}
             >
               <BookOpen className="size-4" aria-hidden />
-              {t("notebook.toggle")}
+              <span className="whitespace-nowrap">{t("notebook.toggle")}</span>
               {notebookNew ? (
                 <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-ink bg-destructive">
                   <span className="sr-only">{t("notebook.newMark")}</span>

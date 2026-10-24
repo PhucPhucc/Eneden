@@ -98,6 +98,10 @@ export const soTay = {
       crates: "Toàn giấy báo cũ với lưới đánh cá rách. Không thấy cuốn sổ đâu.",
       chest: "Rương trống trơn, chỉ còn mùi giấy cũ.",
       boat: "Chiếc xuồng ba lá buộc vào gốc tràm. Không thấy chủ đâu.",
+      "spot-1": "Cọc cờ chị Mai cắm đánh dấu một bãi thả.",
+      "spot-2": "Cọc cờ chị Mai cắm đánh dấu một bãi thả.",
+      "spot-3":
+        "Cọc cờ chị Mai cắm đánh dấu một bãi thả. Đồng còn lưới thì chưa thả sếu được.",
       cranePen:
         "Một con chim xám bạc cao lêu khêu, đầu đỏ, một bên cánh băng trắng, đứng im trong chuồng.",
     },
@@ -160,7 +164,7 @@ export const soTay = {
     "q4-calling":
       "Ra đồng năng tìm con sếu đang gọi bạn. Đi khẽ lại gần, chụp một tấm.",
     "q4-right-spot":
-      "Chuẩn bị nơi thả: đồng đã sạch lưới, cô Ba đã bớt xịt nên củ năng sạch thuốc. Còn lại: chọn một trong 3 bãi cắm cọc cờ.",
+      "{nets, plural, =0 {Chuẩn bị nơi thả: đồng đã sạch lưới, cô Ba đã bớt xịt nên củ năng sạch thuốc. Còn lại: chọn một trong 3 bãi cắm cọc cờ.} other {Chuẩn bị nơi thả: đồng vẫn còn # tấm lưới giấu trong đám năng. Gỡ hết rồi mới chọn bãi thả.}}",
     "q4-release": "Mở cửa lồng cho con sếu ra.",
     "q4-dance": "Đi khẽ lại gần, chụp khoảnh khắc cặp sếu múa.",
     end: "Về nhà, đưa ảnh cho ông ngoại coi.",

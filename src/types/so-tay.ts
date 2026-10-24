@@ -276,6 +276,8 @@ export interface Beat {
   repeat?: boolean;
   /** Closed once this beat is done. */
   until?: string;
+  /** Opens only once these one-off tasks are done (the last nets down). */
+  needs?: readonly string[];
 }
 
 /** Saved chapter state: where the player is and what has happened. */

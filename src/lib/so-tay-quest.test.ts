@@ -324,6 +324,10 @@ test("quest 4 and the ending: photo, release site, cage, dance, ông", () => {
   assert.deepEqual(after.done, progress.done);
   assert.equal(beatForThing(BEATS, after, "spot-1")?.id, wrong.id);
 
+  // The right site opens only once the hidden nets are down too.
+  assert.equal(beatForThing(BEATS, progress, "spot-3"), null);
+  progress = completeTask(completeTask(progress, "net-1"), "net-3");
+  assert.equal(beatForThing(BEATS, progress, "spot-3")?.id, "q4-right-spot");
   progress = completeBeat(progress, "q4-right-spot", progress.flags);
   assert.equal(beatForThing(BEATS, progress, "spot-2"), null, "closed now");
   assert.equal(isPresent(thing("spot-3"), progress), false);
