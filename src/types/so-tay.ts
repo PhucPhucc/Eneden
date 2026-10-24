@@ -103,7 +103,7 @@ export interface Chapter {
 
 /* ---- The walkable world (src/lib/so-tay-world.ts, so-tay-quest.ts) ---- */
 
-export type AreaId = "nha-ngoai" | "ruong-co-ba";
+export type AreaId = "nha-ngoai" | "gac-xep" | "ruong-co-ba";
 
 export interface Rect {
   x: number;
@@ -113,10 +113,19 @@ export interface Rect {
 }
 
 /** How a thing is drawn; people without world art yet are drawn in code. */
-export type ThingLook = "ongHammock" | "attic" | "coBa" | "shells";
+export type ThingLook =
+  | "ongHammock"
+  | "attic"
+  | "coBa"
+  | "shells"
+  | "hatch"
+  | "shelf"
+  | "crates"
+  | "chest"
+  | "window";
 
 /** The prompt the action button shows next to a thing. */
-export type ThingVerb = "talk" | "inspect" | "climb";
+export type ThingVerb = "talk" | "inspect" | "search" | "climb" | "climbDown";
 
 /** Someone or something in an area the player can walk up to. */
 export interface WorldThing {
@@ -131,6 +140,17 @@ export interface WorldThing {
   solid?: number;
   /** People can be talked to between beats: Edi then repeats the goal. */
   person?: boolean;
+  /** Using it says a line about it (`soTay.world.notes.<id>`) when no beat plays. */
+  note?: boolean;
+  /** No "!" over it: the player has to find it (the notebook's chest). */
+  secret?: boolean;
+  /** A ladder or hatch: using it takes the player to another area. */
+  leadsTo?: {
+    area: AreaId;
+    arrive: { x: number; y: number };
+    /** Closed until this beat is done. */
+    requires?: string;
+  };
 }
 
 /** An edge of an area that leads into another. */
@@ -148,8 +168,10 @@ export interface AreaDefinition {
   id: AreaId;
   /** Text map, one character per tile (legend in src/data/so-tay/world.ts). */
   rows: readonly string[];
-  /** The building on the "H" tiles. */
-  building: "house" | "hut";
+  /** The building on the "H" tiles, if any. */
+  building?: "house" | "hut";
+  /** Indoors: dim, lit by a window. */
+  indoor?: boolean;
   exits: readonly AreaExit[];
 }
 

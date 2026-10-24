@@ -2,7 +2,7 @@ import { CRITTERS, PLAYER } from "@/data/ranger";
 import { FLOCK, USE_REACH } from "@/data/so-tay/world";
 import { canPhotograph, isQuiet, pointAlongTrail } from "@/lib/ranger-ai";
 import { distance, facingFrom, moveWithCollision } from "@/lib/ranger-world";
-import type { Critter, Player, Vec, ZoneMap } from "@/types/ranger";
+import type { Critter, Facing, Player, Vec, ZoneMap } from "@/types/ranger";
 import type { AreaExit, Rect, WorldThing } from "@/types/so-tay";
 
 /**
@@ -15,6 +15,8 @@ export interface WorldState {
   player: Player;
   /** Recent positions, newest first, for Edi to walk. */
   trail: Vec[];
+  /** Edi floats on its own, easing after Út so it never steps or snaps. */
+  edi: Vec & { facing: Facing };
   birds: Critter[];
   /** Index into `FLOCK.patches` where the flock is feeding. */
   patch: number;
@@ -24,6 +26,10 @@ const TRAIL_STEP = 0.12;
 const TRAIL_LENGTH = 30;
 /** How far behind Út Edi floats, along her path. */
 const EDI_GAP = 1.1;
+/** How quickly Edi closes in on its spot (per second, exponential). */
+const EDI_FOLLOW = 7;
+/** Edi turns only when drifting faster than this (tiles per second). */
+const EDI_TURN_SPEED = 0.8;
 const BIRD_RADIUS = 0.3;
 
 export interface MoveInput {
@@ -72,6 +78,7 @@ export function createWorldState(
   return {
     player: { ...at, facing: 2, pace: 0, stride: 0 },
     trail: [{ ...at }],
+    edi: { x: at.x - 0.6, y: at.y + 0.5, facing: 2 },
     birds,
     patch: 0,
   };
@@ -120,9 +127,28 @@ export function stepWalker(
   }
 }
 
-/** Where Edi floats: a little way back along Út's path. */
-export const ediSpot = (state: WorldState): Vec =>
-  pointAlongTrail(state.trail, EDI_GAP);
+/**
+ * Moves Edi towards a spot a little way back along Út's path. The path
+ * starts at Út herself (not the last trail point), so the spot slides
+ * smoothly, and Edi eases after it. Just after arriving, when the path is
+ * still shorter than the gap, Edi waits instead of floating onto Út.
+ */
+export function stepEdi(state: WorldState, dt: number): void {
+  const { edi, player } = state;
+  const target = pointAlongTrail([player, ...state.trail], EDI_GAP);
+  const settling =
+    distance(target, player) < EDI_GAP - 0.05 &&
+    distance(edi, player) <= EDI_GAP + 0.3;
+  if (settling || dt <= 0) return;
+  const k = 1 - Math.exp(-EDI_FOLLOW * dt);
+  const dx = (target.x - edi.x) * k;
+  const dy = (target.y - edi.y) * k;
+  edi.x += dx;
+  edi.y += dy;
+  if (Math.hypot(dx, dy) / dt > EDI_TURN_SPEED) {
+    edi.facing = facingFrom(dx, dy, edi.facing);
+  }
+}
 
 /** The exit Út is standing in, if any. */
 export const exitAt = (exits: readonly AreaExit[], at: Vec) =>

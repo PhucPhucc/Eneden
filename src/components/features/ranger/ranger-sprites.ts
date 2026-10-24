@@ -19,6 +19,8 @@ const GROUND: Record<TileKind, string[]> = {
   water: ["#4f9fb8", "#4b9ab3", "#549fba"],
   station: ["#cfa96d", "#cca66a", "#d2ac70"],
   meadow: ["#a3cc72", "#a0c96f", "#a6cf75"],
+  floor: ["#b98b57", "#b48653", "#bd8f5b"],
+  wall: ["#4a3220", "#47301f", "#4d3522"],
 };
 
 const isWaterLike = (kind: TileKind) => kind === "water" || kind === "bridge";
@@ -26,6 +28,7 @@ const isWaterLike = (kind: TileKind) => kind === "water" || kind === "bridge";
 /**
  * One ground tile at (px, py). `above` is the tile to the north: water
  * under land gets an earth bank, which is what gives the map its depth.
+ * `below` lets a wall above a floor show its plank face.
  */
 export function drawGroundTile(
   ctx: CanvasRenderingContext2D,
@@ -36,11 +39,21 @@ export function drawGroundTile(
   px: number,
   py: number,
   s: number,
+  below?: TileKind,
 ) {
   const noise = hashNoise(tx * 3.1, ty * 7.7);
   const palette = GROUND[kind];
   ctx.fillStyle = palette[Math.floor(noise * palette.length)];
   ctx.fillRect(px, py, s + 1, s + 1);
+
+  if (kind === "wall") {
+    if (below === "floor") drawWallFace(ctx, tx, px, py, s);
+    return;
+  }
+  if (kind === "floor") {
+    drawPlanks(ctx, tx, ty, px, py, s, above === "wall");
+    return;
+  }
 
   if (isWaterLike(kind)) {
     if (!isWaterLike(above)) {
@@ -83,6 +96,56 @@ export function drawGroundTile(
       ctx.fill();
     }
   }
+}
+
+/** Floor boards running across, seams staggered row by row. */
+function drawPlanks(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  px: number,
+  py: number,
+  s: number,
+  underWall: boolean,
+) {
+  ctx.fillStyle = "rgba(90, 58, 28, 0.45)";
+  for (let i = 1; i < 3; i += 1) {
+    ctx.fillRect(px, py + (i * s) / 3, s + 1, Math.max(1, s * 0.025));
+  }
+  for (let i = 0; i < 3; i += 1) {
+    const seam = hashNoise(tx * 5 + i, ty * 3) * s;
+    ctx.fillRect(px + seam, py + (i * s) / 3, Math.max(1, s * 0.025), s / 3);
+  }
+  // Dust, and the wall's shadow along the back of the room.
+  ctx.fillStyle = "rgba(240, 225, 190, 0.25)";
+  for (let i = 0; i < 3; i += 1) {
+    const a = hashNoise(tx * 11 + i, ty * 7);
+    const b = hashNoise(tx * 3, ty * 13 + i);
+    ctx.fillRect(px + a * s * 0.9, py + b * s * 0.9, s * 0.05, s * 0.04);
+  }
+  if (underWall) {
+    ctx.fillStyle = "rgba(30, 18, 8, 0.35)";
+    ctx.fillRect(px, py, s + 1, s * 0.22);
+  }
+}
+
+/** Upright planks: the face of a wall seen from inside the room. */
+function drawWallFace(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  px: number,
+  py: number,
+  s: number,
+) {
+  ctx.fillStyle = "#7a5230";
+  ctx.fillRect(px, py + s * 0.12, s + 1, s * 0.88);
+  ctx.fillStyle = "rgba(50, 30, 12, 0.5)";
+  for (let i = 0; i < 3; i += 1) {
+    const x = px + ((i + hashNoise(tx, i) * 0.3) * s) / 3;
+    ctx.fillRect(x, py + s * 0.12, Math.max(1, s * 0.03), s * 0.88);
+  }
+  ctx.fillStyle = "#3a2614";
+  ctx.fillRect(px, py + s * 0.08, s + 1, s * 0.06);
 }
 
 /** Ripples on visible water; skipped when motion is reduced. */

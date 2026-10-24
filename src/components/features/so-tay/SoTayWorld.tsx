@@ -47,6 +47,7 @@ import {
 import {
   createWorldState,
   exitAt,
+  stepEdi,
   stepFlock,
   stepWalker,
   type WorldState,
@@ -60,10 +61,15 @@ import type {
   ChapterProgress,
   StoryFlag,
   ThingVerb,
+  WorldThing,
 } from "@/types/so-tay";
 
 import { DialogueBox } from "./DialogueBox";
-import { drawSoTayScene, type SoTayImages } from "./so-tay-renderer";
+import {
+  drawSoTayScene,
+  type SoTayImages,
+  type SoTaySceneCache,
+} from "./so-tay-renderer";
 
 const BEATS = CHAPTER_1_BEATS;
 const MAPS = Object.fromEntries(
@@ -79,7 +85,10 @@ const NOTICE_MS = 4500;
 const ARRIVAL_DELAY_MS = 600;
 
 type Notice =
-  { kind: "remind" } | { kind: "startled" } | { kind: "area"; area: AreaId };
+  | { kind: "remind" }
+  | { kind: "startled" }
+  | { kind: "area"; area: AreaId }
+  | { kind: "note"; thing: string };
 
 interface Hud {
   target: { verb: ThingVerb; thing: string } | { verb: "photo" } | null;
@@ -101,6 +110,53 @@ const openBeat = (beat: Beat, progress: ChapterProgress) => ({
   beat,
   cursor: startScene(CHAPTER_1, beat.scene, progress.flags),
 });
+
+const thingBeats = (thing: WorldThing) =>
+  BEATS.filter(
+    ({ trigger }) => trigger.kind === "use" && trigger.thing === thing.id,
+  );
+
+const leadsOpen = (thing: WorldThing, progress: ChapterProgress) =>
+  !thing.leadsTo?.requires || isDone(progress, thing.leadsTo.requires);
+
+/** Anything the action button does something with right now. */
+const isUsable = (thing: WorldThing, progress: ChapterProgress) =>
+  thing.person === true ||
+  thing.note === true ||
+  thing.leadsTo !== undefined ||
+  beatForThing(BEATS, progress, thing.id) !== null;
+
+/**
+ * Things that get a "!": an open beat (unless the player is meant to find
+ * it), or the ladder to the area where the goal is.
+ */
+function questThings(things: readonly WorldThing[], progress: ChapterProgress) {
+  const goal = nextBeat(BEATS, progress);
+  return new Set(
+    things
+      .filter((thing) =>
+        thing.leadsTo
+          ? goal?.area === thing.leadsTo.area && leadsOpen(thing, progress)
+          : !thing.secret && beatForThing(BEATS, progress, thing.id) !== null,
+      )
+      .map(({ id }) => id),
+  );
+}
+
+/** Things whose beat is over, like the chest once the notebook is out. */
+const emptiedThings = (
+  things: readonly WorldThing[],
+  progress: ChapterProgress,
+) =>
+  new Set(
+    things
+      .filter(
+        (thing) =>
+          !thing.person &&
+          thingBeats(thing).some(({ id }) => isDone(progress, id)),
+      )
+      .map(({ id }) => id),
+  );
 
 const startOf = (area: AreaId) => ({
   x: MAPS[area].start.x + 0.5,
@@ -142,6 +198,7 @@ export function SoTayWorld({
   const stickRef = useRef({ x: 0, y: 0 });
   const heldRef = useRef(false);
   const holdRef = useRef({ key: "", progress: 0, consumed: false });
+  const cacheRef = useRef<SoTaySceneCache>({});
   const timeRef = useRef(0);
   const hudAtRef = useRef(0);
   const startledAtRef = useRef(-Infinity);
@@ -193,8 +250,18 @@ export function SoTayWorld({
       if (beat) play(beat);
       return;
     }
-    const beat = beatForThing(BEATS, current, target.thing.id);
+    const { thing } = target;
+    if (thing.leadsTo) {
+      if (leadsOpen(thing, current)) {
+        changeArea(thing.leadsTo.area, thing.leadsTo.arrive);
+      } else {
+        showNotice({ kind: "remind" });
+      }
+      return;
+    }
+    const beat = beatForThing(BEATS, current, thing.id);
     if (beat) play(beat);
+    else if (thing.note) showNotice({ kind: "note", thing: thing.id });
     else showNotice({ kind: "remind" });
   };
 
@@ -252,6 +319,7 @@ export function SoTayWorld({
       );
       const wasCalm = !world.birds.some(({ mood }) => mood === "flee");
       stepFlock(world, map, dt, () => rollRef.current.roll());
+      stepEdi(world, dt);
       const now = performance.now();
       if (
         wasCalm &&
@@ -278,12 +346,10 @@ export function SoTayWorld({
       }
     }
 
-    const usable = (thing: (typeof things)[number]) =>
-      thing.person === true || beatForThing(BEATS, current, thing.id) !== null;
     const target = worldTarget(
       world,
       things,
-      usable,
+      (thing) => isUsable(thing, current),
       photoBeat(BEATS, current) !== null,
     );
     const hold = holdRef.current;
@@ -305,27 +371,32 @@ export function SoTayWorld({
         hold.consumed = true;
         hold.progress = 0;
         perform(target);
+        // A ladder moved us to another area: draw it from the next frame.
+        if (worldRef.current !== world) return;
       }
     }
 
-    drawSoTayScene(ctx, width, height, {
-      area: areaNow,
-      map,
-      state: world,
-      things,
-      exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
-      questThings: new Set(
-        things
-          .filter((thing) => beatForThing(BEATS, current, thing.id))
-          .map(({ id }) => id),
-      ),
-      images: images.current,
-      time: timeRef.current,
-      target,
-      hold: hold.progress,
-      withEdi: isDone(current, EDI_JOINS_AFTER),
-      reducedMotion,
-    });
+    drawSoTayScene(
+      ctx,
+      width,
+      height,
+      {
+        area: areaNow,
+        map,
+        state: world,
+        things,
+        exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
+        questThings: questThings(things, current),
+        emptied: emptiedThings(things, current),
+        images: images.current,
+        time: timeRef.current,
+        target,
+        hold: hold.progress,
+        withEdi: isDone(current, EDI_JOINS_AFTER),
+        reducedMotion,
+      },
+      cacheRef.current,
+    );
 
     const now = performance.now();
     if (now - hudAtRef.current > HUD_EVERY_MS) {
@@ -359,13 +430,21 @@ export function SoTayWorld({
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
-  const prompt = !hud.target
+  // "Hold E to …" or "Press E to …", so nobody taps where they must hold.
+  const action = !hud.target
     ? null
     : hud.target.verb === "photo"
       ? t("world.prompt.photo")
       : t(`world.prompt.${hud.target.verb}`, {
           name: t(`world.things.${hud.target.thing}`),
         });
+  const prompt =
+    action && hud.target
+      ? t(HOLD_SECONDS[hud.target.verb] > 0 ? "world.hold" : "world.press", {
+          key: t(touch ? "world.keys.touch" : "world.keys.keyboard"),
+          action,
+        })
+      : null;
 
   return (
     <div
@@ -415,7 +494,13 @@ export function SoTayWorld({
         </StickerButton>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-16 flex justify-center px-3 sm:bottom-20">
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 flex justify-center px-3",
+          // Above the prompt, and above the stick and button on touch.
+          touch ? "bottom-48" : "bottom-16 sm:bottom-20",
+        )}
+      >
         <AnimatePresence>
           {notice && !dialogue ? (
             <motion.p
@@ -430,7 +515,9 @@ export function SoTayWorld({
                 ? t("world.remind", { goal: goalText })
                 : notice.kind === "startled"
                   ? t("world.startled")
-                  : t(`world.areas.${notice.area}`)}
+                  : notice.kind === "note"
+                    ? t(`world.notes.${notice.thing}`)
+                    : t(`world.areas.${notice.area}`)}
             </motion.p>
           ) : null}
         </AnimatePresence>
@@ -448,38 +535,35 @@ export function SoTayWorld({
           />
         </div>
       ) : (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
-          {touch ? (
-            <div className="pointer-events-auto">
-              <TouchJoystick
-                label={t("world.joystick")}
-                onMove={(x, y) => {
-                  stickRef.current = { x, y };
-                }}
-              />
-            </div>
-          ) : (
-            <span />
-          )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-2 p-3">
+          {/* Its own row, so a long "Hold … to …" never squeezes between the controls. */}
           <p
             aria-live="polite"
-            className="mb-1 rounded-full bg-ink/70 px-3 py-1 text-center text-xs text-paper-card empty:hidden sm:text-sm"
+            className="mb-1 max-w-full rounded-2xl bg-ink/70 px-3 py-1 text-center text-xs text-paper-card empty:hidden sm:text-sm"
           >
             {prompt ?? (touch ? "" : t("world.hint"))}
           </p>
           {touch ? (
-            <div className="pointer-events-auto">
-              <ActionButton
-                label={prompt ?? t("world.action")}
-                active={prompt !== null}
-                onHold={(held) => {
-                  heldRef.current = held;
-                }}
-              />
+            <div className="flex w-full items-end justify-between">
+              <div className="pointer-events-auto">
+                <TouchJoystick
+                  label={t("world.joystick")}
+                  onMove={(x, y) => {
+                    stickRef.current = { x, y };
+                  }}
+                />
+              </div>
+              <div className="pointer-events-auto">
+                <ActionButton
+                  label={prompt ?? t("world.action")}
+                  active={prompt !== null}
+                  onHold={(held) => {
+                    heldRef.current = held;
+                  }}
+                />
+              </div>
             </div>
-          ) : (
-            <span />
-          )}
+          ) : null}
         </div>
       )}
     </div>

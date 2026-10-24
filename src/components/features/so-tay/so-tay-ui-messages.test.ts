@@ -74,10 +74,15 @@ for (const [locale, messages] of Object.entries({ vi, en })) {
       ...CHAPTER_1_BEATS.map(({ id }) => `soTay.objectives.${id}`),
       "soTay.objectives.more",
       ...Object.keys(AREAS).map((id) => `soTay.world.areas.${id}`),
-      ...THINGS.flatMap(({ id, verb }) => [
+      ...THINGS.flatMap(({ id, verb, note }) => [
         `soTay.world.things.${id}`,
         `soTay.world.prompt.${verb}`,
+        ...(note ? [`soTay.world.notes.${id}`] : []),
       ]),
+      "soTay.world.hold",
+      "soTay.world.press",
+      "soTay.world.keys.keyboard",
+      "soTay.world.keys.touch",
     ];
     assert.deepEqual(
       keys.filter((key) => typeof resolve(messages, key) !== "string"),

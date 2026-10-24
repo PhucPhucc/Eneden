@@ -10,17 +10,23 @@ import {
 } from "@/components/features/ranger/ranger-sprites";
 import { cameraOrigin, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
-import { ediSpot, type WorldState, type WorldTarget } from "@/lib/so-tay-world";
+import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
 import type { Facing, ZoneMap } from "@/types/ranger";
 import type { AreaDefinition, AreaExit, WorldThing } from "@/types/so-tay";
 
 import {
+  drawAtticWindow,
+  drawChest,
+  drawCrates,
   drawEdi,
   drawFarmer,
   drawFigure,
+  drawHatch,
   drawHouse,
   drawHut,
+  drawIndoorLight,
   drawLadder,
+  drawShelf,
   drawShells,
 } from "./so-tay-sprites";
 
@@ -45,6 +51,8 @@ export interface SoTayScene {
   exits: readonly AreaExit[];
   /** Things with an open beat get a "!" over them. */
   questThings: ReadonlySet<string>;
+  /** Things already used up (the chest once the notebook is out). */
+  emptied: ReadonlySet<string>;
   images: SoTayImages;
   time: number;
   target: WorldTarget | null;
@@ -52,6 +60,22 @@ export interface SoTayScene {
   withEdi: boolean;
   reducedMotion: boolean;
 }
+
+/** Offscreen canvas for indoor lighting, reused between frames. */
+export interface SoTaySceneCache {
+  light?: HTMLCanvasElement;
+}
+
+/** How high over a thing's feet its "!" floats, in tiles. */
+const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
+  attic: 2.8,
+  shells: 0.9,
+  hatch: 1.3,
+  chest: 1.3,
+  crates: 2.1,
+  shelf: 2.2,
+  window: 1.5,
+};
 
 interface Drawable {
   depth: number;
@@ -103,8 +127,10 @@ export function drawSoTayScene(
   width: number,
   height: number,
   scene: SoTayScene,
+  cache: SoTaySceneCache,
 ) {
   const { map, state, images, reducedMotion } = scene;
+  const indoor = scene.area.indoor === true;
   const { player } = state;
   const motion = reducedMotion ? 0 : scene.time;
   const s = tileSize(width, height);
@@ -114,7 +140,7 @@ export function drawSoTayScene(
   const sx = (x: number) => x * s - ox;
   const sy = (y: number) => y * s - oy;
 
-  ctx.fillStyle = "#2f5a2a";
+  ctx.fillStyle = indoor ? "#1d140c" : "#2f5a2a";
   ctx.fillRect(0, 0, width, height);
 
   const x0 = Math.max(0, Math.floor(origin.x) - 1);
@@ -126,7 +152,17 @@ export function drawSoTayScene(
       const kind = tileAt(map, tx, ty);
       const px = sx(tx);
       const py = sy(ty);
-      drawGroundTile(ctx, kind, tileAt(map, tx, ty - 1), tx, ty, px, py, s);
+      drawGroundTile(
+        ctx,
+        kind,
+        tileAt(map, tx, ty - 1),
+        tx,
+        ty,
+        px,
+        py,
+        s,
+        tileAt(map, tx, ty + 1),
+      );
       if (kind === "water" && !reducedMotion) {
         drawWaterGlint(ctx, tx, ty, px, py, s, motion);
       }
@@ -194,11 +230,12 @@ export function drawSoTayScene(
   }
 
   const building = footprint(map);
-  if (Number.isFinite(building.x)) {
+  const drawBuilding = scene.area.building === "house" ? drawHouse : drawHut;
+  if (scene.area.building && Number.isFinite(building.x)) {
     items.push({
       depth: building.y,
       draw: () =>
-        (scene.area.building === "house" ? drawHouse : drawHut)(
+        drawBuilding(
           ctx,
           sx(building.x),
           sy(building.y),
@@ -213,7 +250,13 @@ export function drawSoTayScene(
     const x = sx(thing.at.x);
     const y = sy(thing.at.y);
     items.push({
-      depth: thing.look === "shells" ? thing.at.y - 0.5 : thing.at.y,
+      // Things lying flat sort behind whoever stands on or near them.
+      depth:
+        thing.look === "shells" || thing.look === "hatch"
+          ? thing.at.y - 0.6
+          : thing.look === "window"
+            ? -1
+            : thing.at.y,
       draw: () => {
         if (thing.look === "ongHammock") {
           if (
@@ -227,6 +270,16 @@ export function drawSoTayScene(
           drawLadder(ctx, x, y, s);
         } else if (thing.look === "coBa") {
           drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
+        } else if (thing.look === "hatch") {
+          drawHatch(ctx, x, y, s);
+        } else if (thing.look === "shelf") {
+          drawShelf(ctx, x, y, s);
+        } else if (thing.look === "crates") {
+          drawCrates(ctx, x, y, s);
+        } else if (thing.look === "chest") {
+          drawChest(ctx, x, y, s, scene.emptied.has(thing.id));
+        } else if (thing.look === "window") {
+          drawAtticWindow(ctx, x, y, s, motion);
         } else {
           drawShells(ctx, x, y, s);
         }
@@ -252,19 +305,11 @@ export function drawSoTayScene(
   }
 
   if (scene.withEdi) {
-    const edi = ediSpot(state);
+    const { edi } = state;
     items.push({
       depth: edi.y,
       draw: () =>
-        drawEdi(
-          ctx,
-          images.deer,
-          sx(edi.x),
-          sy(edi.y),
-          s,
-          player.facing,
-          motion,
-        ),
+        drawEdi(ctx, images.deer, sx(edi.x), sy(edi.y), s, edi.facing, motion),
     });
   }
 
@@ -305,14 +350,29 @@ export function drawSoTayScene(
   items.sort((a, b) => a.depth - b.depth);
   for (const item of items) item.draw();
 
+  if (indoor) {
+    const pane = scene.things.find(({ look }) => look === "window");
+    drawIndoorLight(
+      ctx,
+      width,
+      height,
+      [
+        { x: sx(player.x), y: sy(player.y - 0.6), radius: s * 3.2 },
+        ...(pane
+          ? [{ x: sx(pane.at.x + 0.4), y: sy(pane.at.y + 1.2), radius: s * 3 }]
+          : []),
+      ],
+      cache,
+    );
+  }
+
   // "!" over whoever moves the story on; the targeted one shows hold progress.
   const targetThing =
     scene.target?.kind === "thing" ? scene.target.thing.id : null;
   for (const thing of scene.things) {
     const isTarget = thing.id === targetThing;
     if (!isTarget && !scene.questThings.has(thing.id)) continue;
-    const lift =
-      thing.look === "attic" ? 2.8 : thing.look === "shells" ? 0.9 : 2;
+    const lift = MARKER_LIFT[thing.look] ?? 2;
     // The "trap" tag is M1's yellow "!" tag.
     drawMarker(
       ctx,

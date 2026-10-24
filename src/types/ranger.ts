@@ -8,7 +8,10 @@ export type TileKind =
   | "path"
   | "bridge"
   | "station"
-  | "meadow";
+  | "meadow"
+  /** Indoor plank floor and walls (the "Sổ Tay Của Ngoại" attic). */
+  | "floor"
+  | "wall";
 
 export interface ZoneMap {
   width: number;

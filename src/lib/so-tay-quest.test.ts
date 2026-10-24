@@ -22,6 +22,11 @@ test("chapter 1 beats point at real scenes, things and earlier beats", () => {
   for (const beat of BEATS) {
     assert.ok(CHAPTER_1.scenes[beat.scene], `${beat.id}: scene ${beat.scene}`);
     if (beat.trigger.kind === "use") {
+      const { thing: id } = beat.trigger;
+      assert.ok(
+        !THINGS.find((thing) => thing.id === id)?.leadsTo,
+        `${beat.id}: ladders move between areas, they do not play beats`,
+      );
       const { thing } = beat.trigger;
       assert.ok(
         THINGS.some(({ id, area }) => id === thing && area === beat.area),
@@ -39,16 +44,31 @@ test("chapter 1 beats point at real scenes, things and earlier beats", () => {
       if (exit.requires) assert.ok(seen.has(exit.requires), exit.requires);
     }
   }
+  for (const { leadsTo } of THINGS) {
+    if (leadsTo?.requires) assert.ok(seen.has(leadsTo.requires));
+  }
 });
 
 test("playing the beats in order walks the opening and quest 1", () => {
   let progress = createChapterProgress();
   assert.equal(arrivalBeat(BEATS, progress)?.id, "intro-arrival");
-  assert.equal(beatForThing(BEATS, progress, "attic"), null);
   progress = completeBeat(progress, "intro-arrival", []);
   assert.equal(arrivalBeat(BEATS, progress), null);
-  assert.equal(beatForThing(BEATS, progress, "attic")?.id, "intro-notebook");
+
+  // The notebook is in the attic's chest: nothing to find from downstairs.
+  assert.equal(nextBeat(BEATS, progress)?.id, "intro-notebook");
+  assert.equal(beatForThing(BEATS, progress, "chest"), null);
+  progress = enterArea(progress, "gac-xep");
+  assert.equal(beatForThing(BEATS, progress, "shelf"), null);
+  assert.equal(beatForThing(BEATS, progress, "chest")?.id, "intro-notebook");
   progress = completeBeat(progress, "intro-notebook", []);
+  assert.equal(beatForThing(BEATS, progress, "chest"), null);
+
+  // Then down to ông, who reads the crane page.
+  assert.equal(beatForThing(BEATS, progress, "ongNgoai"), null);
+  progress = enterArea(progress, "nha-ngoai");
+  assert.equal(beatForThing(BEATS, progress, "ongNgoai")?.id, "intro-grandpa");
+  progress = completeBeat(progress, "intro-grandpa", []);
 
   // Cô Ba is in the other area: the goal says so, but nothing plays here.
   assert.equal(nextBeat(BEATS, progress)?.id, "q1-meet");
@@ -77,11 +97,24 @@ test("completing a beat twice keeps one entry and sorted flags", () => {
   assert.deepEqual(twice.flags, ["coBa.lessSpray", "tu.reported"]);
 });
 
-test("the way to cô Ba opens once the notebook is found", () => {
+test("the way to cô Ba opens once ông has seen the notebook", () => {
   const [exit] = AREAS["nha-ngoai"].exits;
-  const start = completeBeat(createChapterProgress(), "intro-arrival", []);
-  assert.equal(exitOpen(exit, start), false);
-  assert.equal(exitOpen(exit, completeBeat(start, "intro-notebook", [])), true);
+  const found = completeBeat(
+    completeBeat(createChapterProgress(), "intro-arrival", []),
+    "intro-notebook",
+    [],
+  );
+  assert.equal(exitOpen(exit, found), false);
+  assert.equal(exitOpen(exit, completeBeat(found, "intro-grandpa", [])), true);
+});
+
+test("the notebook scene ends in the attic, whichever answer", () => {
+  const steps = CHAPTER_1.scenes["intro-notebook"];
+  const last = steps.at(-1);
+  assert.ok(last && "choose" in last);
+  for (const option of last.choose) {
+    assert.deepEqual(CHAPTER_1.scenes[option.go], []);
+  }
 });
 
 test("saved progress is checked and unknown beats or flags dropped", () => {

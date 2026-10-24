@@ -14,7 +14,8 @@ import type {
  *   .  grass             ,  rice paddy or sedge (walkable)
  *   T  trees             ~  canal or pond (blocked)
  *   :  dirt path, dike   b  jetty
- *   H  house or hut      P  start
+ *   H  house or hut      P  start (in the attic: the hatch)
+ *   =  plank floor       W  wall
  *
  * Positions are in tiles; things stand at their feet.
  */
@@ -27,6 +28,8 @@ export const AREA_TILES: Readonly<Record<string, TileKind>> = {
   b: "bridge",
   H: "station",
   P: "path",
+  "=": "floor",
+  W: "wall",
 };
 
 /** Area A: ông ngoại's house, the porch hammock and the jetty Út lands at. */
@@ -56,9 +59,30 @@ const NHA_NGOAI: AreaDefinition = {
       rect: { x: 25, y: 8, width: 1, height: 3 },
       to: "ruong-co-ba",
       arrive: { x: 2.5, y: 9.5 },
-      requires: "intro-notebook",
+      requires: "intro-grandpa",
     },
   ],
+};
+
+/**
+ * The attic over the house: dusty, lit by one window. The notebook is in
+ * the chest; the shelf and the crates hold other things of ông's.
+ */
+const GAC_XEP: AreaDefinition = {
+  id: "gac-xep",
+  indoor: true,
+  rows: [
+    "WWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWW",
+    "W============W",
+    "W============W",
+    "W============W",
+    "W============W",
+    "W============W",
+    "W=====P======W",
+    "WWWWWWWWWWWWWW",
+  ],
+  exits: [],
 };
 
 /** Area B: cô Ba's flooded rice fields, split by dikes, with a field hut. */
@@ -96,6 +120,7 @@ const RUONG_CO_BA: AreaDefinition = {
 
 export const AREAS: Readonly<Record<AreaId, AreaDefinition>> = {
   "nha-ngoai": NHA_NGOAI,
+  "gac-xep": GAC_XEP,
   "ruong-co-ba": RUONG_CO_BA,
 };
 
@@ -115,6 +140,55 @@ export const THINGS: readonly WorldThing[] = [
     at: { x: 3.5, y: 4.85 },
     look: "attic",
     verb: "climb",
+    leadsTo: {
+      area: "gac-xep",
+      arrive: { x: 6.5, y: 6.7 },
+      requires: "intro-arrival",
+    },
+  },
+  {
+    id: "hatch",
+    area: "gac-xep",
+    at: { x: 6.5, y: 7.6 },
+    look: "hatch",
+    verb: "climbDown",
+    leadsTo: { area: "nha-ngoai", arrive: { x: 3.5, y: 6 } },
+  },
+  {
+    id: "window",
+    area: "gac-xep",
+    at: { x: 7.5, y: 2.25 },
+    look: "window",
+    verb: "inspect",
+    note: true,
+  },
+  {
+    id: "shelf",
+    area: "gac-xep",
+    at: { x: 3, y: 2.7 },
+    look: "shelf",
+    verb: "search",
+    solid: 0.6,
+    note: true,
+  },
+  {
+    id: "crates",
+    area: "gac-xep",
+    at: { x: 11, y: 3.6 },
+    look: "crates",
+    verb: "search",
+    solid: 0.7,
+    note: true,
+  },
+  {
+    id: "chest",
+    area: "gac-xep",
+    at: { x: 2.4, y: 6.3 },
+    look: "chest",
+    verb: "search",
+    solid: 0.55,
+    note: true,
+    secret: true,
   },
   {
     id: "coBa",
@@ -148,17 +222,24 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
   },
   {
     id: "intro-notebook",
-    area: "nha-ngoai",
+    area: "gac-xep",
     scene: "intro-notebook",
-    trigger: { kind: "use", thing: "attic" },
+    trigger: { kind: "use", thing: "chest" },
     requires: ["intro-arrival"],
+  },
+  {
+    id: "intro-grandpa",
+    area: "nha-ngoai",
+    scene: "intro-grandpa",
+    trigger: { kind: "use", thing: "ongNgoai" },
+    requires: ["intro-notebook"],
   },
   {
     id: "q1-meet",
     area: "ruong-co-ba",
     scene: "q1-meet",
     trigger: { kind: "use", thing: "coBa" },
-    requires: ["intro-notebook"],
+    requires: ["intro-grandpa"],
   },
   {
     id: "q1-shells",
@@ -197,7 +278,9 @@ export const EDI_JOINS_AFTER = "intro-notebook";
 export const HOLD_SECONDS = {
   talk: 0,
   inspect: 0.6,
+  search: 0.8,
   climb: 0.6,
+  climbDown: 0.6,
   photo: 1,
 } as const;
 

@@ -37,11 +37,14 @@ export const CHAPTER_1: Chapter = {
       { line: "intro.14", by: "edi", face: "quyet-tam" },
       {
         choose: [
-          { option: "intro.c1", go: "intro-grandpa" },
-          { option: "intro.c2", go: "intro-grandpa" },
+          { option: "intro.c1", go: "intro-notebook-done" },
+          { option: "intro.c2", go: "intro-notebook-done" },
         ],
       },
     ],
+    // Either answer ends the attic scene; Út then takes the notebook down
+    // to ông, which plays "intro-grandpa".
+    "intro-notebook-done": [],
     "intro-grandpa": [
       { line: "intro.15", by: "ongNgoai", face: "nghen" },
       { line: "intro.16", by: "ongNgoai" },

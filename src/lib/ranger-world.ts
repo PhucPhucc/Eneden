@@ -18,7 +18,12 @@ export const CHAR_TILES: Readonly<Record<string, TileKind>> = {
   P: "path",
 };
 
-const BLOCKING: ReadonlySet<TileKind> = new Set(["tree", "water", "station"]);
+const BLOCKING: ReadonlySet<TileKind> = new Set([
+  "tree",
+  "water",
+  "station",
+  "wall",
+]);
 
 /** `chars` maps each map character to a tile; "P" also marks the start. */
 export function parseZoneMap(

@@ -349,16 +349,236 @@ export function drawEdi(
   }
   const cell = sheet.naturalWidth / 3;
   const index = DEER_FACING_CELL[facing];
-  const size = s * 0.85;
+  // A small inset keeps neighbouring cells from bleeding in at the edges.
+  const inset = cell * 0.03;
+  const size = s * 0.85 * (1 - 0.06);
   ctx.drawImage(
     sheet,
-    (index % 3) * cell,
-    Math.floor(index / 3) * cell,
-    cell,
-    cell,
+    (index % 3) * cell + inset,
+    Math.floor(index / 3) * cell + inset,
+    cell - inset * 2,
+    cell - inset * 2,
     x - size / 2,
     cy - size / 2,
     size,
     size,
   );
+}
+
+/** The square hole in the attic floor with the ladder's top rungs. */
+export function drawHatch(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+) {
+  const w = s * 0.95;
+  const top = y - s * 0.55;
+  ctx.fillStyle = "#1c120a";
+  ctx.fillRect(x - w / 2, top, w, s * 0.8);
+  ctx.strokeStyle = "#6b4423";
+  ctx.lineWidth = Math.max(2, s * 0.07);
+  ctx.strokeRect(x - w / 2, top, w, s * 0.8);
+  ctx.strokeStyle = "#a88a3e";
+  ctx.lineWidth = Math.max(2, s * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.22, top + s * 0.8);
+  ctx.lineTo(x - s * 0.22, top - s * 0.35);
+  ctx.moveTo(x + s * 0.22, top + s * 0.8);
+  ctx.lineTo(x + s * 0.22, top - s * 0.35);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1, s * 0.05);
+  for (let i = 0; i < 3; i += 1) {
+    const ry = top - s * 0.2 + i * s * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.22, ry);
+    ctx.lineTo(x + s * 0.22, ry);
+    ctx.stroke();
+  }
+}
+
+/** A small window in the back wall, with light falling on the floor. */
+export function drawAtticWindow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  time: number,
+) {
+  const top = y - s * 1.05;
+  // Light shaft down to the floor.
+  ctx.fillStyle = "rgba(255, 236, 170, 0.16)";
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.4, top + s * 0.5);
+  ctx.lineTo(x + s * 0.4, top + s * 0.5);
+  ctx.lineTo(x + s * 1.3, y + s * 2.6);
+  ctx.lineTo(x - s * 0.1, y + s * 2.6);
+  ctx.closePath();
+  ctx.fill();
+  // Dust motes drifting in the light.
+  ctx.fillStyle = "rgba(255, 245, 210, 0.7)";
+  for (let i = 0; i < 6; i += 1) {
+    const phase = (time * 0.08 + i / 6) % 1;
+    ctx.fillRect(
+      x + (hashLike(i) - 0.2) * s * 1.1 + phase * s * 0.6,
+      top + s * 0.6 + phase * s * 2.6,
+      s * 0.03,
+      s * 0.03,
+    );
+  }
+  ctx.fillStyle = "#ffe9a8";
+  ctx.fillRect(x - s * 0.4, top, s * 0.8, s * 0.55);
+  ctx.strokeStyle = "#3a2614";
+  ctx.lineWidth = Math.max(2, s * 0.06);
+  ctx.strokeRect(x - s * 0.4, top, s * 0.8, s * 0.55);
+  ctx.beginPath();
+  ctx.moveTo(x, top);
+  ctx.lineTo(x, top + s * 0.55);
+  ctx.moveTo(x - s * 0.4, top + s * 0.27);
+  ctx.lineTo(x + s * 0.4, top + s * 0.27);
+  ctx.stroke();
+}
+
+const hashLike = (i: number) => (Math.sin(i * 91.7) + 1) / 2;
+
+/** ông's old shelf: the green ranger cap and binoculars, under dust. */
+export function drawShelf(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+) {
+  const w = s * 1.4;
+  const h = s * 1.7;
+  const left = x - w / 2;
+  ctx.fillStyle = "rgba(20, 12, 6, 0.3)";
+  ctx.fillRect(left, y - s * 0.1, w, s * 0.2);
+  ctx.fillStyle = "#6b4423";
+  ctx.fillRect(left, y - h, s * 0.1, h);
+  ctx.fillRect(left + w - s * 0.1, y - h, s * 0.1, h);
+  for (const shelfY of [y - s * 0.1, y - s * 0.75, y - s * 1.4]) {
+    ctx.fillRect(left, shelfY, w, s * 0.08);
+  }
+  // Cap.
+  ctx.fillStyle = "#5c7a3a";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.03);
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.25, y - s * 1.47, s * 0.25, s * 0.17, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillRect(x - s * 0.25, y - s * 1.5, s * 0.42, s * 0.06);
+  // Binoculars.
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fillRect(x + s * 0.12, y - s * 1.05, s * 0.14, s * 0.28);
+  ctx.fillRect(x + s * 0.3, y - s * 1.05, s * 0.14, s * 0.28);
+  // Old papers on the bottom shelf.
+  ctx.fillStyle = "#e8dcc0";
+  ctx.fillRect(left + s * 0.2, y - s * 0.32, s * 0.6, s * 0.22);
+  ctx.fillStyle = "rgba(240, 230, 210, 0.3)";
+  ctx.fillRect(left, y - h, w, s * 0.05);
+}
+
+/** Two stacked wooden crates of old newspapers and fishing net. */
+export function drawCrates(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+) {
+  const box = (bx: number, by: number, size: number) => {
+    ctx.fillStyle = "#a07444";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.fillRect(bx - size / 2, by - size, size, size);
+    ctx.strokeRect(bx - size / 2, by - size, size, size);
+    ctx.strokeStyle = "rgba(70, 40, 18, 0.6)";
+    for (let i = 1; i < 3; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(bx - size / 2, by - (size * i) / 3);
+      ctx.lineTo(bx + size / 2, by - (size * i) / 3);
+      ctx.stroke();
+    }
+  };
+  ctx.fillStyle = "rgba(20, 12, 6, 0.3)";
+  ctx.fillRect(x - s * 0.8, y - s * 0.1, s * 1.6, s * 0.2);
+  box(x - s * 0.3, y, s * 0.9);
+  box(x + s * 0.45, y, s * 0.7);
+  box(x - s * 0.15, y - s * 0.9, s * 0.65);
+}
+
+/** The wooden chest the notebook sits in; open once it has been found. */
+export function drawChest(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  open: boolean,
+) {
+  const w = s * 1.05;
+  const h = s * 0.55;
+  const left = x - w / 2;
+  ctx.fillStyle = "rgba(20, 12, 6, 0.3)";
+  ctx.fillRect(left - s * 0.05, y - s * 0.08, w + s * 0.1, s * 0.18);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.035);
+  if (open) {
+    // Lid tipped back against the wall side, dark inside.
+    ctx.fillStyle = "#7a4e26";
+    ctx.fillRect(left, y - h - s * 0.45, w, s * 0.45);
+    ctx.strokeRect(left, y - h - s * 0.45, w, s * 0.45);
+    ctx.fillStyle = "#2a1a0c";
+    ctx.fillRect(left + s * 0.06, y - h - s * 0.02, w - s * 0.12, s * 0.12);
+  }
+  ctx.fillStyle = "#8a5a2e";
+  ctx.fillRect(left, y - h, w, h);
+  ctx.strokeRect(left, y - h, w, h);
+  if (!open) {
+    ctx.fillStyle = "#9a6638";
+    ctx.beginPath();
+    ctx.roundRect(left - s * 0.03, y - h - s * 0.22, w + s * 0.06, s * 0.26, [
+      s * 0.12,
+      s * 0.12,
+      0,
+      0,
+    ]);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // Iron bands and the latch.
+  ctx.fillStyle = "#4a4038";
+  ctx.fillRect(left + s * 0.15, y - h, s * 0.07, h);
+  ctx.fillRect(left + w - s * 0.22, y - h, s * 0.07, h);
+  ctx.fillStyle = "#c9a54a";
+  ctx.fillRect(x - s * 0.06, y - h - s * 0.04, s * 0.12, s * 0.14);
+}
+
+/** Indoors: the room is dim except near the window and around Út. */
+export function drawIndoorLight(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  lights: readonly { x: number; y: number; radius: number }[],
+  cache: { light?: HTMLCanvasElement },
+) {
+  const light = (cache.light ??= document.createElement("canvas"));
+  if (light.width !== width || light.height !== height) {
+    light.width = width;
+    light.height = height;
+  }
+  const lctx = light.getContext("2d");
+  if (!lctx) return;
+  lctx.globalCompositeOperation = "source-over";
+  lctx.clearRect(0, 0, width, height);
+  lctx.fillStyle = "rgba(24, 14, 6, 0.5)";
+  lctx.fillRect(0, 0, width, height);
+  lctx.globalCompositeOperation = "destination-out";
+  for (const { x, y, radius } of lights) {
+    const gradient = lctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, "rgba(0, 0, 0, 0.85)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    lctx.fillStyle = gradient;
+    lctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  ctx.drawImage(light, 0, 0);
 }

@@ -110,7 +110,7 @@ _Màn mở: xuồng chở Út chạy trên kênh, hai bên là lục bình và d
 - `c1.intro.06` **Ông ngoại** [cười lớn]: "Có gió, có muỗi, có ếch. Wifi thì… để ngoại hỏi con ếch coi."
 - `c1.intro.07` **Ông ngoại**: "Nè, lên gác lấy giùm ngoại cuốn sổ bìa nâu. Lâu lắm rồi ngoại không giở ra."
 
-_Hướng dẫn: đi bằng WASD hoặc joystick lên gác xép. Gác đầy bụi, có cái nón kiểm lâm cũ, ống nhòm và cuốn sổ. Giữ nút hành động để nhặt sổ._
+_Hướng dẫn: đi bằng WASD hoặc joystick tới cái thang, giữ E (hoặc nút bàn tay) để leo lên gác xép. Gác xép là một màn riêng, tối, chỉ có nắng lọt qua ô cửa sổ. Út phải tự lục tìm: kệ gỗ có cái nón kiểm lâm cũ và cặp ống nhòm, mấy thùng gỗ toàn giấy báo cũ; cuốn sổ nằm trong cái rương (không có dấu "!" chỉ chỗ)._
 
 _Mở sổ: các trang vẽ tay bằng mực, mỗi trang một loài chim. Trang sếu đầu đỏ có hai dòng chữ của ông, nét chữ khác nhau._
 
@@ -128,9 +128,9 @@ _Mực trên trang sếu sáng lên, xoáy thành một con nai nhỏ đội nó
 ▸ `c1.intro.c1` "Ờ… được. Mà đừng nói với ai là mình nói chuyện với nai nha."
 ▸ `c1.intro.c2` "Nghe hơi điên… nhưng nghỉ hè cũng chán. Đi!"
 
-_Cả hai lựa chọn dẫn tới cùng một kết quả; chỉ đổi biểu cảm của Edi._
+_Cả hai lựa chọn dẫn tới cùng một kết quả: cảnh trên gác kết thúc, Edi bắt đầu bay theo Út._
 
-_Út xuống hiên. Ông ngoại không thấy Edi; Edi núp sau lưng Út._
+_Út leo xuống, mang sổ ra hiên nói chuyện với ông (cảnh `intro-grandpa`). Ông ngoại không thấy Edi; Edi núp sau lưng Út. Lối ra ruộng cô Ba mở sau cảnh này._
 
 - `c1.intro.15` **Ông ngoại** [xúc động]: "Con đọc tới trang sếu rồi hả… Hồi đó sáng nào ngoại cũng nghe tụi nó kêu vang ngoài đồng."
 - `c1.intro.16` **Ông ngoại**: "Tiếng sếu xa cả mấy cây số còn nghe. Vậy mà mấy năm nay, đồng im re."
@@ -512,6 +512,9 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
 2. **Thế giới đi lại, nhiệm vụ và cờ** (đã làm phần mở đầu và nhiệm vụ 1, 2026-10-24):
    - Chơi ở `/vi/so-tay` (chỉ có ở môi trường dev). Thoại xem riêng ở `/vi/so-tay/kich-ban`.
    - **Nhịp truyện (beat):** mỗi nhịp gồm khu, điều kiện kích hoạt (vừa vào khu / giữ nút cạnh một người hay vật / chụp đàn chim) và cảnh thoại. Nhịp mở theo thứ tự `requires`; nhịp mở đầu tiên chính là mục tiêu hiện trên mảnh giấy ghi chú (`soTay.objectives.<id>`). Khai báo ở `src/data/so-tay/world.ts`, logic ở `src/lib/so-tay-quest.ts`, có test.
+   - **Gác xép** là một khu riêng (trong nhà, có tường và sàn gỗ), lên xuống bằng cách giữ E ở thang hoặc lỗ thang. Đồ vật có thể lục (`search`) và có ghi chú khi không có gì (`soTay.world.notes`); vật cần tự tìm (`secret`) không có dấu "!".
+   - Gợi ý hành động luôn ghi rõ "Giữ E để …" hay "Nhấn E để …" (trên điện thoại: "nút bàn tay"), theo `HOLD_SECONDS`.
+   - Edi có vị trí riêng, lướt mượt theo Út (`stepEdi`), không nhảy theo từng điểm vết chân.
    - **Khu A** (nhà ông ngoại: võng, thang lên gác) và **khu B** (ruộng cô Ba: cô Ba, vỏ ốc, đàn cò ốc). Bản đồ dạng chuỗi ký tự, dùng lại engine M1 (`parseZoneMap` nhận bảng ký tự riêng). Lối sang khu B mở sau khi lấy được sổ. Chưa có tấm nền vẽ sẵn: nền vẫn vẽ bằng code như M1.
    - **Đàn cò ốc** (`stepFlock` trong `src/lib/so-tay-world.ts`): chạy lại gần thì cả đàn bay sang ruộng bên kia; đi khẽ thì chim đứng yên ăn, và chỉ chụp được con đang ăn. Ảnh cò lấy từ `heroImage` trên Firestore, dựng như ảnh giấy của M1.
    - **Edi** đi theo Út sau khi mở sổ. Út dùng 3 góc của bảng đã duyệt (`ut-a_*`, có sẵn `ut-b_*` cho lựa chọn ngoại hình sau này). Ông ngoại dùng hình nằm võng. Cô Ba chưa có hình nên được vẽ bằng code.

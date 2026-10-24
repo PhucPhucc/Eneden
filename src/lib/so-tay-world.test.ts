@@ -7,9 +7,9 @@ import { distance, isBlockedAt, parseZoneMap } from "@/lib/ranger-world";
 import { seededRoller } from "@/lib/seeded-random";
 import {
   createWorldState,
-  ediSpot,
   exitAt,
   inRect,
+  stepEdi,
   stepFlock,
   stepWalker,
   type WorldState,
@@ -51,6 +51,16 @@ test("every area parses and its people, exits and paddies are walkable", () => {
         !isBlockedAt(map, thing.at.x, thing.at.y, 0.2),
         `${thing.id} stands on a blocked tile`,
       );
+      if (!thing.leadsTo) continue;
+      // Climbing lands on free floor, clear of anyone solid.
+      const { area: to, arrive } = thing.leadsTo;
+      assert.ok(!isBlockedAt(maps[to], arrive.x, arrive.y, PLAYER.radius));
+      for (const other of THINGS.filter((item) => item.area === to)) {
+        assert.ok(
+          distance(arrive, other.at) >= (other.solid ?? 0),
+          `${thing.id} lands inside ${other.id}`,
+        );
+      }
     }
   }
   for (const rect of FLOCK.patches) {
@@ -85,14 +95,28 @@ test("Út walks around solid people but can always step away", () => {
   assert.ok(distance(state.player, ongNgoai.at) > before);
 });
 
-test("Edi trails behind Út along the path", () => {
+test("Edi glides after Út without jumps and waits instead of overlapping", () => {
   const state = createWorldState({ x: 7.5, y: 12.5 }, false, roller());
-  for (let i = 0; i < 60; i += 1) {
+  const start = { ...state.edi };
+  // Standing still just after arriving: Edi stays put beside Út.
+  for (let i = 0; i < 30; i += 1) stepEdi(state, 1 / 60);
+  assert.deepEqual(
+    { x: state.edi.x, y: state.edi.y },
+    { x: start.x, y: start.y },
+  );
+
+  let biggest = 0;
+  for (let i = 0; i < 90; i += 1) {
+    const before = { ...state.edi };
     stepWalker(state, maps["nha-ngoai"], [], { x: 0, y: -1, pace: 1 }, 1 / 60);
+    stepEdi(state, 1 / 60);
+    biggest = Math.max(biggest, distance(before, state.edi));
   }
-  const edi = ediSpot(state);
-  assert.ok(edi.y > state.player.y + 0.9, "Edi is behind");
-  assert.ok(Math.abs(edi.x - state.player.x) < 0.01);
+  // Út covers 0.07 tiles a frame; Edi never moves much more than that.
+  assert.ok(biggest < PLAYER.speed / 60 + 0.03, `jumped ${biggest}`);
+  assert.ok(state.edi.y > state.player.y + 0.8, "Edi is behind");
+  assert.ok(Math.abs(state.edi.x - state.player.x) < 0.05);
+  assert.equal(state.edi.facing, 6, "faces the way it drifts (north)");
 });
 
 test("the action button prefers a usable thing in reach", () => {
