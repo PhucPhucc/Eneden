@@ -525,6 +525,9 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
    - Bản lưu nằm trên máy (`eneden-so-tay-store`, `src/store/soTayStore.ts`), chưa đồng bộ Passport.
      - **Nhiệm vụ 2** (đã làm, 2026-10-24): nhổ cây giống ở khu B, trồng 4 ô quanh ao khu A (ao đục trong dần, lá súng, lá sen nổi lên), đứng chờ bên ao, chụp gà lôi nước trên lá súng, đưa ảnh cho ông. Việc nhỏ (nhổ, trồng) lưu trong `tasks` của bản lưu. Nhịp truyện có thêm kiểu kích hoạt "đủ việc" (`tasks`) và "đứng chờ" (`wait`).
    - **Đàn chim** khai báo ở `FLOCKS`: cò ốc (bị giật mình thì bay sang ruộng kia, yên một lúc thì bay về) và gà lôi nước (đi trên lá súng, trốn trong bụi cỏ, chỉ chụp tính khi đang ở trên lá).
+     - **Sổ tay** (`src/components/features/so-tay/NotebookBook.tsx`, dữ liệu ở `src/data/so-tay/notebook.ts`, logic ở `src/lib/so-tay-notebook.ts`): một cuốn sổ bìa da, hai trang và gáy, theo bố cục sổ tay thực địa (trang mẫu "Gặp Là Giữ"). Trang mục lục có tem 6 loài; trang loài có ảnh dán băng keo, thẻ nhận dạng với thang Danh lục Đỏ, ghi chép viết tay, 3 ô ảnh (thường, hành vi, khoảnh khắc, kèm gợi ý ở mục 6) và link "Đọc thêm". Loài chưa gặp lại thì ảnh xám và đóng dấu "Mực đang phai". Thêm trang "Manh mối" khi có dòng (nhiệm vụ 3).
+   - Nút "Sổ tay" ở góc trên bên phải (hiện sau khi lấy được sổ), phím N để mở, đóng, mũi tên để lật trang, Esc để đóng; mở sổ thì thế giới dừng. Có chấm đỏ khi sổ có ghi chép mới từ lần mở trước.
+   - Câu thoại của "Sổ tay" không còn là thẻ chat: sổ mở ra đúng trang và câu được viết dần lên trang. Trên điện thoại trang ghi chép nằm trên.
    - Hộp thoại bỏ qua phím bị giữ (sự kiện lặp): giữ Space để nói chuyện thì hộp thoại không tự lướt, phải bấm lại mới đọc tiếp.
    - Phần chơi hiện dừng sau cảnh `q2-photo`; mục tiêu tiếp theo là đồng năng Tràm Chim (khu C, chưa làm).
 3. **Nhiều khu vực:** còn thiếu tấm nền vẽ sẵn và lớp đạo cụ cho khu C.

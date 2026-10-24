@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
+import { NOTEBOOK, PHOTO_TIERS } from "@/data/so-tay/notebook";
 import { AREAS, CHAPTER_1_BEATS, FLOCKS, THINGS } from "@/data/so-tay/world";
 import en from "@/messages/en";
 import vi from "@/messages/vi";
@@ -85,6 +86,10 @@ for (const [locale, messages] of Object.entries({ vi, en })) {
       ]),
       ...["picked", "planted", "noSeedling", "carrying", "waiting"].map(
         (key) => `soTay.world.${key}`,
+      ),
+      ...PHOTO_TIERS.map((tier) => `soTay.notebook.tiers.${tier}`),
+      ...NOTEBOOK.filter(({ species }) => species).flatMap(({ id }) =>
+        PHOTO_TIERS.map((tier) => `soTay.notebook.hints.${id}.${tier}`),
       ),
       "soTay.world.hold",
       "soTay.world.press",

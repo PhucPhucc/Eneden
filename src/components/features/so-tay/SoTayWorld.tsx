@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, NotebookPen, RotateCcw, Sprout } from "lucide-react";
+import { BookOpen, MapPin, NotebookPen, RotateCcw, Sprout } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -35,7 +35,8 @@ import {
 import { bindRangerKeyboard, keyboardMove } from "@/lib/ranger-input";
 import { clampInput, distance, parseZoneMap } from "@/lib/ranger-world";
 import { randomSeed, seededRoller } from "@/lib/seeded-random";
-import { type DialogueCursor, startScene } from "@/lib/so-tay-dialogue";
+import { type DialogueCursor, startScene, viewOf } from "@/lib/so-tay-dialogue";
+import { isNotebookFound, notebookSize } from "@/lib/so-tay-notebook";
 import {
   autoBeat,
   beatForThing,
@@ -77,6 +78,11 @@ import type {
 } from "@/types/so-tay";
 
 import { DialogueBox } from "./DialogueBox";
+import {
+  type NotebookAnimals,
+  NotebookBook,
+  NotebookWriting,
+} from "./NotebookBook";
 import {
   drawSoTayScene,
   type SoTayImages,
@@ -243,11 +249,14 @@ const startOf = (area: AreaId) => ({
 export function SoTayWorld({
   progress: initial,
   images,
+  animals,
   onSave,
   onRestart,
 }: {
   progress: ChapterProgress;
   images: RefObject<SoTayImages>;
+  /** Catalog entries for the notebook's species pages, by slug. */
+  animals: NotebookAnimals;
   onSave: (progress: ChapterProgress) => void;
   onRestart: () => void;
 }) {
@@ -284,6 +293,10 @@ export function SoTayWorld({
     cursor: DialogueCursor;
   } | null>(null);
   const dialogueRef = useRef(false);
+  const [notebookOpen, setNotebookOpen] = useState(false);
+  const notebookRef = useRef(false);
+  // What the notebook held when last opened: more since then shows a mark.
+  const [seenSize, setSeenSize] = useState(() => notebookSize(initial));
   const [notice, setNotice] = useState<Notice | null>(null);
   const [hud, setHud] = useState<Hud>({ target: null, waiting: false });
 
@@ -386,158 +399,197 @@ export function SoTayWorld({
     return () => clearTimeout(timer);
   }, [auto]);
 
-  useGameCanvas(canvasRef, dialogue === null, (ctx, width, height, dt) => {
-    const world = worldRef.current;
-    const current = progressRef.current;
-    const areaNow = AREAS[current.area];
-    const map = MAPS[current.area];
-    const things = THINGS.filter((thing) => thing.area === current.area);
-    timeRef.current += dt || 1 / 60;
+  const toggleNotebook = (open: boolean) => {
+    notebookRef.current = open;
+    heldRef.current = false;
+    setNotebookOpen(open);
+    if (open) setSeenSize(notebookSize(progressRef.current));
+    else canvasRef.current?.focus({ preventScroll: true });
+  };
 
-    if (dt > 0) {
-      const keyboard = keyboardMove(keysRef.current);
-      const stick = stickRef.current;
-      const useStick = Math.hypot(stick.x, stick.y) > 0.15;
-      const direction = clampInput(
-        useStick ? stick.x : keyboard.x,
-        useStick ? stick.y : keyboard.y,
-      );
-      const pace = useStick
-        ? direction.magnitude < 0.65
-          ? 0.5
-          : 1
-        : keyboard.pace;
-      const before = { x: world.player.x, y: world.player.y };
-      stepWalker(
-        world,
-        map,
-        things,
-        {
-          x: direction.x,
-          y: direction.y,
-          pace: direction.magnitude ? pace : 0,
-        },
-        dt,
-      );
-      const roll = () => rollRef.current.roll();
-      const now = performance.now();
-      for (const flock of world.flocks) {
-        const startled = stepFlock(world, flock, map, dt, roll);
-        if (startled && now - startledAtRef.current > 12_000) {
-          startledAtRef.current = now;
-          showNotice({ kind: "startled", flock: flock.config.id });
-        }
-      }
-      stepEdi(world, dt);
+  // N opens and closes the notebook (not over a dialogue or before it is found).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "n" || event.repeat) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select")) return;
+      if (dialogueRef.current || !isNotebookFound(progressRef.current)) return;
+      event.preventDefault();
+      // As `toggleNotebook`, on refs and setters only.
+      const open = !notebookRef.current;
+      notebookRef.current = open;
+      heldRef.current = false;
+      setNotebookOpen(open);
+      if (open) setSeenSize(notebookSize(progressRef.current));
+      else canvasRef.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-      // Waiting by the pond: the jacana steps out, then its scene plays.
-      const wait = waitBeat(BEATS, current);
-      if (wait?.trigger.kind === "wait") {
-        waitRef.current = stepWait(
-          waitRef.current,
-          world.player,
-          wait.trigger,
+  const found = isNotebookFound(progress);
+  const notebookNew = found && notebookSize(progress) > seenSize;
+  const current = dialogue ? viewOf(CHAPTER_1, dialogue.cursor) : null;
+  const writingInBook =
+    current?.kind === "line" && current.step.by === "notebook";
+
+  useGameCanvas(
+    canvasRef,
+    dialogue === null && !notebookOpen,
+    (ctx, width, height, dt) => {
+      const world = worldRef.current;
+      const current = progressRef.current;
+      const areaNow = AREAS[current.area];
+      const map = MAPS[current.area];
+      const things = THINGS.filter((thing) => thing.area === current.area);
+      timeRef.current += dt || 1 / 60;
+
+      if (dt > 0) {
+        const keyboard = keyboardMove(keysRef.current);
+        const stick = stickRef.current;
+        const useStick = Math.hypot(stick.x, stick.y) > 0.15;
+        const direction = clampInput(
+          useStick ? stick.x : keyboard.x,
+          useStick ? stick.y : keyboard.y,
+        );
+        const pace = useStick
+          ? direction.magnitude < 0.65
+            ? 0.5
+            : 1
+          : keyboard.pace;
+        const before = { x: world.player.x, y: world.player.y };
+        stepWalker(
+          world,
+          map,
+          things,
+          {
+            x: direction.x,
+            y: direction.y,
+            pace: direction.magnitude ? pace : 0,
+          },
           dt,
         );
-        if (waitRef.current >= WAIT_CALLS_FLOCK) {
-          for (const flock of world.flocks) {
-            if (flock.held) callFlockHome(flock, roll);
+        const roll = () => rollRef.current.roll();
+        const now = performance.now();
+        for (const flock of world.flocks) {
+          const startled = stepFlock(world, flock, map, dt, roll);
+          if (startled && now - startledAtRef.current > 12_000) {
+            startledAtRef.current = now;
+            showNotice({ kind: "startled", flock: flock.config.id });
           }
         }
-        // Stays full (and the light stays golden) until the scene is over.
-        if (waitRef.current >= 1 && !dialogueRef.current) {
-          play(wait);
+        stepEdi(world, dt);
+
+        // Waiting by the pond: the jacana steps out, then its scene plays.
+        const wait = waitBeat(BEATS, current);
+        if (wait?.trigger.kind === "wait") {
+          waitRef.current = stepWait(
+            waitRef.current,
+            world.player,
+            wait.trigger,
+            dt,
+          );
+          if (waitRef.current >= WAIT_CALLS_FLOCK) {
+            for (const flock of world.flocks) {
+              if (flock.held) callFlockHome(flock, roll);
+            }
+          }
+          // Stays full (and the light stays golden) until the scene is over.
+          if (waitRef.current >= 1 && !dialogueRef.current) {
+            play(wait);
+            return;
+          }
+        }
+
+        const exit = exitAt(areaNow.exits, world.player);
+        if (exit && exitOpen(exit, current)) {
+          changeArea(exit.to, exit.arrive);
           return;
         }
-      }
-
-      const exit = exitAt(areaNow.exits, world.player);
-      if (exit && exitOpen(exit, current)) {
-        changeArea(exit.to, exit.arrive);
-        return;
-      }
-      if (exit) {
-        // Closed for now: step back and say what comes first.
-        world.player.x = before.x;
-        world.player.y = before.y;
-        if (now - remindAtRef.current > NOTICE_MS) {
-          remindAtRef.current = now;
-          showNotice({ kind: "remind" });
+        if (exit) {
+          // Closed for now: step back and say what comes first.
+          world.player.x = before.x;
+          world.player.y = before.y;
+          if (now - remindAtRef.current > NOTICE_MS) {
+            remindAtRef.current = now;
+            showNotice({ kind: "remind" });
+          }
         }
       }
-    }
 
-    const target = worldTarget(
-      world,
-      things,
-      (thing) => isUsable(thing, current),
-      (flock) => photoBeat(BEATS, current, flock.slug) !== null,
-    );
-    const hold = holdRef.current;
-    const key = targetKey(target);
-    if (key !== hold.key) {
-      hold.key = key;
-      hold.progress = 0;
-    }
-    if (!heldRef.current) {
-      hold.consumed = false;
-      hold.progress = 0;
-    } else if (target && !hold.consumed && dt > 0) {
-      const seconds =
-        target.kind === "photo"
-          ? HOLD_SECONDS.photo
-          : HOLD_SECONDS[target.thing.verb];
-      hold.progress = seconds ? hold.progress + dt / seconds : 1;
-      if (hold.progress >= 1) {
-        hold.consumed = true;
-        hold.progress = 0;
-        perform(target);
-        // A ladder moved us to another area: draw it from the next frame.
-        if (worldRef.current !== world) return;
-      }
-    }
-
-    drawSoTayScene(
-      ctx,
-      width,
-      height,
-      {
-        area: areaNow,
-        map,
-        state: world,
+      const target = worldTarget(
+        world,
         things,
-        exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
-        questThings: questThings(things, current),
-        emptied: emptiedThings(things, current),
-        pondClarity: plotsPlanted(current) / 4,
-        // The light turns golden as the wait goes on.
-        dusk: Math.max(duskOf(current), waitRef.current),
-        images: images.current,
-        time: timeRef.current,
-        target,
-        hold: hold.progress,
-        withEdi: isDone(current, EDI_JOINS_AFTER),
-        reducedMotion,
-      },
-      cacheRef.current,
-    );
+        (thing) => isUsable(thing, current),
+        (flock) => photoBeat(BEATS, current, flock.slug) !== null,
+      );
+      const hold = holdRef.current;
+      const key = targetKey(target);
+      if (key !== hold.key) {
+        hold.key = key;
+        hold.progress = 0;
+      }
+      if (!heldRef.current) {
+        hold.consumed = false;
+        hold.progress = 0;
+      } else if (target && !hold.consumed && dt > 0) {
+        const seconds =
+          target.kind === "photo"
+            ? HOLD_SECONDS.photo
+            : HOLD_SECONDS[target.thing.verb];
+        hold.progress = seconds ? hold.progress + dt / seconds : 1;
+        if (hold.progress >= 1) {
+          hold.consumed = true;
+          hold.progress = 0;
+          perform(target);
+          // A ladder moved us to another area: draw it from the next frame.
+          if (worldRef.current !== world) return;
+        }
+      }
 
-    const now = performance.now();
-    if (now - hudAtRef.current > HUD_EVERY_MS) {
-      hudAtRef.current = now;
-      const wait = waitBeat(BEATS, current);
-      setHud({
-        target: !target
-          ? null
-          : target.kind === "photo"
-            ? { verb: "photo", flock: target.flock.id }
-            : { verb: target.thing.verb, thing: target.thing.id },
-        waiting:
-          wait?.trigger.kind === "wait" &&
-          distance(world.player, wait.trigger.at) <= wait.trigger.radius,
-      });
-    }
-  });
+      drawSoTayScene(
+        ctx,
+        width,
+        height,
+        {
+          area: areaNow,
+          map,
+          state: world,
+          things,
+          exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
+          questThings: questThings(things, current),
+          emptied: emptiedThings(things, current),
+          pondClarity: plotsPlanted(current) / 4,
+          // The light turns golden as the wait goes on.
+          dusk: Math.max(duskOf(current), waitRef.current),
+          images: images.current,
+          time: timeRef.current,
+          target,
+          hold: hold.progress,
+          withEdi: isDone(current, EDI_JOINS_AFTER),
+          reducedMotion,
+        },
+        cacheRef.current,
+      );
+
+      const now = performance.now();
+      if (now - hudAtRef.current > HUD_EVERY_MS) {
+        hudAtRef.current = now;
+        const wait = waitBeat(BEATS, current);
+        setHud({
+          target: !target
+            ? null
+            : target.kind === "photo"
+              ? { verb: "photo", flock: target.flock.id }
+              : { verb: target.thing.verb, thing: target.thing.id },
+          waiting:
+            wait?.trigger.kind === "wait" &&
+            distance(world.player, wait.trigger.at) <= wait.trigger.radius,
+        });
+      }
+    },
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -549,7 +601,7 @@ export function SoTayWorld({
       windowTarget: window,
       documentTarget: document,
       keys: keysRef.current,
-      isPlaying: () => !dialogueRef.current,
+      isPlaying: () => !dialogueRef.current && !notebookRef.current,
       onAction: (held) => {
         heldRef.current = held;
       },
@@ -620,14 +672,33 @@ export function SoTayWorld({
             <span className="font-cute text-ink">{goalText}</span>
           </div>
         </div>
-        <StickerButton
-          size="sm"
-          className="pointer-events-auto"
-          onClick={onRestart}
-        >
-          <RotateCcw className="size-4" aria-hidden />
-          <span className="sr-only sm:not-sr-only">{t("world.restart")}</span>
-        </StickerButton>
+        <div className="pointer-events-auto flex items-start gap-2">
+          <StickerButton
+            size="sm"
+            onClick={onRestart}
+            aria-label={t("world.restart")}
+          >
+            <RotateCcw className="size-4" aria-hidden />
+          </StickerButton>
+          {found ? (
+            <StickerButton
+              size="sm"
+              tone="primary"
+              className="relative"
+              aria-pressed={notebookOpen}
+              title={t("notebook.open")}
+              onClick={() => toggleNotebook(!notebookOpen)}
+            >
+              <BookOpen className="size-4" aria-hidden />
+              {t("notebook.toggle")}
+              {notebookNew ? (
+                <span className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-ink bg-destructive">
+                  <span className="sr-only">{t("notebook.newMark")}</span>
+                </span>
+              ) : null}
+            </StickerButton>
+          ) : null}
+        </div>
       </div>
 
       <div
@@ -661,15 +732,40 @@ export function SoTayWorld({
         </AnimatePresence>
       </div>
 
+      {notebookOpen ? (
+        <NotebookBook
+          progress={progress}
+          animals={animals}
+          onClose={() => toggleNotebook(false)}
+        />
+      ) : null}
+
       {dialogue ? (
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-3xl p-3 sm:p-4">
+        <div
+          className={cn(
+            // A notebook line opens the whole book over the game.
+            writingInBook
+              ? "absolute inset-0 z-20 bg-ink/45 p-2 sm:p-4"
+              : "absolute inset-x-0 bottom-0 mx-auto max-w-3xl p-3 sm:p-4",
+          )}
+        >
           <DialogueBox
             chapter={CHAPTER_1}
             cursor={dialogue.cursor}
+            fill={writingInBook}
             onChange={(cursor) =>
-              setDialogue((current) => current && { ...current, cursor })
+              setDialogue((open) => open && { ...open, cursor })
             }
             onDone={finishDialogue}
+            renderNotebook={({ line, text, next }) => (
+              <NotebookWriting
+                line={line}
+                text={text}
+                next={next}
+                progress={progress}
+                animals={animals}
+              />
+            )}
           />
         </div>
       ) : (

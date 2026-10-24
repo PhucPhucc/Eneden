@@ -3,7 +3,7 @@
 import { ScrollText } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Eyebrow,
@@ -44,6 +44,10 @@ export function SoTayGame() {
   const save = useSoTayStore((state) => state.save);
   const restart = useSoTayStore((state) => state.restart);
   const { data: animals } = useAllAnimals();
+  const bySlug = useMemo(
+    () => new Map((animals ?? []).map((animal) => [animal.slug, animal])),
+    [animals],
+  );
   const imagesRef = useRef<SoTayImages>({ ut: {}, birds: new Map() });
   // Bumped on restart, so the world starts fresh from the reset progress.
   const [run, setRun] = useState(0);
@@ -101,6 +105,7 @@ export function SoTayGame() {
             key={run}
             progress={progress}
             images={imagesRef}
+            animals={bySlug}
             onSave={save}
             onRestart={() => {
               restart();

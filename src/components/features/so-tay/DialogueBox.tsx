@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronRight, NotebookPen } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   ANSWER_LETTER,
@@ -33,6 +33,16 @@ import { Portrait } from "./Portrait";
 const CHARS_PER_SECOND = 55;
 
 /**
+ * Draws a notebook line somewhere richer than a card (the game writes it
+ * into the open notebook). `text` types out; `next` is the read-on button.
+ */
+export type RenderNotebookLine = (props: {
+  line: string;
+  text: ReactNode;
+  next: ReactNode;
+}) => ReactNode;
+
+/**
  * Types a line out letter by letter. Remount it (by `key`) for each line,
  * so every line starts empty without a reset effect.
  */
@@ -58,11 +68,13 @@ function LineCard({
   step,
   onNext,
   last,
+  renderNotebook,
 }: {
   chapter: Chapter;
   step: LineStep;
   onNext: () => void;
   last: boolean;
+  renderNotebook?: RenderNotebookLine;
 }) {
   const t = useTranslations("soTay");
   const locale = useLocale();
@@ -118,6 +130,23 @@ function LineCard({
   );
   // Screen readers get the whole line at once.
   const spoken = <span className="sr-only">{text}</span>;
+
+  if (step.by === "notebook" && renderNotebook) {
+    return (
+      <div onClick={proceed} className="contents">
+        {renderNotebook({
+          line: step.line,
+          text: (
+            <>
+              <span aria-hidden>{typing.visible}</span>
+              {spoken}
+            </>
+          ),
+          next: nextButton,
+        })}
+      </div>
+    );
+  }
 
   if (step.by === "notebook") {
     return (
@@ -206,12 +235,17 @@ export function DialogueBox({
   onChange,
   onDone,
   onSkip,
+  renderNotebook,
+  fill = false,
 }: {
   chapter: Chapter;
   cursor: DialogueCursor;
   onChange: (cursor: DialogueCursor) => void;
   onDone: (flags: readonly StoryFlag[]) => void;
   onSkip?: () => void;
+  renderNotebook?: RenderNotebookLine;
+  /** Fill the parent's height (a notebook line shows the whole book). */
+  fill?: boolean;
 }) {
   const t = useTranslations("soTay");
   const view = viewOf(chapter, cursor);
@@ -263,7 +297,11 @@ export function DialogueBox({
       ref={sectionRef}
       tabIndex={-1}
       aria-label={t("ui.dialogue")}
-      className="grid gap-2 outline-none"
+      className={cn(
+        "outline-none",
+        // Filling: a column whose card (the book) is capped at its height.
+        fill ? "flex h-full min-h-0 flex-col gap-2" : "grid gap-2",
+      )}
     >
       {onSkip ? (
         <button
@@ -277,6 +315,9 @@ export function DialogueBox({
       <AnimatePresence mode="wait">
         <motion.div
           key={`${cursor.scene}:${cursor.index}`}
+          className={cn(
+            fill && "flex min-h-0 flex-1 items-center justify-center",
+          )}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
@@ -288,6 +329,7 @@ export function DialogueBox({
               step={view.step}
               last={last}
               onNext={() => onChange(next)}
+              renderNotebook={renderNotebook}
             />
           ) : (
             <div
