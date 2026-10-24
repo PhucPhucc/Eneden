@@ -130,6 +130,7 @@ export const soTay = {
     progress: "Recorded {met} / {total} species",
     index: "Pages in the notebook",
     number: "No. {n}",
+    tab: "No. {n} · {name}",
     pageOf: "No. {n} / {total}",
     recorded: "recorded",
     unknown: "???",

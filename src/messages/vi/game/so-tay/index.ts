@@ -129,6 +129,7 @@ export const soTay = {
     progress: "Đã ghi {met} / {total} loài",
     index: "Các trang trong sổ",
     number: "Số {n}",
+    tab: "Số {n} · {name}",
     pageOf: "Số {n} / {total}",
     recorded: "đã ghi",
     unknown: "???",

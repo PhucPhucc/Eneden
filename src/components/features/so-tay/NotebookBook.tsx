@@ -36,11 +36,15 @@ import type { Animal } from "@/types/animal";
 import type { ChapterProgress } from "@/types/so-tay";
 
 import {
+  AGED_PAPER,
+  AGED_SHEET,
   HAND,
+  LEATHER,
   NOTEBOOK_THEME,
   notebookHand,
   RED_LIST_COLOR,
   RED_LIST_SCALE,
+  TAB_COLORS,
 } from "./notebook-theme";
 
 /**
@@ -77,22 +81,51 @@ const TAPE =
   "before:absolute before:-top-2.5 before:left-1/2 before:h-[22px] before:w-[84px] before:-translate-x-1/2 before:-rotate-3 before:bg-(--nb-silt)/35 before:content-['']";
 
 /** The overlay and the notebook's paper; everything inside uses its palette. */
-function Shell({ label, children }: { label: string; children: ReactNode }) {
+function Shell({
+  label,
+  children,
+  tabs,
+}: {
+  label: string;
+  children: ReactNode;
+  /** Bookmark tabs: along the top on phones, down the right edge from md. */
+  tabs?: ReactNode;
+}) {
   return (
     <div
       role="dialog"
       aria-modal
       aria-label={label}
       className={cn(
-        "light absolute inset-0 z-30 flex items-center justify-center bg-ink/50 p-2 sm:p-4",
+        "light absolute inset-0 z-30 flex items-center justify-center bg-ink/55 p-2 sm:p-4",
         notebookHand.variable,
       )}
     >
+      {/* The leather cover, with its stitching. */}
       <div
-        style={NOTEBOOK_THEME}
-        className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-(--nb-paper) text-(--nb-ink) shadow-[0_18px_50px_rgba(20,28,16,.45)]"
+        style={{ ...NOTEBOOK_THEME, ...LEATHER }}
+        className={cn(
+          "relative flex max-h-full w-full max-w-5xl rounded-[24px] p-3 sm:p-5 sm:pl-8",
+          tabs && "pt-12 sm:pt-12 md:pt-5 md:pr-[5.75rem]",
+        )}
       >
-        {children}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-[7px] rounded-[18px] border-2 border-dashed border-[#e8c99c]/35"
+        />
+        {/* The spine: a worn, rounded ridge down the left edge. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-4 left-2.5 hidden w-3.5 rounded-full bg-[linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,214,175,.16)_45%,rgba(0,0,0,.35))] sm:block"
+        />
+        {tabs}
+        {/* The pages, over the tabs' tucked-in ends. */}
+        <div
+          style={AGED_PAPER}
+          className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl text-(--nb-ink)"
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -150,8 +183,12 @@ function SpeciesImage({
   );
 }
 
-/** The index of numbered stamps, like a Pokédex list. */
-function StampStrip({
+/**
+ * The index as coloured sticky bookmarks poking out of the pages: a number
+ * and a small round photo each (faded for species not met again). The
+ * open page's tab sticks out furthest.
+ */
+function BookmarkTabs({
   pages,
   index,
   animals,
@@ -168,84 +205,72 @@ function StampStrip({
 }) {
   const t = useTranslations("soTay.notebook");
   const locale = useLocale();
-  const stripRef = useRef<HTMLElement>(null);
-  // Keep the open page's stamp in view (scrolling only the strip itself).
+  const tabsRef = useRef<HTMLElement>(null);
+  // Keep the open page's tab in view when the tabs scroll (on phones).
   useEffect(() => {
-    const strip = stripRef.current;
-    const stamp = strip?.children[index] as HTMLElement | undefined;
-    if (!strip || !stamp) return;
-    const left = stamp.offsetLeft - strip.offsetLeft;
+    const tabs = tabsRef.current;
+    const tab = tabs?.children[index] as HTMLElement | undefined;
+    if (!tabs || !tab || tabs.scrollWidth <= tabs.clientWidth) return;
+    const left = tab.offsetLeft - tabs.offsetLeft;
     if (
-      left < strip.scrollLeft ||
-      left + stamp.offsetWidth > strip.scrollLeft + strip.clientWidth
+      left < tabs.scrollLeft ||
+      left + tab.offsetWidth > tabs.scrollLeft + tabs.clientWidth
     ) {
-      strip.scrollTo({ left: left - 16 });
+      tabs.scrollTo({ left: left - 12 });
     }
   }, [index]);
   return (
     <nav
-      ref={stripRef}
+      ref={tabsRef}
       aria-label={t("index")}
-      className="flex shrink-0 gap-2.5 overflow-x-auto px-4 py-3 sm:px-6"
+      className="absolute inset-x-6 top-2 z-0 flex h-12 items-start gap-1.5 overflow-x-auto md:inset-x-auto md:top-16 md:right-1.5 md:bottom-16 md:h-auto md:w-[6.25rem] md:flex-col md:gap-2.5 md:overflow-visible"
     >
       {pages.map((page, i) => {
         const animal = animals.get(page.id);
         const met = isMet(page, progress);
+        const active = i === index;
+        const name = page.species
+          ? animal
+            ? localize(animal, "name", locale)
+            : t("unknown")
+          : t("clues");
         return (
           <button
             key={page.id}
             type="button"
-            aria-current={i === index}
+            aria-current={active}
+            aria-label={t("tab", { n: pad(i + 1), name })}
+            title={name}
             onClick={() => onPick(i)}
             className={cn(
-              "relative grid w-28 shrink-0 content-start gap-1 rounded-md border border-(--nb-rule) bg-(--nb-sheet) p-2 pb-2.5 text-left transition-transform hover:-translate-y-0.5 hover:-rotate-[.6deg] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--nb-silt) md:w-auto md:flex-1",
-              i === index &&
-                "border-(--nb-silt) shadow-[0_0_0_2px_var(--nb-silt)]",
+              "relative flex shrink-0 items-center gap-1.5 rounded-t-lg px-2 pt-1.5 pb-4 shadow-[0_2px_4px_rgba(20,10,5,.35)] transition-transform focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[#f6e3b8] md:rounded-t-none md:rounded-r-lg md:py-2 md:pr-2.5 md:pl-7",
+              TAB_COLORS[i % TAB_COLORS.length],
+              active
+                ? "translate-y-0 shadow-[0_3px_8px_rgba(20,10,5,.5)] md:translate-x-1"
+                : "translate-y-1.5 hover:translate-y-0.5 md:translate-y-0 md:-translate-x-1.5 md:hover:-translate-x-0.5",
+              !met && page.species && "opacity-80 saturate-[.35]",
             )}
           >
-            <span className="grid aspect-5/4 place-items-center overflow-hidden rounded-[3px] bg-(--nb-plate)">
+            <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#fff6e0]/85 bg-(--nb-plate)">
               {page.species ? (
-                <SpeciesImage animal={animal} width={240} locked={!met} />
+                <SpeciesImage animal={animal} width={96} locked={!met} />
               ) : (
-                <Search className="size-6 text-(--nb-ink-soft)" aria-hidden />
+                <Search className="size-3.5 text-(--nb-ink-soft)" aria-hidden />
               )}
             </span>
-            <span className={cn(HAND, "text-[.95rem] text-(--nb-ink-soft)")}>
-              {t("number", { n: pad(i + 1) })}
+            <span
+              className={cn(
+                HAND,
+                "text-base leading-none text-[#fffaf0] [text-shadow:0_1px_1px_rgba(40,20,5,.45)]",
+              )}
+            >
+              {pad(i + 1)}
             </span>
-            <span className="font-cute text-[1.02rem] leading-tight font-bold">
-              {page.species
-                ? animal
-                  ? localize(animal, "name", locale)
-                  : t("unknown")
-                : t("clues")}
-            </span>
-            {page.species ? (
-              met && animal ? (
-                <span
-                  className={cn(
-                    "w-fit rounded-full px-2 text-[.72rem] font-semibold text-white",
-                    RED_LIST_COLOR[animal.redListStatus],
-                  )}
-                >
-                  {animal.redListStatus}
-                </span>
-              ) : (
-                <span className="w-fit rounded-full bg-(--nb-paper-2) px-2 text-[.72rem] font-semibold text-(--nb-ink-soft)">
-                  {t("notMet")}
-                </span>
-              )
-            ) : null}
-            {met ? (
+            {fresh === page.id ? (
               <span
-                className={cn(
-                  HAND,
-                  "absolute top-1.5 right-1.5 rotate-6 rounded-[3px] px-1.5 text-[.85rem] text-white",
-                  fresh === page.id ? "bg-(--nb-crest)" : "bg-(--nb-good)",
-                )}
-              >
-                {t("recorded")}
-              </span>
+                aria-hidden
+                className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-[#fff6e0] bg-(--nb-crest)"
+              />
             ) : null}
           </button>
         );
@@ -583,7 +608,7 @@ function SpeciesSheet({
       : localize(animal, "tagline", locale);
 
   return (
-    <article className="rounded-lg bg-(--nb-sheet) p-4 shadow-[0_1px_0_var(--nb-rule),0_14px_40px_rgba(30,40,20,.08)] sm:p-8">
+    <article style={AGED_SHEET} className="rounded-lg p-4 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
         <div className="min-w-0">
           <h2
@@ -721,7 +746,7 @@ function ClueSheet({
 }) {
   const t = useTranslations("soTay.notebook");
   return (
-    <article className="grid gap-5 rounded-lg bg-(--nb-sheet) p-4 sm:p-8">
+    <article style={AGED_SHEET} className="grid gap-5 rounded-lg p-4 sm:p-8">
       <div className="flex items-start justify-between gap-3 border-b-2 border-(--nb-ink) pb-3.5">
         <h2 className="flex items-center gap-2 font-cute text-3xl font-extrabold">
           <Search className="size-7" aria-hidden />
@@ -840,7 +865,19 @@ export function NotebookBook({
   const next = pages[index + 1];
 
   return (
-    <Shell label={t("title")}>
+    <Shell
+      label={t("title")}
+      tabs={
+        <BookmarkTabs
+          pages={pages}
+          index={index}
+          animals={animals}
+          progress={progress}
+          fresh={discovery}
+          onPick={setIndex}
+        />
+      }
+    >
       <CoverBar
         aside={
           discovery && discovery === page?.id ? (
@@ -861,14 +898,7 @@ export function NotebookBook({
           </button>
         }
       />
-      <StampStrip
-        pages={pages}
-        index={index}
-        animals={animals}
-        progress={progress}
-        fresh={discovery}
-        onPick={setIndex}
-      />
+
       <div
         ref={scrollRef}
         tabIndex={-1}
