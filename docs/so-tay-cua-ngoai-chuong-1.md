@@ -424,6 +424,17 @@ Không thêm tên hoạ sĩ hay xưởng phim vào prompt. Với nền khu vực
 - **Lớp cắt của Út:** đội tự cắt mỗi góc (trước, nghiêng, sau) thành 3 lớp: thân trên, chân trái, chân phải. Hông vẽ chồng lên nhau một chút. Góc nghiêng trái thì lật ngược góc nghiêng phải. Không cần AI vẽ mảnh rời.
 - **Ông ngoại:** bó bột **chân trái** trong mọi hình; mũ thời trẻ **không phù hiệu**; đậm màu ngang bảng Út. Lượt thử đầu đậm hơn khoảng 25% và có một tư thế bó nhầm chân.
 
+### Cắt tấm hình thành từng sprite
+
+`npm run sprites -- <tấm.png> <thư-mục-ra>` (script `scripts/sprite-sheet.ts`):
+
+- Tấm nền trắng: nền được xoá từ mép vào. Phần trắng nằm trong viền mực (như vòng cổ sếu) được giữ. Khe giấy trắng kẹt giữa hai chân cũng được xoá.
+- Tấm đã có nền trong suốt: chỉ lọc lớp mờ nhạt quanh hình.
+- Mỗi hình ra một file `01.png`, `02.png`… theo thứ tự đọc, kèm `preview.jpg` đánh số và `boxes.json`.
+- Hình vẽ dính nhau (như các chân dung chạm vai) sẽ bị gộp. Khi đó sửa `boxes.json`: chia khung và ghi tên file vào trường `file`, rồi chạy lại với `--boxes <boxes.json>`.
+
+Để cắt tự động được, thêm vào prompt: _"leave clear white space between figures; figures must not touch or overlap"_.
+
 ### Nhân vật
 
 | Asset                                   | Số lượng                                                      | Prompt (nối sau đoạn mở đầu)                                                                                                                                                                                                                                                                                                                                                                                           | Kiểm tra khi duyệt                                                          |
