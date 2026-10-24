@@ -8,6 +8,7 @@ import {
   findComponents,
   hasTransparency,
   keyWhiteBackground,
+  makeTileable,
   readingOrder,
   type RgbaImage,
 } from "./sprite-sheet-core";
@@ -137,4 +138,25 @@ test("animation boxes keep a detached shadow and drop a neighbour's wing", () =>
   assert.equal(opaqueAt(25, 20), 255, "bird kept");
   assert.ok(opaqueAt(25, 49) > 0, "shadow kept");
   assert.equal(opaqueAt(45, 20), 0, "neighbour masked out");
+});
+
+test("a ground texture is made to wrap without a seam", () => {
+  // A left-to-right ramp: a hard jump where the right edge meets the left.
+  const size = 40;
+  const ramp = sheet(size, size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const v = Math.round((x / (size - 1)) * 255);
+      ramp.data.set([v, v, v, 255], (y * size + x) * 4);
+    }
+  }
+  const red = (image: RgbaImage, x: number, y: number) =>
+    image.data[(y * image.width + x) * 4];
+  const jump = (image: RgbaImage) =>
+    Math.abs(red(image, size - 1, 20) - red(image, 0, 20));
+  assert.ok(jump(ramp) > 200);
+  const tile = makeTileable(ramp, 0.25);
+  assert.ok(jump(tile) < 15, `wrap jump ${jump(tile)}`);
+  // The middle is left as it was.
+  assert.equal(red(tile, 20, 20), red(ramp, 20, 20));
 });

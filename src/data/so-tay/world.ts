@@ -2,6 +2,7 @@ import type { TileKind } from "@/types/ranger";
 import type {
   AreaDefinition,
   AreaId,
+  AreaProp,
   Beat,
   EscortConfig,
   FlockConfig,
@@ -37,9 +38,64 @@ export const AREA_TILES: Readonly<Record<string, TileKind>> = {
  * Area A: ông ngoại's house, the porch hammock, the jetty Út lands at and
  * the murky pond quest 2 brings back to life.
  */
+const GARDEN_TREES = [
+  "dao-cu_dua-1",
+  "dao-cu_dua-2",
+  "dao-cu_chuoi",
+  "dao-cu_cay-vuon",
+  "dao-cu_cay-xoai",
+] as const;
+
+const hyacinth = (x: number, y: number, width = 1.1): AreaProp => ({
+  sprite: "dao-cu_luc-binh",
+  at: { x, y },
+  width,
+  flat: true,
+});
+
 const NHA_NGOAI: AreaDefinition = {
   id: "nha-ngoai",
   building: "house",
+  field: "dong-nang",
+  trees: GARDEN_TREES,
+  props: [
+    { sprite: "dao-cu_ghe", at: { x: 11.8, y: 14.3 }, width: 4 },
+    hyacinth(4.5, 14.3),
+    hyacinth(17.5, 14.6, 1.2),
+    hyacinth(22.5, 13.9),
+    hyacinth(24.2, 15.3, 1),
+    { sprite: "dao-cu_chai-cui", at: { x: 2, y: 2.9 }, width: 1.9, solid: 0.6 },
+    { sprite: "dao-cu_lu", at: { x: 11.5, y: 4.4 }, width: 0.8, solid: 0.35 },
+    {
+      sprite: "dao-cu_chau-hoa-1",
+      at: { x: 11.4, y: 5.4 },
+      width: 0.8,
+      solid: 0.3,
+    },
+    {
+      sprite: "dao-cu_chau-hoa-2",
+      at: { x: 2.4, y: 5.9 },
+      width: 0.8,
+      solid: 0.3,
+    },
+    {
+      sprite: "dao-cu_chong-tre",
+      at: { x: 4, y: 7.6 },
+      width: 1.8,
+      solid: 0.55,
+    },
+    { sprite: "dao-cu_day-phoi", at: { x: 3.6, y: 9.4 }, width: 2.2 },
+    { sprite: "dao-cu_gian-bau", at: { x: 11.8, y: 11.5 }, width: 2.4 },
+    {
+      sprite: "dao-cu_bui-hoa",
+      at: { x: 5.2, y: 11.3 },
+      width: 1,
+      solid: 0.35,
+    },
+    // Reeds at the pond's corner, where the jacana hides.
+    { sprite: "dao-cu_bui-co-1", at: { x: 21.6, y: 2.6 }, width: 1 },
+    { sprite: "dao-cu_bui-co-2", at: { x: 22.7, y: 3.7 }, width: 1.1 },
+  ],
   pond: { x: 14, y: 3, width: 6, height: 4 },
   rows: [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -94,6 +150,22 @@ const GAC_XEP: AreaDefinition = {
 const RUONG_CO_BA: AreaDefinition = {
   id: "ruong-co-ba",
   building: "hut",
+  field: "ruong-lua",
+  trees: GARDEN_TREES.slice(0, 4),
+  props: [
+    {
+      sprite: "dao-cu_dong-rom",
+      at: { x: 1.8, y: 6.4 },
+      width: 1.2,
+      solid: 0.45,
+    },
+    { sprite: "dao-cu_bo-lua", at: { x: 2.5, y: 7.6 }, width: 0.9 },
+    { sprite: "dao-cu_lo", at: { x: 6.7, y: 4.6 }, width: 0.6, solid: 0.25 },
+    { sprite: "dao-cu_gio", at: { x: 7.4, y: 5 }, width: 0.6 },
+    hyacinth(15.5, 16.6),
+    hyacinth(21.5, 17),
+    hyacinth(26.5, 16.5),
+  ],
   rows: [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "T..T.....:,,,,,,,,:,,,,,,,,,,T",
@@ -136,7 +208,16 @@ const RUONG_CO_BA: AreaDefinition = {
  */
 const DONG_NANG: AreaDefinition = {
   id: "dong-nang",
-  building: "hut",
+  building: "station",
+  field: "dong-nang",
+  props: [
+    { sprite: "dao-cu_lu", at: { x: 2.2, y: 5.4 }, width: 0.8, solid: 0.35 },
+    { sprite: "dao-cu_thung", at: { x: 2.6, y: 6.5 }, width: 0.55 },
+    hyacinth(11.5, 18.6),
+    hyacinth(19.5, 18.9, 1.2),
+    hyacinth(27.5, 18.5),
+    hyacinth(31.5, 19.2, 1),
+  ],
   nest: { at: { x: 28.5, y: 4.2 }, ring: 3 },
   // The power line along the canal, where the crane was hurt.
   poles: [
@@ -187,10 +268,11 @@ export const THINGS: readonly WorldThing[] = [
   {
     id: "ongNgoai",
     area: "nha-ngoai",
-    at: { x: 9.4, y: 5.9 },
+    // Below the porch hammock painted on the house (HAMMOCK_ART).
+    at: { x: 8.24, y: 5.25 },
     look: "ongHammock",
     verb: "talk",
-    solid: 0.9,
+    solid: 0.6,
     person: true,
   },
   {

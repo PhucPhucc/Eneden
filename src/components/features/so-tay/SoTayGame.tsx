@@ -3,8 +3,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BIRD_ART, spriteUrl, WORLD_SPRITES } from "@/data/so-tay/sprites";
-import { FLOCKS } from "@/data/so-tay/world";
+import {
+  BIRD_ART,
+  GROUND_TEXTURES,
+  type GroundTexture,
+  groundUrl,
+  spriteUrl,
+  WORLD_SPRITES,
+} from "@/data/so-tay/sprites";
+import { AREAS, FLOCKS } from "@/data/so-tay/world";
 import { cloudinaryImageUrl } from "@/lib/cloudinary";
 import { useAllAnimals } from "@/lib/queries";
 import { CHARS_PER_SECOND } from "@/lib/so-tay-settings";
@@ -25,6 +32,16 @@ import type { SoTayImages, UtView } from "./so-tay-renderer";
 import { SoTayWorld } from "./SoTayWorld";
 
 const SPRITES = "/images/games/so-tay/sprites";
+/** Every world sprite, with each area's decorations. */
+const ALL_SPRITES = [
+  ...new Set([
+    ...WORLD_SPRITES,
+    ...Object.values(AREAS).flatMap(({ props = [] }) =>
+      props.map(({ sprite }) => sprite),
+    ),
+  ]),
+];
+const GROUND = Object.keys(GROUND_TEXTURES) as GroundTexture[];
 const DEER_SHEET = "/mascots/eneden-deer-directions.webp";
 /** Út's look on the approved sheet: "gai" (girl) or "trai" (boy); a picker comes later. */
 const UT_LOOK = "gai";
@@ -69,6 +86,7 @@ export function SoTayGame() {
     ut: {},
     birds: new Map(),
     sprites: new Map(),
+    ground: {},
   });
   const [screen, setScreen] = useState<Screen>("loading");
   const [panel, setPanel] = useState<Panel>(null);
@@ -81,7 +99,11 @@ export function SoTayGame() {
 
   // The world's sprites and the menu's art: the loading screen counts them.
   const artCount =
-    2 + UT_VIEWS.length + WORLD_SPRITES.length + MENU_IMAGES.length;
+    2 +
+    UT_VIEWS.length +
+    ALL_SPRITES.length +
+    GROUND.length +
+    MENU_IMAGES.length;
   useEffect(() => {
     const images = imagesRef.current;
     const count = <T,>(promise: Promise<T>) =>
@@ -104,7 +126,12 @@ export function SoTayGame() {
         },
       );
     }
-    for (const name of WORLD_SPRITES) {
+    for (const texture of GROUND) {
+      void count(loadImage(groundUrl(texture))).then((image) => {
+        if (image) images.ground[texture] = image;
+      });
+    }
+    for (const name of ALL_SPRITES) {
       void count(loadImage(spriteUrl(name))).then((image) => {
         if (image) images.sprites.set(name, image);
       });

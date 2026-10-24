@@ -17,6 +17,7 @@
     "bus-trip": "tsx scripts/bus-trip-event.ts",
     "shop:seed": "tsx scripts/seed-products.ts",
     "sprites": "tsx scripts/sprite-sheet.ts",
+    "textures": "tsx scripts/ground-texture.ts",
     "firebase:deploy:rules": "firebase deploy --only firestore:rules --project eneden-project",
     "firebase:deploy": "firebase deploy --only firestore,storage --project eneden-project",
     "prepare": "husky",

@@ -11,9 +11,14 @@ import {
 import {
   BIRD_ART,
   type BirdPose,
+  BOAT_ART,
+  BUILDING_ART,
   CRANE_DANCE,
+  HAMMOCK_ART,
   PERSON_ART,
+  PLANT_ART,
   PROP_ART,
+  TREE_ART,
 } from "@/data/so-tay/sprites";
 import { clamp } from "@/lib/math";
 import { cameraOrigin, distance, tileAt } from "@/lib/ranger-world";
@@ -27,6 +32,7 @@ import type {
   WorldThing,
 } from "@/types/so-tay";
 
+import { drawTexturedGround, type GroundImages } from "./so-tay-ground";
 import {
   drawAtticWindow,
   drawCallWaves,
@@ -50,6 +56,7 @@ import {
   drawPowerWires,
   drawReleaseStake,
   drawSampan,
+  drawSampanCargo,
   drawSeedlingClump,
   drawShelf,
   drawShells,
@@ -66,6 +73,8 @@ export interface SoTayImages {
   birds: Map<string, HTMLImageElement>;
   /** World sprites by name (`data/so-tay/sprites.ts`); photos stand in. */
   sprites: Map<string, HTMLImageElement>;
+  /** Painted ground textures; until they load, M1 tiles are drawn. */
+  ground: GroundImages;
 }
 
 export interface SoTayScene {
@@ -106,6 +115,7 @@ const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
   crates: 2.1,
   shelf: 2.2,
   window: 1.5,
+  ongHammock: 2.9,
   net: 1.75,
   boat: 1.1,
   pen: 2,
@@ -198,26 +208,39 @@ export function drawSoTayScene(
   const y0 = Math.max(0, Math.floor(origin.y) - 1);
   const x1 = Math.min(map.width - 1, Math.ceil(origin.x + width / s) + 1);
   const y1 = Math.min(map.height - 1, Math.ceil(origin.y + height / s) + 3);
+  const textured = drawTexturedGround(
+    ctx,
+    map,
+    scene.area,
+    images.ground,
+    { x0, y0, x1, y1, s, ox, oy },
+    scene.pondClarity,
+  );
   for (let ty = y0; ty <= y1; ty += 1) {
     for (let tx = x0; tx <= x1; tx += 1) {
       const kind = tileAt(map, tx, ty);
       const px = sx(tx);
       const py = sy(ty);
-      drawGroundTile(
-        ctx,
-        kind,
-        tileAt(map, tx, ty - 1),
-        tx,
-        ty,
-        px,
-        py,
-        s,
-        tileAt(map, tx, ty + 1),
-      );
-      if (kind === "water" && !reducedMotion) {
+      if (!textured) {
+        drawGroundTile(
+          ctx,
+          kind,
+          tileAt(map, tx, ty - 1),
+          tx,
+          ty,
+          px,
+          py,
+          s,
+          tileAt(map, tx, ty + 1),
+        );
+      }
+      // No ripples on the pond while it is still dry mud.
+      const dryPond =
+        pond !== undefined && inPond(pond, tx, ty) && scene.pondClarity < 0.5;
+      if (kind === "water" && !reducedMotion && !dryPond) {
         drawWaterGlint(ctx, tx, ty, px, py, s, motion);
       }
-      if (kind === "water" && pond && inPond(pond, tx, ty)) {
+      if (!textured && kind === "water" && pond && inPond(pond, tx, ty)) {
         drawMurk(ctx, px, py, s, 1 - scene.pondClarity, hashNoise(tx, ty));
       }
     }
@@ -259,9 +282,31 @@ export function drawSoTayScene(
           foot.y > player.y &&
           foot.y - player.y < 2.4 &&
           Math.abs(foot.x - player.x) < 1.1;
+        // Garden areas pick a painted tree per tile; Tràm Chim keeps cajuputs.
+        const { trees } = scene.area;
+        const tree =
+          trees?.[Math.floor(hashNoise(tx * 7, ty * 13) * trees.length)];
+        const art = tree ? images.sprites.get(tree) : undefined;
         items.push({
           depth: foot.y,
-          draw: () =>
+          draw: () => {
+            if (
+              tree &&
+              drawFigure(
+                ctx,
+                art,
+                sx(foot.x),
+                sy(foot.y),
+                s * TREE_ART[tree].height,
+                {
+                  flip: hashNoise(tx, ty * 5) > 0.5,
+                  alpha: hides ? 0.45 : 1,
+                  shadow: s * 0.9,
+                },
+              )
+            ) {
+              return;
+            }
             drawCajuput(
               ctx,
               sx(foot.x),
@@ -269,9 +314,14 @@ export function drawSoTayScene(
               s,
               hashNoise(tx, ty * 3),
               hides ? 0.45 : 1,
-            ),
+            );
+          },
         });
-      } else if (kind === "sedge") {
+      } else if (
+        // The painted textures already show the sedge and the rice.
+        kind === "sedge" &&
+        !textured
+      ) {
         items.push({
           depth: ty + 1,
           draw: () =>
@@ -318,9 +368,23 @@ export function drawSoTayScene(
   const building = footprint(map);
   const drawBuilding = scene.area.building === "house" ? drawHouse : drawHut;
   if (scene.area.building && Number.isFinite(building.x)) {
+    const art = BUILDING_ART[scene.area.building];
+    const image = images.sprites.get(art.sprite);
     items.push({
       depth: building.y,
-      draw: () =>
+      draw: () => {
+        if (image?.complete && image.naturalWidth) {
+          const width = (building.width + art.extra) * s;
+          drawFigure(
+            ctx,
+            image,
+            sx(building.x),
+            sy(building.y),
+            (width * image.naturalHeight) / image.naturalWidth,
+            { shadow: 0 },
+          );
+          return;
+        }
         drawBuilding(
           ctx,
           sx(building.x),
@@ -328,7 +392,23 @@ export function drawSoTayScene(
           s,
           building.width,
           building.depth,
-        ),
+        );
+      },
+    });
+  }
+
+  // Decorations: pots, fences, a moored boat, water hyacinth.
+  for (const prop of scene.area.props ?? []) {
+    const image = images.sprites.get(prop.sprite);
+    if (!image?.complete || !image.naturalWidth) continue;
+    const height = (prop.width * s * image.naturalHeight) / image.naturalWidth;
+    items.push({
+      depth: prop.flat ? prop.at.y - 0.6 : prop.at.y,
+      draw: () =>
+        drawFigure(ctx, image, sx(prop.at.x), sy(prop.at.y), height, {
+          flip: prop.flip,
+          shadow: prop.flat ? 0 : prop.width * s * 0.45,
+        }),
     });
   }
 
@@ -342,7 +422,22 @@ export function drawSoTayScene(
       const pad = thing.pad;
       items.push({
         depth: pad.y - 0.6,
-        draw: () => drawLilyPads(ctx, sx(pad.x), sy(pad.y), s, plant, motion),
+        draw: () => {
+          const image = images.sprites.get(PLANT_ART[plant].pads);
+          if (image?.complete && image.naturalWidth) {
+            const width = s * 1.5;
+            drawFigure(
+              ctx,
+              image,
+              sx(pad.x),
+              sy(pad.y) + s * 0.35,
+              (width * image.naturalHeight) / image.naturalWidth,
+              { shadow: 0 },
+            );
+            return;
+          }
+          drawLilyPads(ctx, sx(pad.x), sy(pad.y), s, plant, motion);
+        },
       });
     }
     items.push({
@@ -360,9 +455,15 @@ export function drawSoTayScene(
               : thing.at.y,
       draw: () => {
         if (thing.look === "ongHammock") {
+          // Up on the porch, over the hammock the house is painted with.
+          const porch = images.sprites.has(BUILDING_ART.house.sprite)
+            ? HAMMOCK_ART.porchLift
+            : 0;
           if (
-            !drawFigure(ctx, images.ongHammock, x, y, s * 1.6, {
+            !drawFigure(ctx, images.ongHammock, x, y, s * HAMMOCK_ART.height, {
               tilt: Math.sin(motion * 1.1) * 0.015,
+              lift: s * porch,
+              shadow: porch ? 0 : undefined,
             })
           ) {
             drawFarmer(ctx, x, y, s, 0);
@@ -408,7 +509,23 @@ export function drawSoTayScene(
             );
           }
         } else if (thing.look === "boat") {
-          drawSampan(ctx, x, y, s, motion);
+          const boat = images.sprites.get(BOAT_ART.sprite);
+          if (boat?.complete && boat.naturalWidth) {
+            // Tied at the bank, floating just below it, with chú Tư's things.
+            const bob = reducedMotion ? 0 : Math.sin(motion * 1.4) * s * 0.03;
+            const width = BOAT_ART.width * s;
+            drawFigure(
+              ctx,
+              boat,
+              x,
+              y + s * 1.25 + bob,
+              (width * boat.naturalHeight) / boat.naturalWidth,
+              { shadow: 0 },
+            );
+            drawSampanCargo(ctx, x, y + s * 0.85 + bob, s);
+          } else {
+            drawSampan(ctx, x, y, s, motion);
+          }
         } else if (thing.look === "pen") {
           drawPenFence(ctx, x, y, s, true);
           drawFigure(
@@ -464,7 +581,20 @@ export function drawSoTayScene(
         } else if (thing.look === "window") {
           drawAtticWindow(ctx, x, y, s, motion);
         } else if (thing.look === "seedling") {
-          if (!emptied) drawSeedlingClump(ctx, x, y, s, plant, motion);
+          const clump = images.sprites.get(PLANT_ART[plant].clump);
+          if (!emptied && clump?.complete && clump.naturalWidth) {
+            const width = s * 1.1;
+            drawFigure(
+              ctx,
+              clump,
+              x,
+              y + s * 0.5,
+              (width * clump.naturalHeight) / clump.naturalWidth,
+              { shadow: 0 },
+            );
+          } else if (!emptied) {
+            drawSeedlingClump(ctx, x, y, s, plant, motion);
+          }
         } else if (thing.look === "plot") {
           if (!emptied) drawPlotStake(ctx, x, y, s, plant);
         } else {

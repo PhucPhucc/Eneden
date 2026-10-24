@@ -331,3 +331,39 @@ export function hasTransparency(image: RgbaImage): boolean {
   }
   return false;
 }
+
+/** 0 at the image edge, 1 at `feather` pixels in, eased in between. */
+function edgeWeight(position: number, size: number, feather: number) {
+  const t = Math.min(1, Math.min(position, size - 1 - position) / feather);
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Makes a ground texture tile seamlessly: near each edge it fades into a
+ * copy of itself shifted by half the size, whose edges are interior pixels
+ * that already continue across the wrap. Done one axis at a time, so the
+ * shifted copy's own seam (down its middle) is never used.
+ */
+export function makeTileable(image: RgbaImage, featherRatio = 0.2): RgbaImage {
+  const { width, height } = image;
+  let data = image.data;
+  for (const axis of ["x", "y"] as const) {
+    const size = axis === "x" ? width : height;
+    const feather = Math.max(1, size * featherRatio);
+    const out = new Uint8ClampedArray(data.length);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const sx = axis === "x" ? (x + width / 2) % width : x;
+        const sy = axis === "y" ? (y + height / 2) % height : y;
+        const w = edgeWeight(axis === "x" ? x : y, size, feather);
+        const i = (y * width + x) * 4;
+        const j = (Math.floor(sy) * width + Math.floor(sx)) * 4;
+        for (let c = 0; c < 4; c += 1) {
+          out[i + c] = data[i + c] * w + data[j + c] * (1 - w);
+        }
+      }
+    }
+    data = out;
+  }
+  return { width, height, data };
+}

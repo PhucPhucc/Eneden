@@ -556,6 +556,12 @@ Cách làm thay thế: **tile mặt đất** (texture lát kín) cộng **đạo
 
 Nhỏ, đặc thù cho truyện, có thể vẽ riêng sau: lưới cước giăng giữa hai cọc (đang vẽ bằng code), bình xịt thuốc, củ năng, điện thoại cục gạch, nón đan cỏ bàng.
 
+**Đã dùng (2026-10-24):**
+
+- 7 tile `characters/game/background/nen_*.png`, làm liền mép bằng `npm run textures -- <nen_x.png> public/images/games/so-tay/nen/nen_x.webp` (768×768; script `scripts/ground-texture.ts`, trộn mỗi mép với bản dịch nửa ảnh). Khai báo trong `GROUND_TEXTURES` (`src/data/so-tay/sprites.ts`), vẽ ở `src/components/features/so-tay/so-tay-ground.ts`: lát theo toạ độ thế giới, mép giữa hai loại đất mềm đi (lối đi đè cỏ, cỏ đè ruộng, mọi thứ đè mép nước), bờ nước có viền đất sẫm, ao khu A là bùn nứt rồi trong dần thành nước khi trồng. Khi tile chưa tải xong thì game vẽ ô kiểu M1.
+- Tấm `Tropical Village Asset Sheet.png` (cắt với `--min-area 0.0015` để giữ món nhỏ; hai cây dừa và bụi chuối với cây vườn vẽ dính nhau nên được tách theo đường ít nét nhất): nhà ông (`dao-cu_nha-ngoai`, ông nằm đúng võng vẽ sẵn ở hiên), chòi ruộng khu B, trạm kiểm lâm khu C (tạm dùng nhà mái lá), dừa, chuối, cây vườn, xoài cho ô "T" ở khu A và B, xuồng chú Tư, bụi súng, lá sen, lá súng, và đồ trang trí từng khu (`props` của khu: ghe, lục bình, lu, chậu hoa, chõng tre, dây phơi, giàn bầu, chái củi, rơm, bó lúa, lờ, giỏ).
+- Còn vẽ bằng code, chờ ảnh: cây tràm khu C (không thay bằng cây khác vì tràm là loài đặc trưng của Tràm Chim), cột điện, chuồng sếu, cọc cờ, lưới, gác xép (kệ, thùng, rương, cửa sổ, lỗ thang, tường), cầu ván. Ảnh trong tấm khá nhỏ (nhà ông rộng khoảng 400px), nên phóng to trên màn hình lớn sẽ hơi mờ; nên tạo lại nhà, chòi, trạm thành tấm riêng cỡ lớn.
+
 **Phân cảnh** (một bức tranh, không ráp vào bản đồ nên vẫn vẽ cả tấm, bỏ cụm "plain pure white background"): mở đầu, "A small wooden boat travelling down a Mekong canal lined with water hyacinth and nipa palms, wide shot".
 
 **Tổng cho bản thử:**

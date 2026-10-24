@@ -1080,3 +1080,44 @@ export function drawCallWaves(
   }
   ctx.restore();
 }
+
+/**
+ * What lies in chú Tư's sampan, over the boat sprite: a roll of new nylon
+ * net, a bamboo basket and a school exercise book (the clue).
+ */
+export function drawSampanCargo(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+) {
+  ctx.save();
+  ctx.fillStyle = "rgba(232, 234, 236, 0.92)";
+  ctx.strokeStyle = "rgba(120, 120, 120, 0.7)";
+  ctx.lineWidth = Math.max(0.6, s * 0.015);
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.45, y, s * 0.28, s * 0.12, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  for (let i = -2; i <= 2; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.45 + i * s * 0.09, y - s * 0.1);
+    ctx.lineTo(x - s * 0.4 + i * s * 0.09, y + s * 0.1);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#c9a35c";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, s * 0.02);
+  ctx.beginPath();
+  ctx.roundRect(x + s * 0.05, y - s * 0.2, s * 0.24, s * 0.2, s * 0.05);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = PAPER;
+  ctx.save();
+  ctx.translate(x + s * 0.48, y - s * 0.02);
+  ctx.rotate(-0.25);
+  ctx.fillRect(-s * 0.1, -s * 0.06, s * 0.2, s * 0.12);
+  ctx.strokeRect(-s * 0.1, -s * 0.06, s * 0.2, s * 0.12);
+  ctx.restore();
+  ctx.restore();
+}

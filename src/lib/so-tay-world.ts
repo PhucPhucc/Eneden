@@ -170,11 +170,18 @@ export function addFlocks(
   }
 }
 
+/** Anything Út walks around: a person, a pot, a woodshed. */
+export interface Obstacle {
+  at: Vec;
+  /** Nobody comes closer than this (tiles); absent: walk over it. */
+  solid?: number;
+}
+
 /**
  * Whether stepping from `from` to `to` walks into a solid thing. Moving
  * away is always allowed, so nobody gets stuck inside one.
  */
-function hitsThing(things: readonly WorldThing[], from: Vec, to: Vec) {
+function hitsThing(things: readonly Obstacle[], from: Vec, to: Vec) {
   return things.some(
     ({ solid, at }) =>
       solid !== undefined &&
@@ -187,7 +194,7 @@ function hitsThing(things: readonly WorldThing[], from: Vec, to: Vec) {
 export function stepWalker(
   state: WorldState,
   map: ZoneMap,
-  things: readonly WorldThing[],
+  things: readonly Obstacle[],
   input: MoveInput,
   dt: number,
 ): void {

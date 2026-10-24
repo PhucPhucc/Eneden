@@ -79,10 +79,66 @@ export const CRANE_DANCE = {
   frameSeconds: 0.32,
 } as const;
 
+/**
+ * Ground textures (`public/images/games/so-tay/nen`, made seamless with
+ * `npm run textures`). `span` is how many tiles one copy covers.
+ */
+export const GROUND_TEXTURES = {
+  co: { span: 4 },
+  "duong-dat": { span: 4 },
+  "ruong-lua": { span: 4 },
+  "dong-nang": { span: 4 },
+  "nuoc-kenh": { span: 5 },
+  "ao-duc": { span: 4 },
+  "san-van": { span: 4 },
+} as const;
+
+export type GroundTexture = keyof typeof GROUND_TEXTURES;
+
+export const groundUrl = (texture: GroundTexture) =>
+  `/images/games/so-tay/nen/nen_${texture}.webp`;
+
+/** Garden and field trees for "T" tiles (the Tràm Chim cajuputs stay drawn). */
+export const TREE_ART: Readonly<Record<string, { height: number }>> = {
+  "dao-cu_dua-1": { height: 2.9 },
+  "dao-cu_dua-2": { height: 2.9 },
+  "dao-cu_chuoi": { height: 1.9 },
+  "dao-cu_cay-vuon": { height: 2.7 },
+  "dao-cu_cay-xoai": { height: 2.5 },
+};
+
+/** Buildings over each area's "H" tiles, a little wider than the footprint. */
+export const BUILDING_ART = {
+  house: { sprite: "dao-cu_nha-ngoai", extra: 0.4 },
+  hut: { sprite: "dao-cu_choi-ruong", extra: 0.5 },
+  station: { sprite: "dao-cu_tram", extra: 0.4 },
+} as const;
+
+/**
+ * Ông in his hammock. The house art has a hammock on its porch: ông is
+ * lifted onto it (tiles above where he is talked to, on the path).
+ */
+export const HAMMOCK_ART = { height: 1.6, porchLift: 1.06 } as const;
+
+/** Water lily and lotus: the clump on the canal bank, the leaves on the pond. */
+export const PLANT_ART = {
+  sung: { clump: "dao-cu_bui-sung", pads: "dao-cu_la-sung" },
+  sen: { clump: "dao-cu_la-sen", pads: "dao-cu_la-sen" },
+} as const;
+
+/** Chú Tư's sampan. */
+export const BOAT_ART = { sprite: "dao-cu_xuong", width: 3 } as const;
+
 /** Every sprite name above, for the loading screen to fetch up front. */
 export const WORLD_SPRITES: readonly string[] = [
-  ...Object.values(BIRD_ART).flatMap(({ poses }) => Object.values(poses)),
-  ...Object.values(PERSON_ART).map(({ sprite }) => sprite),
-  ...Object.values(PROP_ART).map(({ sprite }) => sprite),
-  ...CRANE_DANCE.frames,
+  ...new Set([
+    ...Object.values(BIRD_ART).flatMap(({ poses }) => Object.values(poses)),
+    ...Object.values(PERSON_ART).map(({ sprite }) => sprite),
+    ...Object.values(PROP_ART).map(({ sprite }) => sprite),
+    ...CRANE_DANCE.frames,
+    ...Object.keys(TREE_ART),
+    ...Object.values(BUILDING_ART).map(({ sprite }) => sprite),
+    ...Object.values(PLANT_ART).flatMap(({ clump, pads }) => [clump, pads]),
+    BOAT_ART.sprite,
+  ]),
 ];

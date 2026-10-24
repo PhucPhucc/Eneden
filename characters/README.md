@@ -6,6 +6,7 @@
 
 - `eneden-deer/`: bảng linh vật nai Eneden (Edi), dùng cho chatbot và game.
 - `game/`: ảnh gốc cho game "Sổ Tay Của Ngoại".
+- `game/background/`: tile mặt đất (`nen_*.png`, làm liền mép bằng `npm run textures`) và các tấm đạo cụ bối cảnh.
 - `game/boxes/`: khung cắt (`boxes.json`) cho những tấm phải cắt tay, đặt tên trùng tấm ảnh gốc.
 - `game/_bo/`: tấm không dùng (sai màu, sai hình thái…), giữ lại để so sánh khi tạo lại. Không commit.
 

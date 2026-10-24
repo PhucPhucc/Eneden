@@ -187,6 +187,21 @@ export interface WorldThing {
   };
 }
 
+/** A decoration sprite standing in an area. */
+export interface AreaProp {
+  /** Sprite name in public/images/games/so-tay/sprites. */
+  sprite: string;
+  /** Where it stands (bottom centre), in tiles. */
+  at: { x: number; y: number };
+  /** Drawn width in tiles. */
+  width: number;
+  flip?: boolean;
+  /** Blocks walking within this many tiles, like a solid thing. */
+  solid?: number;
+  /** Lies flat on the ground or water: drawn under people and birds. */
+  flat?: boolean;
+}
+
 /** An edge of an area that leads into another. */
 export interface AreaExit {
   /** Stepping into this rect leaves the area. */
@@ -203,7 +218,13 @@ export interface AreaDefinition {
   /** Text map, one character per tile (legend in src/data/so-tay/world.ts). */
   rows: readonly string[];
   /** The building on the "H" tiles, if any. */
-  building?: "house" | "hut";
+  building?: "house" | "hut" | "station";
+  /** Ground texture of its "," tiles: rice paddy or sedge meadow. */
+  field?: "ruong-lua" | "dong-nang";
+  /** Sprites for its "T" tiles, picked per tile; absent: drawn cajuputs. */
+  trees?: readonly string[];
+  /** Things that only dress the area (pots, fences, water hyacinth). */
+  props?: readonly AreaProp[];
   /** Indoors: dim, lit by a window. */
   indoor?: boolean;
   /** A pond that is murky until its plots are planted. */

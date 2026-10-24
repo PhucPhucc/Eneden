@@ -533,7 +533,7 @@ export function SoTayWorld({
         stepWalker(
           world,
           map,
-          things,
+          [...things, ...(areaNow.props ?? [])],
           {
             x: direction.x,
             y: direction.y,
