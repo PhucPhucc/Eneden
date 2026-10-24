@@ -30,6 +30,7 @@ import type { Chapter, LineStep, StoryFlag } from "@/types/so-tay";
 
 import { Portrait } from "./Portrait";
 
+/** Default typewriter speed; the game passes the player's setting. */
 const CHARS_PER_SECOND = 55;
 
 /**
@@ -46,16 +47,16 @@ export type RenderNotebookLine = (props: {
  * Types a line out letter by letter. Remount it (by `key`) for each line,
  * so every line starts empty without a reset effect.
  */
-function useTypewriter(text: string, instant: boolean) {
+function useTypewriter(text: string, instant: boolean, charsPerSecond: number) {
   const [shown, setShown] = useState(instant ? text.length : 0);
   useEffect(() => {
     if (shown >= text.length) return;
     const timer = setTimeout(
       () => setShown((count) => Math.min(text.length, count + 1)),
-      1000 / CHARS_PER_SECOND,
+      1000 / charsPerSecond,
     );
     return () => clearTimeout(timer);
-  }, [shown, text.length]);
+  }, [shown, text.length, charsPerSecond]);
   return {
     visible: text.slice(0, shown),
     done: shown >= text.length,
@@ -69,18 +70,24 @@ function LineCard({
   onNext,
   last,
   renderNotebook,
+  charsPerSecond,
 }: {
   chapter: Chapter;
   step: LineStep;
   onNext: () => void;
   last: boolean;
   renderNotebook?: RenderNotebookLine;
+  charsPerSecond: number;
 }) {
   const t = useTranslations("soTay");
   const locale = useLocale();
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const text = t(messageKey(chapter, step.line));
-  const typing = useTypewriter(text, reducedMotion);
+  const typing = useTypewriter(
+    text,
+    reducedMotion || !Number.isFinite(charsPerSecond),
+    charsPerSecond,
+  );
   // A card fading out still exists for a moment: it must not take keys.
   const present = useIsPresent();
   const proceed = () => {
@@ -237,6 +244,7 @@ export function DialogueBox({
   onSkip,
   renderNotebook,
   fill = false,
+  charsPerSecond = CHARS_PER_SECOND,
 }: {
   chapter: Chapter;
   cursor: DialogueCursor;
@@ -246,6 +254,8 @@ export function DialogueBox({
   renderNotebook?: RenderNotebookLine;
   /** Fill the parent's height (a notebook line shows the whole book). */
   fill?: boolean;
+  /** Typewriter speed; `Infinity` shows each line at once. */
+  charsPerSecond?: number;
 }) {
   const t = useTranslations("soTay");
   const view = viewOf(chapter, cursor);
@@ -330,6 +340,7 @@ export function DialogueBox({
               last={last}
               onNext={() => onChange(next)}
               renderNotebook={renderNotebook}
+              charsPerSecond={charsPerSecond}
             />
           ) : (
             <div

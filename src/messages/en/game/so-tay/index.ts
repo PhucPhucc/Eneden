@@ -100,7 +100,6 @@ export const soTay = {
     planted: "One plot planted. The pond looks a little clearer.",
     noSeedling: "Empty-handed. Pull some seedlings by Aunt Ba's canal first.",
     waiting: "Stay still and wait…",
-    restart: "Start over",
     script: "Read the script",
   },
   objectives: {
@@ -220,6 +219,78 @@ export const soTay = {
       "This page did not load. Check your connection and open the notebook again.",
     keys: "N: open, close · ← →: turn pages",
     writing: "Writing in the notebook",
+  },
+  menu: {
+    title: "Grandpa's Notebook",
+    chapter: "Chapter 1 · The call over the sedge fields",
+    continue: "Continue",
+    newGame: "New game",
+    endings: "Endings",
+    settings: "Settings",
+    backToSite: "Back to Eneden",
+    confirmTitle: "Start over?",
+    confirmBody:
+      "Your chapter 1 progress will be erased. Endings you have unlocked and your settings are kept.",
+    confirmYes: "New game",
+    confirmNo: "Cancel",
+    pause: "Pause",
+    resume: "Resume",
+    toMenu: "Main menu",
+    saved: "Progress is saved automatically on this device.",
+    back: "Back",
+  },
+  loading: {
+    title: "Opening the notebook…",
+    tip: "Tip",
+    tips: {
+      sneak:
+        "Hold Shift (or push the joystick gently) to walk softly so birds don't take fright.",
+      notebook:
+        "Press N or the Notebook button to see the species you have recorded.",
+      hold: "Some actions need E held, others just a press. The hint at the bottom says which.",
+      wait: "Some species only come out if you stand still long enough.",
+      esc: "Press Esc to pause and open the settings.",
+    },
+  },
+  settings: {
+    title: "Settings",
+    music: "Music",
+    musicSoon:
+      "Background music arrives in a later update. The volume you set here will be used then.",
+    textSpeed: "Text speed",
+    speeds: {
+      slow: "Slow",
+      normal: "Normal",
+      fast: "Fast",
+      instant: "Instant",
+    },
+    language: "Language",
+    languages: { vi: "Tiếng Việt", en: "English" },
+    erase: "Erase all data",
+    eraseHint:
+      "Erases your progress, unlocked endings and settings saved on this device.",
+    eraseConfirm: "Press again to erase",
+    erased: "Data erased.",
+  },
+  endings: {
+    title: "Endings",
+    intro:
+      "Út's choices lead to different endings. Play again to unlock them all.",
+    count: "Unlocked {n}/{total}",
+    locked: "Locked",
+    soon: "The end of chapter 1 is still being built.",
+    list: {
+      "c1-xuong": {
+        title: "The boat with passengers",
+        body: "Uncle Tư has new work: rowing visitors out to watch the birds, past Grandpa's garden.",
+        hint: "Help Uncle Tư find a living other than setting nets.",
+      },
+      "c1-dong-nang": {
+        title: "The call over the sedge fields",
+        body: "The cranes came back to Tràm Chim and danced. Uncle Tư's road is still open.",
+        hint: "Finish chapter 1.",
+      },
+    },
   },
   c1: chuong1,
 } as const;

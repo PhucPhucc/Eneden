@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, MapPin, NotebookPen, RotateCcw, Sprout } from "lucide-react";
+import { BookOpen, MapPin, Menu, NotebookPen, Sprout } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -10,11 +10,7 @@ import {
   ActionButton,
   TouchJoystick,
 } from "@/components/features/ranger/TouchControls";
-import {
-  INK_SHADOW,
-  StickerButton,
-  STICKY_NOTE,
-} from "@/components/ui/journal";
+import { StickerButton, STICKY_NOTE } from "@/components/ui/journal";
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
 import {
   AREA_TILES,
@@ -251,21 +247,27 @@ export function SoTayWorld({
   images,
   animals,
   onSave,
-  onRestart,
+  paused,
+  onPause,
+  charsPerSecond,
 }: {
   progress: ChapterProgress;
   images: RefObject<SoTayImages>;
   /** Catalog entries for the notebook's species pages, by slug. */
   animals: NotebookAnimals;
   onSave: (progress: ChapterProgress) => void;
-  onRestart: () => void;
+  /** The pause menu is open over the world. */
+  paused: boolean;
+  /** The menu button or Escape (when nothing else is open). */
+  onPause: () => void;
+  /** Dialogue typewriter speed, from the settings. */
+  charsPerSecond: number;
 }) {
   const t = useTranslations("soTay");
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const coarse = useMediaQuery(COARSE_POINTER_QUERY);
   const [touched, setTouched] = useState(false);
   const touch = coarse || touched;
-  const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [progress, setProgress] = useState(initial);
   const progressRef = useRef(initial);
@@ -278,6 +280,16 @@ export function SoTayWorld({
   const keysRef = useRef(new Set<string>());
   const stickRef = useRef({ x: 0, y: 0 });
   const heldRef = useRef(false);
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) heldRef.current = false;
+    else canvasRef.current?.focus({ preventScroll: true });
+  }, [paused]);
+  const onPauseRef = useRef(onPause);
+  useEffect(() => {
+    onPauseRef.current = onPause;
+  });
   const holdRef = useRef({ key: "", progress: 0, consumed: false });
   const cacheRef = useRef<SoTaySceneCache>({});
   const timeRef = useRef(0);
@@ -444,7 +456,7 @@ export function SoTayWorld({
 
   useGameCanvas(
     canvasRef,
-    dialogue === null && !notebookOpen,
+    dialogue === null && !notebookOpen && !paused,
     (ctx, width, height, dt) => {
       const world = worldRef.current;
       const current = progressRef.current;
@@ -603,17 +615,28 @@ export function SoTayWorld({
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.focus({ preventScroll: true });
-    frameRef.current?.scrollIntoView({ block: "start" });
-    return bindRangerKeyboard({
+    // Escape pauses, unless a dialogue or the notebook (which closes on it) is open.
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || pausedRef.current) return;
+      if (dialogueRef.current || notebookRef.current) return;
+      onPauseRef.current();
+    };
+    window.addEventListener("keydown", onEscape);
+    const unbind = bindRangerKeyboard({
       surface: canvas,
       windowTarget: window,
       documentTarget: document,
       keys: keysRef.current,
-      isPlaying: () => !dialogueRef.current && !notebookRef.current,
+      isPlaying: () =>
+        !dialogueRef.current && !notebookRef.current && !pausedRef.current,
       onAction: (held) => {
         heldRef.current = held;
       },
     });
+    return () => {
+      window.removeEventListener("keydown", onEscape);
+      unbind();
+    };
   }, []);
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
@@ -636,14 +659,10 @@ export function SoTayWorld({
 
   return (
     <div
-      ref={frameRef}
       onPointerDown={(event) => {
         if (event.pointerType === "touch") setTouched(true);
       }}
-      className={cn(
-        "relative h-[calc(100svh-7.5rem)] max-h-[760px] min-h-[460px] w-full scroll-mt-24 overflow-hidden rounded-3xl border-2 border-ink bg-[#2f5a2a] md:scroll-mt-28",
-        INK_SHADOW.lg,
-      )}
+      className="relative size-full overflow-hidden bg-[#2f5a2a]"
     >
       <canvas
         ref={canvasRef}
@@ -683,10 +702,11 @@ export function SoTayWorld({
         <div className="pointer-events-auto flex items-start gap-2">
           <StickerButton
             size="sm"
-            onClick={onRestart}
-            aria-label={t("world.restart")}
+            onClick={onPause}
+            aria-label={t("menu.pause")}
+            title={t("menu.pause")}
           >
-            <RotateCcw className="size-4" aria-hidden />
+            <Menu className="size-4" aria-hidden />
           </StickerButton>
           {found ? (
             <StickerButton
@@ -763,6 +783,7 @@ export function SoTayWorld({
             chapter={CHAPTER_1}
             cursor={dialogue.cursor}
             fill={writingInBook}
+            charsPerSecond={charsPerSecond}
             onChange={(cursor) =>
               setDialogue((open) => open && { ...open, cursor })
             }

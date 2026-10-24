@@ -100,7 +100,6 @@ export const soTay = {
     planted: "Trồng xong một ô. Nước ao trong lên một chút.",
     noSeedling: "Tay không rồi. Ra mé kênh nhà cô Ba nhổ cây giống đã.",
     waiting: "Đứng yên, chờ thử…",
-    restart: "Chơi lại từ đầu",
     script: "Xem thoại",
   },
   objectives: {
@@ -218,6 +217,77 @@ export const soTay = {
     missing: "Chưa tải được trang này. Kiểm tra mạng rồi mở lại sổ nhé.",
     keys: "N: mở, đóng sổ · ← →: lật trang",
     writing: "Đang ghi vào sổ",
+  },
+  menu: {
+    title: "Sổ Tay Của Ngoại",
+    chapter: "Chương 1 · Tiếng gọi trên đồng năng",
+    continue: "Chơi tiếp",
+    newGame: "Chơi mới",
+    endings: "Kết thúc",
+    settings: "Cài đặt",
+    backToSite: "Về trang Eneden",
+    confirmTitle: "Bắt đầu lại từ đầu?",
+    confirmBody:
+      "Tiến trình chương 1 sẽ bị xoá. Các kết thúc đã mở và cài đặt vẫn được giữ.",
+    confirmYes: "Chơi mới",
+    confirmNo: "Thôi",
+    pause: "Tạm dừng",
+    resume: "Chơi tiếp",
+    toMenu: "Về menu chính",
+    saved: "Tiến trình được lưu tự động trên máy này.",
+    back: "Quay lại",
+  },
+  loading: {
+    title: "Đang mở sổ…",
+    tip: "Mẹo",
+    tips: {
+      sneak:
+        "Giữ Shift (hoặc đẩy cần điều khiển nhẹ) để đi khẽ, chim sẽ không giật mình.",
+      notebook: "Nhấn N hoặc nút Sổ tay để xem các loài đã ghi.",
+      hold: "Có việc phải giữ E, có việc chỉ cần nhấn. Dòng gợi ý cuối màn hình sẽ ghi rõ.",
+      wait: "Có loài chỉ chịu ra khi bạn đứng yên đủ lâu.",
+      esc: "Nhấn Esc để tạm dừng và mở cài đặt.",
+    },
+  },
+  settings: {
+    title: "Cài đặt",
+    music: "Nhạc nền",
+    musicSoon:
+      "Nhạc nền sẽ có trong bản cập nhật sau. Mức âm lượng chỉnh ở đây sẽ được dùng khi có nhạc.",
+    textSpeed: "Tốc độ chữ",
+    speeds: {
+      slow: "Chậm",
+      normal: "Vừa",
+      fast: "Nhanh",
+      instant: "Hiện ngay",
+    },
+    language: "Ngôn ngữ",
+    languages: { vi: "Tiếng Việt", en: "English" },
+    erase: "Xoá toàn bộ dữ liệu",
+    eraseHint:
+      "Xoá tiến trình, các kết thúc đã mở và cài đặt đã lưu trên máy này.",
+    eraseConfirm: "Bấm lần nữa để xoá",
+    erased: "Đã xoá dữ liệu.",
+  },
+  endings: {
+    title: "Kết thúc",
+    intro:
+      "Lựa chọn của Út dẫn tới những kết thúc khác nhau. Chơi lại để mở hết.",
+    count: "Đã mở {n}/{total}",
+    locked: "Chưa mở",
+    soon: "Cảnh kết chương 1 đang được làm tiếp.",
+    list: {
+      "c1-xuong": {
+        title: "Chiếc xuồng chở khách",
+        body: "Chú Tư có việc mới: chèo xuồng đưa khách đi ngắm chim, ngang qua vườn nhà ngoại.",
+        hint: "Giúp chú Tư tìm một cách sống khác ngoài giăng lưới.",
+      },
+      "c1-dong-nang": {
+        title: "Tiếng gọi trên đồng năng",
+        body: "Sếu đã về Tràm Chim và múa. Con đường của chú Tư thì vẫn còn bỏ ngỏ.",
+        hint: "Hoàn thành chương 1.",
+      },
+    },
   },
   c1: chuong1,
 } as const;

@@ -7,37 +7,73 @@ import {
   createChapterProgress,
   parseChapterProgress,
 } from "@/lib/so-tay-quest";
+import {
+  DEFAULT_SETTINGS,
+  type GameSettings,
+  parseEndings,
+  parseSettings,
+  reachedEndings,
+} from "@/lib/so-tay-settings";
 import type { ChapterProgress } from "@/types/so-tay";
 
 interface SoTayStoreState {
   /** Chapter 1 so far; device-local until the game syncs to Passport. */
   progress: ChapterProgress;
+  /** Endings reached in any playthrough; a new game keeps them. */
+  endings: readonly string[];
+  settings: GameSettings;
+  /** Saves progress and collects any ending it reached. */
   save: (progress: ChapterProgress) => void;
+  /** A new game: chapter progress only. */
   restart: () => void;
+  setSettings: (settings: Partial<GameSettings>) => void;
+  /** Wipes everything: progress, endings and settings. */
+  eraseAll: () => void;
 }
 
 export const useSoTayStore = create<SoTayStoreState>()(
   persist(
     (set) => ({
       progress: createChapterProgress(),
-      save: (progress) => set({ progress }),
+      endings: [],
+      settings: DEFAULT_SETTINGS,
+      save: (progress) =>
+        set(({ endings }) => ({
+          progress,
+          endings: [...new Set([...endings, ...reachedEndings(progress)])],
+        })),
       restart: () => set({ progress: createChapterProgress() }),
+      setSettings: (settings) =>
+        set((state) => ({ settings: { ...state.settings, ...settings } })),
+      eraseAll: () =>
+        set({
+          progress: createChapterProgress(),
+          endings: [],
+          settings: DEFAULT_SETTINGS,
+        }),
     }),
     {
       name: "eneden-so-tay-store",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ progress }) => ({ progress }),
-      merge: (persisted, current) => ({
-        ...current,
-        progress:
-          (typeof persisted === "object" && persisted !== null
-            ? parseChapterProgress(
-                (persisted as { progress?: unknown }).progress,
-                CHAPTER_1_BEATS,
-              )
-            : null) ?? current.progress,
+      partialize: ({ progress, endings, settings }) => ({
+        progress,
+        endings,
+        settings,
       }),
+      merge: (persisted, current) => {
+        const saved = (
+          typeof persisted === "object" && persisted !== null ? persisted : {}
+        ) as { progress?: unknown; endings?: unknown; settings?: unknown };
+        return {
+          ...current,
+          progress:
+            parseChapterProgress(saved.progress, CHAPTER_1_BEATS) ??
+            current.progress,
+          endings: parseEndings(saved.endings),
+          settings: parseSettings(saved.settings),
+        };
+      },
     },
   ),
 );
