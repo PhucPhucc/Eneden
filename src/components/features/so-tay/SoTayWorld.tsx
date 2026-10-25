@@ -18,7 +18,7 @@ import {
   TouchJoystick,
 } from "@/components/features/ranger/TouchControls";
 import { StickerButton, STICKY_NOTE } from "@/components/ui/journal";
-import { PLAYER } from "@/data/ranger";
+import { PHOTO, PLAYER } from "@/data/ranger";
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
 import { NOTEBOOK, PHOTO_TIERS, type PhotoTier } from "@/data/so-tay/notebook";
 import {
@@ -50,6 +50,7 @@ import {
 import { randomSeed, seededRoller } from "@/lib/seeded-random";
 import { type CutsceneFrame, releaseFrame } from "@/lib/so-tay-cutscene";
 import { type DialogueCursor, startScene, viewOf } from "@/lib/so-tay-dialogue";
+import { findPath, nextArea } from "@/lib/so-tay-guide";
 import { isNotebookFound, newlyMet, notebookSize } from "@/lib/so-tay-notebook";
 import {
   addFlag,
@@ -90,11 +91,13 @@ import {
 } from "@/lib/so-tay-world";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
+import type { Vec } from "@/types/ranger";
 import type {
   AreaId,
   Beat,
   ChapterProgress,
   FlockConfig,
+  Rect,
   StoryFlag,
   ThingVerb,
   WorldThing,
@@ -122,6 +125,8 @@ const MAPS = Object.fromEntries(
 ) as Record<AreaId, ReturnType<typeof parseZoneMap>>;
 
 const HUD_EVERY_MS = 200;
+/** After the jacana's scene the afternoon light fades back to day. */
+const DUSK_FADE_SECONDS = 2.5;
 /** The scene that ends chapter 1 and decides its ending. */
 const FINAL_BEAT = "end";
 /** After this beat the camera follows the released crane to its mate. */
@@ -325,6 +330,93 @@ function questThings(things: readonly WorldThing[], progress: ChapterProgress) {
   );
 }
 
+/** How close the guide trail leads: next to a thing, inside a doorway. */
+const GUIDE_REACH = { thing: 1.4, exit: 0.6 } as const;
+
+const rectCentre = ({ x, y, width, height }: Rect) => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+/** Open ways out of an area: its exits and its ladders, and where to. */
+const doorsOf = (area: AreaId, progress: ChapterProgress) => [
+  ...AREAS[area].exits
+    .filter((exit) => exitOpen(exit, progress))
+    .map((exit) => ({
+      to: exit.to,
+      at: rectCentre(exit.rect),
+      reach: GUIDE_REACH.exit,
+    })),
+  ...thingsIn(area, progress).flatMap((thing) =>
+    thing.leadsTo && leadsOpen(thing, progress)
+      ? [{ to: thing.leadsTo.area, at: thing.at, reach: GUIDE_REACH.thing }]
+      : [],
+  ),
+];
+
+const nearestTo = <T extends Vec>(points: readonly T[], from: Vec) =>
+  points.reduce<T | null>(
+    (best, point) =>
+      !best || distance(point, from) < distance(best, from) ? point : best,
+    null,
+  );
+
+/**
+ * Where the guide trail leads in this area: to the goal, or to the door
+ * towards the goal's area. Nothing for a goal the player is meant to find
+ * (a secret thing) or one that plays by itself.
+ */
+function guideGoal(
+  progress: ChapterProgress,
+  world: WorldState,
+  things: readonly WorldThing[],
+): { at: Vec; reach: number } | null {
+  const goal = nextBeat(BEATS, progress);
+  if (!goal) return null;
+  if (goal.area !== progress.area) {
+    const links = Object.fromEntries(
+      (Object.keys(AREAS) as AreaId[]).map((area) => [
+        area,
+        doorsOf(area, progress).map(({ to }) => to),
+      ]),
+    );
+    const hop = nextArea(progress.area, goal.area, links);
+    return (
+      doorsOf(progress.area, progress).find(({ to }) => to === hop) ?? null
+    );
+  }
+  const { trigger } = goal;
+  switch (trigger.kind) {
+    case "use": {
+      const thing = things.find(({ id }) => id === trigger.thing);
+      return thing && !thing.secret
+        ? { at: thing.at, reach: GUIDE_REACH.thing }
+        : null;
+    }
+    case "tasks": {
+      const open = questThings(things, progress);
+      const next = nearestTo(
+        things.filter(({ id }) => open.has(id)).map(({ at }) => at),
+        world.player,
+      );
+      return next && { at: next, reach: GUIDE_REACH.thing };
+    }
+    case "photo": {
+      // Into photo range, not up to the birds (that would scare them).
+      const birds = world.flocks
+        .filter(({ config }) => config.slug === trigger.species)
+        .flatMap(({ birds }) => birds);
+      const bird = nearestTo(birds, world.player);
+      return bird && { at: bird, reach: PHOTO.range - 0.5 };
+    }
+    case "near":
+    case "wait":
+      return { at: trigger.at, reach: Math.max(0.5, trigger.radius - 1) };
+    default:
+      return null;
+  }
+}
+
 /**
  * Things used up: the chest once the notebook is out, seedlings pulled,
  * plots planted.
@@ -343,14 +435,6 @@ const emptiedThings = (
       )
       .map(({ id }) => id),
   );
-
-/** Late-afternoon light by the pond once the jacana has come out. */
-function duskOf(progress: ChapterProgress) {
-  const wait = BEATS.find(
-    (beat) => beat.trigger.kind === "wait" && beat.area === progress.area,
-  );
-  return wait && isDone(progress, wait.id) ? 1 : 0;
-}
 
 const startOf = (area: AreaId) => ({
   x: MAPS[area].start.x + 0.5,
@@ -382,6 +466,7 @@ export function SoTayWorld({
   paused,
   onPause,
   charsPerSecond,
+  guide,
   onMenu,
 }: {
   progress: ChapterProgress;
@@ -395,6 +480,8 @@ export function SoTayWorld({
   onPause: () => void;
   /** Dialogue typewriter speed, from the settings. */
   charsPerSecond: number;
+  /** Show the trail to the goal, from the settings. */
+  guide: boolean;
   /** Back to the main menu (from the end-of-chapter card). */
   onMenu: () => void;
 }) {
@@ -456,6 +543,13 @@ export function SoTayWorld({
   const startledAtRef = useRef(-Infinity);
   const remindAtRef = useRef(-Infinity);
   const waitRef = useRef(0);
+  /** 0 day to 1 late afternoon: follows the wait, then fades back. */
+  const duskRef = useRef(0);
+  /** The guide trail, found again only when Út or the goal changes tile. */
+  const guideRef = useRef<{ key: string; path: Vec[] | null }>({
+    key: "",
+    path: null,
+  });
   /** Út is inside the nest ring (scares the birds once per crossing). */
   const nestRef = useRef(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -617,6 +711,7 @@ export function SoTayWorld({
   const changeArea = (to: AreaId, at: { x: number; y: number }) => {
     worldRef.current = enter(to, at, randomSeed(), progressRef.current);
     waitRef.current = 0;
+    duskRef.current = 0;
     holdRef.current = { key: "", progress: 0, consumed: false };
     save(enterArea(progressRef.current, to));
     showNotice({ kind: "area", area: to });
@@ -787,6 +882,35 @@ export function SoTayWorld({
         }
       }
 
+      // The light turns golden as the wait goes on, and stays so through the
+      // jacana's scene; once that is over it eases back to day.
+      duskRef.current = Math.max(
+        waitRef.current,
+        duskRef.current - dt / DUSK_FADE_SECONDS,
+      );
+
+      const aim = guide && !scripted ? guideGoal(current, world, things) : null;
+      if (aim) {
+        const key = [
+          current.area,
+          Math.floor(world.player.x),
+          Math.floor(world.player.y),
+          Math.floor(aim.at.x),
+          Math.floor(aim.at.y),
+          aim.reach,
+        ].join(":");
+        if (guideRef.current.key !== key) {
+          guideRef.current = {
+            key,
+            path: findPath(map, world.player, aim.at, aim.reach, [
+              ...things,
+              ...(areaNow.props ?? []),
+            ]),
+          };
+        }
+      }
+      const trail = aim && guideRef.current.path;
+
       const target = worldTarget(
         world,
         things,
@@ -831,8 +955,8 @@ export function SoTayWorld({
           questThings: scripted ? new Set() : questThings(things, current),
           emptied: emptiedThings(things, current),
           pondClarity: plotsPlanted(current) / 4,
-          // The light turns golden as the wait goes on.
-          dusk: Math.max(duskOf(current), waitRef.current),
+          dusk: duskRef.current,
+          guide: aim && trail ? { path: trail, at: aim.at } : null,
           images: images.current,
           time: timeRef.current,
           target,
@@ -938,7 +1062,7 @@ export function SoTayWorld({
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 sm:p-3">
-        <div className="grid max-w-[min(26rem,70%)] gap-1.5">
+        <div className="grid max-w-[min(30rem,72%)] gap-1.5">
           <div className="flex flex-wrap gap-1.5">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink bg-paper-card px-2.5 py-0.5 font-cute text-xs font-bold text-ink sm:text-sm">
               <MapPin className="size-4" aria-hidden />
@@ -962,14 +1086,14 @@ export function SoTayWorld({
             aria-expanded={!goalFolded}
             className={cn(
               STICKY_NOTE,
-              "pointer-events-auto grid -rotate-1 justify-items-start px-3 py-2 text-left text-sm sm:text-base",
+              "pointer-events-auto grid -rotate-1 justify-items-start gap-0.5 px-4 py-2.5 text-left text-base sm:px-5 sm:py-3 sm:text-lg",
             )}
           >
-            <span className="flex items-center gap-1.5 font-cute text-xs font-bold text-ink/70">
-              <NotebookPen className="size-3.5" aria-hidden />
+            <span className="flex items-center gap-1.5 font-cute text-sm font-bold text-ink/70">
+              <NotebookPen className="size-4" aria-hidden />
               {t("world.goal")}
               {goalFolded ? (
-                <ChevronDown className="size-3.5" aria-hidden />
+                <ChevronDown className="size-4" aria-hidden />
               ) : null}
             </span>
             <span

@@ -29,12 +29,25 @@ export function drawFigure(
     tilt?: number;
     alpha?: number;
     shadow?: number;
+    /** 0 midday to 1 a low sun off the left edge: the shadow stretches right. */
+    sun?: number;
   } = {},
 ): boolean {
   if (!image?.complete || !image.naturalWidth) return false;
-  const { flip = false, lift = 0, tilt = 0, alpha = 1, shadow } = options;
+  const {
+    flip = false,
+    lift = 0,
+    tilt = 0,
+    alpha = 1,
+    shadow,
+    sun = 0,
+  } = options;
   const width = (image.naturalWidth / image.naturalHeight) * height;
-  if (shadow !== 0) drawShadow(ctx, x, y, shadow ?? width * 0.8, 0.25 * alpha);
+  if (shadow !== 0) {
+    const size = shadow ?? width * 0.8;
+    if (sun > 0) drawLongShadow(ctx, x, y, size, sun, 0.25 * alpha);
+    else drawShadow(ctx, x, y, size, 0.25 * alpha);
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y - lift);
@@ -43,6 +56,29 @@ export function drawFigure(
   ctx.drawImage(image, -width / 2, -height, width, height);
   ctx.restore();
   return true;
+}
+
+/** A ground shadow cast away from a low sun, longer as `sun` goes to 1. */
+function drawLongShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  sun: number,
+  alpha: number,
+) {
+  ctx.fillStyle = `rgba(30, 40, 20, ${alpha * (1 - 0.15 * sun)})`;
+  ctx.beginPath();
+  ctx.ellipse(
+    x + width * 0.85 * sun,
+    y + width * 0.05 * sun,
+    (width / 2) * (1 + 1.7 * sun),
+    (width / 5) * (1 - 0.15 * sun),
+    0.08 * sun,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
 }
 
 /**
@@ -581,6 +617,133 @@ export function drawIndoorLight(
     lctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
   ctx.drawImage(light, 0, 0);
+}
+
+/**
+ * One dot of the guide trail on the ground. `wave` (0–1) is the ripple
+ * running along the trail; `fade` (0–1) dims its two ends.
+ */
+export function drawGuideDot(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  wave: number,
+  fade: number,
+) {
+  const r = s * 0.075 * (1 + 0.35 * wave);
+  ctx.fillStyle = `rgba(255, 246, 220, ${(0.55 + 0.4 * wave) * fade})`;
+  ctx.strokeStyle = `rgba(58, 42, 26, ${0.6 * fade})`;
+  ctx.lineWidth = Math.max(1, s * 0.022);
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+/**
+ * A paper badge at the screen's edge pointing (`angle`) to a goal out of
+ * view; `pulse` (0–1) nudges it outwards.
+ */
+export function drawGuideArrow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  s: number,
+  pulse: number,
+) {
+  const r = s * 0.44;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.translate(pulse * s * 0.08, 0);
+  ctx.fillStyle = "rgba(30, 20, 10, 0.25)";
+  ctx.beginPath();
+  ctx.arc(s * 0.03, s * 0.05, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = PAPER;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1.5, s * 0.045);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.55, 0);
+  ctx.lineTo(-r * 0.35, -r * 0.42);
+  ctx.lineTo(-r * 0.15, 0);
+  ctx.lineTo(-r * 0.35, r * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Late-afternoon light, `amount` 0 (day) to 1: a low sun off the left edge
+ * warms that side while the far side sinks into a cool, dusky shade.
+ */
+export function drawAfternoonLight(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  amount: number,
+) {
+  if (amount <= 0) return;
+  const reach = Math.max(width, height);
+  ctx.save();
+  ctx.globalAlpha = amount;
+  // Multiply keeps the contrast: highlights barely move and the shade side
+  // darkens towards violet, instead of everything washing out in orange.
+  ctx.globalCompositeOperation = "multiply";
+  const grade = ctx.createLinearGradient(0, 0, width, height * 0.6);
+  grade.addColorStop(0, "#fff4e2");
+  grade.addColorStop(0.55, "#efe0d2");
+  grade.addColorStop(1, "#9c94c2");
+  ctx.fillStyle = grade;
+  ctx.fillRect(0, 0, width, height);
+  // The sun's glow on the near side.
+  ctx.globalCompositeOperation = "screen";
+  const sunX = -reach * 0.05;
+  const sunY = height * 0.1;
+  const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, reach);
+  glow.addColorStop(0, "rgba(255, 196, 120, 0.6)");
+  glow.addColorStop(0.4, "rgba(255, 170, 100, 0.2)");
+  glow.addColorStop(1, "rgba(255, 160, 100, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  // Slanting shafts of sun from the same side.
+  ctx.save();
+  ctx.translate(sunX, sunY);
+  ctx.rotate(0.5);
+  for (const [offset, span] of [
+    [0.12, 0.05],
+    [0.3, 0.09],
+    [0.52, 0.04],
+  ]) {
+    const ray = ctx.createLinearGradient(0, 0, reach * 1.3, 0);
+    ray.addColorStop(0, "rgba(255, 214, 150, 0.2)");
+    ray.addColorStop(1, "rgba(255, 214, 150, 0)");
+    ctx.fillStyle = ray;
+    ctx.fillRect(0, reach * offset, reach * 1.3, reach * span);
+  }
+  ctx.restore();
+  // The edges dim as the day goes.
+  ctx.globalCompositeOperation = "source-over";
+  const edge = ctx.createRadialGradient(
+    width / 2,
+    height / 2,
+    reach * 0.35,
+    width / 2,
+    height / 2,
+    reach * 0.75,
+  );
+  edge.addColorStop(0, "rgba(40, 22, 44, 0)");
+  edge.addColorStop(1, "rgba(40, 22, 44, 0.3)");
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
 }
 
 const PLANT_FLOWER = { sung: "#9b6fd1", sen: "#f08fb0" } as const;

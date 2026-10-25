@@ -350,6 +350,11 @@ export const soTay = {
       fast: "Fast",
       instant: "Instant",
     },
+    guide: "Directions",
+    guideOn: "On",
+    guideOff: "Off",
+    guideHint:
+      "Ink dots on the ground lead to what to do next. Turn them off to find the way yourself.",
     language: "Language",
     languages: { vi: "Tiếng Việt", en: "English" },
     erase: "Erase all data",

@@ -27,12 +27,12 @@ test("chú Tư's new work decides which chapter 1 ending is reached", () => {
 
 test("saved settings are checked, with defaults for anything odd", () => {
   assert.deepEqual(parseSettings(null), DEFAULT_SETTINGS);
-  assert.deepEqual(parseSettings({ musicVolume: 3, textSpeed: "fast" }), {
-    musicVolume: 1,
-    textSpeed: "fast",
-  });
   assert.deepEqual(
-    parseSettings({ musicVolume: "loud", textSpeed: "warp" }),
+    parseSettings({ musicVolume: 3, textSpeed: "fast", guide: false }),
+    { musicVolume: 1, textSpeed: "fast", guide: false },
+  );
+  assert.deepEqual(
+    parseSettings({ musicVolume: "loud", textSpeed: "warp", guide: "yes" }),
     DEFAULT_SETTINGS,
   );
   assert.deepEqual(parseEndings(["c1-xuong", "gone", 4, "c1-xuong"]), [

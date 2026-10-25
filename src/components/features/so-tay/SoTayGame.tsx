@@ -250,6 +250,7 @@ export function SoTayGame() {
                 onPause={() => setPaused(true)}
                 onMenu={toMenu}
                 charsPerSecond={CHARS_PER_SECOND[settings.textSpeed]}
+                guide={settings.guide}
               />
               {paused && panel === null ? (
                 <PauseMenu

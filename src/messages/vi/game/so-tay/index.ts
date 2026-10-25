@@ -340,6 +340,11 @@ export const soTay = {
       fast: "Nhanh",
       instant: "Hiện ngay",
     },
+    guide: "Chỉ đường",
+    guideOn: "Bật",
+    guideOff: "Tắt",
+    guideHint:
+      "Chấm mực trên mặt đất dẫn tới việc cần làm tiếp theo. Tắt đi nếu muốn tự tìm đường.",
     language: "Ngôn ngữ",
     languages: { vi: "Tiếng Việt", en: "English" },
     erase: "Xoá toàn bộ dữ liệu",

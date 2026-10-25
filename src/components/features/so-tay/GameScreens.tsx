@@ -5,6 +5,7 @@ import {
   Home,
   Lock,
   Music,
+  Navigation,
   Play,
   RotateCcw,
   Settings,
@@ -365,6 +366,30 @@ export function SettingsPanel({
             </button>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 flex items-center gap-2 font-cute font-bold text-ink">
+          <Navigation className="size-4" aria-hidden />
+          {t("guide")}
+        </legend>
+        <div className="flex flex-wrap gap-1.5">
+          {[true, false].map((on) => (
+            <button
+              key={String(on)}
+              type="button"
+              aria-pressed={settings.guide === on}
+              onClick={() => onChange({ guide: on })}
+              className={chip({
+                variant: "toggle",
+                selected: settings.guide === on,
+              })}
+            >
+              {t(on ? "guideOn" : "guideOff")}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-ink/60">{t("guideHint")}</p>
       </fieldset>
 
       <div className="grid gap-2">

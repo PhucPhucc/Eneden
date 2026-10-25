@@ -30,11 +30,14 @@ export interface GameSettings {
   /** 0–1. Background music is still to come; the level is kept for it. */
   musicVolume: number;
   textSpeed: TextSpeed;
+  /** Ink dots on the ground leading to the next goal. */
+  guide: boolean;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
   musicVolume: 0.7,
   textSpeed: "normal",
+  guide: true,
 };
 
 export function parseSettings(value: unknown): GameSettings {
@@ -48,6 +51,8 @@ export function parseSettings(value: unknown): GameSettings {
     textSpeed: TEXT_SPEEDS.includes(value.textSpeed as TextSpeed)
       ? (value.textSpeed as TextSpeed)
       : DEFAULT_SETTINGS.textSpeed,
+    guide:
+      typeof value.guide === "boolean" ? value.guide : DEFAULT_SETTINGS.guide,
   };
 }
 

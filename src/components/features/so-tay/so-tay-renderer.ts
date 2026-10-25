@@ -24,8 +24,9 @@ import { clamp, smoothstep } from "@/lib/math";
 import { cameraOrigin, distance, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
 import type { CutsceneFrame } from "@/lib/so-tay-cutscene";
+import { trailDots } from "@/lib/so-tay-guide";
 import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
-import type { Facing, ZoneMap } from "@/types/ranger";
+import type { Facing, Vec, ZoneMap } from "@/types/ranger";
 import type {
   AreaDefinition,
   AreaExit,
@@ -39,6 +40,7 @@ import {
   type GroundImages,
 } from "./so-tay-ground";
 import {
+  drawAfternoonLight,
   drawAtticWindow,
   drawCallWaves,
   drawChest,
@@ -46,6 +48,8 @@ import {
   drawEdi,
   drawFarmer,
   drawFigure,
+  drawGuideArrow,
+  drawGuideDot,
   drawHatch,
   drawHouse,
   drawHut,
@@ -106,6 +110,8 @@ export interface SoTayScene {
   pondClarity: number;
   /** 0 day to 1 late afternoon (the wait by the pond). */
   dusk: number;
+  /** The way to the goal (tile centres) and the goal itself, if guided. */
+  guide: { path: readonly Vec[]; at: Vec } | null;
   images: SoTayImages;
   time: number;
   target: WorldTarget | null;
@@ -122,6 +128,9 @@ export interface SoTaySceneCache {
   /** The current area's painted ground. */
   ground?: GroundCache;
 }
+
+/** Guide trail: tiles between dots, how far it shows, edge badge insets. */
+const GUIDE = { step: 0.6, reach: 12, margin: 1.1, marginTop: 1.8 } as const;
 
 /** How high over a thing's feet its "!" floats, in tiles. */
 const MARKER_LIFT: Partial<Record<WorldThing["look"], number>> = {
@@ -222,6 +231,9 @@ export function drawSoTayScene(
   const oy = Math.round(origin.y * s);
   const sx = (x: number) => x * s - ox;
   const sy = (y: number) => y * s - oy;
+  // In the afternoon every figure's shadow leans away from the low sun.
+  const figure: typeof drawFigure = (c, image, x, y, height, options) =>
+    drawFigure(c, image, x, y, height, { sun: scene.dusk, ...options });
 
   ctx.fillStyle = indoor ? "#1d140c" : "#2f5a2a";
   ctx.fillRect(0, 0, width, height);
@@ -294,6 +306,25 @@ export function drawSoTayScene(
     drawNestRing(ctx, sx(nest.at.x), sy(nest.at.y), nest.ring, s, motion);
   }
 
+  // The guide trail: dots on the ground from Út towards the goal.
+  if (scene.guide) {
+    const dots = trailDots(
+      player,
+      scene.guide.path,
+      GUIDE.step,
+      GUIDE.reach,
+      0.3,
+    );
+    dots.forEach((dot, i) => {
+      // A ripple runs along the dots, away from Út.
+      const wave = reducedMotion
+        ? 0.5
+        : 0.5 + 0.5 * Math.sin(motion * 4 - i * 0.8);
+      const fade = Math.min(1, i / 2 + 0.3, (dots.length - i) / 4);
+      drawGuideDot(ctx, sx(dot.x), sy(dot.y), s, wave, fade);
+    });
+  }
+
   const items: Drawable[] = [];
   const sway = Math.sin(motion * 1.3);
   for (let ty = y0; ty <= y1; ty += 1) {
@@ -315,7 +346,7 @@ export function drawSoTayScene(
           draw: () => {
             if (
               tree &&
-              drawFigure(
+              figure(
                 ctx,
                 art,
                 sx(foot.x),
@@ -398,7 +429,7 @@ export function drawSoTayScene(
       draw: () => {
         if (image?.complete && image.naturalWidth) {
           const width = (building.width + art.extra) * s;
-          drawFigure(
+          figure(
             ctx,
             image,
             sx(building.x),
@@ -428,7 +459,7 @@ export function drawSoTayScene(
     items.push({
       depth: prop.flat ? prop.at.y - 0.6 : prop.at.y,
       draw: () =>
-        drawFigure(ctx, image, sx(prop.at.x), sy(prop.at.y), height, {
+        figure(ctx, image, sx(prop.at.x), sy(prop.at.y), height, {
           flip: prop.flip,
           shadow: prop.flat ? 0 : prop.width * s * 0.45,
         }),
@@ -456,7 +487,7 @@ export function drawSoTayScene(
           const image = images.sprites.get(PLANT_ART[plant].pads);
           if (image?.complete && image.naturalWidth) {
             const width = s * 1.5;
-            drawFigure(
+            figure(
               ctx,
               image,
               sx(pad.x),
@@ -490,7 +521,7 @@ export function drawSoTayScene(
             ? HAMMOCK_ART.porchLift
             : 0;
           if (
-            !drawFigure(ctx, images.ongHammock, x, y, s * HAMMOCK_ART.height, {
+            !figure(ctx, images.ongHammock, x, y, s * HAMMOCK_ART.height, {
               tilt: Math.sin(motion * 1.1) * 0.015,
               lift: s * porch,
               shadow: porch ? 0 : undefined,
@@ -507,17 +538,10 @@ export function drawSoTayScene(
         ) {
           const art = PERSON_ART[thing.look];
           if (
-            !drawFigure(
-              ctx,
-              images.sprites.get(art.sprite),
-              x,
-              y,
-              s * art.height,
-              {
-                tilt: Math.sin(motion * 1.6 + thing.at.x) * 0.012,
-                shadow: s * 0.7,
-              },
-            )
+            !figure(ctx, images.sprites.get(art.sprite), x, y, s * art.height, {
+              tilt: Math.sin(motion * 1.6 + thing.at.x) * 0.012,
+              shadow: s * 0.7,
+            })
           ) {
             drawFarmer(ctx, x, y, s, Math.sin(motion * 1.6));
           }
@@ -544,7 +568,7 @@ export function drawSoTayScene(
             // Tied at the bank, floating just below it, with chú Tư's things.
             const bob = reducedMotion ? 0 : Math.sin(motion * 1.4) * s * 0.03;
             const width = BOAT_ART.width * s;
-            drawFigure(
+            figure(
               ctx,
               boat,
               x,
@@ -561,7 +585,7 @@ export function drawSoTayScene(
           if (image?.complete && image.naturalWidth) {
             const bob = reducedMotion ? 0 : Math.sin(motion * 1.4) * s * 0.03;
             const width = TU_BOAT_ART.width * s;
-            drawFigure(
+            figure(
               ctx,
               image,
               x,
@@ -572,7 +596,7 @@ export function drawSoTayScene(
           }
         } else if (thing.look === "pen") {
           drawPenFence(ctx, x, y, s, true);
-          drawFigure(
+          figure(
             ctx,
             images.sprites.get(PROP_ART.pen.sprite),
             x,
@@ -585,16 +609,9 @@ export function drawSoTayScene(
           drawReleaseStake(ctx, x, y, s, motion);
         } else if (thing.look === "cage") {
           const art = emptied ? PROP_ART.cageEmpty : PROP_ART.cage;
-          drawFigure(
-            ctx,
-            images.sprites.get(art.sprite),
-            x,
-            y,
-            s * art.height,
-            {
-              shadow: s * 1.1,
-            },
-          );
+          figure(ctx, images.sprites.get(art.sprite), x, y, s * art.height, {
+            shadow: s * 1.1,
+          });
         } else if (thing.look === "dance") {
           // The cutscene draws the pair until they meet.
           if (scene.cutscene && !scene.cutscene.dancing) return;
@@ -607,7 +624,7 @@ export function drawSoTayScene(
             const frame = reducedMotion
               ? offset
               : Math.floor(motion / frameSeconds + offset) % frames.length;
-            drawFigure(
+            figure(
               ctx,
               images.sprites.get(frames[frame]),
               x + dx * s,
@@ -630,7 +647,7 @@ export function drawSoTayScene(
           const clump = images.sprites.get(PLANT_ART[plant].clump);
           if (!emptied && clump?.complete && clump.naturalWidth) {
             const width = s * 1.1;
-            drawFigure(
+            figure(
               ctx,
               clump,
               x,
@@ -690,7 +707,7 @@ export function drawSoTayScene(
               : 0;
           if (
             sprite &&
-            drawFigure(ctx, sprite, sx(bird.x), sy(bird.y), s * art.height, {
+            figure(ctx, sprite, sx(bird.x), sy(bird.y), s * art.height, {
               flip: dx < 0,
               lift: flight,
               shadow: perched ? 0 : s * art.height * 0.45,
@@ -732,18 +749,11 @@ export function drawSoTayScene(
       draw: () => {
         const x = sx(actor.at.x);
         const y = sy(actor.at.y);
-        drawFigure(
-          ctx,
-          images.sprites.get(actor.sprite),
-          x,
-          y,
-          s * actor.height,
-          {
-            flip: actor.flip,
-            lift: actor.lift * s,
-            shadow: s * actor.height * 0.4,
-          },
-        );
+        figure(ctx, images.sprites.get(actor.sprite), x, y, s * actor.height, {
+          flip: actor.flip,
+          lift: actor.lift * s,
+          shadow: s * actor.height * 0.4,
+        });
         if (actor.calling) {
           const facing = actor.flip ? -1 : 1;
           drawCallWaves(
@@ -769,7 +779,7 @@ export function drawSoTayScene(
     items.push({
       depth: escort.y,
       draw: () =>
-        drawFigure(
+        figure(
           ctx,
           images.sprites.get(pose),
           sx(escort.x),
@@ -799,7 +809,7 @@ export function drawSoTayScene(
     depth: player.y,
     draw: () => {
       const { view, flip } = utView(player.facing);
-      const drawn = drawFigure(
+      const drawn = figure(
         ctx,
         images.ut[view],
         sx(player.x),
@@ -830,12 +840,7 @@ export function drawSoTayScene(
   items.sort((a, b) => a.depth - b.depth);
   for (const item of items) item.draw();
 
-  if (scene.dusk > 0) {
-    ctx.fillStyle = `rgba(255, 150, 70, ${0.2 * scene.dusk})`;
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = `rgba(70, 40, 80, ${0.1 * scene.dusk})`;
-    ctx.fillRect(0, 0, width, height);
-  }
+  drawAfternoonLight(ctx, width, height, scene.dusk);
 
   if (indoor) {
     const pane = scene.things.find(({ look }) => look === "window");
@@ -870,6 +875,34 @@ export function drawSoTayScene(
       Math.abs(Math.sin(motion * 4)),
       isTarget ? scene.hold : 0,
     );
+  }
+  // A goal out of view: a badge at the screen's edge points the way.
+  if (scene.guide?.path.length) {
+    const x = sx(scene.guide.at.x);
+    const y = sy(scene.guide.at.y - 0.6);
+    // More room at the top, where the goal note and the buttons sit.
+    const margin = s * GUIDE.margin;
+    const top = s * GUIDE.marginTop;
+    // Only once the goal has left the screen, so it never covers the goal.
+    const half = s * 0.5;
+    if (x < -half || y < -half || x > width + half || y > height + half) {
+      const cx = width / 2;
+      const cy = (height + top - margin) / 2;
+      const dx = x - cx;
+      const dy = y - cy;
+      const k = Math.min(
+        (cx - margin) / Math.max(Math.abs(dx), 1e-6),
+        (cy - top) / Math.max(Math.abs(dy), 1e-6),
+      );
+      drawGuideArrow(
+        ctx,
+        cx + dx * k,
+        cy + dy * k,
+        Math.atan2(dy, dx),
+        s,
+        reducedMotion ? 0 : Math.abs(Math.sin(motion * 3)),
+      );
+    }
   }
   if (scene.target?.kind === "photo") {
     const { bird } = scene.target;
