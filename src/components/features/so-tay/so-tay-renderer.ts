@@ -589,7 +589,7 @@ export function drawSoTayScene(
               ctx,
               image,
               x,
-              y + s * 1.25 + bob,
+              y + s * 1.45 + bob,
               (width * image.naturalHeight) / image.naturalWidth,
               { shadow: 0, flip: drift !== undefined && leg >= 1 },
             );

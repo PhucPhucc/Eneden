@@ -464,15 +464,15 @@ Không thêm tên hoạ sĩ hay xưởng phim vào prompt. Với nền khu vực
 
 **Người và các loài chim khác** (cắt bằng `npm run sprites`, rồi lấy khung đầu và vai làm chân dung cỡ tối đa 320px. Sprite chim được lật cho cùng quay sang phải; game tự lật lại khi chim đi sang trái):
 
-| File                                                                                            | Nguồn                          | Dùng ở                                                              |
-| ----------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- |
-| `portraits/co-ba_gian`, `_kho-chiu`, `_ngac-nhien`, `_cuoi`; `sprites/co-ba_dung`               | `co-ba_bieu-cam.png`           | Hội thoại quest 1; cô Ba đứng ngoài ruộng                           |
-| `portraits/chu-tu_giat-minh`, `_xau-ho`, `_nho-lai`, `_khoc`, `_cuoi-meo`, `_vay-tay`           | `chu-tu_bang-thiet-ke.png`     | Hội thoại quest 3–4. "Nghẹn" dùng chung hình xấu hổ (mắt ngấn nước) |
-| `sprites/chu-tu_truoc`, `_nghieng`, `_sau`, `_xuong`                                            | `chu-tu_bang-thiet-ke.png`     | Chú Tư đứng cạnh xuồng; cảnh kết chèo xuồng vẫy tay                 |
-| `portraits/chi-mai_met`, `_nghiem`, `_cuoi-mat-do`; `sprites/chi-mai_dung`                      | `chi-mai_bieu-cam.png`         | Quest 3–4. Chưa có "cười" thường: dùng tạm "nghiêm"                 |
-| `sprites/co-oc_dung`, `giang-sen_dung`, `trich-co_dung`                                         | `<loài>_tu-the.png`            | Đàn chim trong bản đồ                                               |
-| `sprites/ga-loi-nuoc-an-do_dung`, `_di`, `_kiem-an`, `_goi`, `_dang-canh`, `_la-sung`, `_sau`   | `ga-loi-nuoc-an-do_tu-the.png` | Gà lôi nước ở ao (đi, kiếm ăn, vỗ cánh)                             |
-| `sprites/bo-nong-chan-xam_dung`, `_nghieng`, `_sau`, `_ha-mo`, `_ria-long`, `_ap`, `_dang-canh` | `bo-nong-chan-xam_tu-the.png`  | Khu làm tổ quest 4                                                  |
+| File                                                                                            | Nguồn                          | Dùng ở                                                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `portraits/co-ba_gian`, `_kho-chiu`, `_ngac-nhien`, `_cuoi`; `sprites/co-ba_dung`               | `co-ba_bieu-cam.png`           | Hội thoại quest 1; cô Ba đứng ngoài ruộng                                                                                            |
+| `portraits/chu-tu_giat-minh`, `_xau-ho`, `_nho-lai`, `_khoc`, `_cuoi-meo`, `_vay-tay`           | `chu-tu_bang-thiet-ke.png`     | Hội thoại quest 3–4. "Nghẹn" dùng chung hình xấu hổ (mắt ngấn nước). Các chân dung vẽ chạm vai nhau: tách theo đường cắt ít mực nhất |
+| `sprites/chu-tu_truoc`, `_nghieng`, `_sau`, `_xuong`                                            | `chu-tu_bang-thiet-ke.png`     | Chú Tư đứng cạnh xuồng; cảnh kết chèo xuồng vẫy tay (đã xoá mảng nước vẽ quanh xuồng, game tự vẽ sông)                               |
+| `portraits/chi-mai_met`, `_nghiem`, `_cuoi-mat-do`; `sprites/chi-mai_dung`                      | `chi-mai_bieu-cam.png`         | Quest 3–4. Chưa có "cười" thường: dùng tạm "nghiêm"                                                                                  |
+| `sprites/co-oc_dung`, `giang-sen_dung`, `trich-co_dung`                                         | `<loài>_tu-the.png`            | Đàn chim trong bản đồ                                                                                                                |
+| `sprites/ga-loi-nuoc-an-do_dung`, `_di`, `_kiem-an`, `_goi`, `_dang-canh`, `_la-sung`, `_sau`   | `ga-loi-nuoc-an-do_tu-the.png` | Gà lôi nước ở ao (đi, kiếm ăn, vỗ cánh)                                                                                              |
+| `sprites/bo-nong-chan-xam_dung`, `_nghieng`, `_sau`, `_ha-mo`, `_ria-long`, `_ap`, `_dang-canh` | `bo-nong-chan-xam_tu-the.png`  | Khu làm tổ quest 4                                                                                                                   |
 
 Tư thế, chiều cao vẽ trong game và hình dùng cho từng trạng thái (đứng, đi, kiếm ăn, bay) khai báo ở `src/data/so-tay/sprites.ts`. Loài chưa có sprite thì game dùng ảnh catalog dán trên que như M1.
 
