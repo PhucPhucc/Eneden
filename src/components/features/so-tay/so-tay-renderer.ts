@@ -1,4 +1,3 @@
-import { tileSize } from "@/components/features/ranger/ranger-renderer";
 import {
   drawCajuput,
   drawGroundTile,
@@ -67,6 +66,14 @@ import {
   drawShelf,
   drawShells,
 } from "./so-tay-sprites";
+
+/**
+ * Device pixels per tile: about 10 tiles tall, but never fewer than 9 or
+ * more than 18 tiles across, so phones and wide screens both work.
+ */
+export function tileSize(width: number, height: number): number {
+  return Math.round(clamp(height / 10, width / 18, width / 9));
+}
 
 export type UtView = "truoc" | "nghieng" | "sau";
 

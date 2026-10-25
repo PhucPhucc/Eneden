@@ -219,7 +219,7 @@ test("pledges earn achievements but no passport stamp", () => {
   assert.ok(getUnlockedAchievementIds(all).includes("delta-promise"));
 });
 
-test("ranger rescues earn achievements by distinct species, not a stamp", () => {
+test("story rescues earn achievements by distinct species, not a stamp", () => {
   const rescues = ["rua-rang", "seu-dau-do", "co-oc", "meo-ca", "bo-bien"].map(
     progressKeys.rescue,
   );

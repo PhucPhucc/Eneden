@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { TRAM_CHIM } from "@/data/ranger-zones";
 import { bindRangerKeyboard, keyboardMove } from "@/lib/ranger-input";
 import {
   cameraOrigin,
@@ -15,9 +14,18 @@ import {
   tileAt,
 } from "@/lib/ranger-world";
 
-const map = parseZoneMap(TRAM_CHIM.rows);
+/** A 48×36 meadow walled by forest, with a pond and a sealed-off pocket. */
+const rows = Array.from({ length: 36 }, (_, y) => {
+  if (y === 0 || y === 35) return "T".repeat(48);
+  if (y === 2) return "T.P" + ".".repeat(44) + "T";
+  if (y === 10) return "T" + ".".repeat(20) + "~~~~" + ".".repeat(22) + "T";
+  if (y >= 30 && y <= 32) return "T" + ".".repeat(40) + "TTTTTT" + "T";
+  return "T" + ".".repeat(46) + "T";
+});
+rows[31] = "T" + ".".repeat(40) + "TT..TT" + "T";
+const map = parseZoneMap(rows);
 
-test("the Tràm Chim map parses and every walkable tile can be reached", () => {
+test("a map parses and flood fill skips the sealed-off pocket", () => {
   assert.equal(map.width, 48);
   assert.equal(map.height, 36);
   assert.equal(tileAt(map, map.start.x, map.start.y), "path");
@@ -25,12 +33,8 @@ test("the Tràm Chim map parses and every walkable tile can be reached", () => {
   const walkable = map.tiles.filter((_, index) =>
     isWalkableTile(map, index % map.width, Math.floor(index / map.width)),
   ).length;
-  assert.equal(reachable.size, walkable);
-  // The edge is forest or water all the way round.
-  for (let x = 0; x < map.width; x += 1) {
-    assert.equal(isWalkableTile(map, x, 0), false);
-    assert.equal(isWalkableTile(map, x, map.height - 1), false);
-  }
+  assert.equal(reachable.size, walkable - 2);
+  assert.equal(reachable.has(31 * map.width + 43), false);
 });
 
 test("bad maps are rejected", () => {

@@ -33,7 +33,6 @@ describe("featureFromPath", () => {
     assert.equal(featureFromPath("/en/animal/otter/game/quiz"), "game");
     assert.equal(featureFromPath("/vi/park/tram-chim"), "park");
     assert.equal(featureFromPath("/vi/chuyen-xe/man-hinh"), "busTrip");
-    assert.equal(featureFromPath("/en/kiem-lam"), "ranger");
     assert.equal(featureFromPath("/vi/so-tay"), "soTay");
     assert.equal(featureFromPath("/vi/so-tay/kich-ban"), null);
     assert.equal(featureFromPath("/vi/shop/orders"), "shop");

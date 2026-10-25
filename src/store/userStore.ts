@@ -40,7 +40,7 @@ interface UserStoreState {
   syncJournal: (input: AnimalInput & { tasks: JournalTaskId[] }) => void;
   completeAnimalGame: (input: AnimalInput & { gameId: string }) => void;
   shareAnimal: (input: AnimalInput) => void;
-  /** Kiểm Lâm Mê Kông: a rescue earns achievements and the species' game stamp. */
+  /** Sổ Tay Của Ngoại: a rescue earns achievements and the species' game stamp. */
   rescueAnimal: (input: AnimalInput) => void;
   visitPark: (input: { parkSlug: string; name?: LocalizedName }) => void;
   visitRegion: (input: { regionSlug: string; name?: LocalizedName }) => void;
@@ -53,8 +53,8 @@ interface UserStoreState {
   dismissUnlock: (id: string) => void;
 }
 
-/** Game id of Kiểm Lâm Mê Kông in `game:` events. */
-export const RANGER_GAME_ID = "ranger";
+/** Game id of Sổ Tay Của Ngoại in `game:` events. */
+export const SO_TAY_GAME_ID = "so-tay";
 
 type PersistedUserStoreState = Pick<UserStoreState, "events">;
 
@@ -164,7 +164,7 @@ export const useUserStore = create<UserStoreState>()(
             state,
             () => [
               progressKeys.rescue(animalSlug),
-              progressKeys.game(animalSlug, RANGER_GAME_ID),
+              progressKeys.game(animalSlug, SO_TAY_GAME_ID),
             ],
             { name },
           ),

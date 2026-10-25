@@ -51,7 +51,6 @@ export const nav = {
     },
     { href: "news", label: "Tin tức" },
     { href: "shop", label: "Cửa hàng" },
-    { href: "kiem-lam", label: "Kiểm lâm" },
     { href: "so-tay", label: "Sổ tay" },
     {
       href: "passport",

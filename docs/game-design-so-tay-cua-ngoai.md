@@ -4,7 +4,7 @@ Trạng thái: hướng đi và các quyết định mở đã chốt ngày 2026
 
 ## Bối cảnh
 
-Bản M1 "Kiểm Lâm Mê Kông" (`/kiem-lam`, xem `docs/ranger-game.md`) đã chạy được: đi lại 2.5D, gỡ bẫy, cứu thú, chụp ảnh, ngày–đêm. Nhưng nó mới là **một bộ cơ chế, chưa phải một trò chơi người ta muốn mở lại**. Tài liệu này brainstorm lại từ đầu bốn câu hỏi:
+Bản M1 "Kiểm Lâm Mê Kông" (`/kiem-lam`, đã gỡ khỏi site ngày 2026-10-25) đã chạy được: đi lại 2.5D, gỡ bẫy, cứu thú, chụp ảnh, ngày–đêm. Nhưng nó mới là **một bộ cơ chế, chưa phải một trò chơi người ta muốn mở lại**. Tài liệu này brainstorm lại từ đầu bốn câu hỏi:
 
 1. Vì sao người chơi sẽ chủ động chơi?
 2. Điều gì giữ chân họ?
@@ -203,6 +203,8 @@ Thông tin loài lấy từ dữ liệu Firestore hiện có.
 - **Bối cảnh:** nhà ngoại cùng vườn, đồng năng Tràm Chim, bờ kênh (khoảng 3 tấm nền lớn) và 15–20 đạo cụ (tràm, sen, xuồng, lưới, cột bẫy ảnh…).
 
 ## 9. Dùng lại gì từ M1
+
+M1 đã gỡ ngày 2026-10-25. Phần còn lại trong code là engine Sổ Tay dùng: `src/lib/ranger-world.ts` (ô, va chạm, camera), `ranger-ai.ts` (đi khẽ, chụp ảnh), `ranger-input.ts` (bàn phím), `src/data/ranger.ts`, `src/types/ranger.ts`, `src/components/features/ranger/ranger-sprites.ts` và `TouchControls.tsx`. Chọn loài (`ranger-spawn.ts`), bẫy, hộ tống và bản lưu M1 đã xoá.
 
 - **Giữ:**
   - Vòng lặp canvas và camera, va chạm, sắp theo chiều sâu, ngày–đêm, input bàn phím và cảm ứng.

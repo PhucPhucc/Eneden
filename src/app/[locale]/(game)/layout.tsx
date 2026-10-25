@@ -1,7 +1,7 @@
 import { EngagementProviders } from "@/components/providers/engagement-providers";
 
 /**
- * Full-screen games (Kiểm Lâm Mê Kông, Sổ Tay Của Ngoại): Passport
+ * Full-screen games (Sổ Tay Của Ngoại): Passport
  * providers and unlock toasts (at the top, clear of the touch controls),
  * but no chat widget, whose bubble would cover them.
  */

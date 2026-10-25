@@ -95,7 +95,6 @@ export const adminAnalytics = {
     park: "National parks",
     passport: "Passport",
     busTrip: "Eneden bus trip",
-    ranger: "Mekong Ranger",
     soTay: "Grandpa's Notebook",
     shop: "Shop",
     news: "News",

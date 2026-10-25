@@ -1,6 +1,6 @@
 # Sổ Tay Của Ngoại: Chương 1 "Tiếng gọi trên đồng năng"
 
-Tài liệu thiết kế chương 1 (Đồng Tháp, Tràm Chim). Thiết kế tổng thể nằm ở `docs/game-design-so-tay-cua-ngoai.md`; engine dùng lại từ `docs/ranger-game.md`.
+Tài liệu thiết kế chương 1 (Đồng Tháp, Tràm Chim). Thiết kế tổng thể nằm ở `docs/game-design-so-tay-cua-ngoai.md`; engine 2.5D dùng lại từ bản M1 "Kiểm Lâm Mê Kông" (trang `/kiem-lam` đã gỡ ngày 2026-10-25, xem mục 9).
 
 Trạng thái: bản nháp 2, ngày 2026-10-24.
 
@@ -573,7 +573,7 @@ Nhỏ, đặc thù cho truyện, có thể vẽ riêng sau: lưới cước giă
 
 ## 9. Việc cần làm trên engine M1
 
-Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/components/features/ranger/*`.
+Trang `/kiem-lam` đã gỡ ngày 2026-10-25. Phần engine còn giữ cho Sổ Tay: `src/lib/ranger-world.ts` (ô, va chạm, camera), `ranger-ai.ts` (đi khẽ, chụp ảnh), `ranger-input.ts` (bàn phím), `src/data/ranger.ts`, `src/types/ranger.ts`, `src/components/features/ranger/ranger-sprites.ts` và `TouchControls.tsx`.
 
 1. **Hội thoại** (đã làm, 2026-10-24):
    - Kịch bản 36 cảnh ở `src/data/so-tay/chuong-1.ts`. Bộ chạy hội thoại ở `src/lib/so-tay-dialogue.ts`, có test. Hộp thoại ở `src/components/features/so-tay/DialogueBox.tsx`; chân dung khai báo trong `src/data/so-tay/portraits.ts`.

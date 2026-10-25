@@ -13,7 +13,6 @@ export const ANALYTICS_FEATURES = [
   "park",
   "passport",
   "busTrip",
-  "ranger",
   "soTay",
   "shop",
   "news",
@@ -92,8 +91,6 @@ export function featureFromPath(pathname: string): AnalyticsFeature | null {
       return "passport";
     case "chuyen-xe":
       return "busTrip";
-    case "kiem-lam":
-      return "ranger";
     case "so-tay":
       // The script preview is a tool, not a page people visit.
       return second === "kich-ban" ? null : "soTay";

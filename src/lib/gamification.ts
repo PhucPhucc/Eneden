@@ -43,7 +43,7 @@ export const progressKeys = {
   game: (animal: string, gameId: string) =>
     `game:${slug(animal, "animal")}:${slug(gameId, "game")}`,
   share: (animal: string) => `share:${slug(animal, "animal")}`,
-  /** Kiểm Lâm Mê Kông: an animal of this species brought to the station. */
+  /** Sổ Tay Của Ngoại: an animal of this species rescued in the story. */
   rescue: (animal: string) => `rescue:${slug(animal, "animal")}`,
   park: (park: string) => `park:${slug(park, "park")}`,
   region: (region: string) => `region:${slug(region, "region")}`,

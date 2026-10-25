@@ -74,11 +74,11 @@ export const gamification = {
     },
     "first-rescue": {
       title: "First rescue",
-      description: "Rescue an animal in Mekong Ranger.",
+      description: "Rescue an animal in Grandpa's Notebook.",
     },
     "rescue-team": {
       title: "Rescue team",
-      description: "Rescue 5 different species in Mekong Ranger.",
+      description: "Rescue 5 different species in Grandpa's Notebook.",
     },
     "first-game": {
       title: "First game",

@@ -1,8 +1,8 @@
 /**
- * Keyboard for "Kiểm Lâm Mê Kông": WASD or arrows move, Shift sneaks, and
+ * Keyboard for the 2.5D games: WASD or arrows move, Shift sneaks, and
  * Space, Enter or E is the action button, held for as long as it is down
- * (clearing a trap or taking a photo takes a moment). Like the ecosystem
- * arcade, only the focused canvas listens, so page buttons keep their keys.
+ * (taking a photo takes a moment). Like the ecosystem arcade, only the
+ * focused canvas listens, so page buttons keep their keys.
  */
 
 const MOVE_KEYS = new Set([

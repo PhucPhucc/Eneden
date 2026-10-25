@@ -2,7 +2,7 @@ import { clamp } from "@/lib/math";
 import type { Facing, TileKind, Vec, ZoneMap } from "@/types/ranger";
 
 /**
- * Tile world of "Kiểm Lâm Mê Kông". Positions are in tiles: tile (tx, ty)
+ * Tile world of the 2.5D games. Positions are in tiles: tile (tx, ty)
  * covers [tx, tx + 1) × [ty, ty + 1), and an actor's position is its feet.
  */
 
@@ -114,12 +114,6 @@ export function facingFrom(dx: number, dy: number, previous: Facing): Facing {
 export function distance(a: Vec, b: Vec): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
-
-/** Centre of a tile. */
-export const tileCenter = (tile: Vec): Vec => ({
-  x: tile.x + 0.5,
-  y: tile.y + 0.5,
-});
 
 /**
  * Top-left of the view in tiles, following `focus` but never showing past

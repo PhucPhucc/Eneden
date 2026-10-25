@@ -7,7 +7,6 @@ import { details } from "./details";
 import { footer } from "./footer";
 import { game } from "./game";
 import { matching } from "./game/matching";
-import { ranger } from "./game/ranger";
 import { soTay } from "./game/so-tay";
 import { gamification } from "./gamification";
 import { landing } from "./landing";
@@ -43,7 +42,6 @@ const messages = {
   share,
   shop,
   busTrip,
-  ranger,
   soTay,
   adminAnalytics,
 } as const;

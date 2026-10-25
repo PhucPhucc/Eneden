@@ -1,5 +1,3 @@
-import type { AnimalThreatKind } from "@/types/animal";
-
 export type TileKind =
   | "grass"
   | "sedge"
@@ -37,21 +35,6 @@ export interface Player extends Vec {
   stride: number;
 }
 
-export type TrapKind = "snare" | "net" | "cage" | "poison";
-
-export interface Trap extends Vec {
-  id: string;
-  kind: TrapKind;
-  /** Threat behind this trap, read from a zone species' `threatCards`. */
-  threat: AnimalThreatKind;
-  /** Species whose threat card explains the trap. */
-  factSlug: string;
-  /** The animal caught in it, if any. */
-  caughtSlug: string | null;
-  revealed: boolean;
-  cleared: boolean;
-}
-
 export type CritterMood = "wander" | "calm" | "flee";
 
 export interface Critter extends Vec {
@@ -65,10 +48,4 @@ export interface Critter extends Vec {
   /** Fades in on spawn and out when its active hours end. */
   fade: number;
   leaving: boolean;
-}
-
-export interface Follower extends Vec {
-  slug: string;
-  /** How the visitor answered the trap question. */
-  rightChoice: boolean;
 }

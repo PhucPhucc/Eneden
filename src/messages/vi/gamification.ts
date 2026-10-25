@@ -74,11 +74,11 @@ export const gamification = {
     },
     "first-rescue": {
       title: "Ca cứu hộ đầu tiên",
-      description: "Cứu một con vật trong Kiểm Lâm Mê Kông.",
+      description: "Cứu một con vật trong Sổ Tay Của Ngoại.",
     },
     "rescue-team": {
       title: "Đội cứu hộ",
-      description: "Cứu 5 loài khác nhau trong Kiểm Lâm Mê Kông.",
+      description: "Cứu 5 loài khác nhau trong Sổ Tay Của Ngoại.",
     },
     "first-game": {
       title: "Ván game đầu tiên",
