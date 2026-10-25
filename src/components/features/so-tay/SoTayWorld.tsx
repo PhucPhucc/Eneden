@@ -7,7 +7,6 @@ import {
   Menu,
   NotebookPen,
   Sprout,
-  Trophy,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -19,7 +18,9 @@ import {
   TouchJoystick,
 } from "@/components/features/ranger/TouchControls";
 import { StickerButton, STICKY_NOTE } from "@/components/ui/journal";
+import { PLAYER } from "@/data/ranger";
 import { CHAPTER_1 } from "@/data/so-tay/chuong-1";
+import { NOTEBOOK, PHOTO_TIERS, type PhotoTier } from "@/data/so-tay/notebook";
 import {
   AREA_TILES,
   AREAS,
@@ -29,6 +30,7 @@ import {
   FLOCKS,
   HOLD_SECONDS,
   PLANTING_BEAT,
+  SNAP_SCENE,
   THINGS,
   WAIT_CALLS_FLOCK,
 } from "@/data/so-tay/world";
@@ -37,9 +39,16 @@ import {
   REDUCED_MOTION_QUERY,
   useMediaQuery,
 } from "@/hooks/use-media-query";
+import { trackFeature } from "@/lib/analytics-client";
 import { bindRangerKeyboard, keyboardMove } from "@/lib/ranger-input";
-import { clampInput, distance, parseZoneMap } from "@/lib/ranger-world";
+import {
+  clampInput,
+  distance,
+  isBlockedAt,
+  parseZoneMap,
+} from "@/lib/ranger-world";
 import { randomSeed, seededRoller } from "@/lib/seeded-random";
+import { type CutsceneFrame, releaseFrame } from "@/lib/so-tay-cutscene";
 import { type DialogueCursor, startScene, viewOf } from "@/lib/so-tay-dialogue";
 import { isNotebookFound, newlyMet, notebookSize } from "@/lib/so-tay-notebook";
 import {
@@ -60,6 +69,7 @@ import {
   plotsPlanted,
   seedlingsCarried,
   waitBeat,
+  withPosition,
 } from "@/lib/so-tay-quest";
 import { reachedEndings } from "@/lib/so-tay-settings";
 import {
@@ -79,6 +89,7 @@ import {
   worldTarget,
 } from "@/lib/so-tay-world";
 import { cn } from "@/lib/utils";
+import { useUserStore } from "@/store/userStore";
 import type {
   AreaId,
   Beat,
@@ -89,6 +100,7 @@ import type {
   WorldThing,
 } from "@/types/so-tay";
 
+import { ChapterEndCard } from "./ChapterEnd";
 import { DialogueBox } from "./DialogueBox";
 import {
   type NotebookAnimals,
@@ -112,6 +124,64 @@ const MAPS = Object.fromEntries(
 const HUD_EVERY_MS = 200;
 /** The scene that ends chapter 1 and decides its ending. */
 const FINAL_BEAT = "end";
+/** After this beat the camera follows the released crane to its mate. */
+const CUTSCENE_BEAT = "q4-release";
+
+/** Beats that hand a rescued animal over earn its Passport rescue stamp. */
+const RESCUES: Readonly<Record<string, string>> = {
+  "q3-station": "trich-co",
+  "q4-release": "seu-dau-do",
+};
+
+/** The notebook photo slot a photo beat fills, if any. */
+function photoSlot(beat: Beat | null, slug: string) {
+  const page = NOTEBOOK.find(({ id }) => id === slug);
+  const tier = PHOTO_TIERS.find((item) => page?.photos[item] === beat?.id);
+  return page && tier && beat ? { page: page.id, tier } : undefined;
+}
+
+/** "c1:q3-tu:C" — the step, and for the big choice and the end, the outcome. */
+function storyDetail(beat: Beat, progress: ChapterProgress) {
+  const { flags } = progress;
+  const outcome =
+    beat.id === "q3-tu"
+      ? `${flags.includes("tu.newJob") ? "C" : "A"}${
+          flags.includes("tu.ignoredOnce") ? "+B" : ""
+        }`
+      : beat.id === FINAL_BEAT
+        ? reachedEndings(progress).join("+")
+        : "";
+  return `c1:${beat.id}${outcome ? `:${outcome}` : ""}`;
+}
+
+/**
+ * Outside the story: Passport stamps (a species met in the notebook is
+ * "explored"; the swamphen and the crane are rescues) and, for the main
+ * beats, a feature-usage event to see where players stop.
+ */
+function recordBeat(
+  beat: Beat,
+  before: ChapterProgress,
+  after: ChapterProgress,
+  animals: NotebookAnimals,
+) {
+  const passport = useUserStore.getState();
+  const named = (slug: string) => {
+    const animal = animals.get(slug);
+    return animal
+      ? { animalSlug: slug, name: { vi: animal.nameVi, en: animal.nameEn } }
+      : null;
+  };
+  for (const slug of newlyMet(before, after)) {
+    const input = named(slug);
+    if (input) passport.exploreAnimal(input);
+  }
+  const rescued = RESCUES[beat.id];
+  const input = rescued ? named(rescued) : null;
+  if (input) passport.rescueAnimal(input);
+  if (!beat.optional)
+    trackFeature("soTay", "storyBeat", storyDetail(beat, after));
+}
 const NOTICE_MS = 4500;
 /** A beat of quiet before an arrival scene, so the area shows first. */
 const ARRIVAL_DELAY_MS = 600;
@@ -125,12 +195,18 @@ type Notice =
   | { kind: "planted" }
   | { kind: "noSeedling" }
   | { kind: "untangled" }
+  | { kind: "snapped"; page: string; tier: PhotoTier }
   | { kind: "nest" };
 
 interface Hud {
   target:
     | { verb: ThingVerb; thing: string }
-    | { verb: "photo"; flock: string }
+    | {
+        verb: "photo";
+        flock: string;
+        /** The notebook slot this photo fills, when it is one. */
+        slot?: { page: string; tier: PhotoTier };
+      }
     | null;
   /** Standing still by the pond for the wait beat. */
   waiting: boolean;
@@ -281,6 +357,18 @@ const startOf = (area: AreaId) => ({
   y: MAPS[area].start.y + 0.5,
 });
 
+/** Where Út stood last time, if that is still a free spot; else the start. */
+function spawnOf({ area, at }: ChapterProgress) {
+  if (
+    at &&
+    !isBlockedAt(MAPS[area], at.x, at.y, PLAYER.radius) &&
+    !exitAt(AREAS[area].exits, at)
+  ) {
+    return at;
+  }
+  return startOf(area);
+}
+
 /**
  * Chapter 1 in the 2.5D world. Walking, the flock and the camera run in
  * the frame loop on mutable refs (as in M1); beats open dialogue scenes,
@@ -319,7 +407,7 @@ export function SoTayWorld({
   const [progress, setProgress] = useState(initial);
   const progressRef = useRef(initial);
   const [firstWorld] = useState(() =>
-    enter(initial.area, startOf(initial.area), randomSeed(), initial),
+    enter(initial.area, spawnOf(initial), randomSeed(), initial),
   );
   const [firstRoll] = useState(() => seededRoller(randomSeed()));
   const worldRef = useRef<WorldState>(firstWorld);
@@ -328,15 +416,39 @@ export function SoTayWorld({
   const stickRef = useRef({ x: 0, y: 0 });
   const heldRef = useRef(false);
   const pausedRef = useRef(paused);
-  useEffect(() => {
-    pausedRef.current = paused;
-    if (paused) heldRef.current = false;
-    else canvasRef.current?.focus({ preventScroll: true });
-  }, [paused]);
   const onPauseRef = useRef(onPause);
+  const onSaveRef = useRef(onSave);
   useEffect(() => {
     onPauseRef.current = onPause;
+    onSaveRef.current = onSave;
   });
+  /** Saves just the spot (pausing, leaving the page), not a story change. */
+  const savePositionRef = useRef(() => {
+    const placed = withPosition(progressRef.current, worldRef.current.player);
+    progressRef.current = placed;
+    onSaveRef.current(placed);
+  });
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) {
+      heldRef.current = false;
+      savePositionRef.current();
+    } else {
+      canvasRef.current?.focus({ preventScroll: true });
+    }
+  }, [paused]);
+  // Phones close tabs without warning: save the spot whenever we are hidden.
+  useEffect(() => {
+    const leave = () => {
+      if (document.visibilityState === "hidden") savePositionRef.current();
+    };
+    document.addEventListener("visibilitychange", leave);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      document.removeEventListener("visibilitychange", leave);
+      window.removeEventListener("pagehide", leave);
+    };
+  }, []);
   const holdRef = useRef({ key: "", progress: 0, consumed: false });
   const cacheRef = useRef<SoTaySceneCache>({});
   const timeRef = useRef(0);
@@ -362,6 +474,33 @@ export function SoTayWorld({
   const [seenSize, setSeenSize] = useState(() => notebookSize(initial));
   const [notice, setNotice] = useState<Notice | null>(null);
   const [chapterEnd, setChapterEnd] = useState(false);
+  const chapterEndRef = useRef(false);
+  useEffect(() => {
+    chapterEndRef.current = chapterEnd;
+  }, [chapterEnd]);
+  /** The release cutscene's clock while it plays (frame loop state). */
+  const cutsceneRef = useRef<{ time: number } | null>(null);
+  const [cutsceneOn, setCutsceneOn] = useState(false);
+  const startCutscene = () => {
+    cutsceneRef.current = { time: 0 };
+    heldRef.current = false;
+    setCutsceneOn(true);
+  };
+  const endCutsceneRef = useRef(() => {
+    cutsceneRef.current = null;
+    setCutsceneOn(false);
+  });
+  // Any of the action keys skips it.
+  useEffect(() => {
+    if (!cutsceneOn) return;
+    const skip = (event: KeyboardEvent) => {
+      if (event.repeat || !["Enter", " ", "e", "E"].includes(event.key)) return;
+      event.preventDefault();
+      endCutsceneRef.current();
+    };
+    window.addEventListener("keydown", skip);
+    return () => window.removeEventListener("keydown", skip);
+  }, [cutsceneOn]);
   const [hud, setHud] = useState<Hud>({ target: null, waiting: false });
 
   const goal = nextBeat(BEATS, progress);
@@ -385,10 +524,12 @@ export function SoTayWorld({
     noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS);
   };
 
+  /** Saves progress with where Út stands now, to pick up there. */
   const save = (next: ChapterProgress) => {
-    progressRef.current = next;
-    setProgress(next);
-    onSave(next);
+    const placed = withPosition(next, worldRef.current.player);
+    progressRef.current = placed;
+    setProgress(placed);
+    onSave(placed);
   };
 
   const play = (beat: Beat) => {
@@ -397,11 +538,12 @@ export function SoTayWorld({
     setDialogue(openBeat(beat, progressRef.current));
   };
 
-  const finishDialogue = (flags: readonly StoryFlag[]) => {
-    if (!dialogue) return;
+  /** A beat is over (its dialogue, or a photo filed): save and react. */
+  const finishBeat = (beat: Beat, flags: readonly StoryFlag[]) => {
     const before = progressRef.current;
-    const next = completeBeat(before, dialogue.beat, flags);
+    const next = completeBeat(before, beat, flags);
     save(next);
+    recordBeat(beat, before, next, animals);
     // The story may have let a bird in, freed one (the jacana) or taken
     // one out (the lone crane, once its mate is released).
     const world = worldRef.current;
@@ -414,21 +556,36 @@ export function SoTayWorld({
     // The freed swamphen follows Út until chị Mai takes it in.
     setEscort(world, escortOf(next));
     waitRef.current = 0;
-    dialogueRef.current = false;
-    setDialogue(null);
     canvasRef.current?.focus({ preventScroll: true });
     // A species just recorded opens the notebook on its page, Pokédex-style.
     const [found] = newlyMet(before, next);
     if (found) toggleNotebook(true, found);
     // The chapter's last scene: show which ending this was.
-    else if (dialogue.beat.id === FINAL_BEAT) setChapterEnd(true);
+    else if (beat.id === FINAL_BEAT) setChapterEnd(true);
+    // The pair's release: the camera follows the cranes meeting.
+    else if (beat.id === CUTSCENE_BEAT && !reducedMotion) startCutscene();
+  };
+
+  const finishDialogue = (flags: readonly StoryFlag[]) => {
+    if (!dialogue) return;
+    dialogueRef.current = false;
+    setDialogue(null);
+    finishBeat(dialogue.beat, flags);
   };
 
   const perform = (target: WorldTarget) => {
     const current = progressRef.current;
     if (target.kind === "photo") {
-      const beat = photoBeat(BEATS, current, target.flock.slug);
-      if (beat) play(beat);
+      const beat = photoBeat(BEATS, current, target.flock.slug, target.patch);
+      if (!beat) return;
+      if (beat.scene === SNAP_SCENE) {
+        // Just a photo for the notebook: filed with a notice, no dialogue.
+        finishBeat(beat, current.flags);
+        const slot = photoSlot(beat, target.flock.slug);
+        if (slot) showNotice({ kind: "snapped", ...slot });
+      } else {
+        play(beat);
+      }
       return;
     }
     const { thing } = target;
@@ -525,7 +682,16 @@ export function SoTayWorld({
       const things = thingsIn(current.area, current);
       timeRef.current += dt || 1 / 60;
 
-      if (dt > 0) {
+      // A cutscene runs on its own clock; Út stands and watches.
+      const scripted = cutsceneRef.current;
+      let cutscene: CutsceneFrame | null = null;
+      if (scripted) {
+        scripted.time += dt;
+        cutscene = releaseFrame(scripted.time, world.player);
+        if (cutscene.done) endCutsceneRef.current();
+      }
+
+      if (dt > 0 && !scripted) {
         const keyboard = keyboardMove(keysRef.current);
         const stick = stickRef.current;
         const useStick = Math.hypot(stick.x, stick.y) > 0.15;
@@ -625,7 +791,7 @@ export function SoTayWorld({
         world,
         things,
         (thing) => isUsable(thing, current),
-        (flock) => photoBeat(BEATS, current, flock.slug) !== null,
+        (flock, patch) => photoBeat(BEATS, current, flock.slug, patch) !== null,
       );
       const hold = holdRef.current;
       const key = targetKey(target);
@@ -661,7 +827,8 @@ export function SoTayWorld({
           state: world,
           things,
           exits: areaNow.exits.filter((exit) => exitOpen(exit, current)),
-          questThings: questThings(things, current),
+          // No "!" while a cutscene has the camera.
+          questThings: scripted ? new Set() : questThings(things, current),
           emptied: emptiedThings(things, current),
           pondClarity: plotsPlanted(current) / 4,
           // The light turns golden as the wait goes on.
@@ -672,6 +839,7 @@ export function SoTayWorld({
           hold: hold.progress,
           withEdi: isDone(current, EDI_JOINS_AFTER),
           reducedMotion,
+          cutscene,
         },
         cacheRef.current,
       );
@@ -684,7 +852,14 @@ export function SoTayWorld({
           target: !target
             ? null
             : target.kind === "photo"
-              ? { verb: "photo", flock: target.flock.id }
+              ? {
+                  verb: "photo",
+                  flock: target.flock.id,
+                  slot: photoSlot(
+                    photoBeat(BEATS, current, target.flock.slug, target.patch),
+                    target.flock.slug,
+                  ),
+                }
               : { verb: target.thing.verb, thing: target.thing.id },
           waiting:
             wait?.trigger.kind === "wait" &&
@@ -702,6 +877,8 @@ export function SoTayWorld({
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || pausedRef.current) return;
       if (dialogueRef.current || notebookRef.current) return;
+      // The end card and its share dialog handle Escape themselves.
+      if (chapterEndRef.current || event.defaultPrevented) return;
       onPauseRef.current();
     };
     window.addEventListener("keydown", onEscape);
@@ -728,7 +905,13 @@ export function SoTayWorld({
   const action = !hud.target
     ? null
     : hud.target.verb === "photo"
-      ? t(`world.photo.${hud.target.flock}`)
+      ? hud.target.slot
+        ? t("world.photoOf", {
+            what: t(
+              `notebook.hints.${hud.target.slot.page}.${hud.target.slot.tier}`,
+            ),
+          })
+        : t(`world.photo.${hud.target.flock}`)
       : t(`world.prompt.${hud.target.verb}`, {
           name: t(`world.things.${hud.target.thing}`),
         });
@@ -848,14 +1031,19 @@ export function SoTayWorld({
                 ? t("world.remind", { goal: goalText })
                 : notice.kind === "startled"
                   ? t(`world.startled.${notice.flock}`)
-                  : notice.kind === "note"
-                    ? t(`world.notes.${notice.thing}`)
-                    : notice.kind === "area"
-                      ? t(`world.areas.${notice.area}`)
-                      : t(`world.${notice.kind}`, {
-                          carried,
-                          left: netsLeft(progress),
-                        })}
+                  : notice.kind === "snapped"
+                    ? t("world.snapped", {
+                        tier: t(`notebook.tiers.${notice.tier}`),
+                        what: t(`notebook.hints.${notice.page}.${notice.tier}`),
+                      })
+                    : notice.kind === "note"
+                      ? t(`world.notes.${notice.thing}`)
+                      : notice.kind === "area"
+                        ? t(`world.areas.${notice.area}`)
+                        : t(`world.${notice.kind}`, {
+                            carried,
+                            left: netsLeft(progress),
+                          })}
             </motion.p>
           ) : null}
         </AnimatePresence>
@@ -911,6 +1099,12 @@ export function SoTayWorld({
             )}
           />
         </div>
+      ) : cutsceneOn ? (
+        <div className="absolute inset-x-0 bottom-0 flex justify-end p-3 sm:p-4">
+          <StickerButton size="sm" onClick={() => endCutsceneRef.current()}>
+            {t("ui.skip")}
+          </StickerButton>
+        </div>
       ) : (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-2 p-3">
           {/* Its own row, so a long "Hold … to …" never squeezes between the controls. */}
@@ -944,59 +1138,6 @@ export function SoTayWorld({
           ) : null}
         </div>
       )}
-    </div>
-  );
-}
-
-/** The end of chapter 1: the ending reached, then the menu or a last walk. */
-function ChapterEndCard({
-  progress,
-  onStay,
-  onMenu,
-}: {
-  progress: ChapterProgress;
-  onStay: () => void;
-  onMenu: () => void;
-}) {
-  const t = useTranslations("soTay");
-  const [ending] = reachedEndings(progress);
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="so-tay-chapter-end"
-      className="absolute inset-0 z-30 grid place-items-center bg-ink/55 p-4"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 16, rotate: -1 }}
-        animate={{ opacity: 1, y: 0, rotate: 0 }}
-        className="grid w-full max-w-md gap-4 rounded-3xl border-2 border-ink bg-paper-card p-6 text-center text-ink shadow-[6px_6px_0_var(--ink)]"
-      >
-        <p className="font-cute text-xs font-bold tracking-wide text-ink/60 uppercase">
-          {t("menu.chapter")}
-        </p>
-        <h2 id="so-tay-chapter-end" className="font-display text-3xl font-bold">
-          {t("chapterEnd.title")}
-        </h2>
-        {ending ? (
-          <div className="grid gap-1 rounded-2xl border-2 border-ink bg-paper p-4">
-            <p className="flex items-center justify-center gap-2 font-cute font-bold">
-              <Trophy className="size-4 text-primary" aria-hidden />
-              {t(`endings.list.${ending}.title`)}
-            </p>
-            <p className="text-sm text-ink/80">
-              {t(`endings.list.${ending}.body`)}
-            </p>
-          </div>
-        ) : null}
-        <p className="text-sm text-ink/75">{t("chapterEnd.replay")}</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <StickerButton tone="primary" onClick={onMenu} autoFocus>
-            {t("menu.toMenu")}
-          </StickerButton>
-          <StickerButton onClick={onStay}>{t("chapterEnd.stay")}</StickerButton>
-        </div>
-      </motion.div>
     </div>
   );
 }

@@ -2,6 +2,11 @@ import { chuong1 } from "./chuong-1";
 
 /** Copy of "Sổ Tay Của Ngoại": speaker names and one module per chapter. */
 export const soTay = {
+  meta: {
+    title: "Grandpa's Notebook",
+    description:
+      "A story game at grandpa's home in Đồng Tháp: find the Tràm Chim birds from his old notebook again, take down bird nets and bring a sarus crane back to its mate.",
+  },
   speakers: {
     ut: "Út",
     ongNgoai: "Grandpa",
@@ -74,6 +79,9 @@ export const soTay = {
       cage: "the cage door",
       chiMaiField: "Mai",
       dance: "the cranes' dance",
+      chuTuBoat: "Uncle Tư",
+      chuTuFar: "Uncle Tư",
+      chuTuPass: "Uncle Tư",
       chuTu: "Uncle Tư",
     },
     prompt: {
@@ -102,6 +110,8 @@ export const soTay = {
       "spot-2": "A flag Mai put up to mark a release site.",
       "spot-3":
         "A flag Mai put up to mark a release site. With nets still in the fields, the crane can't go free yet.",
+      chuTuBoat:
+        "Uncle Tư sits in the bow, hat askew, eyes on the sedge fields.",
       cranePen:
         "A tall, silver-grey bird with a red head and one wing bandaged white stands still in the pen.",
     },
@@ -115,6 +125,7 @@ export const soTay = {
       "bo-nong": "photograph the pelicans in the trees",
       "giang-sen": "photograph the painted stork wading",
       seu: "photograph the crane calling for its mate",
+      "trich-co": "photograph the swamphen in the sedge",
     },
     startled: {
       "co-oc":
@@ -126,11 +137,15 @@ export const soTay = {
       "giang-sen":
         "The stork took fright and flew over the sedge. Walk softly; it will come back to the lake.",
       seu: "The crane took fright and flew off. Walk softly; stay still and it will come back.",
+      "trich-co":
+        "The swamphen darted into the sedge. Stay still and it will come out again.",
     },
     carrying: "Seedlings: {carried}",
     picked: "Pulled a seedling. Carrying {carried}.",
     planted: "One plot planted. The pond looks a little clearer.",
     noSeedling: "Empty-handed. Pull some seedlings by Aunt Ba's canal first.",
+    photoOf: "take the photo “{what}”",
+    snapped: "Photo taken, {tier}: {what}",
     untangled:
       "{left, plural, =0 {That was the last net. The sedge fields are clear.} one {Net taken down. # more somewhere in the fields.} other {Net taken down. # more somewhere in the fields.}}",
     nest: "The pelicans fled their nests in a panic. The notebook notes: next time, stay outside the red flags.",
@@ -176,6 +191,15 @@ export const soTay = {
     "q4-wrong-spot-2": "Pick a release site.",
     "q4-digging":
       "Wait for the crane to dig up sedge tubers, and take another photo.",
+    "p-co-oc-common": "Take another photo of the openbills in the field.",
+    "p-ga-loi-common": "Photograph the jacana standing on the pond bank.",
+    "p-giang-sen-behaviour":
+      "Photograph the painted stork feeling for food in the lake.",
+    "p-trich-co-common": "Photograph a swamphen in the sedge by the lake.",
+    "p-bo-nong-behaviour":
+      "Wait for the pelicans to fly out to the lake, and photograph them scooping fish.",
+    "p-bo-nong-moment":
+      "Photograph the whole group of pelicans driving fish together on the lake.",
     more: "Chapter 1 is complete. Start a new game to try other choices, or leaf through the notebook.",
   },
   notebook: {
@@ -225,6 +249,8 @@ export const soTay = {
     noNotes: "Nothing new on this page yet.",
     photos: "Út's photos",
     taken: "Taken",
+    photoLater: "Not in chapter 1.",
+    photoLost: "Next time, let's keep further from the nests.",
     tiers: {
       common: "Everyday photo",
       behaviour: "Behaviour photo",
@@ -356,6 +382,19 @@ export const soTay = {
     replay:
       "Start a new game and choose differently with Uncle Tư to unlock the other ending. Your notebook and endings are kept.",
     stay: "Keep walking",
+
+    share: "Share",
+  },
+  shareCard: {
+    brand: "Grandpa's Notebook",
+    title: "Grandpa's Notebook: I just brought a sarus crane back to Tràm Chim",
+    text: "I just finished chapter 1 of Grandpa's Notebook: taking down nets, replanting a pond and releasing a sarus crane back to its mate. Give it a try!",
+    dialogTitle: "Share chapter 1",
+    dialogHint:
+      "Download the card for your Story, or send friends the link to play.",
+    companion: "Chapter 1 companion: Sarus crane",
+    stats: "Notebook: {met}/{species} species · {taken}/{photos} photos",
+    cta: "Play it on Eneden",
   },
   c1: chuong1,
 } as const;

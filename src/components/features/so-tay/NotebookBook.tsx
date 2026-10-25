@@ -5,6 +5,7 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  Lock,
   NotebookPen,
   Search,
   X,
@@ -22,15 +23,11 @@ import {
   type NotebookSpecies,
   PHOTO_TIERS,
 } from "@/data/so-tay/notebook";
+import { spriteUrl } from "@/data/so-tay/sprites";
 import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import { cloudinaryImageUrl } from "@/lib/cloudinary";
 import { localize } from "@/lib/locale-text";
-import {
-  isMet,
-  isPhotoTaken,
-  metCount,
-  pageLines,
-} from "@/lib/so-tay-notebook";
+import { isMet, metCount, pageLines, photoState } from "@/lib/so-tay-notebook";
 import { cn } from "@/lib/utils";
 import type { Animal } from "@/types/animal";
 import type { ChapterProgress } from "@/types/so-tay";
@@ -472,7 +469,9 @@ function PhotoSlots({
       <h3 className={H3}>{t("photos")}</h3>
       <div className="grid grid-cols-3 gap-3">
         {PHOTO_TIERS.map((tier) => {
-          const taken = isPhotoTaken(page, tier, progress);
+          const state = photoState(page, tier, progress);
+          const taken = state === "taken";
+          const art = page.art?.[tier];
           return (
             <figure key={tier} className="grid content-start gap-1">
               <div
@@ -481,11 +480,24 @@ function PhotoSlots({
                   taken
                     ? "rotate-1 bg-(--nb-plate) p-1.5 shadow-[0_6px_16px_rgba(30,40,20,.14)]"
                     : "border-2 border-dashed border-(--nb-rule) bg-(--nb-sheet)",
+                  (state === "later" || state === "lost") && "opacity-55",
                 )}
               >
                 {taken ? (
                   <>
-                    <SpeciesImage animal={animal} width={240} locked={false} />
+                    {art ? (
+                      <img
+                        src={spriteUrl(art)}
+                        alt=""
+                        className="size-full object-contain"
+                      />
+                    ) : (
+                      <SpeciesImage
+                        animal={animal}
+                        width={240}
+                        locked={false}
+                      />
+                    )}
                     <span
                       className={cn(
                         HAND,
@@ -495,6 +507,8 @@ function PhotoSlots({
                       {t("taken")}
                     </span>
                   </>
+                ) : state === "later" || state === "lost" ? (
+                  <Lock className="size-5 text-(--nb-rule)" aria-hidden />
                 ) : (
                   <Camera className="size-6 text-(--nb-rule)" aria-hidden />
                 )}
@@ -506,6 +520,13 @@ function PhotoSlots({
                 >
                   {t(`hints.${page.id}.${tier}`)}
                 </span>
+                {state === "later" || state === "lost" ? (
+                  <span
+                    className={cn(HAND, "block text-[.9rem] text-(--nb-crest)")}
+                  >
+                    {t(state === "later" ? "photoLater" : "photoLost")}
+                  </span>
+                ) : null}
               </figcaption>
             </figure>
           );

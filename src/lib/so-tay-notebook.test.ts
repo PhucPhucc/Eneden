@@ -14,6 +14,7 @@ import {
   notebookSize,
   pageLines,
   pageOfLine,
+  photoState,
 } from "@/lib/so-tay-notebook";
 import { createChapterProgress } from "@/lib/so-tay-quest";
 import type { ChapterProgress } from "@/types/so-tay";
@@ -96,4 +97,29 @@ test("a photo beat discovers its species, once", () => {
   assert.deepEqual(newlyMet(before, after), ["co-oc"]);
   assert.deepEqual(newlyMet(after, after), []);
   assert.deepEqual(newlyMet(before, at("intro-notebook", "q1-shells")), []);
+});
+
+test("photo slots: to find, taken, lost to the nest scare, or not in chapter 1", () => {
+  const page = (id: string) => NOTEBOOK.find((item) => item.id === id)!;
+  const pelican = page("bo-nong-chan-xam");
+  const start = createChapterProgress();
+  assert.equal(photoState(pelican, "moment", start), "open");
+  const scared = { ...start, flags: ["nest.disturbed" as const] };
+  assert.equal(photoState(pelican, "moment", scared), "lost");
+  assert.equal(photoState(pelican, "common", scared), "open");
+  const taken = { ...start, done: ["q3-snap-bo-nong"] };
+  assert.equal(photoState(pelican, "common", taken), "taken");
+  assert.equal(photoState(page("trich-co"), "moment", start), "later");
+  // Every photo beat exists, and every art is a sprite of that species.
+  for (const item of NOTEBOOK) {
+    for (const beat of Object.values(item.photos)) {
+      assert.ok(
+        CHAPTER_1_BEATS.some(({ id }) => id === beat),
+        beat,
+      );
+    }
+    for (const sprite of Object.values(item.art ?? {})) {
+      assert.ok(sprite.startsWith(`${item.id}_`), sprite);
+    }
+  }
 });

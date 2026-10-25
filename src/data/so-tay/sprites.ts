@@ -129,6 +129,9 @@ export const PLANT_ART = {
 /** Chú Tư's sampan. */
 export const BOAT_ART = { sprite: "dao-cu_xuong", width: 3 } as const;
 
+/** Chú Tư paddling his sampan (from his sheet), for the ending. */
+export const TU_BOAT_ART = { sprite: "chu-tu_xuong", width: 3.2 } as const;
+
 /** Every sprite name above, for the loading screen to fetch up front. */
 export const WORLD_SPRITES: readonly string[] = [
   ...new Set([
@@ -140,5 +143,6 @@ export const WORLD_SPRITES: readonly string[] = [
     ...Object.values(BUILDING_ART).map(({ sprite }) => sprite),
     ...Object.values(PLANT_ART).flatMap(({ clump, pads }) => [clump, pads]),
     BOAT_ART.sprite,
+    TU_BOAT_ART.sprite,
   ]),
 ];

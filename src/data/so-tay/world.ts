@@ -463,6 +463,41 @@ export const THINGS: readonly WorldThing[] = [
     after: "q4-right-spot",
   },
   {
+    // With his new job, chú Tư paddled everyone and the cage out here.
+    id: "chuTuBoat",
+    area: "dong-nang",
+    at: { x: 16.6, y: 17.5 },
+    look: "tuBoat",
+    verb: "talk",
+    note: true,
+    flag: "tu.newJob",
+    after: "q4-right-spot",
+  },
+  {
+    // Without it, he watches from far off on the dike, then leaves.
+    id: "chuTuFar",
+    area: "dong-nang",
+    at: { x: 32.5, y: 9.5 },
+    look: "chuTu",
+    verb: "talk",
+    withoutFlag: "tu.newJob",
+    after: "q4-release",
+    until: "q4-dance",
+  },
+  {
+    // After the chapter, he takes visitors along the canal past the garden.
+    id: "chuTuPass",
+    area: "nha-ngoai",
+    // On the bank: the boat is drawn out on the canal just below.
+    at: { x: 12, y: 12.7 },
+    look: "tuBoat",
+    verb: "talk",
+    flag: "tu.newJob",
+    after: "end",
+    // Clear of the jetty (x 7–8).
+    drift: { from: 10.5, to: 23, seconds: 22 },
+  },
+  {
     // The pair, reunited, dancing just past the open cage.
     id: "dance",
     area: "dong-nang",
@@ -528,6 +563,9 @@ export const THINGS: readonly WorldThing[] = [
     until: "q3-tu",
   },
 ];
+
+/** The scene of photo beats that only file a photo (it has no lines). */
+export const SNAP_SCENE = "snap";
 
 /**
  * Chapter 1: the opening, quests 1–4 and the ending at ông's hammock.
@@ -608,7 +646,8 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     id: "q2-snap",
     area: "nha-ngoai",
     scene: "q2-snap",
-    trigger: { kind: "photo", species: "ga-loi-nuoc-an-do" },
+    // Out on the lily pads (patch 0), not hiding in the reeds.
+    trigger: { kind: "photo", species: "ga-loi-nuoc-an-do", patch: 0 },
     requires: ["q2-jacana"],
   },
   {
@@ -733,7 +772,8 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     id: "q3-snap-bo-nong",
     area: "dong-nang",
     scene: "q3-snap-bo-nong",
-    trigger: { kind: "photo", species: "bo-nong-chan-xam" },
+    // Perched on the nesting trees: "Đậu trên cây gần nước".
+    trigger: { kind: "photo", species: "bo-nong-chan-xam", patch: 0 },
     requires: ["q3-arrive"],
     optional: true,
   },
@@ -745,7 +785,63 @@ export const CHAPTER_1_BEATS: readonly Beat[] = [
     requires: ["q3-arrive"],
     optional: true,
   },
+  // More photos for the notebook (section 6). No dialogue: the "snap"
+  // scene is empty, so the photo is filed with a notice.
+  photo("p-co-oc-common", "ruong-co-ba", "co-oc", ["q1-photo"]),
+  // Back on the bank in the reeds: "Đứng trên bờ ao".
+  photo("p-ga-loi-common", "nha-ngoai", "ga-loi-nuoc-an-do", ["q2-snap"], 1),
+  // Wading in the lake, feeling for food in the muddy water.
+  photo(
+    "p-giang-sen-behaviour",
+    "dong-nang",
+    "giang-sen",
+    ["q3-snap-giang-sen"],
+    0,
+  ),
+  // Wild swamphens in the sedge, once the rescued one is safe.
+  photo("p-trich-co-common", "dong-nang", "trich-co", ["q3-station"]),
+  // Out on the lake: scooping fish with the pouch, then the whole group
+  // driving fish together. The second is lost if the nests were disturbed.
+  photo(
+    "p-bo-nong-behaviour",
+    "dong-nang",
+    "bo-nong-chan-xam",
+    ["q3-snap-bo-nong"],
+    1,
+  ),
+  {
+    ...photo(
+      "p-bo-nong-moment",
+      "dong-nang",
+      "bo-nong-chan-xam",
+      ["p-bo-nong-behaviour"],
+      1,
+    ),
+    without: "nest.disturbed",
+  },
 ];
+
+/** A side beat for one more photo of a species, filed without dialogue. */
+function photo(
+  id: string,
+  area: AreaId,
+  species: string,
+  requires: readonly string[],
+  patch?: number,
+): Beat {
+  return {
+    id,
+    area,
+    scene: SNAP_SCENE,
+    trigger: {
+      kind: "photo",
+      species,
+      ...(patch === undefined ? {} : { patch }),
+    },
+    requires,
+    optional: true,
+  };
+}
 
 /** The swamphen freed from the net walks behind Út to chị Mai. */
 export const ESCORT: EscortConfig = {
@@ -821,7 +917,6 @@ export const FLOCKS: readonly FlockConfig[] = [
     homeAfter: 5,
     startPatch: 1,
     heldUntil: "q2-jacana",
-    photoPatch: 0,
     after: "q2-plant",
     runs: true,
   },
@@ -839,8 +934,26 @@ export const FLOCKS: readonly FlockConfig[] = [
     fleeSpeed: 5,
     onWater: true,
     homeAfter: 14,
+    // Every so often the group flies out to fish on the lake by itself.
+    roamAfter: 18,
     perch: { patch: 0, height: 1.5 },
     nesting: true,
+  },
+  {
+    // Wild swamphens feeding in the sedge by the lake (after the rescue).
+    id: "trich-co",
+    area: "dong-nang",
+    slug: "trich-co",
+    size: 2,
+    patches: [
+      { x: 21.5, y: 6.3, width: 3, height: 1.2 },
+      { x: 10.6, y: 6.6, width: 2.4, height: 1.2 },
+    ],
+    walkSpeed: 0.3,
+    fleeSpeed: 3,
+    homeAfter: 8,
+    runs: true,
+    after: "q3-station",
   },
   {
     // The crane whose mate is in the station: alone in the meadow, calling.

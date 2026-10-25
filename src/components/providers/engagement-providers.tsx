@@ -20,17 +20,20 @@ interface EngagementProvidersProps {
    * the next page that has the toasts.
    */
   unlockFeedback?: boolean;
+  /** Full-screen games keep the bottom corners free for touch controls. */
+  unlockPlacement?: "bottom" | "top";
 }
 
 export function EngagementProviders({
   children,
   unlockFeedback = true,
+  unlockPlacement,
 }: EngagementProvidersProps) {
   return (
     <AuthProvider>
       <GamificationProvider>
         {children}
-        {unlockFeedback && <LazyUnlockFeedback />}
+        {unlockFeedback && <LazyUnlockFeedback placement={unlockPlacement} />}
       </GamificationProvider>
     </AuthProvider>
   );

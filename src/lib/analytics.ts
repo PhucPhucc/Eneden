@@ -14,6 +14,7 @@ export const ANALYTICS_FEATURES = [
   "passport",
   "busTrip",
   "ranger",
+  "soTay",
   "shop",
   "news",
   "about",
@@ -30,6 +31,8 @@ export const ANALYTICS_ACTIONS = [
   "cartAdd",
   "preorderSubmit",
   "share",
+  /** A story beat in Sổ Tay Của Ngoại; `detail` is "c1:<beat id>". */
+  "storyBeat",
 ] as const;
 
 export type AnalyticsAction = (typeof ANALYTICS_ACTIONS)[number];
@@ -91,6 +94,9 @@ export function featureFromPath(pathname: string): AnalyticsFeature | null {
       return "busTrip";
     case "kiem-lam":
       return "ranger";
+    case "so-tay":
+      // The script preview is a tool, not a page people visit.
+      return second === "kich-ban" ? null : "soTay";
     case "shop":
       return "shop";
     case "news":

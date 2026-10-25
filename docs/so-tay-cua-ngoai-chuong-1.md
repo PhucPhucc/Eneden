@@ -578,12 +578,12 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
 1. **Hội thoại** (đã làm, 2026-10-24):
    - Kịch bản 36 cảnh ở `src/data/so-tay/chuong-1.ts`. Bộ chạy hội thoại ở `src/lib/so-tay-dialogue.ts`, có test. Hộp thoại ở `src/components/features/so-tay/DialogueBox.tsx`; chân dung khai báo trong `src/data/so-tay/portraits.ts`.
    - Chữ nằm ở `src/messages/{vi,en}/game/so-tay/`.
-   - Xem thử ở `/vi/so-tay`, chỉ có ở môi trường dev.
+   - Xem thử thoại ở `/vi/so-tay/kich-ban`, chỉ có ở môi trường dev.
    - Thiết kế ban đầu của mục này:
    - Khung chân dung cùng chữ, tối đa 2 câu mỗi khung, nút tiếp và bỏ qua, có lựa chọn.
    - Kịch bản (thứ tự câu, người nói, biểu cảm, lựa chọn, cờ) đặt trong `src/data/`. Chữ đặt trong `src/messages/{vi,en}/` với khoá đúng mã ở mục 5 (ví dụ `soTay.c1.intro.03`).
 2. **Thế giới đi lại, nhiệm vụ và cờ** (cả chương 1 chơi được từ đầu tới kết, 2026-10-24):
-   - Chơi ở `/vi/so-tay` (chỉ có ở môi trường dev). Thoại xem riêng ở `/vi/so-tay/kich-ban`.
+   - Chơi ở `/vi/so-tay` (đã mở cho production, có link "Sổ tay" trên thanh điều hướng). Thoại xem riêng ở `/vi/so-tay/kich-ban` (chỉ ở dev).
    - **Toàn màn hình** (`SoTayGame.tsx`, các màn ở `GameScreens.tsx`): màn hình tải (chờ hình nhân vật, danh mục loài, bản lưu và phông chữ; có mẹo chơi) rồi tới menu chính với tên game ở giữa trên cảnh bình minh đồng năng (sếu múa, Út, Edi): Chơi tiếp (khi có bản lưu), Chơi mới (hỏi lại nếu đã có tiến trình), Kết thúc, Cài đặt, và link về trang Eneden. Trong game, nút menu (hoặc Esc) mở menu tạm dừng: chơi tiếp, cài đặt, về menu chính.
    - **Cài đặt** (lưu chung với bản lưu, `src/lib/so-tay-settings.ts`): âm lượng nhạc nền (giữ sẵn cho nhạc sẽ thêm sau), tốc độ chữ (chậm, vừa, nhanh, hiện ngay), ngôn ngữ, xoá toàn bộ dữ liệu (bấm hai lần).
    - **Kết thúc** (`src/data/so-tay/endings.ts`): bộ sưu tập giữ lại khi chơi mới. Chương 1 có hai kết thúc theo lựa chọn với chú Tư (`tu.newJob`): "Chiếc xuồng chở khách" và "Tiếng gọi trên đồng năng". Cảnh kết chương chưa làm nên cả hai đang khoá, chỉ hiện gợi ý.
@@ -655,7 +655,22 @@ Các file hiện có được dùng lại: `src/lib/ranger-*.ts`, `src/component
   - Mặt đất vẽ một lần vào bộ nhớ đệm cho cả khu (`drawCachedGround`), mỗi khung chỉ chép lại. Trên CPU giả lập chậm 4 lần: 20 → 60 khung/giây. Bộ nhớ đệm không vượt 16 triệu điểm ảnh (giới hạn canvas của Safari).
   - Không phóng to khi chạm hai lần liên tiếp để đọc thoại, không bôi chọn chữ hay hiện menu lưu ảnh khi giữ nút (`touch-manipulation`, `select-none`, `-webkit-touch-callout: none`).
   - Mảnh giấy mục tiêu gập lại được (tự mở lại khi có mục tiêu mới), nút "Sổ tay" không xuống dòng.
-- **Chơi trên iPhone thật:** trang `/so-tay` chỉ mở ở môi trường dev. Chạy `npm run dev -- -H 0.0.0.0`, rồi mở `http://<IP máy tính>:3000/vi/so-tay` trên iPhone cùng mạng Wi-Fi.
+- **Chơi trên iPhone thật trước khi deploy:** chạy `npm run dev -- -H 0.0.0.0`, rồi mở `http://<IP máy tính>:3000/vi/so-tay` trên iPhone cùng mạng Wi-Fi.
+
+### Chuẩn bị phát hành (2026-10-25)
+
+- **Lưu vị trí:** bản lưu có thêm `at` (chỗ Út đứng). Lưu khi xong một nhịp truyện, khi mở menu tạm dừng và khi trang bị ẩn (tắt tab trên điện thoại). Chỗ đã lưu bị chặn hoặc nằm trên lối ra thì Út về đầu khu.
+- **Ô ảnh trong sổ:** 13/18 ô chụp được ở chương 1; 5 ô còn lại ghi "Chưa có ở chương 1" (khoảnh khắc của cò ốc, gà lôi nước, giang sen; hành vi và khoảnh khắc của trích cồ). Ảnh đã chụp hiện bằng hình màu nước đúng tư thế (`art` trong `src/data/so-tay/notebook.ts`).
+  - Ảnh thêm không có thoại (cảnh `snap` rỗng): chụp xong hiện thông báo "Đã chụp, <bậc>: <gợi ý>". Dòng gợi ý khi đứng gần ghi đúng tấm sắp chụp.
+  - Điều kiện theo vùng của đàn (`patch` trong trigger ảnh): gà lôi trên lá súng (hành vi) hay trên bờ (thường); bồ nông trên cây (thường) hay ngoài hồ (hành vi, khoảnh khắc). Đàn bồ nông tự bay ra hồ kiếm cá sau một lúc yên (`roamAfter`) rồi về cây.
+  - Đàn trích cồ hoang trong đám năng ven hồ, có sau khi đưa con bị thương về trạm.
+  - **Khoá khu làm tổ:** có cờ `nest.disturbed` thì khoảnh khắc của bồ nông khoá tới lần chơi sau (`without` trên nhịp, `locks` trên trang), ô ảnh ghi "Lần sau mình đứng xa khu làm tổ hơn nhé."
+- **Cao trào:** mở lồng xong là cảnh cắt khoảng 7 giây (`src/lib/so-tay-cutscene.ts`, có test): máy quay lia tới lồng, sếu bước ra gọi, bạn đời bay từ xa về đáp xuống đối diện, rồi cặp sếu múa. Bỏ qua bằng nút "Bỏ qua cảnh" hoặc E, Space, Enter; chế độ giảm chuyển động thì không chạy.
+  - Có cờ `tu.newJob`: chú Tư ngồi xuồng ở bờ kênh cạnh bãi thả, và sau kết chương chèo xuồng qua lại ngang vườn nhà ông. Không có cờ: chú Tư đứng xa trên bờ đê lúc thả sếu.
+- **Passport:** loài ghi vào sổ cộng tem `explore`; giao trích cồ cho chị Mai và thả sếu cộng tem `rescue` (mở thành tựu cứu hộ).
+- **Thống kê:** mỗi nhịp chính gửi sự kiện `soTay` / `storyBeat`, `detail` là `c1:<nhịp>`; lựa chọn với chú Tư ghi thêm `:A`, `:C`, `+B`; nhịp kết ghi mã kết thúc. Lượt xem trang tính vào mục "Sổ Tay Của Ngoại" trên trang thống kê.
+- **Thẻ chia sẻ 9:16** ở thẻ "Hết chương 1": cặp sếu múa, kết thúc đạt được, số loài và số ảnh trong sổ, link chơi thử.
+- Thông báo thành tựu ở các trang game hiện giữa phía trên, không che cần điều khiển và nút bàn tay.
 
 ## 11. Quyết định và việc còn mở
 

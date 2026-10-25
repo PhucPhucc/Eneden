@@ -95,6 +95,7 @@ export const adminAnalytics = {
     passport: "Hộ chiếu",
     busTrip: "Chuyến xe Eneden",
     ranger: "Kiểm Lâm Mê Kông",
+    soTay: "Sổ Tay Của Ngoại",
     shop: "Cửa hàng",
     news: "Tin tức",
     about: "Giới thiệu",
@@ -107,6 +108,7 @@ export const adminAnalytics = {
     cartAdd: "Thêm vào giỏ",
     preorderSubmit: "Gửi đặt trước",
     share: "Chia sẻ",
+    storyBeat: "Bước truyện Sổ Tay",
   },
   deviceNames: {
     mobile: "Điện thoại",

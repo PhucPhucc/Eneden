@@ -2,6 +2,11 @@ import { chuong1 } from "./chuong-1";
 
 /** Copy of "Sổ Tay Của Ngoại": speaker names and one module per chapter. */
 export const soTay = {
+  meta: {
+    title: "Sổ Tay Của Ngoại",
+    description:
+      "Game phiêu lưu về quê ngoại ở Đồng Tháp: tìm lại các loài chim Tràm Chim trong cuốn sổ của ông, gỡ lưới bẫy và đưa sếu đầu đỏ về với bạn đời.",
+  },
   speakers: {
     ut: "Út",
     ongNgoai: "Ông ngoại",
@@ -74,6 +79,9 @@ export const soTay = {
       cage: "cửa lồng",
       chiMaiField: "chị Mai",
       dance: "điệu múa của cặp sếu",
+      chuTuBoat: "chú Tư",
+      chuTuFar: "chú Tư",
+      chuTuPass: "chú Tư",
       chuTu: "chú Tư",
     },
     prompt: {
@@ -102,6 +110,8 @@ export const soTay = {
       "spot-2": "Cọc cờ chị Mai cắm đánh dấu một bãi thả.",
       "spot-3":
         "Cọc cờ chị Mai cắm đánh dấu một bãi thả. Đồng còn lưới thì chưa thả sếu được.",
+      chuTuBoat:
+        "Chú Tư ngồi mũi xuồng, nón đội lệch, mắt không rời đồng năng.",
       cranePen:
         "Một con chim xám bạc cao lêu khêu, đầu đỏ, một bên cánh băng trắng, đứng im trong chuồng.",
     },
@@ -115,6 +125,7 @@ export const soTay = {
       "bo-nong": "chụp đàn bồ nông trên cây",
       "giang-sen": "chụp con giang sen đang lội nước",
       seu: "chụp con sếu đang gọi bạn",
+      "trich-co": "chụp con trích cồ trong đám năng",
     },
     startled: {
       "co-oc":
@@ -126,11 +137,15 @@ export const soTay = {
       "giang-sen":
         "Giang sen giật mình bay qua đồng năng. Đi khẽ thôi, lát nó về hồ.",
       seu: "Con sếu giật mình bay ra xa. Đi khẽ, đứng yên một lúc nó sẽ quay lại.",
+      "trich-co":
+        "Trích cồ giật mình chạy vô đám năng. Đứng yên một lúc nó sẽ ra lại.",
     },
     carrying: "Cây giống: {carried}",
     picked: "Nhổ được một cây giống. Đang cầm {carried} cây.",
     planted: "Trồng xong một ô. Nước ao trong lên một chút.",
     noSeedling: "Tay không rồi. Ra mé kênh nhà cô Ba nhổ cây giống đã.",
+    photoOf: "chụp ảnh “{what}”",
+    snapped: "Đã chụp, {tier}: {what}",
     untangled:
       "{left, plural, =0 {Gỡ xong tấm lưới cuối cùng. Đồng năng sạch lưới rồi.} other {Gỡ xong một tấm lưới. Còn # tấm nữa đâu đó trong đồng.}}",
     nest: "Đàn bồ nông hoảng hốt rời tổ. Sổ tay ghi: lần sau mình đứng ngoài vòng cờ đỏ nhé.",
@@ -171,6 +186,12 @@ export const soTay = {
     "q4-wrong-spot-1": "Chọn bãi thả.",
     "q4-wrong-spot-2": "Chọn bãi thả.",
     "q4-digging": "Chờ con sếu cúi xuống đào củ năng, chụp thêm một tấm.",
+    "p-co-oc-common": "Chụp thêm đàn cò trên ruộng.",
+    "p-ga-loi-common": "Chụp con gà lôi nước lúc nó đứng trên bờ ao.",
+    "p-giang-sen-behaviour": "Chụp con giang sen đang mò mồi trong hồ.",
+    "p-trich-co-common": "Chụp trích cồ trong đám năng ven hồ.",
+    "p-bo-nong-behaviour": "Chờ đàn bồ nông bay ra hồ, chụp lúc tụi nó xúc cá.",
+    "p-bo-nong-moment": "Chụp cả đàn bồ nông cùng dồn cá ngoài hồ.",
     more: "Chương 1 đã xong. Chơi mới để thử lựa chọn khác, hoặc mở sổ coi lại các trang.",
   },
   notebook: {
@@ -220,6 +241,8 @@ export const soTay = {
     noNotes: "Trang này chưa có dòng nào mới.",
     photos: "Ảnh của Út",
     taken: "Đã chụp",
+    photoLater: "Chưa có ở chương 1.",
+    photoLost: "Lần sau mình đứng xa khu làm tổ hơn nhé.",
     tiers: {
       common: "Ảnh thường",
       behaviour: "Ảnh hành vi",
@@ -349,6 +372,18 @@ export const soTay = {
     replay:
       "Chơi mới và chọn khác với chú Tư để mở kết thúc còn lại. Sổ tay và các kết thúc đã mở vẫn được giữ.",
     stay: "Đi dạo tiếp",
+
+    share: "Chia sẻ",
+  },
+  shareCard: {
+    brand: "Sổ Tay Của Ngoại",
+    title: "Sổ Tay Của Ngoại: mình vừa đưa sếu đầu đỏ về Tràm Chim",
+    text: "Mình vừa chơi xong chương 1 Sổ Tay Của Ngoại: gỡ lưới, trồng lại ao và thả một con sếu đầu đỏ về với bạn đời. Thử chơi nè!",
+    dialogTitle: "Chia sẻ chương 1",
+    dialogHint: "Tải thẻ về đăng Story, hoặc gửi link cho bạn bè chơi thử.",
+    companion: "Bạn đồng hành chương 1: Sếu đầu đỏ",
+    stats: "Sổ tay: {met}/{species} loài · {taken}/{photos} ảnh",
+    cta: "Chơi thử trên Eneden",
   },
   c1: chuong1,
 } as const;

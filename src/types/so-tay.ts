@@ -132,7 +132,8 @@ export type ThingLook =
   | "pen"
   | "spot"
   | "cage"
-  | "dance";
+  | "dance"
+  | "tuBoat";
 
 /** The prompt the action button shows next to a thing. */
 export type ThingVerb =
@@ -172,6 +173,12 @@ export interface WorldThing {
   after?: string;
   /** Gone once this beat is done (chú Tư and his boat leave). */
   until?: string;
+  /** Only with this story flag set… */
+  flag?: StoryFlag;
+  /** …or only without it. */
+  withoutFlag?: StoryFlag;
+  /** Moves back and forth along x between these tiles (a passing boat). */
+  drift?: { from: number; to: number; seconds: number };
   /** A one-off task (a net to take down), open once this beat is done. */
   task?: { after: string };
   /** Hard to see: drawn only within this many tiles (a fine bird net). */
@@ -246,7 +253,12 @@ export type BeatTrigger =
   /** Holding the action button next to a thing. */
   | { kind: "use"; thing: string }
   /** A calm photo of this species (a flock of the area). */
-  | { kind: "photo"; species: string }
+  | {
+      kind: "photo";
+      species: string;
+      /** Only while the flock is in this patch (the jacana on the pads). */
+      patch?: number;
+    }
   /** Plays once all these one-off tasks (thing ids) are done. */
   | { kind: "tasks"; tasks: readonly string[] }
   /** Walking within `radius` tiles of a spot. */
@@ -278,6 +290,8 @@ export interface Beat {
   until?: string;
   /** Opens only once these one-off tasks are done (the last nets down). */
   needs?: readonly string[];
+  /** Closed for good once this flag is set (a photo the nest scare lost). */
+  without?: StoryFlag;
 }
 
 /** Saved chapter state: where the player is and what has happened. */
@@ -287,6 +301,8 @@ export interface ChapterProgress {
   flags: readonly StoryFlag[];
   /** One-off tasks done, by thing id: seedlings pulled, plots planted. */
   tasks: readonly string[];
+  /** Where Út stood when the game was left, in `area` (tiles). */
+  at?: { x: number; y: number };
 }
 
 /**
@@ -311,14 +327,15 @@ export interface FlockConfig {
   startPatch?: number;
   /** Held in `startPatch` until this beat is done (or a wait calls it out). */
   heldUntil?: string;
-  /** Photos only count in this patch ("walking on the lily pads"). */
-  photoPatch?: number;
   /** In the area only once this beat is done. */
   after?: string;
   /** Gone once this beat is done (the lone crane, once its mate is out). */
   until?: string;
   /** Calls with its neck up: ink waves rise over it (the lone crane). */
   calls?: boolean;
+  /** After this many calm seconds in patch 0 it moves to patch 1 by itself
+   * (pelicans going out to fish), and `homeAfter` brings it back. */
+  roamAfter?: number;
   /** Startled, it runs for cover instead of flying (the jacana). */
   runs?: boolean;
   /** Perched this many tiles up while in this patch (pelicans in the trees). */

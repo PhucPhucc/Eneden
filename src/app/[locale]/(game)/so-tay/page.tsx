@@ -1,17 +1,27 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SoTayGame } from "@/components/features/so-tay/SoTayGame";
 import { hasLocale } from "@/i18n/config";
 
-/** "Sổ Tay Của Ngoại" while chapter 1 is being built; not in production yet. */
-export default async function SoTayPage({
-  params,
-}: {
+interface PageProps {
   params: Promise<{ locale: string }>;
-}) {
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { locale } = await params;
-  if (process.env.NODE_ENV !== "development" || !hasLocale(locale)) notFound();
+  if (!hasLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "soTay.meta" });
+  return { title: t("title"), description: t("description") };
+}
+
+/** "Sổ Tay Của Ngoại", the story game: chapter 1 at Tràm Chim. */
+export default async function SoTayPage({ params }: PageProps) {
+  const { locale } = await params;
+  if (!hasLocale(locale)) notFound();
   setRequestLocale(locale);
   return <SoTayGame />;
 }

@@ -157,13 +157,21 @@ function UnlockToast({ locale, onDismiss, onShare, unlock }: UnlockToastProps) {
   );
 }
 
+/**
+ * Where the toasts sit: bottom right on pages, top centre in full-screen
+ * games, whose touch controls fill the bottom corners.
+ */
+export type UnlockPlacement = "bottom" | "top";
+
 interface UnlockFeedbackPanelProps {
+  placement: UnlockPlacement;
   activeUnlock: UnlockNotification;
   backgroundUnlocks: UnlockNotification[];
   onShare: (definition: AchievementDefinition) => void;
 }
 
 function UnlockFeedbackPanel({
+  placement,
   activeUnlock,
   backgroundUnlocks,
   onShare,
@@ -192,7 +200,10 @@ function UnlockFeedbackPanel({
   return (
     <aside
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-[80] w-[calc(100vw-2rem)] max-w-sm"
+      className={cn(
+        "fixed z-[80] w-[calc(100vw-2rem)] max-w-sm",
+        placement === "top" ? "inset-x-0 top-14 mx-auto" : "right-4 bottom-4",
+      )}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setFocusedUnlockId(null);
@@ -242,7 +253,11 @@ function UnlockFeedbackPanel({
   );
 }
 
-export function UnlockFeedback() {
+export function UnlockFeedback({
+  placement = "bottom",
+}: {
+  placement?: UnlockPlacement;
+}) {
   const queue = useUserStore((state) => state.unlockQueue);
   // Lives above the panel so sharing outlasts the toast that opened it.
   const [shareDefinition, setShareDefinition] =
@@ -255,6 +270,7 @@ export function UnlockFeedback() {
     <>
       {activeUnlock ? (
         <UnlockFeedbackPanel
+          placement={placement}
           activeUnlock={activeUnlock}
           backgroundUnlocks={backgroundUnlocks}
           onShare={setShareDefinition}

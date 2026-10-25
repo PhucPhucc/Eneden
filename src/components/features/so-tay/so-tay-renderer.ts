@@ -19,10 +19,12 @@ import {
   PLANT_ART,
   PROP_ART,
   TREE_ART,
+  TU_BOAT_ART,
 } from "@/data/so-tay/sprites";
-import { clamp } from "@/lib/math";
+import { clamp, smoothstep } from "@/lib/math";
 import { cameraOrigin, distance, tileAt } from "@/lib/ranger-world";
 import { hashNoise } from "@/lib/seeded-random";
+import type { CutsceneFrame } from "@/lib/so-tay-cutscene";
 import type { WorldState, WorldTarget } from "@/lib/so-tay-world";
 import type { Facing, ZoneMap } from "@/types/ranger";
 import type {
@@ -103,6 +105,8 @@ export interface SoTayScene {
   hold: number;
   withEdi: boolean;
   reducedMotion: boolean;
+  /** A scripted moment: the camera and the actors are its, not Út's. */
+  cutscene: CutsceneFrame | null;
 }
 
 /** Offscreen canvas for indoor lighting, reused between frames. */
@@ -201,7 +205,12 @@ export function drawSoTayScene(
   const { player } = state;
   const motion = reducedMotion ? 0 : scene.time;
   const s = tileSize(width, height);
-  const origin = cameraOrigin(player, width / s, height / s, map);
+  const origin = cameraOrigin(
+    scene.cutscene?.focus ?? player,
+    width / s,
+    height / s,
+    map,
+  );
   const ox = Math.round(origin.x * s);
   const oy = Math.round(origin.y * s);
   const sx = (x: number) => x * s - ox;
@@ -420,7 +429,14 @@ export function drawSoTayScene(
   }
 
   for (const thing of scene.things) {
-    const x = sx(thing.at.x);
+    const { drift } = thing;
+    // A passing boat glides back and forth, turning at each end.
+    const leg = drift ? (motion / drift.seconds) % 2 : 0;
+    const driftX = drift
+      ? drift.from +
+        (drift.to - drift.from) * smoothstep(0, 1, leg < 1 ? leg : 2 - leg)
+      : thing.at.x;
+    const x = sx(driftX);
     const y = sy(thing.at.y);
     const emptied = scene.emptied.has(thing.id);
     const plant = thing.plant ?? "sung";
@@ -457,7 +473,7 @@ export function drawSoTayScene(
           : thing.look === "window"
             ? -1
             : // On the water past the bank: in front of the bank's trees.
-              thing.look === "boat"
+              thing.look === "boat" || thing.look === "tuBoat"
               ? thing.at.y + 1
               : thing.at.y,
       draw: () => {
@@ -533,6 +549,20 @@ export function drawSoTayScene(
           } else {
             drawSampan(ctx, x, y, s, motion);
           }
+        } else if (thing.look === "tuBoat") {
+          const image = images.sprites.get(TU_BOAT_ART.sprite);
+          if (image?.complete && image.naturalWidth) {
+            const bob = reducedMotion ? 0 : Math.sin(motion * 1.4) * s * 0.03;
+            const width = TU_BOAT_ART.width * s;
+            drawFigure(
+              ctx,
+              image,
+              x,
+              y + s * 1.25 + bob,
+              (width * image.naturalHeight) / image.naturalWidth,
+              { shadow: 0, flip: drift !== undefined && leg >= 1 },
+            );
+          }
         } else if (thing.look === "pen") {
           drawPenFence(ctx, x, y, s, true);
           drawFigure(
@@ -559,6 +589,8 @@ export function drawSoTayScene(
             },
           );
         } else if (thing.look === "dance") {
+          // The cutscene draws the pair until they meet.
+          if (scene.cutscene && !scene.cutscene.dancing) return;
           // The pair face each other; frames run out of step.
           const { frames, frameSeconds, height } = CRANE_DANCE;
           for (const [dx, flip, offset] of [
@@ -685,6 +717,39 @@ export function drawSoTayScene(
         },
       });
     }
+  }
+
+  for (const actor of scene.cutscene?.actors ?? []) {
+    items.push({
+      depth: actor.at.y,
+      draw: () => {
+        const x = sx(actor.at.x);
+        const y = sy(actor.at.y);
+        drawFigure(
+          ctx,
+          images.sprites.get(actor.sprite),
+          x,
+          y,
+          s * actor.height,
+          {
+            flip: actor.flip,
+            lift: actor.lift * s,
+            shadow: s * actor.height * 0.4,
+          },
+        );
+        if (actor.calling) {
+          const facing = actor.flip ? -1 : 1;
+          drawCallWaves(
+            ctx,
+            x + facing * s * actor.height * 0.12,
+            y - s * actor.height * 0.98,
+            s,
+            motion,
+            facing,
+          );
+        }
+      },
+    });
   }
 
   const { escort } = state;

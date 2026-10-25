@@ -96,6 +96,7 @@ export const adminAnalytics = {
     passport: "Passport",
     busTrip: "Eneden bus trip",
     ranger: "Mekong Ranger",
+    soTay: "Grandpa's Notebook",
     shop: "Shop",
     news: "News",
     about: "About",
@@ -108,6 +109,7 @@ export const adminAnalytics = {
     cartAdd: "Add to cart",
     preorderSubmit: "Pre-order sent",
     share: "Share",
+    storyBeat: "Sổ Tay story step",
   },
   deviceNames: {
     mobile: "Phone",

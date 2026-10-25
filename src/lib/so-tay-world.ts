@@ -249,17 +249,11 @@ export const exitAt = (exits: readonly AreaExit[], at: Vec) =>
 
 export type WorldTarget =
   | { kind: "thing"; thing: WorldThing }
-  | { kind: "photo"; bird: Critter; flock: FlockConfig };
+  | { kind: "photo"; bird: Critter; flock: FlockConfig; patch: number };
 
-/** A bird worth a photo: calm (feeding), in its photo patch, in range. */
-function photographable(flock: FlockState, bird: Critter, player: Player) {
-  const { photoPatch } = flock.config;
-  return (
-    bird.mood === "calm" &&
-    (photoPatch === undefined || flock.patch === photoPatch) &&
-    canPhotograph(bird, player)
-  );
-}
+/** A bird worth a photo: calm (feeding) and in range of a quiet Út. */
+const photographable = (bird: Critter, player: Player) =>
+  bird.mood === "calm" && canPhotograph(bird, player);
 
 /**
  * What the action button does now: the nearest thing in reach that is
@@ -270,7 +264,8 @@ export function worldTarget(
   state: WorldState,
   things: readonly WorldThing[],
   usable: (thing: WorldThing) => boolean,
-  photoOpen: (flock: FlockConfig) => boolean,
+  /** Whether a photo of this flock, in this patch, would play a beat. */
+  photoOpen: (flock: FlockConfig, patch: number) => boolean,
 ): WorldTarget | null {
   const { player } = state;
   const thing = things
@@ -283,11 +278,11 @@ export function worldTarget(
   if (thing) return { kind: "thing", thing };
   if (!isQuiet(player)) return null;
   const found = state.flocks
-    .filter((flock) => photoOpen(flock.config))
+    .filter((flock) => photoOpen(flock.config, flock.patch))
     .flatMap((flock) =>
       flock.birds
-        .filter((bird) => photographable(flock, bird, player))
-        .map((bird) => ({ bird, flock: flock.config })),
+        .filter((bird) => photographable(bird, player))
+        .map((bird) => ({ bird, flock: flock.config, patch: flock.patch })),
     )
     .sort((a, b) => distance(a.bird, player) - distance(b.bird, player))[0];
   return found ? { kind: "photo", ...found } : null;
@@ -371,6 +366,14 @@ export function stepFlock(
       flock.calm >= config.homeAfter
     ) {
       sendFlock(flock, 0, roll);
+    } else if (
+      !flock.held &&
+      flock.patch === 0 &&
+      config.roamAfter !== undefined &&
+      flock.calm >= config.roamAfter
+    ) {
+      // Off on its own, not scared: pelicans fly out to fish on the lake.
+      sendFlock(flock, 1, roll);
     }
   }
 

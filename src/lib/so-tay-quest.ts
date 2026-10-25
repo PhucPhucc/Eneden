@@ -20,11 +20,12 @@ export function createChapterProgress(): ChapterProgress {
   return { area: "nha-ngoai", done: [], flags: [], tasks: [] };
 }
 
-const isOpen = (beat: Beat, { done, tasks }: ChapterProgress) =>
+const isOpen = (beat: Beat, { done, tasks, flags }: ChapterProgress) =>
   !done.includes(beat.id) &&
   (beat.requires ?? []).every((id) => done.includes(id)) &&
   (!beat.until || !done.includes(beat.until)) &&
-  (beat.needs ?? []).every((task) => tasks.includes(task));
+  (beat.needs ?? []).every((task) => tasks.includes(task)) &&
+  (!beat.without || !flags.includes(beat.without));
 
 /**
  * The goal on screen: the first open beat that is not a side beat, or null
@@ -99,11 +100,16 @@ export const photoBeat = (
   beats: readonly Beat[],
   progress: ChapterProgress,
   species: string,
+  /** The flock's patch now; beats tied to another patch stay shut. */
+  patch?: number,
 ) =>
   openHere(
     beats,
     progress,
-    ({ trigger }) => trigger.kind === "photo" && trigger.species === species,
+    ({ trigger }) =>
+      trigger.kind === "photo" &&
+      trigger.species === species &&
+      (trigger.patch === undefined || trigger.patch === patch),
   );
 
 export const isTaskDone = (progress: ChapterProgress, thing: string) =>
@@ -116,7 +122,9 @@ export const isTaskThing = (thing: WorldThing) =>
 /** Whether the story has this thing in the world now (chú Tư comes and goes). */
 export const isPresent = (thing: WorldThing, progress: ChapterProgress) =>
   (!thing.after || isDone(progress, thing.after)) &&
-  (!thing.until || !isDone(progress, thing.until));
+  (!thing.until || !isDone(progress, thing.until)) &&
+  (!thing.flag || progress.flags.includes(thing.flag)) &&
+  (!thing.withoutFlag || !progress.flags.includes(thing.withoutFlag));
 
 /** Marks a one-off task (a seedling pulled, a plot planted) done. */
 export const completeTask = (
@@ -169,10 +177,20 @@ export const addFlag = (
     ? progress
     : { ...progress, flags: [...progress.flags, flag].sort() };
 
+/** Moves to another area; the spot saved in the old one no longer applies. */
 export const enterArea = (
   progress: ChapterProgress,
   area: AreaId,
-): ChapterProgress => ({ ...progress, area });
+): ChapterProgress => ({ ...progress, area, at: undefined });
+
+/** Remembers where Út stands, to pick up there next time. */
+export const withPosition = (
+  progress: ChapterProgress,
+  at: { x: number; y: number },
+): ChapterProgress => ({
+  ...progress,
+  at: { x: Math.round(at.x * 100) / 100, y: Math.round(at.y * 100) / 100 },
+});
 
 export const isDone = (progress: ChapterProgress, beatId: string) =>
   progress.done.includes(beatId);
@@ -213,7 +231,26 @@ export function parseChapterProgress(
         ),
       ),
     ],
+    ...(isSpot(value.at, value.area) ? { at: value.at } : {}),
   };
+}
+
+/** A saved spot inside its area's map (the caller still checks walls). */
+function isSpot(
+  value: unknown,
+  area: AreaId,
+): value is { x: number; y: number } {
+  if (!isRecord(value)) return false;
+  const { x, y } = value;
+  const { rows } = AREAS[area];
+  return (
+    typeof x === "number" &&
+    typeof y === "number" &&
+    x >= 0 &&
+    y >= 0 &&
+    y < rows.length &&
+    x < rows[0].length
+  );
 }
 
 /** Plants a plot with a carried seedling; null with empty hands. */

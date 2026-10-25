@@ -20,6 +20,24 @@ export const isNotebookFound = (progress: ChapterProgress) =>
 export const isMet = (page: NotebookSpecies, progress: ChapterProgress) =>
   page.metAfter !== undefined && isDone(progress, page.metAfter);
 
+/**
+ * A photo slot: taken; still to find; lost this playthrough (the nests were
+ * disturbed); or not in chapter 1 at all.
+ */
+export type PhotoState = "taken" | "open" | "lost" | "later";
+
+export function photoState(
+  page: NotebookSpecies,
+  tier: PhotoTier,
+  progress: ChapterProgress,
+): PhotoState {
+  const beat = page.photos[tier];
+  if (beat === undefined) return "later";
+  if (isDone(progress, beat)) return "taken";
+  const lock = page.locks?.[tier];
+  return lock && progress.flags.includes(lock) ? "lost" : "open";
+}
+
 export const isPhotoTaken = (
   page: NotebookSpecies,
   tier: PhotoTier,

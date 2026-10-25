@@ -1,3 +1,5 @@
+import type { StoryFlag } from "@/types/so-tay";
+
 /**
  * ông's field notebook in chapter 1 (docs/so-tay-cua-ngoai-chuong-1.md,
  * section 6): one page per species, in the order the chapter meets them.
@@ -31,8 +33,15 @@ export interface NotebookSpecies {
   /** The page colours in once this beat is done; absent means not yet in this build. */
   metAfter?: string;
   entries: readonly NotebookEntry[];
-  /** The beat that takes each photo; tiers without one are still to come. */
+  /**
+   * The beat that takes each photo. A tier without one cannot be taken in
+   * chapter 1 (free mode or a later chapter); the notebook says so.
+   */
   photos: Partial<Record<PhotoTier, string>>;
+  /** Watercolor sprite shown for each photo taken (else the catalog photo). */
+  art?: Partial<Record<PhotoTier, string>>;
+  /** A photo lost for this playthrough once the flag is set. */
+  locks?: Partial<Record<PhotoTier, StoryFlag>>;
 }
 
 /** The notebook (and its button) appears once Út has found it. */
@@ -54,6 +63,11 @@ export const NOTEBOOK: readonly NotebookSpecies[] = [
       behaviour: "q4-digging",
       moment: "q4-dance",
     },
+    art: {
+      common: "seu-dau-do_goi",
+      behaviour: "seu-dau-do_dao-cu-nang",
+      moment: "seu-dau-do_mua-2",
+    },
   },
   {
     id: "co-oc",
@@ -63,14 +77,19 @@ export const NOTEBOOK: readonly NotebookSpecies[] = [
       { line: "q1.04", after: "q1-shells" },
       { line: "q1.08", after: "q1-photo" },
     ],
-    photos: { behaviour: "q1-photo" },
+    photos: { common: "p-co-oc-common", behaviour: "q1-photo" },
+    art: { common: "co-oc_dung", behaviour: "co-oc_dung" },
   },
   {
     id: "ga-loi-nuoc-an-do",
     species: true,
     metAfter: "q2-snap",
     entries: [{ line: "q2.07", after: "q2-snap" }],
-    photos: { behaviour: "q2-snap" },
+    photos: { common: "p-ga-loi-common", behaviour: "q2-snap" },
+    art: {
+      common: "ga-loi-nuoc-an-do_dung",
+      behaviour: "ga-loi-nuoc-an-do_la-sung",
+    },
   },
   {
     // Freed from the net in quest 3.
@@ -78,21 +97,34 @@ export const NOTEBOOK: readonly NotebookSpecies[] = [
     species: true,
     metAfter: "q3-net",
     entries: [],
-    photos: {},
+    photos: { common: "p-trich-co-common" },
+    art: { common: "trich-co_dung" },
   },
   {
     id: "giang-sen",
     species: true,
     metAfter: "q3-snap-giang-sen",
     entries: [{ line: "q3.n2", after: "q3-snap-giang-sen" }],
-    photos: { common: "q3-snap-giang-sen" },
+    photos: { common: "q3-snap-giang-sen", behaviour: "p-giang-sen-behaviour" },
+    art: { common: "giang-sen_dung", behaviour: "giang-sen_dung" },
   },
   {
     id: "bo-nong-chan-xam",
     species: true,
     metAfter: "q3-snap-bo-nong",
     entries: [{ line: "q3.n1", after: "q3-snap-bo-nong" }],
-    photos: { common: "q3-snap-bo-nong" },
+    photos: {
+      common: "q3-snap-bo-nong",
+      behaviour: "p-bo-nong-behaviour",
+      moment: "p-bo-nong-moment",
+    },
+    art: {
+      common: "bo-nong-chan-xam_dung",
+      behaviour: "bo-nong-chan-xam_ha-mo",
+      moment: "bo-nong-chan-xam_dang-canh",
+    },
+    // Crossing the ring round the nesting trees loses the group's fishing.
+    locks: { moment: "nest.disturbed" },
   },
   {
     // What Út finds in quest 3 that is not about a bird.

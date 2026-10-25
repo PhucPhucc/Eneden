@@ -22,6 +22,7 @@ import {
   plotsPlanted,
   seedlingsCarried,
   waitBeat,
+  withPosition,
 } from "@/lib/so-tay-quest";
 import type { ChapterProgress } from "@/types/so-tay";
 
@@ -199,7 +200,12 @@ test("quest 2: pull seedlings, plant the pond, wait, photograph the jacana", () 
   assert.equal(waitBeat(BEATS, progress)?.id, "q2-jacana");
   progress = completeBeat(progress, "q2-jacana", []);
   assert.equal(photoBeat(BEATS, progress, "co-oc"), null);
-  assert.equal(photoBeat(BEATS, progress, "ga-loi-nuoc-an-do")?.id, "q2-snap");
+  // Out on the pads (patch 0); in the reeds (1) it is not this photo.
+  assert.equal(photoBeat(BEATS, progress, "ga-loi-nuoc-an-do", 1), null);
+  assert.equal(
+    photoBeat(BEATS, progress, "ga-loi-nuoc-an-do", 0)?.id,
+    "q2-snap",
+  );
   progress = completeBeat(progress, "q2-snap", []);
   assert.equal(beatForThing(BEATS, progress, "ongNgoai")?.id, "q2-photo");
   progress = completeBeat(progress, "q2-photo", []);
@@ -258,7 +264,7 @@ test("the nest warning and photos are side beats near the trees", () => {
     "q3-nest-warning",
   );
   assert.equal(
-    photoBeat(BEATS, progress, "bo-nong-chan-xam")?.id,
+    photoBeat(BEATS, progress, "bo-nong-chan-xam", 0)?.id,
     "q3-snap-bo-nong",
   );
   assert.equal(nextBeat(BEATS, progress)?.id, "q3-net");
@@ -346,4 +352,35 @@ test("quest 4 and the ending: photo, release site, cage, dance, ông", () => {
     progress.flags,
   );
   assert.equal(nextBeat(BEATS, progress), null);
+});
+
+test("Út's spot is saved, dropped on leaving the area, and checked on load", () => {
+  const base = { ...createChapterProgress(), done: QUEST_1_DONE };
+  const placed = withPosition(base, { x: 4.567, y: 9.123 });
+  assert.deepEqual(placed.at, { x: 4.57, y: 9.12 });
+  assert.equal(enterArea(placed, "ruong-co-ba").at, undefined);
+  const parse = (at: unknown) =>
+    parseChapterProgress({ ...base, at }, BEATS)?.at;
+  assert.deepEqual(parse({ x: 4.5, y: 9.5 }), { x: 4.5, y: 9.5 });
+  assert.equal(parse({ x: 400, y: 9.5 }), undefined, "outside the map");
+  assert.equal(parse("here"), undefined);
+});
+
+test("the pelicans' fishing moment is lost once the nests were disturbed", () => {
+  const progress: ChapterProgress = {
+    ...createChapterProgress(),
+    area: "dong-nang",
+    done: [
+      ...QUEST_2_DONE,
+      "q3-arrive",
+      "q3-snap-bo-nong",
+      "p-bo-nong-behaviour",
+    ],
+  };
+  assert.equal(
+    photoBeat(BEATS, progress, "bo-nong-chan-xam", 1)?.id,
+    "p-bo-nong-moment",
+  );
+  const scared = addFlag(progress, "nest.disturbed");
+  assert.equal(photoBeat(BEATS, scared, "bo-nong-chan-xam", 1), null);
 });

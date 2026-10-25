@@ -45,6 +45,8 @@ export const CHAPTER_1: Chapter = {
     // Either answer ends the attic scene; Út then takes the notebook down
     // to ông, which plays "intro-grandpa".
     "intro-notebook-done": [],
+    // Photo beats that only file a photo in the notebook (no dialogue).
+    snap: [],
     "intro-grandpa": [
       { line: "intro.15", by: "ongNgoai", face: "nghen" },
       { line: "intro.16", by: "ongNgoai" },

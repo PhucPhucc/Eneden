@@ -250,11 +250,13 @@ test("the jacana is only photographed out on the pads", () => {
   state.player.y = bird.y + CRITTERS.personalSpace + 0.6;
   run(state, 0, 0.3, undefined, JACANA.area);
   assert.equal(bird.mood, "calm");
-  assert.equal(worldTarget(state, [], always, always)?.kind, "photo");
+  // The story wants it on the pads (patch 0), as q2-snap's trigger says.
+  const onPads = (_flock: unknown, patch: number) => patch === 0;
+  assert.equal(worldTarget(state, [], always, onPads)?.kind, "photo");
 
   // Hiding in the reeds, calm or not, is not the photo the notebook wants.
   flock.patch = 1;
-  assert.equal(worldTarget(state, [], always, always), null);
+  assert.equal(worldTarget(state, [], always, onPads), null);
 });
 
 test("waiting fills only while standing still near the spot", () => {
@@ -315,4 +317,14 @@ test("crossing the nest ring sends the pelicans from their trees to the lake", (
   scareFlock(flock, state.player, roller());
   assert.equal(flock.patch, 1);
   assert.ok(flock.birds.every(({ mood }) => mood === "flee"));
+});
+
+test("pelicans fly out to fish on the lake by themselves, then come home", () => {
+  const pelicans = FLOCKS.find(({ id }) => id === "bo-nong")!;
+  const state = createWorldState({ x: 3, y: 9.5 }, [pelicans], roller());
+  const [flock] = state.flocks;
+  run(state, 0, pelicans.roamAfter! + 1, undefined, pelicans.area);
+  assert.equal(flock.patch, 1, "out on the lake, not scared off");
+  run(state, 0, pelicans.homeAfter! + 4, undefined, pelicans.area);
+  assert.equal(flock.patch, 0, "back in the trees");
 });
