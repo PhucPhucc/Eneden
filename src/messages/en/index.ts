@@ -16,6 +16,7 @@ import { map } from "./map";
 import { metadata } from "./metadata";
 import { nav } from "./nav";
 import { news } from "./news";
+import { notFound } from "./notFound";
 import { park } from "./park";
 import { passport } from "./passport";
 import { share } from "./share";
@@ -44,6 +45,7 @@ const messages = {
   busTrip,
   soTay,
   adminAnalytics,
+  notFound,
 } as const;
 
 export default messages;
