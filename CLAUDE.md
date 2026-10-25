@@ -12,9 +12,9 @@ Eneden is a bilingual (vi/en) educational site about Mekong Delta wildlife: a si
 
 Run everything from the repo root with npm (Node 22+). Keep the `.npmrc` peer-dependency settings.
 
-Run a single test file with `node --import tsx --test src/lib/gamification.test.ts`.
+Run a single test file with `node --import tsx --test tests/lib/gamification.test.ts`.
 
-`npm test` runs only the files listed in the `test` script. A new `*.test.ts(x)` file must be added to that list.
+Tests live in `tests/`, mirroring `src/` (`src/lib/cart.ts` → `tests/lib/cart.test.ts`); `npm test` runs every `tests/**/*.test.ts(x)`, so a new test needs no registering. `tests/messages.test.ts` checks every namespace in both locales and every literal `t("…")` key in the components. `tests/news-rules.emulator.ts` needs the Firestore emulator and runs only via `npm run test:news:rules`.
 
 Before reporting work done, run tests, lint, typecheck, format:check, and build. Say which checks were blocked and why.
 
@@ -34,4 +34,4 @@ Admin scripts: `npm run cms:set-admin` / `cms:set-partner` set FireCMS custom cl
 - **Client state:** Zustand stores live in `src/store/`: `userStore` holds Passport progress (including map pin discoveries), `mapStore` holds map selection state, `cartStore` holds the shop cart (persisted as `eneden-cart-store`, items only, no prices), `orderStore` keeps the visitor's pre-order receipts and remembered contact details (`eneden-orders-store`, device-local only). Progress sync to Firestore goes through `src/lib/user-progress-sync.ts` and `progress-save-queue.ts`.
 - **Passport:** progress is one set of event strings (schema v3, `users/{uid}.events`). `src/lib/gamification.ts` builds and validates events and derives catalog-free achievements (so unlock toasts work on any page); `src/lib/passport-dashboard.ts` combines events with the Firestore catalog into species pages, park/province visas, completion rank and catalog milestones. Achievements are defined in `src/data/gamification.ts`, with copy in `messages/*/gamification.ts`. The landing page's closing notebook (`landing/notebook/`) records `pledge:<id>` events (`PLEDGE_IDS`), which earn achievements but no stamp.
 - **Field-journal design system:** the animal page's look (kraft paper, tape, ink, stamps) lives in `src/components/ui/journal/` (`JournalPage`, `JournalSection`, `ChapterHeading`, `PaperCard`, `StickerButton`, `Polaroid`, …) with tokens in `globals.css`. Use it rather than hand-writing ink shadows; see `docs/design-system.md`. The landing page is `.dark`; add the `light` class to re-open the light theme (and stop `dark:` variants) for paper pieces inside it.
-- **Games:** `src/components/features/games/` (GameRouter, quiz, matching, crane-flight, otter-river, ecosystem-arcade) keeps pure game logic in matching `src/lib/*.ts` modules, which carry the tests. Static game and story config lives in `src/data/`. See `docs/animal-games.md`.
+- **Games:** `src/components/features/games/` (GameRouter, quiz, matching, crane-flight, otter-river, ecosystem-arcade) keeps pure game logic in matching `src/lib/*.ts` modules, tested in `tests/lib/`. Static game and story config lives in `src/data/`. See `docs/animal-games.md`.

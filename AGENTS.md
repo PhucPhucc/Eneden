@@ -10,7 +10,7 @@ Eneden is a Vietnamese/English Mekong Delta wildlife website using Next.js 16 an
 - `src/lib/`: Firebase, queries, and domain logic; `src/store/`: Zustand state.
 - `src/messages/`, `src/i18n/`: translations and locale configuration.
 - `src/types/`, `src/data/`: shared models, map geometry, and experience configuration; `public/`: static assets. Test-only catalog fixtures live in `tests/fixtures/`.
-- Tests live alongside source as `*.test.ts(x)`; `scripts/` contains administrative utilities.
+- Tests live in `tests/` as `*.test.ts(x)`, mirroring the `src/` tree (`tests/lib/`, `tests/components/`, …); `scripts/` contains administrative utilities.
 
 ## Build, Test, and Development Commands
 
@@ -18,7 +18,7 @@ Eneden is a Vietnamese/English Mekong Delta wildlife website using Next.js 16 an
 - `npm run dev`: start webpack development server at `localhost:3000`.
 - `npm run build` / `npm start`: build and serve production output.
 - `npm run lint` / `npm run typecheck`: check ESLint rules and TypeScript.
-- `npm test`: run the explicitly listed test suite.
+- `npm test`: run every `tests/**/*.test.ts(x)`.
 - `npm run format:check`: check Prettier formatting; `npm run format` rewrites files repository-wide.
 
 ## Coding Style & Naming Conventions
@@ -29,7 +29,7 @@ Use PascalCase component names, camelCase functions, and existing neighboring fi
 
 ## Testing Guidelines
 
-Tests use `node:test` and `node:assert/strict` through `tsx`. Register regression tests in the `package.json` test list. No coverage threshold is configured. Run tests, lint, typecheck, formatting checks, and production build; report blocked checks.
+Tests use `node:test` and `node:assert/strict` through `tsx`. Put regression tests under `tests/`, at the path mirroring the source they cover; `npm test` picks them up by glob. Import app code through `@/`. Translation checks for all namespaces live in `tests/messages.test.ts`. No coverage threshold is configured. Run tests, lint, typecheck, formatting checks, and production build; report blocked checks.
 
 ## Commit & Pull Request Guidelines
 

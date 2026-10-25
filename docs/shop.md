@@ -30,7 +30,7 @@ Trang trưng bày các sản phẩm vật lý của Eneden (bộ flashcard, móc
 
 ## Rules
 
-`firestore.rules`: đọc khi `published` hoặc admin; tạo/sửa/xoá chỉ admin, qua `validProduct(slug)` (danh sách key, slug, giá, số ảnh, timestamp, ảnh đầu phải là Cloudinary khi xuất bản). Rules không duyệt được từng biến thể nên `validateProductDraft` (CMS) và `parseProduct` (client) lo phần đó. Deploy bằng `npm run firebase:deploy:rules`. Test regex: `src/lib/firestore-rules.test.ts`.
+`firestore.rules`: đọc khi `published` hoặc admin; tạo/sửa/xoá chỉ admin, qua `validProduct(slug)` (danh sách key, slug, giá, số ảnh, timestamp, ảnh đầu phải là Cloudinary khi xuất bản). Rules không duyệt được từng biến thể nên `validateProductDraft` (CMS) và `parseProduct` (client) lo phần đó. Deploy bằng `npm run firebase:deploy:rules`. Test regex: `tests/lib/firestore-rules.test.ts`.
 
 ## Giỏ hàng
 

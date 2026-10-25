@@ -54,10 +54,10 @@ cloud persistence.
 
 ## Checks
 
-Tests in `src/lib/typing-game.test.ts` cover normalization, reserved targets,
+Tests in `tests/lib/typing-game.test.ts` cover normalization, reserved targets,
 one-time scoring, pause, end-of-round flights, practice, penalties, missed cards,
 new rounds, letter trajectory, config validation, catalog and Passport wiring.
-They are registered in `npm test`.
+`npm test` runs them.
 
 Before release, verify VI/EN on desktop and portrait mobile with the software
 keyboard open: enter a full phrase, compose Vietnamese text, submit twice,

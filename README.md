@@ -80,7 +80,8 @@ Eneden/
 │   ├── store/                  # zustand (mapStore, userStore)
 │   └── types/
 ├── public/
-├── tests/fixtures/             # Synthetic test data only
+├── tests/                      # Test (*.test.ts), cùng cấu trúc với src/
+│   └── fixtures/               # Synthetic test data only
 ├── scripts/
 │   ├── set-admin-claim.ts
 │   └── set-partner-claim.ts
