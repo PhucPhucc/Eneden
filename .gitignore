@@ -96,3 +96,5 @@ Golden Wetland at Sunset.png
 .impeccable/
 # Rejected AI art kept locally for comparison (characters/README.md)
 characters/game/_bo/
+
+characters/**/*.png
