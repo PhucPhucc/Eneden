@@ -147,6 +147,12 @@ test("species documents the stages cannot play are rejected", () => {
   );
   assert.equal(art.sprites.road, "/images/bus-trip/road.png");
   assert.match(art.sprites.avatar ?? "", /otter-avatar\.png$/);
+  // FireCMS writes a cleared image field as null.
+  const cleared = parseBusTripSpecies(
+    { ...base, sprites: { standing: null, road: "", garden: null } },
+    OTTER,
+  );
+  assert.deepEqual(cleared.sprites, {});
 });
 
 test("the chat keeps asked order and only offers questions still open", () => {

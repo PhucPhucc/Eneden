@@ -217,9 +217,13 @@ export function parseBusTripSpecies(
   const entries = chat as BusTripChatEntry[];
   if (new Set(entries.map((entry) => entry.id)).size !== entries.length)
     throw fail("duplicate chat id");
-  const sprites = value.sprites ?? {};
+  const rawSprites = value.sprites ?? {};
+  if (!isRecord(rawSprites)) throw fail("sprites");
+  // FireCMS saves a cleared image field as null (or ""): treat it as unset.
+  const sprites = Object.fromEntries(
+    Object.entries(rawSprites).filter(([, url]) => url !== null && url !== ""),
+  );
   if (
-    !isRecord(sprites) ||
     !Object.entries(sprites).every(
       ([key, url]) => isOneOf(BUS_TRIP_SPRITE_KEYS, key) && imageSource(url),
     )
