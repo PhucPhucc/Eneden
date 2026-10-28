@@ -1,51 +1,59 @@
 import { isOneOf, isPositive, isRecord } from "@/lib/guards";
 
-/** A prize on the lucky wheel; `weight` is its share of spins, in percent. */
+/** A prize on the lucky wheel; `weight` is its relative chance per spin. */
 export interface WheelPrize {
   id: string;
   weight: number;
+  /** Units to give away in total; unlimited when absent. */
+  stock?: number;
+  /** Picture of the prize, shown on its slice and tiles. */
+  image?: string;
+}
+
+/** How many of each prize have been handed out (never trimmed, unlike the history). */
+export type WheelClaims = Partial<Record<string, number>>;
+
+/** Units of a prize still to give away; Infinity when it has no stock limit. */
+export function remainingStock(prize: WheelPrize, claims: WheelClaims): number {
+  if (prize.stock === undefined) return Infinity;
+  return Math.max(0, prize.stock - (claims[prize.id] ?? 0));
 }
 
 /** Full turns the wheel makes before it settles, so every spin looks fair. */
 export const SPIN_TURNS = 6;
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-
 const mod = (value: number, base: number) => ((value % base) + base) % base;
 
 /**
- * Lays the prizes out as equal slices: each weight divided by their common
- * factor (10/35/35/20 → 2/7/7/4 of 20 slices), so the wheel shows the true
- * odds and a uniform pick of one slice wins each prize at its weight. Slices
- * of one prize are spread round the rim with a smooth weighted round robin.
+ * The prize a roll in [0, 1) wins: each prize owns a stretch of [0, 1) as
+ * wide as its share of the weights, and prizes out of stock own none. The
+ * wheel shows one equal slice per prize, so the odds live only here and are
+ * never drawn on screen.
  */
-export function wheelSlots<P extends WheelPrize>(prizes: readonly P[]): P[] {
-  if (!prizes.length) return [];
+export function pickPrize(
+  prizes: readonly WheelPrize[],
+  roll: number,
+  claims: WheelClaims = {},
+): number {
   for (const prize of prizes) {
-    if (!Number.isInteger(prize.weight) || prize.weight <= 0) {
-      throw new RangeError(`Prize "${prize.id}" needs a positive whole weight`);
+    if (!(prize.weight > 0)) {
+      throw new RangeError(`Prize "${prize.id}" needs a positive weight`);
     }
   }
-  const divisor = prizes.reduce((value, prize) => gcd(value, prize.weight), 0);
-  const counts = prizes.map((prize) => prize.weight / divisor);
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  const credit = counts.map(() => 0);
-  const slots: P[] = [];
-  for (let slot = 0; slot < total; slot++) {
-    let best = 0;
-    counts.forEach((count, index) => {
-      credit[index] += count;
-      if (credit[index] > credit[best]) best = index;
-    });
-    credit[best] -= total;
-    slots.push(prizes[best]);
+  const weights = prizes.map((prize) =>
+    remainingStock(prize, claims) > 0 ? prize.weight : 0,
+  );
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  if (total === 0) throw new RangeError("Every prize is out of stock");
+  let reach = 0;
+  let last = 0;
+  for (let index = 0; index < prizes.length; index++) {
+    if (!weights[index]) continue;
+    last = index;
+    reach += weights[index] / total;
+    if (roll < reach) return index;
   }
-  return slots;
-}
-
-/** The slice a roll in [0, 1) lands on; every slice is equally likely. */
-export function pickSlot(slotCount: number, roll: number): number {
-  return Math.min(slotCount - 1, Math.floor(roll * slotCount));
+  return last;
 }
 
 /**
@@ -72,7 +80,7 @@ export function slotAt(rotation: number, slotCount: number): number {
 /** Share of a slice kept clear at each edge, so the pointer never sits on a line. */
 export const SLICE_MARGIN = 0.15;
 
-/** Where the next spin stops: the winning slice and how far into it. */
+/** Where the next spin stops: the winning prize's slice and how far into it. */
 export interface SpinDraw {
   slot: number;
   offset: number;
@@ -83,10 +91,11 @@ export interface SpinDraw {
  * A server draw, if the booth ever gets one, would replace this call.
  */
 export function drawSpin(
-  slotCount: number,
+  prizes: readonly WheelPrize[],
+  claims: WheelClaims = {},
   random: () => number = Math.random,
 ): SpinDraw {
-  const slot = pickSlot(slotCount, random());
+  const slot = pickPrize(prizes, random(), claims);
   const offset = SLICE_MARGIN + random() * (1 - 2 * SLICE_MARGIN);
   return { slot, offset };
 }
@@ -125,6 +134,22 @@ export function normalizeWins<Id extends string>(
     )
     .map(({ prizeId, at }) => ({ prizeId, at }))
     .slice(0, MAX_WHEEL_WINS);
+}
+
+/** Stored claim counts, keeping whole non-negative counts for known prizes. */
+export function normalizeClaims(
+  value: unknown,
+  prizeIds: readonly string[],
+): WheelClaims {
+  if (!isRecord(value)) return {};
+  const claims: WheelClaims = {};
+  for (const id of prizeIds) {
+    const count = value[id];
+    if (Number.isInteger(count) && (count as number) > 0) {
+      claims[id] = count as number;
+    }
+  }
+  return claims;
 }
 
 /** How many of each prize the history holds. */

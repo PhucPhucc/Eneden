@@ -6,66 +6,84 @@ import {
   addWin,
   countWins,
   drawSpin,
+  normalizeClaims,
   normalizeWins,
-  pickSlot,
+  pickPrize,
+  remainingStock,
   SLICE_MARGIN,
   slotAt,
   SPIN_TURNS,
   spinTarget,
-  wheelSlots,
 } from "@/lib/lucky-wheel";
 
-test("the wheel prizes add up to 100%", () => {
-  const total = LUCKY_WHEEL_PRIZES.reduce((sum, p) => sum + p.weight, 0);
+const EVERYDAY = LUCKY_WHEEL_PRIZES.filter((prize) => !("stock" in prize));
+const KEYCAP_GONE = { keycap: 1 };
+
+test("the everyday prizes split 100 and the keycap is a single unit", () => {
+  const total = EVERYDAY.reduce((sum, prize) => sum + prize.weight, 0);
   assert.equal(total, 100);
+  const keycap = LUCKY_WHEEL_PRIZES.find(({ id }) => id === "keycap");
+  assert.equal(keycap && "stock" in keycap ? keycap.stock : undefined, 1);
 });
 
-test("slices follow the prize weights", () => {
-  const slots = wheelSlots(LUCKY_WHEEL_PRIZES);
-  assert.equal(slots.length, 20);
-  const counts = Object.fromEntries(
-    LUCKY_WHEEL_PRIZES.map(({ id }) => [
-      id,
-      slots.filter((slot) => slot.id === id).length,
-    ]),
+test("once the keycap is won the odds are exactly 10/35/35/20", () => {
+  const winner = (roll: number) =>
+    LUCKY_WHEEL_PRIZES[pickPrize(LUCKY_WHEEL_PRIZES, roll, KEYCAP_GONE)].id;
+  assert.equal(winner(0), "keychain");
+  assert.equal(winner(0.099), "keychain");
+  assert.equal(winner(0.1), "mascotSticker");
+  assert.equal(winner(0.449), "mascotSticker");
+  assert.equal(winner(0.45), "envSticker");
+  assert.equal(winner(0.799), "envSticker");
+  assert.equal(winner(0.8), "bookmark");
+  assert.equal(winner(1), "bookmark");
+
+  const counts = LUCKY_WHEEL_PRIZES.map(() => 0);
+  const steps = 10_000;
+  for (let step = 0; step < steps; step++) {
+    counts[pickPrize(LUCKY_WHEEL_PRIZES, (step + 0.5) / steps, KEYCAP_GONE)] +=
+      1;
+  }
+  assert.deepEqual(counts, [1000, 3500, 3500, 2000, 0]);
+});
+
+test("while it is in stock the keycap wins about one spin in a hundred", () => {
+  const steps = 101_000;
+  let keycaps = 0;
+  for (let step = 0; step < steps; step++) {
+    const index = pickPrize(LUCKY_WHEEL_PRIZES, (step + 0.5) / steps);
+    if (LUCKY_WHEEL_PRIZES[index].id === "keycap") keycaps += 1;
+  }
+  assert.equal(keycaps, 1000);
+  assert.equal(
+    LUCKY_WHEEL_PRIZES[pickPrize(LUCKY_WHEEL_PRIZES, 0.9999)].id,
+    "keycap",
   );
-  assert.deepEqual(counts, {
-    keychain: 2,
-    mascotSticker: 7,
-    envSticker: 7,
-    bookmark: 4,
-  });
 });
 
-test("slices of the rare prize are spread apart", () => {
-  const slots = wheelSlots(LUCKY_WHEEL_PRIZES);
-  const keychains = slots.flatMap((slot, index) =>
-    slot.id === "keychain" ? [index] : [],
+test("remainingStock counts down limited prizes only", () => {
+  const [keychain] = LUCKY_WHEEL_PRIZES;
+  const keycap = { id: "keycap", weight: 1, stock: 1 };
+  assert.equal(remainingStock(keychain, { keychain: 50 }), Infinity);
+  assert.equal(remainingStock(keycap, {}), 1);
+  assert.equal(remainingStock(keycap, { keycap: 1 }), 0);
+  assert.equal(remainingStock(keycap, { keycap: 3 }), 0);
+});
+
+test("pickPrize rejects bad weights and an empty stock room", () => {
+  assert.throws(() => pickPrize([{ id: "a", weight: 0 }], 0.5), RangeError);
+  assert.throws(
+    () => pickPrize([{ id: "a", weight: 1, stock: 1 }], 0.5, { a: 1 }),
+    RangeError,
   );
-  assert.equal(keychains.length, 2);
-  assert.ok(keychains[1] - keychains[0] >= 5);
-});
-
-test("wheelSlots rejects weights that are not positive integers", () => {
-  assert.throws(() => wheelSlots([{ id: "a", weight: 0 }]), RangeError);
-  assert.throws(() => wheelSlots([{ id: "a", weight: 2.5 }]), RangeError);
-  assert.deepEqual(wheelSlots([]), []);
-});
-
-test("pickSlot maps rolls onto equal slices", () => {
-  assert.equal(pickSlot(20, 0), 0);
-  assert.equal(pickSlot(20, 0.049), 0);
-  assert.equal(pickSlot(20, 0.05), 1);
-  assert.equal(pickSlot(20, 0.9999999), 19);
-  assert.equal(pickSlot(20, 1), 19);
 });
 
 test("spinTarget stops the chosen slice under the pointer", () => {
   for (const current of [0, 137.5, 2160, -45]) {
-    for (let slot = 0; slot < 20; slot++) {
+    for (let slot = 0; slot < 5; slot++) {
       for (const offset of [0.15, 0.5, 0.85]) {
-        const target = spinTarget(current, slot, 20, offset);
-        assert.equal(slotAt(target, 20), slot);
+        const target = spinTarget(current, slot, 5, offset);
+        assert.equal(slotAt(target, 5), slot);
         assert.ok(target - current >= SPIN_TURNS * 360);
         assert.ok(target - current < (SPIN_TURNS + 1) * 360);
       }
@@ -73,13 +91,18 @@ test("spinTarget stops the chosen slice under the pointer", () => {
   }
 });
 
-test("drawSpin picks a slice from the roll and keeps off its edges", () => {
+test("drawSpin picks the prize's slice by weight and keeps off its edges", () => {
   const rolls = [0.42, 0];
-  const draw = drawSpin(20, () => rolls.shift() ?? 0);
-  assert.deepEqual(draw, { slot: 8, offset: SLICE_MARGIN });
-  const high = drawSpin(20, () => 0.999999);
-  assert.equal(high.slot, 19);
+  const draw = drawSpin(LUCKY_WHEEL_PRIZES, {}, () => rolls.shift() ?? 0);
+  assert.deepEqual(draw, { slot: 1, offset: SLICE_MARGIN });
+  const high = drawSpin(LUCKY_WHEEL_PRIZES, {}, () => 0.999999);
+  assert.equal(high.slot, 4);
   assert.ok(high.offset <= 1 - SLICE_MARGIN);
+  // The same roll lands on the bookmark once the keycap is gone.
+  assert.equal(
+    drawSpin(LUCKY_WHEEL_PRIZES, KEYCAP_GONE, () => 0.999999).slot,
+    3,
+  );
 });
 
 test("addWin keeps the newest first and caps the history", () => {
@@ -122,6 +145,18 @@ test("countWins tallies each prize", () => {
       ],
       ids,
     ),
-    { keychain: 2, mascotSticker: 0, envSticker: 1, bookmark: 0 },
+    { keychain: 2, mascotSticker: 0, envSticker: 1, bookmark: 0, keycap: 0 },
+  );
+});
+
+test("normalizeClaims keeps whole positive counts for known prizes", () => {
+  const ids = LUCKY_WHEEL_PRIZES.map(({ id }) => id);
+  assert.deepEqual(normalizeClaims(null, ids), {});
+  assert.deepEqual(
+    normalizeClaims(
+      { keycap: 1, keychain: 2.5, bookmark: -1, mug: 4, envSticker: 3 },
+      ids,
+    ),
+    { keycap: 1, envSticker: 3 },
   );
 });

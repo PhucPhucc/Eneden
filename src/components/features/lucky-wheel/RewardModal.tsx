@@ -103,7 +103,7 @@ export function RewardModal({
             {reduceMotion ? null : <Confetti key={burst} />}
             <div className="bg-wheel-green px-6 pt-6 pb-12 text-center">
               <p className="font-cute text-lg font-extrabold tracking-wide text-wheel-gold uppercase">
-                {t("modal.eyebrow")}
+                {prize === "keycap" ? t("modal.special") : t("modal.eyebrow")}
               </p>
             </div>
             <div className="-mt-10 flex flex-col items-center px-6 pb-6 text-center">

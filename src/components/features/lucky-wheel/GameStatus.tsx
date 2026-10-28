@@ -37,9 +37,9 @@ export function GameStatus({ phase, prize }: GameStatusProps) {
   return (
     <section
       aria-live="polite"
-      className="relative flex min-h-32 items-center gap-4 rounded-4xl border-2 border-wheel-brown/10 bg-wheel-cream p-4 shadow-wheel-card sm:gap-6 sm:p-6"
+      className="relative flex min-h-32 items-center gap-4 rounded-4xl border-2 border-wheel-brown/10 bg-wheel-cream p-4 shadow-wheel-card sm:gap-6 sm:p-6 lg:short:min-h-0 lg:short:p-4"
     >
-      <span className="flex size-20 shrink-0 items-center justify-center rounded-full border-4 border-wheel-gold bg-white shadow-[inset_0_-4px_0_rgb(68_40_20/0.1)] sm:size-24">
+      <span className="flex size-20 shrink-0 items-center justify-center rounded-full border-4 border-wheel-gold bg-white shadow-[inset_0_-4px_0_rgb(68_40_20/0.1)] sm:size-24 lg:short:size-16">
         <MascotFace
           mood={PHASE_MOOD[phase]}
           className={cn(

@@ -2,17 +2,15 @@
 
 import { motion, MotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 
 import { LUCKY_WHEEL_PRIZES, type LuckyWheelPrizeId } from "@/data/lucky-wheel";
-import {
-  drawSpin,
-  type SpinDraw,
-  spinTarget,
-  wheelSlots,
-} from "@/lib/lucky-wheel";
+import { drawSpin, type SpinDraw, spinTarget } from "@/lib/lucky-wheel";
 import { cn } from "@/lib/utils";
-import { useLuckyWheelStore } from "@/store/luckyWheelStore";
+import {
+  useLuckyWheelStore,
+  useLuckyWheelStoreHydrated,
+} from "@/store/luckyWheelStore";
 
 import { GameStatus, type WheelPhase } from "./GameStatus";
 import type { MascotMood } from "./mascot";
@@ -24,9 +22,9 @@ import { WHEEL_FONTS } from "./wheel-fonts";
 import { WheelBackdrop } from "./WheelBackdrop";
 import { WheelTopBar } from "./WheelTopBar";
 
-const SLOTS = wheelSlots(LUCKY_WHEEL_PRIZES);
-
-const noSubscription = () => () => {};
+// Widened from the literal tuple: the page still handles an empty prize list.
+const SLOTS: readonly (typeof LUCKY_WHEEL_PRIZES)[number][] =
+  LUCKY_WHEEL_PRIZES;
 
 const HUB_MOOD: Partial<Record<WheelPhase, MascotMood>> = {
   spinning: "surprised",
@@ -49,12 +47,9 @@ interface Win {
  */
 export function LuckyWheelPage() {
   const t = useTranslations("luckyWheel");
-  // Until hydration the button cannot respond, so it shows "preparing".
-  const ready = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
+  // Wait for the stored claims too, or a reload could hand out the keycap again.
+  const ready = useLuckyWheelStoreHydrated();
+  const claims = useLuckyWheelStore((state) => state.claims);
   const recordWin = useLuckyWheelStore((state) => state.recordWin);
   const [rotation, setRotation] = useState(0);
   const [draw, setDraw] = useState<SpinDraw | null>(null);
@@ -79,7 +74,7 @@ export function LuckyWheelPage() {
     if (phase === "spinning" || phase === "loading" || !SLOTS.length) return;
     let next: SpinDraw;
     try {
-      next = drawSpin(SLOTS.length);
+      next = drawSpin(SLOTS, claims);
     } catch {
       setFailed(true);
       return;
@@ -119,15 +114,15 @@ export function LuckyWheelPage() {
       <div
         className={cn(
           WHEEL_FONTS,
-          "relative isolate min-h-svh overflow-x-hidden bg-wheel-cream font-wheel text-wheel-brown",
+          "relative isolate min-h-svh overflow-clip bg-wheel-cream font-wheel text-wheel-brown",
         )}
       >
         <WheelBackdrop />
 
-        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-4 pt-4 pb-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:short:pb-4">
           <WheelTopBar />
 
-          <main className="grid flex-1 items-center gap-x-12 gap-y-8 py-6 lg:grid-cols-[3fr_2fr]">
+          <main className="grid flex-1 items-center gap-x-12 gap-y-8 py-6 lg:grid-cols-[3fr_2fr] lg:short:gap-y-4 lg:short:py-2">
             <motion.header
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -137,10 +132,10 @@ export function LuckyWheelPage() {
               <p className="text-xs font-bold tracking-[0.16em] text-wheel-green uppercase sm:text-sm">
                 {t("eyebrow")}
               </p>
-              <h1 className="mt-2 font-cute text-4xl leading-[1.05] font-extrabold text-balance text-wheel-brown sm:text-5xl">
+              <h1 className="mt-2 font-cute text-4xl leading-[1.05] font-extrabold text-balance text-wheel-brown sm:text-5xl lg:short:text-4xl">
                 {t("title")}
               </h1>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-wheel-brown/85">
+              <p className="mt-4 max-w-md text-base leading-relaxed text-wheel-brown/85 lg:short:mt-2">
                 {t("intro")}
               </p>
             </motion.header>
@@ -149,17 +144,20 @@ export function LuckyWheelPage() {
               initial={{ opacity: 0, scale: 0.9, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 120, damping: 16 }}
-              className="relative flex flex-col items-center gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+              className="relative flex flex-col items-center gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:short:gap-6"
             >
               <SpinWheel
-                slots={SLOTS}
+                slots={SLOTS.map(({ id }) => ({
+                  id,
+                  label: t(`prizes.${id}`),
+                }))}
                 rotation={rotation}
                 winner={phase === "won" && win ? win.slot : null}
                 mood={HUB_MOOD[phase] ?? "sparkle"}
                 label={t("wheel", { count: SLOTS.length })}
                 spinning={phase === "spinning"}
                 onSettled={settle}
-                className="mt-6 max-w-md lg:max-w-[min(36rem,calc(100svh-15rem))]"
+                className="mt-6 max-w-md lg:max-w-[min(36rem,calc(100svh-15rem))] lg:short:mt-4 lg:short:max-w-[calc(100svh-13rem)]"
               />
               <div className="relative flex w-full justify-center">
                 {/* Edi cheers beside the button, clear of the wheel and its controls. */}
@@ -167,7 +165,7 @@ export function LuckyWheelPage() {
                   key={win?.spin ?? 0}
                   aria-hidden
                   className={cn(
-                    "pointer-events-none absolute bottom-0 left-0 hidden h-44 w-36 motion-reduce:animate-none xl:block",
+                    "pointer-events-none absolute bottom-0 left-0 hidden h-44 w-36 motion-reduce:animate-none xl:block short:h-32 short:w-26",
                     phase === "won" && "animate-wheel-hop",
                   )}
                 >
@@ -188,7 +186,7 @@ export function LuckyWheelPage() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
-              className="flex flex-col gap-6 lg:col-start-2 lg:self-start"
+              className="flex flex-col gap-6 lg:col-start-2 lg:self-start lg:short:gap-4"
             >
               <GameStatus phase={phase} prize={win?.id ?? null} />
               <RewardGrid

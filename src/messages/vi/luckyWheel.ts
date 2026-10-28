@@ -2,7 +2,7 @@ export const luckyWheel = {
   meta: {
     title: "Vòng quay may mắn | Eneden",
     description:
-      "Quay vòng quay ENEDEN để nhận móc khoá, sticker mascot, sticker ENV hoặc bookmark.",
+      "Quay vòng quay ENEDEN để nhận móc khoá, sticker mascot, sticker ENV, bookmark hoặc keycap.",
   },
   back: "Quay lại",
   enterFullscreen: "Toàn màn hình",
@@ -47,6 +47,7 @@ export const luckyWheel = {
     eyebrow: "Chúc mừng!",
     title: "Bạn trúng {prize}",
     body: "Đưa màn hình này cho bạn ở quầy Eneden để nhận quà nhé.",
+    special: "Giải đặc biệt!",
     confirm: "Tuyệt vời!",
   },
   prizes: {
@@ -55,6 +56,7 @@ export const luckyWheel = {
     mascotSticker: "Sticker mascot",
     envSticker: "Sticker ENV",
     bookmark: "Bookmark",
+    keycap: "Keycap",
   },
   history: {
     open: "Lịch sử quà",

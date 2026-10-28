@@ -14,7 +14,9 @@ const GOLD_EDGE = 98.5;
 const BULB_RADIUS = 104;
 const BULBS = 24;
 const FACE = 95;
-const MARK_RADIUS = 67;
+const MARK_RADIUS = 48;
+const MARK_SIZE = 46;
+const LABEL_RADIUS = 79;
 
 /** Quick start, long hopeful slow-down: the last turn takes most of the time. */
 const SPIN: Transition = { duration: 5.6, ease: [0.12, 0.8, 0.2, 1] };
@@ -34,7 +36,8 @@ function slicePath(index: number, slice: number) {
 }
 
 interface SpinWheelProps {
-  slots: readonly { id: LuckyWheelPrizeId }[];
+  /** One equal slice per prize, with the name printed on it. */
+  slots: readonly { id: LuckyWheelPrizeId; label: string }[];
   /** Clockwise rotation in degrees; changing it spins the wheel there. */
   rotation: number;
   /** Slice that won the last spin, lit once the wheel has stopped. */
@@ -174,22 +177,45 @@ export function SpinWheel({
         onAnimationComplete={onSettled}
       >
         <svg viewBox="-110 -110 220 220" aria-hidden className="size-full">
-          {slots.map(({ id: prizeId }, index) => (
-            <g key={index}>
-              <path
-                d={slicePath(index, slice)}
-                stroke="#fff4df"
-                strokeOpacity={0.85}
-                strokeWidth={0.9}
-                strokeLinejoin="round"
-                className={PRIZE_STYLE[prizeId].slice}
-              />
-              <g
-                transform={`rotate(${index * slice + slice / 2}) translate(0 ${-MARK_RADIUS})`}
-              >
-                <SliceMark id={prizeId} />
+          {slots.map(({ id: prizeId, label: name }, index) => {
+            const middle = index * slice + slice / 2;
+            return (
+              <g key={prizeId}>
+                <path
+                  d={slicePath(index, slice)}
+                  stroke="#f5be42"
+                  strokeWidth={2.5}
+                  strokeLinejoin="round"
+                  className={PRIZE_STYLE[prizeId].slice}
+                />
+                <g transform={`rotate(${middle}) translate(0 ${-MARK_RADIUS})`}>
+                  <SliceMark id={prizeId} size={MARK_SIZE} />
+                </g>
+                <text
+                  transform={`rotate(${middle}) translate(0 ${-LABEL_RADIUS})`}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={10.5}
+                  className={cn(
+                    "font-cute font-extrabold",
+                    PRIZE_STYLE[prizeId].label,
+                  )}
+                >
+                  {name}
+                </text>
               </g>
-            </g>
+            );
+          })}
+          {/* Gold pegs on the slice lines, which the pointer ticks against. */}
+          {slots.map(({ id: prizeId }, index) => (
+            <circle
+              key={prizeId}
+              r={3.4}
+              transform={`rotate(${index * slice}) translate(0 ${-(FACE - 5)})`}
+              fill="#f5be42"
+              stroke="#442814"
+              strokeWidth={1.2}
+            />
           ))}
           {winner !== null ? (
             <>
