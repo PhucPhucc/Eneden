@@ -31,6 +31,9 @@
   --font-trip: var(--font-inter), "Inter", var(--font-be-vietnam), sans-serif;
   --font-trip-display:
     var(--font-alegreya), "Alegreya", var(--font-eb-garamond), serif;
+  /* Vòng quay faces: Baloo 2 headings, Inter UI (`WHEEL_FONTS` in lucky-wheel/). */
+  --font-wheel:
+    var(--font-wheel-inter), "Inter", var(--font-be-vietnam), sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -213,6 +216,151 @@
     }
     50% {
       translate: 0 -3px;
+    }
+  }
+
+  /* Vòng quay may mắn (/vong-quay): a sunlit countryside gift shop. */
+  --color-wheel-green: #237a3b;
+  --color-wheel-green-deep: #165227;
+  --color-wheel-gold: #f5be42;
+  --color-wheel-gold-deep: #c58a1a;
+  --color-wheel-cream: #fff4df;
+  --color-wheel-brown: #442814;
+  --color-wheel-red: #d92d28;
+  --color-wheel-wood: #9a6235;
+  --color-wheel-wall: #f1d9b0;
+  --shadow-wheel-card:
+    0 14px 28px -16px rgb(68 40 20 / 0.5), 0 2px 0 rgb(68 40 20 / 0.06);
+  --shadow-wheel-lift: 0 24px 48px -20px rgb(68 40 20 / 0.6);
+  --animate-wheel-twinkle: wheel-twinkle 0.9s ease-in-out infinite alternate;
+  --animate-wheel-drift: wheel-drift 9s ease-in-out infinite;
+  --animate-wheel-sway: wheel-sway 4.5s ease-in-out infinite alternate;
+  --animate-wheel-glow: wheel-glow 0.8s ease-in-out infinite alternate;
+  --animate-wheel-zoom: wheel-zoom 28s ease-in-out infinite alternate;
+  --animate-wheel-rays: wheel-rays 48s linear infinite;
+  --animate-wheel-bob: wheel-bob 2.4s ease-in-out infinite;
+  --animate-wheel-tick: wheel-tick 0.14s ease-in-out infinite alternate;
+  --animate-wheel-pulse: wheel-pulse 1.8s ease-out infinite;
+  --animate-wheel-leaf: wheel-leaf 16s linear infinite;
+  --animate-wheel-hop: wheel-hop 0.9s ease-out 2;
+
+  @keyframes wheel-twinkle {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes wheel-drift {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    20%,
+    70% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      translate: 14px -90px;
+    }
+  }
+
+  @keyframes wheel-sway {
+    from {
+      rotate: -2deg;
+    }
+    to {
+      rotate: 2deg;
+    }
+  }
+
+  @keyframes wheel-glow {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes wheel-zoom {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.07;
+    }
+  }
+
+  @keyframes wheel-rays {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes wheel-bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes wheel-tick {
+    from {
+      rotate: -9deg;
+    }
+    to {
+      rotate: 5deg;
+    }
+  }
+
+  @keyframes wheel-pulse {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 1.25;
+    }
+  }
+
+  @keyframes wheel-leaf {
+    0% {
+      opacity: 0;
+      translate: 0 -10vh;
+      rotate: 0deg;
+    }
+    10%,
+    85% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      translate: 18vw 110vh;
+      rotate: 540deg;
+    }
+  }
+
+  @keyframes wheel-hop {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    30% {
+      translate: 0 -22px;
+    }
+    55% {
+      translate: 0 0;
+    }
+    70% {
+      translate: 0 -8px;
     }
   }
 }

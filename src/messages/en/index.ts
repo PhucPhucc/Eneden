@@ -12,6 +12,7 @@ import { gamification } from "./gamification";
 import { landing } from "./landing";
 import { language } from "./language";
 import { library } from "./library";
+import { luckyWheel } from "./luckyWheel";
 import { map } from "./map";
 import { metadata } from "./metadata";
 import { nav } from "./nav";
@@ -46,6 +47,7 @@ const messages = {
   soTay,
   adminAnalytics,
   notFound,
+  luckyWheel,
 } as const;
 
 export default messages;
