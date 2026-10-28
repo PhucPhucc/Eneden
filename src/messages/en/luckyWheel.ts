@@ -2,7 +2,7 @@ export const luckyWheel = {
   meta: {
     title: "Lucky wheel | Eneden",
     description:
-      "Spin the ENEDEN wheel to win a keychain, a mascot sticker, an ENV sticker, a bookmark or a keycap.",
+      "Spin the ENEDEN wheel to win a keychain, an EDI sticker, an ENV sticker, a bookmark or a keycap.",
   },
   back: "Back",
   enterFullscreen: "Full screen",
@@ -53,7 +53,7 @@ export const luckyWheel = {
   prizes: {
     title: "The gifts",
     keychain: "Keychain",
-    mascotSticker: "Mascot sticker",
+    mascotSticker: "EDI sticker",
     envSticker: "ENV sticker",
     bookmark: "Bookmark",
     keycap: "Keycap",

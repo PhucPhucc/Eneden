@@ -165,11 +165,11 @@ export function LuckyWheelPage() {
                   key={win?.spin ?? 0}
                   aria-hidden
                   className={cn(
-                    "pointer-events-none absolute bottom-0 left-0 hidden h-44 w-36 motion-reduce:animate-none xl:block short:h-32 short:w-26",
+                    "pointer-events-none absolute bottom-0 -left-6 hidden h-40 w-40 motion-reduce:animate-none xl:block short:h-28 short:w-28",
                     phase === "won" && "animate-wheel-hop",
                   )}
                 >
-                  <span className="block size-full origin-bottom animate-wheel-sway bg-[url(/mascots/eneden-deer-explorer.webp)] bg-contain bg-bottom bg-no-repeat motion-reduce:animate-none" />
+                  <span className="block size-full origin-bottom animate-wheel-sway bg-[url(/mascots/eneden-deer-ticket.webp)] bg-contain bg-bottom bg-no-repeat motion-reduce:animate-none" />
                 </span>
                 <SpinButton
                   ref={spinButton}
