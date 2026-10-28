@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowLeftIcon, BookOpenIcon, LocateFixedIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  BookOpenIcon,
+  LocateFixedIcon,
+  RefreshCwIcon,
+} from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -17,7 +22,9 @@ const PILL =
 /**
  * Stage 1 on the map, at the top on phones so the chat bubble and the unlock
  * toasts at the bottom never cover it: who to find, how the search is going, the hint once
- * enough other pins were opened, and the way back to the bus trip.
+ * enough other pins were opened, and the way back to the bus trip. On phones the
+ * map's own panel is hidden behind it, so it also says when the "?" pins are
+ * still loading or failed to load.
  */
 export function BusTripMapHunt({
   locale,
@@ -25,25 +32,40 @@ export function BusTripMapHunt({
   animalSlug,
   name,
   image,
+  pins,
   found,
   misses,
   hinting,
   onShowHint,
+  onRetry,
 }: {
   locale: string;
   eventCode: string;
   animalSlug: string;
-  /** Unknown when the animal has no pin on the map. */
+  /** Unknown until the catalog loads, or when the animal has no pin on the map. */
   name?: string;
   image?: string;
+  /** The "?" pins come from the catalog; `missing` means it loaded without a pin for the animal. */
+  pins: "loading" | "error" | "missing" | "ready";
   found: boolean;
   misses: number;
   hinting: boolean;
   onShowHint: () => void;
+  onRetry: () => void;
 }) {
   const t = useTranslations("busTrip.hunt");
+  const tCommon = useTranslations("common");
   const reduced = useReducedMotion();
   const label = name ?? animalSlug;
+  const status = found
+    ? t("missionFound", { name: label })
+    : pins === "loading"
+      ? t("pinsLoading")
+      : pins === "error"
+        ? t("pinsError")
+        : misses > 0
+          ? t("misses", { count: misses })
+          : t("tapPins");
   return (
     <motion.section
       aria-label={t("bannerLabel")}
@@ -76,12 +98,12 @@ export function BusTripMapHunt({
               ? t("foundTitle", { name: label })
               : t("find", { name: label })}
           </p>
-          <p className="text-xs text-trip-muted" aria-live="polite">
-            {found
-              ? t("missionFound", { name: label })
-              : misses > 0
-                ? t("misses", { count: misses })
-                : t("tapPins")}
+          <p
+            className="text-xs text-trip-muted"
+            aria-live="polite"
+            role={pins === "error" ? "alert" : "status"}
+          >
+            {status}
           </p>
         </div>
       </div>
@@ -101,7 +123,19 @@ export function BusTripMapHunt({
           <ArrowLeftIcon aria-hidden className="size-4" />
           {t("backToTrip")}
         </Link>
-        {found || !name ? (
+        {pins === "error" ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className={cn(
+              PILL,
+              "ml-auto bg-trip-green text-trip-cream hover:bg-trip-forest",
+            )}
+          >
+            <RefreshCwIcon aria-hidden className="size-4" />
+            {tCommon("retry")}
+          </button>
+        ) : found || pins === "missing" ? (
           <Link
             href={`/${locale}/animal/${animalSlug}`}
             className={cn(

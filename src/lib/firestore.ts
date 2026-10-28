@@ -1,8 +1,11 @@
+// Reads go to the server on purpose: with the backend unreachable, plain
+// `getDocs` resolves from the (empty) memory cache and the catalog looks
+// empty instead of failing, so nothing offers a retry.
 import {
   collection,
   doc,
-  getDoc,
-  getDocs,
+  getDocFromServer,
+  getDocsFromServer,
   query,
   where,
 } from "firebase/firestore";
@@ -95,7 +98,7 @@ function mapAnimalDoc(
 async function fetchAllAnimalsRaw(): Promise<Animal[]> {
   const db = requireDb();
 
-  const snap = await getDocs(collection(db, "animals"));
+  const snap = await getDocsFromServer(collection(db, "animals"));
   if (snap.empty) return [];
 
   const regions = await fetchAllRegionsRaw();
@@ -105,13 +108,13 @@ async function fetchAllAnimalsRaw(): Promise<Animal[]> {
 }
 
 async function fetchAllRegionsRaw(): Promise<RegionBase[]> {
-  const snap = await getDocs(collection(requireDb(), "regions"));
+  const snap = await getDocsFromServer(collection(requireDb(), "regions"));
   return snap.docs.map((d) => mapRegionDoc(d.data(), d.id));
 }
 
 export async function getRegionBySlug(slug: string): Promise<Region> {
   const db = requireDb();
-  const snap = await getDoc(doc(db, "regions", slug));
+  const snap = await getDocFromServer(doc(db, "regions", slug));
   if (!snap.exists()) throw new CatalogError("not-found");
 
   const animals = await fetchAllAnimalsRaw();
@@ -120,7 +123,7 @@ export async function getRegionBySlug(slug: string): Promise<Region> {
 
 export async function getAnimalBySlug(slug: string): Promise<Animal> {
   const db = requireDb();
-  const snap = await getDoc(doc(db, "animals", slug));
+  const snap = await getDocFromServer(doc(db, "animals", slug));
   if (!snap.exists()) throw new CatalogError("not-found");
 
   const regions = await fetchAllRegionsRaw();
@@ -135,7 +138,7 @@ export async function getAllAnimals(): Promise<Animal[]> {
 export async function getMapRegions(): Promise<Region[]> {
   const [regions, snapshot] = await Promise.all([
     fetchAllRegionsRaw(),
-    getDocs(collection(requireDb(), "animals")),
+    getDocsFromServer(collection(requireDb(), "animals")),
   ]);
   const animals = snapshot.docs.map((entry) =>
     mapAnimalDoc({ ...entry.data(), slug: entry.id }, regions),
@@ -196,14 +199,14 @@ function mapParkAnimalRecordDoc(
 
 export async function getParks(): Promise<Park[]> {
   const db = requireDb();
-  const snap = await getDocs(collection(db, "parks"));
+  const snap = await getDocsFromServer(collection(db, "parks"));
 
   return snap.docs.map((d) => mapParkDoc({ ...d.data(), slug: d.id }));
 }
 
 export async function getParkBySlug(slug: string): Promise<Park> {
   const db = requireDb();
-  const snap = await getDoc(doc(db, "parks", slug));
+  const snap = await getDocFromServer(doc(db, "parks", slug));
   if (!snap.exists()) throw new CatalogError("not-found");
 
   return mapParkDoc({ ...snap.data(), slug: snap.id });
@@ -217,7 +220,7 @@ async function fetchParkAnimalRecordsRaw(
     collection(db, "parkAnimalRecords"),
     where("parkSlug", "==", parkSlug),
   );
-  const snap = await getDocs(q);
+  const snap = await getDocsFromServer(q);
 
   return snap.docs.map((d) =>
     mapParkAnimalRecordDoc({ ...d.data(), id: d.id }),
@@ -245,8 +248,8 @@ export async function getBusTrip(eventCode: string): Promise<BusTripData> {
   if (!isSlug(eventCode)) throw new CatalogError("not-found");
   const ref = doc(requireDb(), "busTrip", eventCode);
   const [event, species] = await Promise.all([
-    getDoc(ref),
-    getDocs(collection(ref, "species")),
+    getDocFromServer(ref),
+    getDocsFromServer(collection(ref, "species")),
   ]);
   if (!event.exists()) throw new CatalogError("not-found");
   return parseBusTrip(

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useBusTripHunt } from "@/components/features/bus-trip/use-bus-trip-hunt";
 import { INK_SHADOW, stickerIconButton, Tape } from "@/components/ui/journal";
 import { cn } from "@/lib/utils";
 
@@ -25,16 +26,18 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
   const t = useTranslations("chatbot");
   const [showGreeting, setShowGreeting] = useState(false);
   const mascotRef = useRef<ChatMascotHandle>(null);
+  // On a bus trip mission the bubble would sit on the map's southern "?" pins.
+  const hunting = useBusTripHunt().step !== "off";
 
   useEffect(() => {
-    if (open || readGreetingDismissed()) return;
+    if (open || hunting || readGreetingDismissed()) return;
 
     const timer = window.setTimeout(
       () => setShowGreeting(true),
       GREETING_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, hunting]);
 
   useEffect(() => {
     if (!showGreeting || !window.matchMedia(PHONE_QUERY).matches) return;
@@ -60,7 +63,7 @@ export function ChatLauncher({ open = false, onClick }: ChatLauncherProps) {
   return (
     <>
       <AnimatePresence>
-        {showGreeting && !open && (
+        {showGreeting && !open && !hunting && (
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.9, rotate: 0 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: -2 }}

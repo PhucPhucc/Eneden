@@ -66,6 +66,8 @@ export const busTrip = {
     bannerLabel: "Nhiệm vụ chuyến xe",
     find: "Tìm {name}",
     tapPins: "Chạm các dấu ? trên bản đồ",
+    pinsLoading: "Đang tìm các dấu ? trên bản đồ…",
+    pinsError: "Chưa tải được các dấu ?. Kiểm tra mạng rồi thử lại nhé.",
     misses: "Đã mở {count} dấu khác",
     hint: "Gợi ý: {name} ở quanh dấu đang nhấp nháy.",
     showHint: "Chỉ chỗ",

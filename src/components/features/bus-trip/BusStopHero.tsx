@@ -225,6 +225,7 @@ function Road({ cruising }: { cruising: boolean }) {
         strokeWidth={2.5}
         strokeLinecap="round"
         strokeDasharray="14 12"
+        initial={{ strokeDashoffset: 0 }}
         animate={
           cruising ? { strokeDashoffset: [0, 26] } : { strokeDashoffset: 0 }
         }

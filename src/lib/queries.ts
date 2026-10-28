@@ -1,8 +1,10 @@
 import {
   useQueries,
   useQuery,
+  useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { CatalogError } from "@/lib/catalog";
 import type { Animal } from "@/types/animal";
@@ -20,11 +22,26 @@ export const regionKeys = {
   detail: (slug: string) => ["regions", slug] as const,
 };
 
+/** Every region with its animals: the map's "?" pins and the passport share it. */
+const mapRegionsQuery = {
+  queryKey: regionKeys.map,
+  queryFn: async () => (await loadFirestore()).getMapRegions(),
+};
+
 export function useMapRegions() {
-  return useQuery({
-    queryKey: regionKeys.map,
-    queryFn: async () => (await loadFirestore()).getMapRegions(),
-  });
+  return useQuery(mapRegionsQuery);
+}
+
+/**
+ * Warms the map's pins while the player is still on the previous page, so
+ * the "?" marks are there the moment the map opens instead of seconds later
+ * on venue Wi-Fi.
+ */
+export function usePrefetchMapRegions(enabled = true) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (enabled) void queryClient.prefetchQuery(mapRegionsQuery);
+  }, [enabled, queryClient]);
 }
 
 export const animalKeys = {
@@ -120,10 +137,7 @@ export function usePassportCatalog(): PassportCatalogQuery {
         queryKey: animalKeys.all,
         queryFn: async () => (await loadFirestore()).getAllAnimals(),
       },
-      {
-        queryKey: regionKeys.map,
-        queryFn: async () => (await loadFirestore()).getMapRegions(),
-      },
+      mapRegionsQuery,
       {
         queryKey: parkKeys.all,
         queryFn: async () => (await loadFirestore()).getParks(),

@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Image from "@/components/ui/image";
+import { COARSE_POINTER_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import type { Locale } from "@/i18n/config";
 import { cloudinaryLoader, isCloudinaryImageUrl } from "@/lib/cloudinary";
 import { hasProgressEvent, progressKeys } from "@/lib/gamification";
@@ -135,6 +136,9 @@ export function AnimalDiscoveryLayer({
   const t = useTranslations("map.discovery");
   const tHunt = useTranslations("busTrip.hunt");
   const reducedMotion = useReducedMotion();
+  // Touch screens have no hover: a tooltip there only opens by focus and then
+  // sits over the map until the next tap.
+  const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
   const hydrated = useUserStoreHydrated();
   const events = useUserStore((state) => state.events);
   const discoverAnimal = useUserStore((state) => state.discoverAnimal);
@@ -145,6 +149,9 @@ export function AnimalDiscoveryLayer({
     first: boolean;
   } | null>(null);
   const triggerRef = useRef<Element | null>(null);
+  // Focus goes back to the pin only for keyboard users; after a tap it would
+  // open the pin's tooltip and leave it stuck over the map.
+  const viaKeyboardRef = useRef(false);
   const active = pins.find((pin) => pin.id === selection?.id);
   const animalName = active && localize(active.animal, "name", locale);
 
@@ -152,8 +159,10 @@ export function AnimalDiscoveryLayer({
     pin: DiscoveryPin,
     unlocked: boolean,
     trigger: Element,
+    viaKeyboard: boolean,
   ) => {
     triggerRef.current = trigger;
+    viaKeyboardRef.current = viaKeyboard;
     closePanels(false);
     discoverAnimal({
       animalSlug: pin.animal.slug,
@@ -191,7 +200,7 @@ export function AnimalDiscoveryLayer({
           ? t("unlockedPin", { name, region })
           : t("mysteryPin", { region });
         return (
-          <Tooltip.Root key={pin.id}>
+          <Tooltip.Root key={pin.id} open={coarsePointer ? false : undefined}>
             <Marker coordinates={pin.coordinates}>
               {/* Native SVG, not foreignObject: WebKit drops animated HTML inside SVG. */}
               <Tooltip.Trigger asChild>
@@ -214,11 +223,11 @@ export function AnimalDiscoveryLayer({
                   onKeyDown={(event) => {
                     if (event.key !== "Enter" && event.key !== " ") return;
                     event.preventDefault();
-                    selectPin(pin, unlocked, event.currentTarget);
+                    selectPin(pin, unlocked, event.currentTarget, true);
                   }}
                   onClick={(event) => {
                     event.stopPropagation();
-                    selectPin(pin, unlocked, event.currentTarget);
+                    selectPin(pin, unlocked, event.currentTarget, false);
                   }}
                 >
                   <circle r={22} fill="transparent" />
@@ -318,7 +327,10 @@ export function AnimalDiscoveryLayer({
           className={`max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-3xl border-primary/30 p-6 text-center ${reducedMotion ? "data-open:animate-none data-closed:animate-none" : ""}`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            if (triggerRef.current instanceof SVGElement)
+            if (
+              viaKeyboardRef.current &&
+              triggerRef.current instanceof SVGElement
+            )
               triggerRef.current.focus();
           }}
         >

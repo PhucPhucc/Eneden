@@ -66,6 +66,9 @@ export const busTrip = {
     bannerLabel: "Bus trip mission",
     find: "Find the {name}",
     tapPins: "Tap the ? pins on the map",
+    pinsLoading: "Looking for the ? pins on the map…",
+    pinsError:
+      "The ? pins could not be loaded. Check your connection and try again.",
     misses:
       "{count, plural, one {# other pin opened} other {# other pins opened}}",
     hint: "Hint: the {name} is near the glowing pin.",

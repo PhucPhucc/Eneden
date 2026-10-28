@@ -32,6 +32,7 @@ Bàn giấy phải chơi được trọn vẹn mà không cần điện thoại.
    - Vào trang, người chơi nhập tên (`progress.playerName`). Tên in trên vé và ký dưới lời hứa ở chặng 4, nên chặng 4 bỏ ô ký tên.
    - Người chơi bốc vé như cũ. Vé hiện to rồi thu gọn, kèm màn nhiệm vụ: con vật đã đi lạc trên bản đồ. Bấm "Mở bản đồ" để sang `/map`.
    - Trên `/map` có băng rôn nhiệm vụ (`BusTripMapHunt`). Người chơi mở từng dấu "?" để tìm.
+     - Dấu "?" lấy từ catalog Firestore. Màn nhiệm vụ tải sẵn dữ liệu này (`usePrefetchMapRegions`) để sang bản đồ là có ngay; trên điện thoại bảng khám phá của bản đồ bị ẩn, nên băng rôn tự báo "đang tìm các dấu ?", báo lỗi và có nút "Thử lại". Trong lúc làm nhiệm vụ, bong bóng chào của chatbot không hiện.
      - Mỗi dấu sai cộng `progress.misses`.
      - Sai 3 lần (`HUNT_HINT_AFTER`) thì dấu đúng nhấp nháy, kèm nút "Chỉ chỗ" bay tới tỉnh có con vật.
      - Mở đúng thì ghi `progress.found`. Hộp thoại chỉ có một nút "Đưa {tên} về nhà" dẫn sang trang con vật, không có "Để sau".

@@ -15,6 +15,7 @@ import {
   stickerButton,
 } from "@/components/ui/journal";
 import { localize } from "@/lib/locale-text";
+import { usePrefetchMapRegions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 import { AnimalTicketCard } from "./AnimalTicketCard";
@@ -96,6 +97,8 @@ export function TicketStage({ animal, species, progress, locale }: StageProps) {
   const tHunt = useTranslations("busTrip.hunt");
   const reduced = useReducedMotion();
   const name = localize(animal, "name", locale);
+  // The map's "?" pins are ready by the time the player gets there.
+  usePrefetchMapRegions(!progress.found);
   // Back from the map, the ticket has already been shown.
   const [intro, setIntro] = useState(
     !progress.found && progress.misses === undefined,

@@ -72,7 +72,8 @@ function loadQueries(
         return {};
       },
       query: (collection: string) => collection,
-      getDocs: async (collection: string) => {
+      // Server-only reads: offline they reject instead of serving an empty cache.
+      getDocsFromServer: async (collection: string) => {
         calls.push(collection);
         if (options.failure) throw options.failure;
         assert.ok(collection in documents);
@@ -83,7 +84,7 @@ function loadQueries(
             : [{ id: ids[collection], data: () => documents[collection] }],
         };
       },
-      getDoc: async ({
+      getDocFromServer: async ({
         collection,
         id,
       }: {
