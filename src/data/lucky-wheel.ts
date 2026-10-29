@@ -10,7 +10,7 @@ import type { WheelPrize } from "@/lib/lucky-wheel";
 export const LUCKY_WHEEL_PRIZES = [
   {
     id: "keychain",
-    weight: 10,
+    weight: 20,
     image: "/images/lucky-wheel/prizes/keychain.webp",
   },
   {
@@ -20,7 +20,7 @@ export const LUCKY_WHEEL_PRIZES = [
   },
   {
     id: "envSticker",
-    weight: 40,
+    weight: 30,
     image: "/images/lucky-wheel/prizes/env-sticker.webp",
   },
   {
@@ -30,8 +30,8 @@ export const LUCKY_WHEEL_PRIZES = [
   },
   {
     id: "keycap",
-    weight: 1,
-    stock: 1,
+    weight: 0,
+    stock: 0,
     image: "/images/lucky-wheel/prizes/keycap.webp",
   },
 ] as const satisfies readonly WheelPrize[];
