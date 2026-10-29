@@ -20,12 +20,12 @@ export const LUCKY_WHEEL_PRIZES = [
   },
   {
     id: "envSticker",
-    weight: 35,
+    weight: 40,
     image: "/images/lucky-wheel/prizes/env-sticker.webp",
   },
   {
     id: "bookmark",
-    weight: 20,
+    weight: 15,
     image: "/images/lucky-wheel/prizes/bookmark.webp",
   },
   {
