@@ -4,7 +4,7 @@ Site chạy trên VPS bằng Docker: container `app` (Next.js standalone, cổng
 
 ```
 PR / push ─┬─▶ check: lint, typecheck, format:check, test (Node theo .nvmrc)
-           └─▶ build: next build trên runner → docker build ── PR dừng ở đây
+           └─▶ build: next build trên runner → docker buildx build ── PR dừng ở đây
                  └─▶ (chỉ push main) đẩy ghcr.io/phucphucc/eneden:sha-…
 check + build xanh trên main ─▶ deploy: SSH vào VPS, copy compose + Caddyfile,
                                 pull đúng sha-…, up -d --wait, rồi gắn tag latest
@@ -12,6 +12,7 @@ check + build xanh trên main ─▶ deploy: SSH vào VPS, copy compose + Caddyf
 
 - `check` và `build` chạy song song. `node_modules`, `.next/cache` và cache của ESLint/Prettier/tsc được lưu trong Actions cache, nên lần chạy sau chỉ làm lại phần đã đổi. Chỉ `main` ghi `.next/cache`; PR dùng lại cache của `main`.
 - `Dockerfile`: chỉ đóng gói bản standalone đã build sẵn (`.next/standalone`, `.next/static`, `public`), image chạy bằng user `node`. Docker không cài npm hay build gì.
+- Image được build tái lập (`SOURCE_DATE_EPOCH=0` + `rewrite-timestamp=true`), các layer xếp từ ít đổi đến hay đổi: `node_modules` → `public` → server → `.next/static`. Layer nào không đổi nội dung thì giữ nguyên digest, nên GHCR không nhận lại và VPS không tải lại nó: deploy thường chỉ phải tải vài MB phần server/static thay vì toàn bộ image (đường GHCR → VPS chậm, khoảng 0,3 MB/s).
 - `.github/actions/setup`: composite action dùng chung cho `check` và `build` (Node theo `.nvmrc`, khôi phục `node_modules`, chỉ `npm ci` khi lockfile đổi).
 - `deploy/docker-compose.yml`, `deploy/Caddyfile`: được workflow copy sang `/opt/eneden` mỗi lần deploy.
 - `.github/workflows/ci.yml`: workflow **CI/CD**. Job `deploy` chỉ chạy khi `check` và `build` đều xanh trên `main`, dùng environment `production`, deploy đúng image `sha-<commit>` của lần chạy đó và báo lỗi nếu container `app` không lên `healthy` trong 120 giây. Tag `latest` chỉ được dời sang image mới sau khi deploy thành công. Bấm tay được ở tab Actions (Run workflow).

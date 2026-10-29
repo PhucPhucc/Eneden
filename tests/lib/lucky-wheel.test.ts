@@ -26,7 +26,7 @@ test("the everyday prizes split 100 and the keycap is a single unit", () => {
   assert.equal(keycap && "stock" in keycap ? keycap.stock : undefined, 1);
 });
 
-test("once the keycap is won the odds are exactly 10/35/35/20", () => {
+test("once the keycap is won the odds are exactly 10/35/40/15", () => {
   const winner = (roll: number) =>
     LUCKY_WHEEL_PRIZES[pickPrize(LUCKY_WHEEL_PRIZES, roll, KEYCAP_GONE)].id;
   assert.equal(winner(0), "keychain");
@@ -34,8 +34,8 @@ test("once the keycap is won the odds are exactly 10/35/35/20", () => {
   assert.equal(winner(0.1), "mascotSticker");
   assert.equal(winner(0.449), "mascotSticker");
   assert.equal(winner(0.45), "envSticker");
-  assert.equal(winner(0.799), "envSticker");
-  assert.equal(winner(0.8), "bookmark");
+  assert.equal(winner(0.849), "envSticker");
+  assert.equal(winner(0.85), "bookmark");
   assert.equal(winner(1), "bookmark");
 
   const counts = LUCKY_WHEEL_PRIZES.map(() => 0);
@@ -44,7 +44,7 @@ test("once the keycap is won the odds are exactly 10/35/35/20", () => {
     counts[pickPrize(LUCKY_WHEEL_PRIZES, (step + 0.5) / steps, KEYCAP_GONE)] +=
       1;
   }
-  assert.deepEqual(counts, [1000, 3500, 3500, 2000, 0]);
+  assert.deepEqual(counts, [1000, 3500, 4000, 1500, 0]);
 });
 
 test("while it is in stock the keycap wins about one spin in a hundred", () => {
