@@ -26,9 +26,9 @@ const mod = (value: number, base: number) => ((value % base) + base) % base;
 
 /**
  * The prize a roll in [0, 1) wins: each prize owns a stretch of [0, 1) as
- * wide as its share of the weights, and prizes out of stock own none. The
- * wheel shows one equal slice per prize, so the odds live only here and are
- * never drawn on screen.
+ * wide as its share of the weights, and prizes with weight 0 or out of
+ * stock own none. The wheel shows one equal slice per prize, so the odds
+ * live only here and are never drawn on screen.
  */
 export function pickPrize(
   prizes: readonly WheelPrize[],
@@ -36,15 +36,15 @@ export function pickPrize(
   claims: WheelClaims = {},
 ): number {
   for (const prize of prizes) {
-    if (!(prize.weight > 0)) {
-      throw new RangeError(`Prize "${prize.id}" needs a positive weight`);
+    if (!(prize.weight >= 0) || !Number.isFinite(prize.weight)) {
+      throw new RangeError(`Prize "${prize.id}" needs a non-negative weight`);
     }
   }
   const weights = prizes.map((prize) =>
     remainingStock(prize, claims) > 0 ? prize.weight : 0,
   );
   const total = weights.reduce((sum, weight) => sum + weight, 0);
-  if (total === 0) throw new RangeError("Every prize is out of stock");
+  if (total === 0) throw new RangeError("No prize can be won");
   let reach = 0;
   let last = 0;
   for (let index = 0; index < prizes.length; index++) {

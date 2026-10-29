@@ -3,8 +3,8 @@ import type { WheelPrize } from "@/lib/lucky-wheel";
 /**
  * Prizes on the lucky wheel page (`/vong-quay`), one slice each, in rim
  * order. `weight` is the relative chance per spin: the four everyday gifts
- * split 100 as 10/35/40/15, and the keycap adds about 1% until its single
- * unit (`stock`) is won, after which the spin is back to exactly 10/35/40/15.
+ * split 100 as 20/35/30/15. The keycap is switched off (weight 0, no stock):
+ * its slice stays on the wheel but it is never drawn.
  * Names live in `luckyWheel.prizes.<id>`; pictures in `/images/lucky-wheel/prizes/`.
  */
 export const LUCKY_WHEEL_PRIZES = [
