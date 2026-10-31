@@ -21,6 +21,9 @@ import {
   IconBadge,
   JournalHeading,
   paperCard,
+  rail,
+  RAIL_ITEM,
+  RailHint,
   revealUp,
   stickerButton,
   Tape,
@@ -72,17 +75,20 @@ export function ThreatsSection({
       />
 
       {threatCards.length ? (
-        <ul className="grid gap-6 md:grid-cols-2">
-          {threatCards.map((card, cardIndex) => (
-            <ThreatCard
-              key={`${card.titleEn}-${cardIndex}`}
-              card={card}
-              locale={locale}
-              tilt={tiltAt(cardIndex)}
-              onHelpOpened={onHelpOpened}
-            />
-          ))}
-        </ul>
+        <>
+          <ul className={rail("md:grid-cols-2")}>
+            {threatCards.map((card, cardIndex) => (
+              <ThreatCard
+                key={`${card.titleEn}-${cardIndex}`}
+                card={card}
+                locale={locale}
+                tilt={cn(RAIL_ITEM, tiltAt(cardIndex))}
+                onHelpOpened={onHelpOpened}
+              />
+            ))}
+          </ul>
+          {threatCards.length > 1 ? <RailHint /> : null}
+        </>
       ) : (
         <ul className="flex flex-wrap gap-4">
           {threats.map((threat, threatIndex) => (

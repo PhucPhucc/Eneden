@@ -166,12 +166,13 @@ const completionsCollection = buildCollection({
   path: "completions",
   name: "Lượt hoàn thành",
   singularName: "Lượt hoàn thành",
-  description: "Do /api/bus-trip ghi; chỉ xem.",
+  description:
+    "Do /api/bus-trip ghi. Admin có thể xoá lượt thử để không lệch thống kê và bảng xếp hạng; số vé đã cấp không lùi lại.",
   permissions: () => ({
     read: getPartnerAccess().isAdmin,
     create: false,
     edit: false,
-    delete: false,
+    delete: getPartnerAccess().isAdmin,
   }),
   properties: {
     ticketNo: { dataType: "number", name: "Số vé", readOnly: true },

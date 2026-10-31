@@ -36,6 +36,7 @@ export const details = {
   model3dAlt: "Mô hình 3D của {name}",
   model3dError: "Không thể tải mô hình 3D. Vui lòng thử lại sau.",
   model3dUnavailable: "Chưa có mô hình 3D cho loài này.",
+  model3dOpen: "Mở mô hình 3D",
   viewInAR: "Xem qua Camera",
   ar: {
     unsupportedAndroid:
@@ -59,6 +60,10 @@ export const details = {
   journal: {
     tabsLabel: "Các chương trong sổ tay",
     chapterNumber: "Chương {index}",
+    swipeHint: "Vuốt ngang để xem tiếp",
+    readMore: "Đọc tiếp",
+    showLess: "Thu gọn",
+    showMoreRows: "Xem thêm {count} mục",
     chapters: {
       cover: "Gặp gỡ",
       profile: "Hồ sơ",
@@ -69,7 +74,6 @@ export const details = {
       regions: "Nơi sống",
       gallery: "Album",
       checklist: "Hành động",
-      guide: "Cẩm nang",
       ecology: "Vai trò",
       status: "Bảo tồn",
     },
@@ -132,6 +136,7 @@ export const details = {
       title: "Câu chuyện",
       hint: "Trang nhật ký ghi lại cuộc sống của loài này.",
       marginNote: "Ghi chú bên lề",
+      openNote: "Xem ghi chú",
       scientific: "Tên khoa học",
       livesIn: "Có mặt ở {count} vùng",
       taxonomy: "Phân loại",
@@ -221,7 +226,9 @@ export const details = {
       openMap: "Xem trên bản đồ",
       postmark: "ĐBSCL",
       world: "Trên thế giới",
+      openWorld: "Xem phân bố trên thế giới",
       mekong: "Tại Đồng bằng sông Cửu Long",
+      otherSites: "Điểm ghi nhận khác",
     },
     gallery: {
       title: "Album thực địa",
@@ -235,10 +242,12 @@ export const details = {
       counter: "{index}/{total}",
       photoBy: "Ảnh: {author}",
       credits: "Ảnh: {authors}",
+      showMore: "Xem thêm {count} ảnh",
     },
     sources: {
       title: "Nguồn tham khảo",
       hint: "Tư liệu nhóm Eneden đã dùng cho trang này.",
+      showAll: "Xem {count} nguồn",
     },
     checklist: {
       title: "Trang cuối sổ tay",

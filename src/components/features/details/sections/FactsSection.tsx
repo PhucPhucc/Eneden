@@ -11,7 +11,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import { INK_SHADOW, stampSlam, Tape, tiltAt } from "@/components/ui/journal";
+import {
+  INK_SHADOW,
+  rail,
+  RAIL_ITEM,
+  RailHint,
+  stampSlam,
+  Tape,
+  tiltAt,
+} from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
@@ -95,9 +103,9 @@ export function FactsSection({
         }
       />
 
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={rail("md:grid-cols-2 lg:grid-cols-3")}>
         {facts.map((fact, factIndex) => (
-          <li key={factIndex} className={tiltAt(factIndex)}>
+          <li key={factIndex} className={cn(RAIL_ITEM, tiltAt(factIndex))}>
             <FlipCard
               number={factIndex + 1}
               title={localized(locale, fact.titleVi, fact.titleEn)}
@@ -109,6 +117,7 @@ export function FactsSection({
           </li>
         ))}
       </ul>
+      {facts.length > 1 ? <RailHint /> : null}
 
       <AnimatePresence>
         {allSeen ? (

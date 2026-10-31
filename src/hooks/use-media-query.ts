@@ -30,6 +30,8 @@ export function useMediaQuery(query: string) {
   );
 }
 
+/** Below Tailwind's `md` breakpoint: the layouts that `max-md:` styles. */
+export const PHONE_QUERY = "(max-width: 767px)";
 export const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 export const COARSE_POINTER_QUERY = "(pointer: coarse)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";

@@ -112,9 +112,9 @@ busTrip/{eventCode}                 nameVi, nameEn, opensAt, closesAt
 ```
 
 - Tuyến đúng không lưu riêng: lấy `animal.regionSlugs` giao với 5 tỉnh sau sáp nhập. Số xe cố định theo biển số tỉnh (Cần Thơ 65, Vĩnh Long 64, Đồng Tháp 66, An Giang 67, Cà Mau 69) để bàn giấy dùng chung. Bảng tuyến chỉ ghi tỉnh, không ghi điểm dừng (ghi điểm dừng chỉ cho tuyến đúng sẽ lộ đáp án); chọn đúng thì hiện địa danh ghi nhận lấy từ `mekongDistribution` của tỉnh đó. Rái cá hiện có `kien-giang`, `ca-mau`, `an-giang`, `can-tho`, nên tuyến đúng là Cà Mau, An Giang, Cần Thơ; Vĩnh Long và Đồng Tháp là tuyến sai.
-- Rules: `busTrip/**` ai cũng đọc được; doc sự kiện và `species` chỉ admin ghi; `completions` và `stats` chỉ API (Admin SDK) ghi.
+- Rules: `busTrip/**` ai cũng đọc được; doc sự kiện và `species` chỉ admin ghi; `completions` và `stats` chỉ API (Admin SDK) ghi, riêng `completions` admin xoá được (từ 2026-10-31, để dọn lượt thử trong CMS; bộ đếm vé không tự lùi khi xoá qua CMS).
 - Ảnh của sự kiện để chung thư mục Cloudinary `eneden/chuyen-xe/`.
-- Script `scripts/bus-trip-event.ts`: `--inspect` (kiểm tra sự kiện và loài trên Firestore, đối chiếu với `animals/{slug}`), `--export` (lưu `completions` ra JSON để báo cáo), `--purge` (bắt buộc đã export và gõ xác nhận, rồi `recursiveDelete(busTrip/{code})`).
+- Script `scripts/bus-trip-event.ts`: `--inspect` (kiểm tra sự kiện và loài trên Firestore, đối chiếu với `animals/{slug}`), `--export` (lưu `completions` ra JSON để báo cáo), `--purge` (bắt buộc đã export và gõ xác nhận, rồi `recursiveDelete(busTrip/{code})`), `--copy-species <from> --to <to>` (chép toàn bộ loài sang sự kiện khác đã tạo trong CMS, ví dụ gian hàng mới dùng chung loài; loài đã có ở đích giữ nguyên), `--delete-completions <code> --after <ISO> --confirm <code>` (export rồi xoá các lượt từ thời điểm đó trở đi, ví dụ lượt thử sau ngày sự kiện; bộ đếm vé lùi về số vé cao nhất còn lại).
 - Sau `closesAt`, hoặc khi document sự kiện đã bị xoá, `/chuyen-xe` hiện "Sự kiện đã kết thúc" kèm liên kết sang trang loài. Code gỡ sau bằng một PR riêng.
 
 ## 5. Hình ảnh cần tạo bằng AI
@@ -146,7 +146,7 @@ src/app/[locale]/(event)/chuyen-xe/               trang trò chơi; man-hinh/ l�
 src/app/api/bus-trip/route.ts                     đọc lại sự kiện, cấp số vé, ghi lượt hoàn thành (Admin SDK)
 src/messages/{vi,en}/busTrip.ts
 src/cms/collections/bus-trip-collection.ts        busTrip + species + completions (chỉ xem), chỉ admin
-scripts/bus-trip-event.ts                         npm run bus-trip -- --inspect | --export | --reset | --purge
+scripts/bus-trip-event.ts                         npm run bus-trip -- --inspect | --export | --reset | --purge | --copy-species | --delete-completions
 ```
 
 Trang chơi bỏ chatbot vì bong bóng chào đè lên nút trên điện thoại. Mã QR trên TV dùng `siteUrl()` (`NEXT_PUBLIC_SITE_URL`), không dùng địa chỉ của laptop.

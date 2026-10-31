@@ -11,6 +11,14 @@
  *   npm run bus-trip -- --purge   <code> --confirm <code>
  *                                          delete busTrip/{code} and all its subcollections;
  *                                          refuses unless an export of that code exists
+ *   npm run bus-trip -- --copy-species <from> --to <to>
+ *                                          copy every species document of one event into
+ *                                          another (a new booth with the same animals);
+ *                                          species the target already has are left alone
+ *   npm run bus-trip -- --delete-completions <code> --after <ISO time> --confirm <code>
+ *                                          export, then delete the completions recorded at or
+ *                                          after that time (test runs after the real event);
+ *                                          the ticket counter drops to the highest number left
  *
  * Requires FIREBASE_SERVICE_ACCOUNT_PATH or FIREBASE_SERVICE_ACCOUNT_JSON in .env.local.
  */
@@ -36,6 +44,13 @@ const eventCode =
   codeArg && !codeArg.startsWith("--") ? codeArg : BUS_TRIP_DEFAULT_EVENT_CODE;
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
+
+/** The value after a `--flag`, or undefined when the flag is absent. */
+function option(flag: string) {
+  const at = process.argv.indexOf(flag);
+  const value = at === -1 ? undefined : process.argv[at + 1];
+  return value && !value.startsWith("--") ? value : undefined;
+}
 
 async function dump(code: string) {
   const db = getAdminDb();
@@ -170,16 +185,87 @@ async function purge(code: string) {
   );
 }
 
+async function copySpecies(from: string) {
+  const to = option("--to");
+  if (!to || !isSlug(to)) throw new Error("--copy-species needs --to <code>");
+  if (to === from) throw new Error("Source and target are the same event");
+  const db = getAdminDb();
+  const target = db.collection("busTrip").doc(to);
+  if (!(await target.get()).exists)
+    throw new Error(
+      `busTrip/${to} does not exist; create the event in the CMS first`,
+    );
+  const species = await db
+    .collection("busTrip")
+    .doc(from)
+    .collection("species")
+    .get();
+  if (species.empty) throw new Error(`busTrip/${from} has no species`);
+  const copied: string[] = [];
+  const kept: string[] = [];
+  for (const doc of species.docs) {
+    // Copied as stored: a document the source CMS saved is one the target can read.
+    const ref = target.collection("species").doc(doc.id);
+    if ((await ref.get()).exists) {
+      kept.push(doc.id);
+      continue;
+    }
+    await ref.set(doc.data());
+    copied.push(doc.id);
+  }
+  console.log(
+    `busTrip/${from} → busTrip/${to}: copied ${copied.length} species (${copied.join(", ") || "none"})` +
+      (kept.length ? `; already there, untouched: ${kept.join(", ")}` : ""),
+  );
+}
+
+async function deleteCompletions(code: string) {
+  requireConfirm(code, `delete completions of busTrip/${code}`);
+  const after = option("--after");
+  const since = after ? new Date(after) : new Date(NaN);
+  if (Number.isNaN(since.getTime()))
+    throw new Error("--delete-completions needs --after <ISO time>");
+  // Always keep a copy first.
+  const backup = await exportEvent(code);
+  const db = getAdminDb();
+  const ref = db.collection("busTrip").doc(code);
+  const completions = ref.collection("completions");
+  const doomed = await completions.where("createdAt", ">=", since).get();
+  for (const doc of doomed.docs) await doc.ref.delete();
+  // Numbering carries on from the highest ticket left, so the deleted test
+  // runs leave no gap when they were the latest ones.
+  const left = await completions.orderBy("ticketNo", "desc").limit(1).get();
+  const highest = left.empty ? 0 : Number(left.docs[0].data().ticketNo ?? 0);
+  const counter = ref.collection("stats").doc("tickets");
+  const count = Number((await counter.get()).data()?.count ?? 0);
+  if (highest < count) await counter.set({ count: highest }, { merge: true });
+  console.log(
+    `Deleted ${doomed.size} completion(s) of ${ref.path} from ${since.toISOString()} on` +
+      ` (${doomed.docs.map((doc) => `#${doc.data().ticketNo}`).join(", ") || "none"});` +
+      ` ${highest < count ? `ticket counter ${count} → ${highest}` : `ticket counter stays ${count}`}. Copy: ${backup}`,
+  );
+}
+
 async function main() {
   if (!isSlug(eventCode)) throw new Error(`Invalid event code: ${eventCode}`);
   if (mode === "--inspect") return inspect();
   if (mode === "--export") return exportEvent(eventCode);
-  if (mode === "--reset" || mode === "--purge") {
+  if (
+    mode === "--reset" ||
+    mode === "--purge" ||
+    mode === "--copy-species" ||
+    mode === "--delete-completions"
+  ) {
     if (!codeArg || codeArg.startsWith("--"))
       throw new Error(`${mode} needs an explicit event code`);
-    return mode === "--reset" ? reset(eventCode) : purge(eventCode);
+    if (mode === "--reset") return reset(eventCode);
+    if (mode === "--purge") return purge(eventCode);
+    if (mode === "--copy-species") return copySpecies(eventCode);
+    return deleteCompletions(eventCode);
   }
-  throw new Error("Use --inspect, --export, --reset or --purge");
+  throw new Error(
+    "Use --inspect, --export, --reset, --purge, --copy-species or --delete-completions",
+  );
 }
 
 main().catch((error: unknown) => {

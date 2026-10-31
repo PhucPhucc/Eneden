@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Fragment, type ReactNode } from "react";
+import { createContext, Fragment, type ReactNode, useContext } from "react";
 
 import {
   type ChatMarkdownInline,
@@ -13,10 +13,31 @@ import {
   JournalSection as Section,
 } from "@/components/ui/journal";
 import {
+  chapterNumbers,
   journalChapterAnchor,
   type JournalChapterId,
+  PHONE_HIDDEN_CHAPTERS,
 } from "@/lib/animal-journal";
 import { cn } from "@/lib/utils";
+
+/** The chapters of the journal being read, for numbering. */
+const OutlineContext = createContext<readonly JournalChapterId[]>([]);
+/** The chapter the current section belongs to. */
+const ChapterContext = createContext<JournalChapterId | null>(null);
+
+export function JournalOutlineProvider({
+  chapters,
+  children,
+}: {
+  chapters: readonly JournalChapterId[];
+  children: ReactNode;
+}) {
+  return (
+    <OutlineContext.Provider value={chapters}>
+      {children}
+    </OutlineContext.Provider>
+  );
+}
 
 interface JournalSectionProps {
   chapter: JournalChapterId;
@@ -24,20 +45,28 @@ interface JournalSectionProps {
   className?: string;
 }
 
-/** A design-system section anchored as one chapter of the animal journal. */
+/**
+ * A design-system section anchored as one chapter of the animal journal.
+ * Chapters in PHONE_HIDDEN_CHAPTERS are left out below `md`.
+ */
 export function JournalSection({
   chapter,
   children,
   className,
 }: JournalSectionProps) {
   return (
-    <Section
-      id={journalChapterAnchor(chapter)}
-      dataAttributes={{ "data-journal-chapter": chapter }}
-      className={className}
-    >
-      {children}
-    </Section>
+    <ChapterContext.Provider value={chapter}>
+      <Section
+        id={journalChapterAnchor(chapter)}
+        dataAttributes={{ "data-journal-chapter": chapter }}
+        className={cn(
+          PHONE_HIDDEN_CHAPTERS.includes(chapter) && "max-md:hidden",
+          className,
+        )}
+      >
+        {children}
+      </Section>
+    </ChapterContext.Provider>
   );
 }
 
@@ -50,12 +79,29 @@ interface ChapterHeadingProps {
   aside?: ReactNode;
 }
 
-/** Chapter heading numbered by the chapter's position in this journal. */
+/**
+ * Chapter heading numbered by the chapter's position in this journal. Below
+ * `md` the number skips the chapters a phone hides, so it stays consecutive.
+ */
 export function ChapterHeading({ index, ...props }: ChapterHeadingProps) {
   const t = useTranslations("details.journal");
-  return (
-    <JournalChapterHeading eyebrow={t("chapterNumber", { index })} {...props} />
-  );
+  const chapters = useContext(OutlineContext);
+  const chapter = useContext(ChapterContext);
+  const phoneIndex = chapter
+    ? chapterNumbers(chapters, chapter).phoneIndex
+    : index;
+  const eyebrow =
+    phoneIndex === index || phoneIndex < 0 ? (
+      t("chapterNumber", { index })
+    ) : (
+      <>
+        <span className="md:hidden">
+          {t("chapterNumber", { index: phoneIndex })}
+        </span>
+        <span className="max-md:hidden">{t("chapterNumber", { index })}</span>
+      </>
+    );
+  return <JournalChapterHeading eyebrow={eyebrow} {...props} />;
 }
 
 function renderInline(children: ChatMarkdownInline[]) {

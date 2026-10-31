@@ -7,12 +7,16 @@ import { useTranslations } from "next-intl";
 import {
   JournalHeading,
   PaperCard,
+  rail,
+  RAIL_ITEM,
+  RailHint,
   revealUp,
   Tape,
   tiltAt,
 } from "@/components/ui/journal";
 import type { Locale } from "@/i18n/config";
 import { localized } from "@/lib/locale-text";
+import { cn } from "@/lib/utils";
 import type { AnimalInfoRow } from "@/types/animal";
 
 import { ChapterHeading, JournalSection } from "./JournalChrome";
@@ -36,12 +40,12 @@ export function EcologySection({ roles, locale, index }: EcologySectionProps) {
         title={t("title")}
         hint={t("hint")}
       />
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={rail("md:grid-cols-2 lg:grid-cols-3")}>
         {roles.map((role, roleIndex) => (
           <motion.li
             key={`${role.labelVi}-${roleIndex}`}
             {...revealUp({ index: roleIndex })}
-            className={tiltAt(roleIndex)}
+            className={cn(RAIL_ITEM, tiltAt(roleIndex))}
           >
             <PaperCard shadow="md" radius="2xl" className="h-full p-5">
               {roleIndex % 2 === 0 ? (
@@ -68,6 +72,7 @@ export function EcologySection({ roles, locale, index }: EcologySectionProps) {
           </motion.li>
         ))}
       </ul>
+      {roles.length > 1 ? <RailHint /> : null}
     </JournalSection>
   );
 }

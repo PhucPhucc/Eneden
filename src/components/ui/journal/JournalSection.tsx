@@ -33,7 +33,7 @@ export function JournalSection({
       {...fadeInUp}
       {...dataAttributes}
       id={id}
-      className={cn("scroll-mt-24 py-14 md:py-20", className)}
+      className={cn("scroll-mt-24 py-10 md:py-20", className)}
     >
       <div
         className={cn(
@@ -53,7 +53,7 @@ interface ChapterHeadingProps {
   icon: LucideIcon;
   title: string;
   /** Small stamp-red label above the title, e.g. "Chương 2". */
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   hint?: string;
   aside?: ReactNode;
 }
@@ -68,7 +68,7 @@ export function ChapterHeading({
   aside,
 }: ChapterHeadingProps) {
   return (
-    <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
+    <div className="mb-6 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
       <div className="flex items-start gap-4">
         <IconBadge icon={icon} tilt shadow="sm" className="mt-1" />
         <div>
@@ -77,7 +77,7 @@ export function ChapterHeading({
             {title}
           </JournalHeading>
           {hint ? (
-            <p className="mt-2 max-w-2xl text-base leading-relaxed text-ink/70">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70 md:text-base">
               {hint}
             </p>
           ) : null}

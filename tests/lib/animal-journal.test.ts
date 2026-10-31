@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  chapterNumbers,
   compareSize,
   describeJournal,
   journalProgress,
   parseAnimalProfile,
   parseQuickQuiz,
   parseThreatCards,
+  PHONE_HIDDEN_CHAPTERS,
+  phoneTasks,
   pickSizeReference,
   resolveQuickQuiz,
   SIZE_REFERENCES,
+  splitMekongSites,
   validateQuickQuiz,
 } from "@/lib/animal-journal";
 import type { Animal } from "@/types/animal";
@@ -223,10 +227,12 @@ test("describeJournal adds research chapters without adding tasks", () => {
     protection: { vnRedBook: "EN" },
     worldDistribution: [row],
   });
+  // Field-guide rows open the profile chapter, but only the profile numbers
+  // earn its task.
   assert.deepEqual(outline.chapters, [
     "cover",
+    "profile",
     "story",
-    "guide",
     "ecology",
     "status",
     "regions",
@@ -247,4 +253,70 @@ test("journalProgress counts only applicable tasks", () => {
   });
   assert.equal(journalProgress(["story"], done).complete, true);
   assert.equal(journalProgress([], done).complete, false);
+});
+
+test("splitMekongSites files each site under its region card once", () => {
+  const site = (regionSlug: string | undefined, siteVi: string) => ({
+    regionSlug,
+    provinceVi: "Cà Mau",
+    provinceEn: "Ca Mau",
+    siteVi,
+    siteEn: siteVi,
+  });
+  const split = splitMekongSites(
+    [
+      site("u-minh-ha", "U Minh Hạ"),
+      site("kien-giang", "U Minh Thượng"),
+      site(undefined, "Long Xuyên"),
+      site("u-minh-ha", "Vườn quốc gia"),
+    ],
+    [{ slug: "u-minh-ha" }, { slug: "tram-chim" }],
+  );
+  assert.deepEqual(
+    split.byRegion.get("u-minh-ha")?.map((entry) => entry.siteVi),
+    ["U Minh Hạ", "Vườn quốc gia"],
+  );
+  assert.equal(split.byRegion.has("tram-chim"), false);
+  assert.deepEqual(
+    split.other.map((entry) => entry.siteVi),
+    ["U Minh Thượng", "Long Xuyên"],
+  );
+  assert.deepEqual(splitMekongSites([], []), {
+    byRegion: new Map(),
+    other: [],
+  });
+});
+
+test("chapterNumbers skips the phone-hidden chapters below md", () => {
+  assert.deepEqual(PHONE_HIDDEN_CHAPTERS, ["quiz"]);
+  const chapters = [
+    "cover",
+    "profile",
+    "story",
+    "facts",
+    "quiz",
+    "threats",
+    "checklist",
+  ] as const;
+  assert.deepEqual(chapterNumbers(chapters, "facts"), {
+    index: 3,
+    phoneIndex: 3,
+  });
+  assert.deepEqual(chapterNumbers(chapters, "quiz"), {
+    index: 4,
+    phoneIndex: -1,
+  });
+  assert.deepEqual(chapterNumbers(chapters, "threats"), {
+    index: 5,
+    phoneIndex: 4,
+  });
+  assert.deepEqual(chapterNumbers(chapters, "checklist"), {
+    index: 6,
+    phoneIndex: 5,
+  });
+});
+
+test("phoneTasks drops the quiz, which a phone never sees", () => {
+  assert.deepEqual(phoneTasks(["story", "quiz", "facts"]), ["story", "facts"]);
+  assert.deepEqual(phoneTasks(["story"]), ["story"]);
 });

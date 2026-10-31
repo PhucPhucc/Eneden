@@ -67,14 +67,17 @@ export function HeroSection({ animal, locale, actionSlot }: HeroSectionProps) {
     <section
       id={journalChapterAnchor("cover")}
       data-journal-chapter="cover"
-      className="scroll-mt-24 overflow-hidden pt-8 pb-14 md:pt-14 md:pb-20"
+      className="scroll-mt-24 overflow-hidden pt-6 pb-10 md:pt-14 md:pb-20"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
+      <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
         <motion.figure
           initial={{ opacity: 0, rotate: -8, y: 30 }}
           animate={{ opacity: 1, rotate: -3, y: 0 }}
           transition={{ type: "spring", stiffness: 90, damping: 14 }}
-          className={cn(polaroid(), "mx-auto w-full max-w-sm md:max-w-none")}
+          className={cn(
+            polaroid(),
+            "mx-auto w-full max-w-[17rem] sm:max-w-sm md:max-w-none",
+          )}
         >
           <Tape className="-top-3 left-6 -rotate-12" />
           <Tape className="-top-3 right-6 rotate-12" />

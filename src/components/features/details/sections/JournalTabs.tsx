@@ -15,6 +15,7 @@ import type { Locale } from "@/i18n/config";
 import {
   journalChapterAnchor,
   type JournalChapterId,
+  PHONE_HIDDEN_CHAPTERS,
 } from "@/lib/animal-journal";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +92,14 @@ export function JournalTabs({ chapters, locale }: JournalTabsProps) {
           {chapters.map((chapter) => {
             const isActive = chapter === active;
             return (
-              <li key={chapter} className="shrink-0">
+              <li
+                key={chapter}
+                className={cn(
+                  "shrink-0",
+                  // The section is hidden on phones, so its tab goes too.
+                  PHONE_HIDDEN_CHAPTERS.includes(chapter) && "max-md:hidden",
+                )}
+              >
                 <a
                   href={`#${journalChapterAnchor(chapter)}`}
                   data-tab={chapter}

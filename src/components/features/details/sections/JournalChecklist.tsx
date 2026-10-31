@@ -52,7 +52,7 @@ export function JournalChecklist({
   const progress = journalProgress(tasks, done);
 
   return (
-    <JournalSection chapter="checklist" className="pb-24">
+    <JournalSection chapter="checklist" className="pb-16 md:pb-24">
       <ChapterHeading
         id="journal-checklist-heading"
         index={index}

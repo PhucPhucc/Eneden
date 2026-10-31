@@ -6,17 +6,17 @@ The media team's research for 13 species (`docs/BẢNG THÔNG TIN LOÀI.md`) was
 
 All fields are optional. The app parses them in `src/lib/animal-research.ts`, drops malformed rows, and the CMS rejects a save that would lose a row (`validateAnimalResearch`).
 
-| Field                                                             | Shape                                                                                                         | Shown in                  |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `taxonomy`                                                        | `{ class, order, family }`, each `{ scientific, vi?, en? }`                                                   | Story margin note         |
-| `subspecies`                                                      | `{ scientific, nameVi?, nameEn? }`                                                                            | Story margin note         |
-| `identification`, `dietDetails`, `habitatDetails`, `reproduction` | `{ labelVi, labelEn, valueVi, valueEn }[]`                                                                    | "Field guide" chapter     |
-| `ecologicalRoles`                                                 | same rows (role → meaning)                                                                                    | "Role" chapter            |
-| `worldDistribution`                                               | same rows (region → countries)                                                                                | Regions chapter           |
-| `mekongDistribution`                                              | `{ regionSlug?, provinceVi, provinceEn, siteVi, siteEn }[]`                                                   | Regions chapter chips     |
-| `protection`                                                      | `{ iucnYear?, vnRedBook?, vnRedBookEdition?, decreeGroup? (IB, IIB), cites? (I, II, III), noteVi?, noteEn? }` | "Protection" chapter      |
-| `sources`                                                         | `{ label, url }[]` (https, no `utm_*`)                                                                        | Sources list              |
-| `imageCredits`                                                    | `{ imageUrl?, author, sourceUrl?, license? }[]`; no `imageUrl` = whole album                                  | Hero and gallery captions |
+| Field                                                             | Shape                                                                                                         | Shown in                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `taxonomy`                                                        | `{ class, order, family }`, each `{ scientific, vi?, en? }`                                                   | Story margin note                   |
+| `subspecies`                                                      | `{ scientific, nameVi?, nameEn? }`                                                                            | Story margin note                   |
+| `identification`, `dietDetails`, `habitatDetails`, `reproduction` | `{ labelVi, labelEn, valueVi, valueEn }[]`                                                                    | Profile chapter (field guide cards) |
+| `ecologicalRoles`                                                 | same rows (role → meaning)                                                                                    | "Role" chapter                      |
+| `worldDistribution`                                               | same rows (region → countries)                                                                                | Regions chapter                     |
+| `mekongDistribution`                                              | `{ regionSlug?, provinceVi, provinceEn, siteVi, siteEn }[]`                                                   | Regions chapter chips               |
+| `protection`                                                      | `{ iucnYear?, vnRedBook?, vnRedBookEdition?, decreeGroup? (IB, IIB), cites? (I, II, III), noteVi?, noteEn? }` | "Protection" chapter                |
+| `sources`                                                         | `{ label, url }[]` (https, no `utm_*`)                                                                        | Sources list                        |
+| `imageCredits`                                                    | `{ imageUrl?, author, sourceUrl?, license? }[]`; no `imageUrl` = whole album                                  | Hero and gallery captions           |
 
 `redListStatus` is the current global IUCN category. The Vietnam Red Data Book category goes in `protection.vnRedBook`. The chatbot gets both and is told to mention both when they differ.
 

@@ -105,15 +105,20 @@ test("bus trip completions and ticket counter are server-only", () => {
   assert.notEqual(start, -1);
   const block = rules.slice(start, rules.indexOf("\n    }\n", start));
   assert.match(block, /allow read: if true;\n\s+allow write: if isAdmin\(\);/);
-  for (const child of ["completions/{ticketId}", "stats/{document}"]) {
-    const at = block.indexOf(`match /${child} {`);
-    assert.notEqual(at, -1, child);
-    assert.match(
-      block.slice(at, block.indexOf("\n      }", at)),
-      /allow read: if true;\s+allow write: if false;/,
-      child,
-    );
-  }
+  const child = (name: string) => {
+    const at = block.indexOf(`match /${name} {`);
+    assert.notEqual(at, -1, name);
+    return block.slice(at, block.indexOf("\n      }", at));
+  };
+  // Only the API creates completions; admins may delete test runs.
+  assert.match(
+    child("completions/{ticketId}"),
+    /allow read: if true;[\s\S]*allow create, update: if false;\s+allow delete: if isAdmin\(\);/,
+  );
+  assert.match(
+    child("stats/{document}"),
+    /allow read: if true;\s+allow write: if false;/,
+  );
   assert.match(
     block.slice(block.indexOf("match /species/{slug} {")),
     /allow write: if isAdmin\(\);/,

@@ -4,14 +4,18 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { NextIntlClientProvider } from "next-intl";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import {
   chip,
+  Fold,
   INK_SHADOW,
   paperCard,
   Polaroid,
+  rail,
+  RAIL_ITEM,
   stickerButton,
   stickerIconButton,
   tiltAt,
@@ -60,6 +64,39 @@ test("cards and chips map variants to journal tokens", () => {
       "hover:border-ink",
     ),
   );
+});
+
+test("rails swipe on phones and lay out as the given grid from md", () => {
+  const track = classes(rail("md:grid-cols-2 lg:grid-cols-3"));
+  assert.ok(track.has("snap-x"));
+  assert.ok(track.has("overflow-x-auto"));
+  assert.ok(track.has("md:grid"));
+  assert.ok(track.has("md:grid-cols-2"));
+  assert.ok(track.has("lg:grid-cols-3"));
+  const item = classes(RAIL_ITEM);
+  assert.ok(item.has("shrink-0"));
+  assert.ok(item.has("md:w-auto"));
+});
+
+test("folds keep their content in the DOM and only show the button below md", () => {
+  const body = "Nội dung dài";
+  const markup = renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="vi"
+      messages={{ details: { journal: { showLess: "Thu gọn" } } }}
+      timeZone="Asia/Ho_Chi_Minh"
+    >
+      <Fold label="Xem thêm" peek>
+        <p>{body}</p>
+      </Fold>
+    </NextIntlClientProvider>,
+  );
+  assert.match(markup, /Nội dung dài/);
+  assert.match(markup, /aria-expanded="false"/);
+  assert.match(markup, /<button[^>]*md:hidden/);
+  assert.match(markup, /data-state="closed"/);
+  assert.match(markup, /max-md:max-h-72/);
+  assert.match(markup, />Xem thêm</);
 });
 
 test("tilts cycle through their set", () => {

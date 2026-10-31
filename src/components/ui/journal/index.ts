@@ -17,6 +17,7 @@ export {
   stickerIconButton,
 } from "./buttons";
 export { ProgressBar, StampCheckbox } from "./feedback";
+export { Fold, RailHint } from "./Fold";
 export { JournalPage } from "./JournalPage";
 export { ChapterHeading, JournalSection } from "./JournalSection";
 export {
@@ -37,6 +38,8 @@ export {
   NotebookPage,
   PaperCard,
   paperCard,
+  rail,
+  RAIL_ITEM,
   ShareCardFrame,
   statTile,
   STICKY_NOTE,

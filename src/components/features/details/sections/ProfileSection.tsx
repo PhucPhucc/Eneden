@@ -41,14 +41,19 @@ import { localized } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { AnimalActivity, AnimalProfile } from "@/types/animal";
 
+import { FieldGuideCards, type FieldGuideRows } from "./FieldGuideSection";
 import { ChapterHeading, JournalSection } from "./JournalChrome";
 
 interface ProfileSectionProps {
-  profile: AnimalProfile;
+  /** The quick numbers; absent when only the field guide has content. */
+  profile?: AnimalProfile;
+  /** Field-guide rows, shown under the numbers so the chapter reads once. */
+  guide: FieldGuideRows;
   name: string;
   locale: Locale;
   index: number;
-  onVisit: () => void;
+  /** Called when the numbers scroll into view; only given with `profile`. */
+  onVisit?: () => void;
 }
 
 const ACTIVITY_ICON: Record<AnimalActivity, LucideIcon> = {
@@ -75,7 +80,8 @@ interface Stat {
 }
 
 export function ProfileSection({
-  profile,
+  profile = {},
+  guide,
   name,
   locale,
   index,
@@ -86,11 +92,15 @@ export function ProfileSection({
   const inView = useInView(ref, { once: true, amount: 0.4 });
 
   useEffect(() => {
-    if (inView) onVisit();
+    if (inView) onVisit?.();
   }, [inView, onVisit]);
 
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const stats: Stat[] = [];
+  // The field guide tells the diet and habitat in full; the tiles then keep
+  // only the one-word diet type so the chapter says each thing once.
+  const guideHasDiet = !!guide.diet?.length;
+  const guideHasHabitat = !!guide.habitat?.length;
 
   if (profile.lengthCm)
     stats.push({
@@ -119,7 +129,9 @@ export function ProfileSection({
       label: t("lifespan"),
       value: t("unitYears", { value: number.format(profile.lifespanYears) }),
     });
-  const dietText = localized(locale, profile.dietVi, profile.dietEn);
+  const dietText = guideHasDiet
+    ? ""
+    : localized(locale, profile.dietVi, profile.dietEn);
   if (profile.dietType || dietText)
     stats.push({
       key: "diet",
@@ -135,7 +147,9 @@ export function ProfileSection({
       label: t("activity"),
       value: t(`activityType.${profile.activity}`),
     });
-  const habitat = localized(locale, profile.habitatVi, profile.habitatEn);
+  const habitat = guideHasHabitat
+    ? ""
+    : localized(locale, profile.habitatVi, profile.habitatEn);
   if (habitat)
     stats.push({
       key: "habitat",
@@ -153,43 +167,51 @@ export function ProfileSection({
         title={t("title")}
         hint={t("hint")}
       />
-      <div ref={ref} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <ul
-          aria-labelledby="journal-profile-heading"
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3"
+      {stats.length ? (
+        <div
+          ref={ref}
+          className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
         >
-          {stats.map((stat, statIndex) => (
-            <motion.li
-              key={stat.key}
-              {...revealUp({
-                index: statIndex,
-                y: 16,
-                amount: 0.4,
-                duration: 0.35,
-              })}
-              whileHover={{ scale: 1.04 }}
-              className={cn(statTile(statIndex), tiltAt(statIndex))}
-            >
-              <stat.icon className="size-6 text-primary" aria-hidden />
-              <span className="text-xs font-semibold tracking-wide text-ink/60 uppercase">
-                {stat.label}
-              </span>
-              <span className="font-cute text-xl leading-tight font-bold">
-                {stat.value}
-              </span>
-              {stat.note ? (
-                <span className="text-sm text-ink/70">{stat.note}</span>
-              ) : null}
-            </motion.li>
-          ))}
-        </ul>
-        {profile.lengthCm ? (
-          <SizeComparison
-            lengthCm={profile.lengthCm}
-            name={name}
-            locale={locale}
-          />
-        ) : null}
+          <ul
+            aria-labelledby="journal-profile-heading"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+          >
+            {stats.map((stat, statIndex) => (
+              <motion.li
+                key={stat.key}
+                {...revealUp({
+                  index: statIndex,
+                  y: 16,
+                  amount: 0.4,
+                  duration: 0.35,
+                })}
+                whileHover={{ scale: 1.04 }}
+                className={cn(statTile(statIndex), tiltAt(statIndex))}
+              >
+                <stat.icon className="size-6 text-primary" aria-hidden />
+                <span className="text-xs font-semibold tracking-wide text-ink/60 uppercase">
+                  {stat.label}
+                </span>
+                <span className="font-cute text-xl leading-tight font-bold">
+                  {stat.value}
+                </span>
+                {stat.note ? (
+                  <span className="text-sm text-ink/70">{stat.note}</span>
+                ) : null}
+              </motion.li>
+            ))}
+          </ul>
+          {profile.lengthCm ? (
+            <SizeComparison
+              lengthCm={profile.lengthCm}
+              name={name}
+              locale={locale}
+            />
+          ) : null}
+        </div>
+      ) : null}
+      <div className={stats.length ? "mt-10 md:mt-12" : undefined}>
+        <FieldGuideCards guide={guide} locale={locale} />
       </div>
     </JournalSection>
   );

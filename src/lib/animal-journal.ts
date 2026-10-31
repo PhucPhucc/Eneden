@@ -5,9 +5,11 @@ import type {
   AnimalActivity,
   AnimalDietType,
   AnimalFact,
+  AnimalMekongSite,
   AnimalProfile,
   AnimalQuickOption,
   AnimalQuickQuestion,
+  AnimalRegion,
   AnimalThreatCard,
   AnimalThreatKind,
 } from "@/types/animal";
@@ -234,7 +236,6 @@ export type JournalChapterId =
   | "cover"
   | "profile"
   | "story"
-  | "guide"
   | "facts"
   | "quiz"
   | "ecology"
@@ -286,8 +287,9 @@ export function hasProtectionContent(
 
 /**
  * Which chapters and checklist tasks this animal's data can support. The
- * research chapters (guide, ecology, status) add no tasks: Passport validates
- * journal events against JOURNAL_TASK_IDS.
+ * profile chapter also holds the field guide, but only the profile numbers
+ * earn its task; the research chapters (ecology, status) add no tasks either:
+ * Passport validates journal events against JOURNAL_TASK_IDS.
  */
 export function describeJournal(animal: Animal): JournalOutline {
   const facts = animal.facts.filter(hasFactContent);
@@ -300,9 +302,8 @@ export function describeJournal(animal: Animal): JournalOutline {
   );
 
   const chapters: JournalChapterId[] = ["cover"];
-  if (hasProfile) chapters.push("profile");
+  if (hasProfile || hasFieldGuide(animal)) chapters.push("profile");
   chapters.push("story");
-  if (hasFieldGuide(animal)) chapters.push("guide");
   if (facts.length) chapters.push("facts");
   if (quiz.length) chapters.push("quiz");
   if (animal.ecologicalRoles?.length) chapters.push("ecology");
@@ -338,6 +339,68 @@ export function journalProgress(
     total: tasks.length,
     complete: tasks.length > 0 && completed === tasks.length,
   };
+}
+
+/**
+ * Chapters a phone leaves out to keep the page short; desktop shows them.
+ * Hidden by CSS, so numbering must skip them below `md` (see
+ * `chapterNumbers`).
+ */
+export const PHONE_HIDDEN_CHAPTERS: readonly JournalChapterId[] = ["quiz"];
+
+/** Checklist tasks a phone cannot do because their chapter is hidden. */
+export const PHONE_HIDDEN_TASKS: readonly JournalTaskId[] = ["quiz"];
+
+/** The checklist as a phone sees it: the hidden chapters' tasks dropped. */
+export function phoneTasks(tasks: readonly JournalTaskId[]): JournalTaskId[] {
+  return tasks.filter((task) => !PHONE_HIDDEN_TASKS.includes(task));
+}
+
+export interface ChapterNumbers {
+  /** Position in the full journal (desktop). */
+  index: number;
+  /** Position once the phone-hidden chapters are skipped. */
+  phoneIndex: number;
+}
+
+/** Desktop and phone chapter numbers; both count the cover as 0. */
+export function chapterNumbers(
+  chapters: readonly JournalChapterId[],
+  chapter: JournalChapterId,
+): ChapterNumbers {
+  const index = chapters.indexOf(chapter);
+  const phoneIndex = chapters
+    .filter((entry) => !PHONE_HIDDEN_CHAPTERS.includes(entry))
+    .indexOf(chapter);
+  return { index, phoneIndex };
+}
+
+export interface MekongSiteSplit {
+  /** Sites filed under the region card they belong to, by region slug. */
+  byRegion: ReadonlyMap<string, AnimalMekongSite[]>;
+  /** Sites with no region card to live in; shown as a separate list. */
+  other: AnimalMekongSite[];
+}
+
+/**
+ * Files each Mekong site under its region card so the Regions chapter lists
+ * a place once: a site whose `regionSlug` has a card goes on that card.
+ */
+export function splitMekongSites(
+  sites: readonly AnimalMekongSite[],
+  regions: readonly Pick<AnimalRegion, "slug">[],
+): MekongSiteSplit {
+  const byRegion = new Map<string, AnimalMekongSite[]>();
+  const other: AnimalMekongSite[] = [];
+  const slugs = new Set(regions.map((region) => region.slug));
+  for (const site of sites) {
+    if (site.regionSlug && slugs.has(site.regionSlug)) {
+      const list = byRegion.get(site.regionSlug) ?? [];
+      list.push(site);
+      byRegion.set(site.regionSlug, list);
+    } else other.push(site);
+  }
+  return { byRegion, other };
 }
 
 export function journalChapterAnchor(id: JournalChapterId): string {

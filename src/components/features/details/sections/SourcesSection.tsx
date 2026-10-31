@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import {
   ChapterHeading,
+  Fold,
   JournalSection,
   PaperCard,
 } from "@/components/ui/journal";
@@ -28,21 +29,23 @@ export function SourcesSection({ sources }: SourcesSectionProps) {
           title={t("title")}
           hint={t("hint")}
         />
-        <ul className="flex flex-wrap gap-2">
-          {sources.map((source) => (
-            <li key={source.url}>
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/20 bg-paper px-3 py-1 text-sm font-semibold text-ink/80 transition-colors hover:border-primary hover:text-primary focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {source.label}
-                <ExternalLinkIcon className="size-3.5" aria-hidden />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Fold label={t("showAll", { count: sources.length })}>
+          <ul className="flex flex-wrap gap-2">
+            {sources.map((source) => (
+              <li key={source.url}>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/20 bg-paper px-3 py-1 text-sm font-semibold text-ink/80 transition-colors hover:border-primary hover:text-primary focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {source.label}
+                  <ExternalLinkIcon className="size-3.5" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Fold>
       </PaperCard>
     </JournalSection>
   );

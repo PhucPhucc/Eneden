@@ -70,6 +70,23 @@ export function NotebookPage({
   );
 }
 
+/**
+ * Card grid that becomes a horizontal, snapping swipe rail below `md`, so a
+ * phone shows one card at a time instead of stacking the whole grid. Pass the
+ * grid columns for `md` and up (`md:grid-cols-2 lg:grid-cols-3`). The bleed
+ * and vertical padding keep tilted cards and ink shadows out of the clip.
+ */
+export function rail(columns: string) {
+  return cn(
+    "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pt-3 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:snap-none md:gap-6 md:overflow-visible md:p-0 [&::-webkit-scrollbar]:hidden",
+    columns,
+  );
+}
+
+/** One card in a `rail()`: most of the phone width, a grid cell from `md`. */
+export const RAIL_ITEM =
+  "w-[78vw] max-w-xs shrink-0 snap-center md:w-auto md:max-w-none md:shrink";
+
 /** Yellow sticky note for asides; use on a motion element if it animates. */
 export const STICKY_NOTE = "relative bg-tape p-5 text-ink shadow-md";
 

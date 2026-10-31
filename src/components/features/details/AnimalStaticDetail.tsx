@@ -9,10 +9,10 @@ import { ActionSection } from "@/components/features/details/sections/ActionSect
 import { AnimalShareCard } from "@/components/features/details/sections/AnimalShareCard";
 import { EcologySection } from "@/components/features/details/sections/EcologySection";
 import { FactsSection } from "@/components/features/details/sections/FactsSection";
-import { FieldGuideSection } from "@/components/features/details/sections/FieldGuideSection";
 import { GallerySection } from "@/components/features/details/sections/GallerySection";
 import { HeroSection } from "@/components/features/details/sections/HeroSection";
 import { JournalChecklist } from "@/components/features/details/sections/JournalChecklist";
+import { JournalOutlineProvider } from "@/components/features/details/sections/JournalChrome";
 import { JournalTabs } from "@/components/features/details/sections/JournalTabs";
 import { ProfileSection } from "@/components/features/details/sections/ProfileSection";
 import { ProtectionSection } from "@/components/features/details/sections/ProtectionSection";
@@ -24,17 +24,20 @@ import { ThreatsSection } from "@/components/features/details/sections/ThreatsSe
 import { ShareDialog } from "@/components/features/share/ShareDialog";
 import {
   ChapterHeading,
+  Fold,
   JournalPage,
   PaperCard,
   TapeCorners,
 } from "@/components/ui/journal";
 import { useDeepAnimalExploration } from "@/hooks/use-deep-animal-exploration";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
 import type { Locale } from "@/i18n/config";
 import { hasPlayableGames } from "@/lib/animal-games";
 import {
   describeJournal,
   type JournalChapterId,
   type JournalTaskId,
+  phoneTasks,
 } from "@/lib/animal-journal";
 import {
   getJournalTasksDone,
@@ -72,6 +75,14 @@ export function AnimalStaticDetail({
   const description = localize(animal, "description", locale);
   const story = localized(locale, animal.storyVi, animal.storyEn);
   const journal = useMemo(() => describeJournal(animal), [animal]);
+  // A phone hides some chapters (CSS), so their tasks leave its checklist
+  // too, or the journal stamp could never be earned there. False while
+  // hydrating, which only matters far below the fold.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const tasks = useMemo(
+    () => (phone ? phoneTasks(journal.tasks) : journal.tasks),
+    [phone, journal.tasks],
+  );
   const chapterIndex = (chapter: JournalChapterId) =>
     journal.chapters.indexOf(chapter);
   const stampName = useMemo(
@@ -93,20 +104,20 @@ export function AnimalStaticDetail({
     if (!hydrated) return;
     syncJournal({
       animalSlug: animal.slug,
-      tasks: journal.tasks,
+      tasks,
       name: stampName,
     });
-  }, [hydrated, animal.slug, journal.tasks, stampName, syncJournal]);
+  }, [hydrated, animal.slug, tasks, stampName, syncJournal]);
 
   const markDone = useCallback(
     (task: JournalTaskId) =>
       completeJournalTask({
         animalSlug: animal.slug,
         task,
-        tasks: journal.tasks,
+        tasks,
         name: stampName,
       }),
-    [animal.slug, journal.tasks, stampName, completeJournalTask],
+    [animal.slug, tasks, stampName, completeJournalTask],
   );
   const complete = useMemo(
     () => ({
@@ -164,163 +175,159 @@ export function AnimalStaticDetail({
 
   return (
     <JournalPage>
-      <JournalTabs chapters={journal.chapters} locale={locale} />
-      <HeroSection
-        animal={animal}
-        locale={locale}
-        actionSlot={
-          <ActionSection
-            animal={animal}
-            locale={locale}
-            soundPlaying={soundPlaying}
-            onShare={openShare}
-            onToggleSoundscape={toggleSoundscape}
-          />
-        }
-      />
-
-      {animal.profile && journal.chapters.includes("profile") ? (
-        <ProfileSection
-          profile={animal.profile}
-          name={name}
+      <JournalOutlineProvider chapters={journal.chapters}>
+        <JournalTabs chapters={journal.chapters} locale={locale} />
+        <HeroSection
+          animal={animal}
           locale={locale}
-          index={chapterIndex("profile")}
-          onVisit={complete.profile}
-        />
-      ) : null}
-
-      <StorySection
-        description={description}
-        story={story}
-        scientificName={animal.scientificName}
-        taxonomy={animal.taxonomy}
-        subspecies={animal.subspecies}
-        locale={locale}
-        habitat={localized(
-          locale,
-          animal.profile?.habitatVi,
-          animal.profile?.habitatEn,
-        )}
-        regionCount={animal.regions.length}
-        index={chapterIndex("story")}
-        onVisit={complete.story}
-      />
-
-      {animal.model3dUrl && (
-        <section
-          aria-labelledby="animal-model-3d-heading"
-          className="py-10 md:py-14"
-        >
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <PaperCard className="p-4 sm:p-6">
-              <TapeCorners />
-              <ChapterHeading
-                id="animal-model-3d-heading"
-                icon={ScanSearchIcon}
-                eyebrow={t("journal.model.eyebrow")}
-                title={t("model3d")}
-                hint={t("model3dHint")}
-              />
-              <div className="overflow-hidden rounded-2xl border-2 border-dashed border-paper-edge bg-paper">
-                <ModelViewer3D
-                  src={animal.model3dUrl}
-                  alt={t("model3dAlt", { name })}
-                />
-              </div>
-            </PaperCard>
-          </div>
-        </section>
-      )}
-
-      {journal.chapters.includes("guide") ? (
-        <FieldGuideSection
-          identification={animal.identification}
-          diet={animal.dietDetails}
-          habitat={animal.habitatDetails}
-          reproduction={animal.reproduction}
-          locale={locale}
-          index={chapterIndex("guide")}
-        />
-      ) : null}
-
-      <FactsSection
-        facts={journal.facts}
-        locale={locale}
-        index={chapterIndex("facts")}
-        onAllFlipped={complete.facts}
-      />
-      <QuickQuizSection
-        questions={journal.quiz}
-        locale={locale}
-        gameHref={`/${locale}/animal/${animal.slug}/game`}
-        index={chapterIndex("quiz")}
-        onComplete={complete.quiz}
-      />
-      {animal.ecologicalRoles?.length ? (
-        <EcologySection
-          roles={animal.ecologicalRoles}
-          locale={locale}
-          index={chapterIndex("ecology")}
-        />
-      ) : null}
-      <ThreatsSection
-        threats={animal.threats}
-        threatCards={animal.threatCards ?? []}
-        locale={locale}
-        index={chapterIndex("threats")}
-        onHelpOpened={complete.threats}
-      />
-      {animal.protection && journal.chapters.includes("status") ? (
-        <ProtectionSection
-          redListStatus={animal.redListStatus}
-          protection={animal.protection}
-          locale={locale}
-          index={chapterIndex("status")}
-        />
-      ) : null}
-      <RegionsSection
-        regions={animal.regions}
-        world={animal.worldDistribution}
-        mekong={animal.mekongDistribution}
-        locale={locale}
-        index={chapterIndex("regions")}
-      />
-      <GallerySection
-        galleryImages={animal.galleryImages}
-        credits={animal.imageCredits}
-        name={name}
-        index={chapterIndex("gallery")}
-        onOpened={complete.gallery}
-      />
-      <SourcesSection sources={animal.sources ?? []} />
-      <JournalChecklist
-        tasks={journal.tasks}
-        done={done}
-        journalStamped={journalStamped}
-        hasGames={hasPlayableGames(animal)}
-        locale={locale}
-        slug={animal.slug}
-        index={chapterIndex("checklist")}
-        onShare={openShare}
-      />
-      {sharePayload ? (
-        <ShareDialog
-          open
-          onOpenChange={(open) => !open && setShareUrl(null)}
-          payload={sharePayload}
-          downloadName={`eneden-${animal.slug}`}
-          onShared={() =>
-            shareAnimal({ animalSlug: animal.slug, name: stampName })
-          }
-          card={
-            <AnimalShareCard
+          actionSlot={
+            <ActionSection
               animal={animal}
               locale={locale}
-              displayUrl={sharePayload.url.replace(/^https?:\/\//, "")}
+              soundPlaying={soundPlaying}
+              onShare={openShare}
+              onToggleSoundscape={toggleSoundscape}
             />
           }
         />
-      ) : null}
+
+        {journal.chapters.includes("profile") ? (
+          <ProfileSection
+            profile={animal.profile}
+            guide={{
+              identification: animal.identification,
+              diet: animal.dietDetails,
+              habitat: animal.habitatDetails,
+              reproduction: animal.reproduction,
+            }}
+            name={name}
+            locale={locale}
+            index={chapterIndex("profile")}
+            onVisit={tasks.includes("profile") ? complete.profile : undefined}
+          />
+        ) : null}
+
+        <StorySection
+          description={description}
+          story={story}
+          scientificName={animal.scientificName}
+          taxonomy={animal.taxonomy}
+          subspecies={animal.subspecies}
+          locale={locale}
+          regionCount={animal.regions.length}
+          index={chapterIndex("story")}
+          onVisit={complete.story}
+        />
+
+        {animal.model3dUrl && (
+          <section
+            aria-labelledby="animal-model-3d-heading"
+            className="py-8 md:py-14"
+          >
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
+              <PaperCard className="p-4 sm:p-6">
+                <TapeCorners />
+                <ChapterHeading
+                  id="animal-model-3d-heading"
+                  icon={ScanSearchIcon}
+                  eyebrow={t("journal.model.eyebrow")}
+                  title={t("model3d")}
+                  hint={t("model3dHint")}
+                />
+                {/* Folded on phones, the lazy viewer never loads the file
+                  until the reader opens it. */}
+                <Fold label={t("model3dOpen")}>
+                  <div className="overflow-hidden rounded-2xl border-2 border-dashed border-paper-edge bg-paper">
+                    <ModelViewer3D
+                      src={animal.model3dUrl}
+                      alt={t("model3dAlt", { name })}
+                    />
+                  </div>
+                </Fold>
+              </PaperCard>
+            </div>
+          </section>
+        )}
+
+        <FactsSection
+          facts={journal.facts}
+          locale={locale}
+          index={chapterIndex("facts")}
+          onAllFlipped={complete.facts}
+        />
+        <QuickQuizSection
+          questions={journal.quiz}
+          locale={locale}
+          gameHref={`/${locale}/animal/${animal.slug}/game`}
+          index={chapterIndex("quiz")}
+          onComplete={complete.quiz}
+        />
+        {animal.ecologicalRoles?.length ? (
+          <EcologySection
+            roles={animal.ecologicalRoles}
+            locale={locale}
+            index={chapterIndex("ecology")}
+          />
+        ) : null}
+        <ThreatsSection
+          threats={animal.threats}
+          threatCards={animal.threatCards ?? []}
+          locale={locale}
+          index={chapterIndex("threats")}
+          onHelpOpened={complete.threats}
+        />
+        {animal.protection && journal.chapters.includes("status") ? (
+          <ProtectionSection
+            redListStatus={animal.redListStatus}
+            protection={animal.protection}
+            locale={locale}
+            index={chapterIndex("status")}
+          />
+        ) : null}
+        <RegionsSection
+          regions={animal.regions}
+          world={animal.worldDistribution}
+          mekong={animal.mekongDistribution}
+          locale={locale}
+          index={chapterIndex("regions")}
+        />
+        <GallerySection
+          galleryImages={animal.galleryImages}
+          credits={animal.imageCredits}
+          name={name}
+          index={chapterIndex("gallery")}
+          onOpened={complete.gallery}
+        />
+        <SourcesSection sources={animal.sources ?? []} />
+        <JournalChecklist
+          tasks={tasks}
+          done={done}
+          journalStamped={journalStamped}
+          hasGames={hasPlayableGames(animal)}
+          locale={locale}
+          slug={animal.slug}
+          index={chapterIndex("checklist")}
+          onShare={openShare}
+        />
+        {sharePayload ? (
+          <ShareDialog
+            open
+            onOpenChange={(open) => !open && setShareUrl(null)}
+            payload={sharePayload}
+            downloadName={`eneden-${animal.slug}`}
+            onShared={() =>
+              shareAnimal({ animalSlug: animal.slug, name: stampName })
+            }
+            card={
+              <AnimalShareCard
+                animal={animal}
+                locale={locale}
+                displayUrl={sharePayload.url.replace(/^https?:\/\//, "")}
+              />
+            }
+          />
+        ) : null}
+      </JournalOutlineProvider>
     </JournalPage>
   );
 }

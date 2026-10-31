@@ -242,7 +242,9 @@ service cloud.firestore {
 
       match /completions/{ticketId} {
         allow read: if true;
-        allow write: if false;
+        // Written by /api/bus-trip only; admins may drop test runs from the CMS.
+        allow create, update: if false;
+        allow delete: if isAdmin();
       }
 
       match /stats/{document} {

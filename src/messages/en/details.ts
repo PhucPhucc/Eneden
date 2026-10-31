@@ -36,6 +36,7 @@ export const details = {
   model3dAlt: "3D model of {name}",
   model3dError: "The 3D model could not be loaded. Please try again later.",
   model3dUnavailable: "No 3D model available for this species.",
+  model3dOpen: "Open the 3D model",
   viewInAR: "View in AR",
   ar: {
     unsupportedAndroid:
@@ -58,6 +59,10 @@ export const details = {
   scrollHint: "Scroll to explore",
   journal: {
     tabsLabel: "Journal chapters",
+    swipeHint: "Swipe to see more",
+    readMore: "Read on",
+    showLess: "Show less",
+    showMoreRows: "Show {count} more",
     chapterNumber: "Chapter {index}",
     chapters: {
       cover: "Meet",
@@ -69,7 +74,6 @@ export const details = {
       regions: "Home",
       gallery: "Album",
       checklist: "Act",
-      guide: "Field guide",
       ecology: "Role",
       status: "Protection",
     },
@@ -133,6 +137,7 @@ export const details = {
       title: "Story",
       hint: "A diary page about life as this species.",
       marginNote: "Margin note",
+      openNote: "Show the note",
       scientific: "Scientific name",
       livesIn: "Found in {count} areas",
       taxonomy: "Classification",
@@ -222,7 +227,9 @@ export const details = {
       openMap: "View on the map",
       postmark: "Mekong",
       world: "Around the world",
+      openWorld: "Show the world range",
       mekong: "In the Mekong Delta",
+      otherSites: "Other records",
     },
     gallery: {
       title: "Field album",
@@ -236,10 +243,12 @@ export const details = {
       counter: "{index}/{total}",
       photoBy: "Photo: {author}",
       credits: "Photos: {authors}",
+      showMore: "Show {count} more photos",
     },
     sources: {
       title: "Sources",
       hint: "Material the Eneden team used for this page.",
+      showAll: "Show {count} sources",
     },
     checklist: {
       title: "Last page of the journal",
