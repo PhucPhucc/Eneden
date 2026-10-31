@@ -114,20 +114,26 @@ jobs:
           NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
 
-      - name: Build image
-        run: |
-          docker build \
-            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
-            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
-            -t "${{ steps.image.outputs.name }}:sha-${GITHUB_SHA}" .
+      - uses: docker/setup-buildx-action@v4
 
-      - name: Push image
+      - name: Log in to registry
         if: env.PUBLISH == 'true'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+
+      # A fixed SOURCE_DATE_EPOCH with rewrite-timestamp makes every layer
+      # reproducible: one whose files did not change (node_modules, public)
+      # keeps its digest, so neither the push nor the VPS pull sends it again.
+      - name: Build and push image
+        env:
+          SOURCE_DATE_EPOCH: "0"
         run: |
-          printf '%s' "$GHCR_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
-          docker push "${{ steps.image.outputs.name }}:sha-${GITHUB_SHA}"
+          docker buildx build \
+            --provenance=false \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --output "type=image,name=${{ steps.image.outputs.name }}:sha-${GITHUB_SHA},push=${PUBLISH},rewrite-timestamp=true" .
 
       # Only main writes the build cache; pull requests reuse main's.
       - if: env.PUBLISH == 'true'
