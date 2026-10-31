@@ -93,9 +93,9 @@ export function SuggestedQuestions({
   onAsk: (id: string) => void;
 }) {
   return (
-    // Capped so a long list of questions scrolls here instead of pushing
-    // the whole chat off a small phone.
-    <div className="max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-trip-earth/10 bg-trip-card px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-3">
+    // Capped so the message log keeps most of the chat; a long list of
+    // questions scrolls here instead.
+    <div className="max-h-[32%] shrink-0 overflow-y-auto overscroll-contain border-t border-trip-earth/10 bg-trip-card px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-3">
       <p className="mb-2 flex items-center gap-1.5 px-1 font-trip-display text-[15px] font-bold text-trip-green sm:mb-2.5 sm:text-base">
         <TripLeaf className="size-4" />
         {title}

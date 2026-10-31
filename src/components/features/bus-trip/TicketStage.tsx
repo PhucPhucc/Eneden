@@ -19,12 +19,10 @@ import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 
 import { AnimalChat } from "./AnimalChat";
-import { AnimalTicketCard } from "./AnimalTicketCard";
 import { ticketCode } from "./bus-trip-labels";
 import type { StageProps } from "./stage-props";
 
 const INTRO_MS = 2400;
-const TICKET_LAYOUT_ID = "bus-trip-ticket";
 
 /** The ticket drawn for this player, large on arrival. */
 function TicketCard({
@@ -140,7 +138,6 @@ export function TicketStage({
             exit={{ opacity: 0 }}
           >
             <motion.div
-              layoutId={TICKET_LAYOUT_ID}
               initial={{ scale: 0.4, rotate: -12, y: 120 }}
               animate={{ scale: 1, rotate: 0, y: 0 }}
               transition={{ type: "spring", stiffness: 180, damping: 16 }}
@@ -155,24 +152,13 @@ export function TicketStage({
       </AnimatePresence>
 
       {!intro && (
-        // Messenger-like: the ticket strip, the chat and the button share the
-        // screen below the header, so the question chips are never off-screen
-        // and only the message log scrolls. Grid rows (not nested flex) so the
-        // chat gets a definite height in Safari too; `vh` is the fallback for
-        // browsers without `svh`.
-        <div className="grid min-h-[28rem] grid-rows-[auto_minmax(0,1fr)] gap-3 [height:calc(100vh-11.5rem)] supports-[height:100svh]:h-[calc(100svh-11.5rem)] sm:[height:calc(100vh-13rem)] sm:supports-[height:100svh]:h-[calc(100svh-13rem)]">
-          <motion.div
-            className="shrink-0"
-            layoutId={TICKET_LAYOUT_ID}
-            transition={{ type: "spring", stiffness: 220, damping: 26 }}
-          >
-            <AnimalTicketCard
-              name={card.name}
-              image={species.sprites.avatar ?? card.image}
-              code={card.code}
-            />
-          </motion.div>
-
+        // Messenger-like: the chat (and, once every question is asked, the
+        // button) fills the screen below the header, so the question chips are
+        // never off-screen and only the message log scrolls. The chat header
+        // already names the animal, so no ticket strip repeats it. Grid rows
+        // (not nested flex) so the chat gets a definite height in Safari too;
+        // `vh` is the fallback for browsers without `svh`.
+        <div className="grid min-h-[28rem] grid-rows-[minmax(0,1fr)] gap-3 [height:calc(100vh-10rem)] supports-[height:100svh]:h-[calc(100svh-10rem)] sm:[height:calc(100vh-11.5rem)] sm:supports-[height:100svh]:h-[calc(100svh-11.5rem)]">
           <motion.div
             className="grid min-h-0 grid-rows-[minmax(0,1fr)]"
             initial={{ opacity: 0, y: 24 }}
