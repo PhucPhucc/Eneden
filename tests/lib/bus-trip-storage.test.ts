@@ -2,14 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  BUS_TRIP_ACTIVE_KEY,
   busTripStorageKey,
-  huntStep,
-  loadActiveBusTrip,
   loadBusTripProgress,
   newTicketId,
   parseBusTripProgress,
-  saveActiveBusTrip,
   saveBusTripProgress,
 } from "@/lib/bus-trip-storage";
 import type { BusTripProgress } from "@/types/bus-trip";
@@ -39,9 +35,6 @@ test("a saved ticket comes back for the same event only", () => {
     revealed: true,
     asked: ["name", "food"],
     playerName: "Lan",
-    found: true,
-    misses: 2,
-    rescued: true,
     via: "game",
     score: 84,
     ticketNo: 12,
@@ -74,10 +67,6 @@ test("malformed or tampered storage counts as no ticket", () => {
     { playerName: "" },
     { playerName: "  Lan " },
     { playerName: "x".repeat(41) },
-    { found: false },
-    { misses: -1 },
-    { misses: 1.5 },
-    { rescued: "yes" },
   ])
     assert.equal(
       parseBusTripProgress({ ...progress, ...patch }, "eneden-2710"),
@@ -121,29 +110,20 @@ test("ticket ids are distinct v4 UUIDs the parser accepts", () => {
   }
 });
 
-test("the map and animal pages find the ticket being played", () => {
-  const storage = memoryStorage();
-  assert.equal(loadActiveBusTrip(storage), null);
-  saveBusTripProgress(progress, storage);
-  saveActiveBusTrip(progress.eventCode, storage);
-  assert.equal(storage.data.get(BUS_TRIP_ACTIVE_KEY), progress.eventCode);
-  assert.deepEqual(loadActiveBusTrip(storage), progress);
-  storage.data.set(BUS_TRIP_ACTIVE_KEY, "../other");
-  assert.equal(loadActiveBusTrip(storage), null);
-});
-
-test("the stage 1 hunt runs from the revealed ticket until the rescue", () => {
-  const ticket: BusTripProgress = {
+test("tickets saved by the dropped map hunt load without its fields", () => {
+  const stored = {
     ...progress,
     stage: "ticket",
     revealed: true,
     playerName: "Lan",
+    found: true,
+    misses: 2,
+    rescued: true,
   };
-  assert.equal(huntStep(null), "off");
-  assert.equal(huntStep({ ...ticket, revealed: false }), "off");
-  assert.equal(huntStep({ ...ticket, playerName: undefined }), "off");
-  assert.equal(huntStep({ ...ticket, stage: "stop", found: true }), "off");
-  assert.equal(huntStep(ticket), "searching");
-  assert.equal(huntStep({ ...ticket, found: true }), "found");
-  assert.equal(huntStep({ ...ticket, found: true, rescued: true }), "rescued");
+  assert.deepEqual(parseBusTripProgress(stored, "eneden-2710"), {
+    ...progress,
+    stage: "ticket",
+    revealed: true,
+    playerName: "Lan",
+  });
 });

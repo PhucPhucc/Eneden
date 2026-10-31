@@ -31,7 +31,7 @@ interface ChatProps {
 }
 
 const avatarOf = (animal: Animal, species: BusTripSpecies) =>
-  species.sprites.standing ?? animal.heroImage;
+  species.sprites.avatar ?? species.sprites.standing ?? animal.heroImage;
 
 // The Vietnamese wording is the reference; English only when it says nothing.
 const topicOf = (entry: BusTripChatEntry) => {
@@ -104,7 +104,7 @@ export function AnimalChatHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="relative flex items-center gap-3 overflow-hidden border-b border-trip-earth/10 bg-trip-card px-4 py-3">
+    <header className="relative flex shrink-0 items-center gap-3 overflow-hidden border-b border-trip-earth/10 bg-trip-card px-4 py-2.5 sm:py-3">
       <TripLeaf className="pointer-events-none absolute -top-2 right-16 size-8 rotate-[160deg] opacity-15" />
       <TripLeaf
         tone="forest"
@@ -133,8 +133,8 @@ export function AnimalChatHeader({
 }
 
 /**
- * The message log: scrolls on its own (never the page) over the faded
- * station scene.
+ * The message log: takes whatever height the chat has left and scrolls on
+ * its own (never the page) over the faded station scene.
  */
 export function ChatConversation({
   logRef,
@@ -144,12 +144,13 @@ export function ChatConversation({
   children: ReactNode;
 }) {
   return (
-    <div className="relative bg-trip-sand">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-trip-sand">
       <ChatStationBackdrop />
       <ol
         ref={logRef}
         aria-live="polite"
-        className="relative flex max-h-[min(44svh,28rem)] min-h-60 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-4"
+        // Never squeezed below a bubble or two by the question chips.
+        className="relative flex min-h-28 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-4"
       >
         {children}
       </ol>
@@ -218,7 +219,7 @@ export function AnimalChat({
   return (
     <section
       aria-label={t("chatLabel", { name })}
-      className="flex flex-col overflow-hidden rounded-3xl border-[1.5px] border-trip-earth/70 bg-trip-card font-trip shadow-trip-soft"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border-[1.5px] border-trip-earth/70 bg-trip-card font-trip shadow-trip-soft"
     >
       <AnimalChatHeader
         name={name}
@@ -282,7 +283,7 @@ export function AnimalChat({
 function RememberHint() {
   const t = useTranslations("busTrip.ticket");
   return (
-    <p className="border-b border-trip-earth/10 bg-trip-ticket-light px-4 py-2.5 text-sm leading-relaxed font-medium text-trip-earth">
+    <p className="shrink-0 border-b border-trip-earth/10 bg-trip-ticket-light px-4 py-2 text-[13px] leading-snug font-medium text-trip-earth sm:py-2.5 sm:text-sm sm:leading-relaxed">
       {t.rich("remember", {
         place: (chunks) => <HighlightMark kind="place">{chunks}</HighlightMark>,
         food: (chunks) => <HighlightMark kind="food">{chunks}</HighlightMark>,

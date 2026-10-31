@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ModelViewer3D } from "@/components/features/animal/ModelViewer3D";
-import { BusTripLostAnimal } from "@/components/features/bus-trip/BusTripLostAnimal";
 import { ActionSection } from "@/components/features/details/sections/ActionSection";
 import { AnimalShareCard } from "@/components/features/details/sections/AnimalShareCard";
 import { EcologySection } from "@/components/features/details/sections/EcologySection";
@@ -303,12 +302,6 @@ export function AnimalStaticDetail({
         slug={animal.slug}
         index={chapterIndex("checklist")}
         onShare={openShare}
-      />
-      <BusTripLostAnimal
-        animalSlug={animal.slug}
-        name={name}
-        image={animal.heroImage}
-        locale={locale}
       />
       {sharePayload ? (
         <ShareDialog

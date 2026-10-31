@@ -33,14 +33,18 @@ export function RouteLookupPanel({
       aria-labelledby="bus-trip-board"
       className="overflow-hidden rounded-[1.5rem] border border-[#e9dac2] bg-[#fbf3e3] shadow-trip"
     >
-      <header className="relative flex items-center gap-3.5 overflow-hidden bg-[#205c38] px-4 py-4">
+      <header className="relative flex items-center gap-3 overflow-hidden bg-[#205c38] px-3.5 py-2.5 sm:gap-3.5 sm:px-4 sm:py-4">
         <TripLeaf
           tone="leaf"
           className="pointer-events-none absolute -top-3 right-6 size-14 rotate-[100deg] opacity-45"
         />
         <TripSprig className="pointer-events-none absolute -right-2 -bottom-2 w-14 opacity-50 [&_path]:fill-[#4f9a5f] [&_path]:stroke-[#4f9a5f]" />
-        <span className="relative grid size-13 shrink-0 place-items-center rounded-full bg-[#ffe29a] text-trip-earth shadow-[0_4px_10px_-4px_rgb(0_0_0/0.45)] ring-4 ring-white/12">
-          <BusIcon aria-hidden className="size-6.5" strokeWidth={2.2} />
+        <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-[#ffe29a] text-trip-earth shadow-[0_4px_10px_-4px_rgb(0_0_0/0.45)] ring-4 ring-white/12 sm:size-13">
+          <BusIcon
+            aria-hidden
+            className="size-5 sm:size-6.5"
+            strokeWidth={2.2}
+          />
         </span>
         <span className="relative min-w-0">
           <h2
@@ -49,12 +53,12 @@ export function RouteLookupPanel({
           >
             {t("board")}
           </h2>
-          <span className="mt-0.5 block text-sm text-[#cfe8bf]">
+          <span className="mt-0.5 block text-[13px] text-[#cfe8bf] sm:text-sm">
             {t("hint")}
           </span>
         </span>
       </header>
-      <ul className="flex flex-col gap-2.5 p-2.5 sm:p-3">
+      <ul className="flex flex-col gap-2 p-2 sm:gap-2.5 sm:p-3">
         {board.map((route) => (
           <li key={route.regionSlug}>
             <RouteCard
@@ -99,7 +103,7 @@ function RouteCard({
       aria-pressed={selected}
       style={{ "--tone": tone.hex } as CSSProperties}
       className={cn(
-        "group flex min-h-19 w-full items-center gap-2.5 rounded-[1.125rem] border border-[#e9dac2] bg-trip-card p-2.5 text-left shadow-trip-soft sm:gap-3 sm:p-3",
+        "group flex min-h-16 w-full items-center gap-2.5 rounded-[1.125rem] border border-[#e9dac2] bg-trip-card p-2 text-left shadow-trip-soft sm:min-h-19 sm:gap-3 sm:p-3",
         "transition-[scale,border-color,background-color,box-shadow,opacity] duration-200 ease-out",
         "hover:border-(--tone)/60 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-(--tone)/35 focus-visible:outline-none",
         "disabled:cursor-wait",
@@ -159,7 +163,7 @@ function RouteNumberBadge({
   return (
     <span
       className={cn(
-        "flex size-14 shrink-0 flex-col items-center justify-center rounded-[0.875rem] shadow-[inset_0_-3px_0_rgb(0_0_0/0.14),0_3px_8px_-4px_rgb(73_48_31/0.5)] sm:size-15",
+        "flex size-12 shrink-0 flex-col items-center justify-center rounded-[0.875rem] shadow-[inset_0_-3px_0_rgb(0_0_0/0.14),0_3px_8px_-4px_rgb(73_48_31/0.5)] sm:size-15",
         tone.plate,
         tone.text,
         tone.text === "text-white" && "[text-shadow:0_1px_1px_rgb(0_0_0/0.25)]",
@@ -169,7 +173,7 @@ function RouteNumberBadge({
       <span className="text-[0.625rem] leading-none font-bold tracking-[0.14em] uppercase">
         {label}
       </span>
-      <span className="mt-0.5 text-[1.625rem] leading-none font-extrabold tabular-nums">
+      <span className="mt-0.5 text-[1.375rem] leading-none font-extrabold tabular-nums sm:text-[1.625rem]">
         {busNo}
       </span>
     </span>
@@ -183,7 +187,7 @@ function RouteMiniMap({ regionSlug }: { regionSlug: string }) {
     <svg
       aria-hidden
       viewBox={`0 0 ${width} ${height}`}
-      className="h-13 w-16 shrink-0 sm:h-14 sm:w-18"
+      className="h-11 w-14 shrink-0 sm:h-14 sm:w-18"
     >
       {provinces.map((province) => (
         <path

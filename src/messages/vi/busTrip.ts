@@ -2,7 +2,7 @@ export const busTrip = {
   meta: {
     title: "Chuyến xe Eneden",
     description:
-      "Bốc vé, tìm một loài vật bị lạc trên bản đồ, tìm hiểu về nó rồi đưa nó về đúng nơi sống ở Đồng bằng sông Cửu Long.",
+      "Bốc vé, nghe một loài vật kể về mình rồi đưa nó về đúng nơi sống ở Đồng bằng sông Cửu Long.",
   },
   eyebrow: "Chuyến xe Eneden",
   states: {
@@ -25,12 +25,12 @@ export const busTrip = {
     here: "Bạn đang ở đây",
     steps: {
       ticket: {
-        title: "Bốc vé và đi tìm",
-        body: "Nhập tên rồi chạm một tấm vé để biết hành khách của bạn. Bạn ấy đang lạc trên bản đồ: mở các dấu ? để tìm, rồi đọc trang của bạn ấy tới cuối. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
+        title: "Bốc vé và trò chuyện",
+        body: "Nhập tên rồi chạm một tấm vé để biết hành khách của bạn, rồi hỏi hết các câu gợi ý. Nhớ kỹ loài vật sống ở tỉnh nào và ăn gì, vì hai chặng sau cần đến.",
       },
       stop: {
         title: "Chọn tuyến xe",
-        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại trang” của loài vật.",
+        body: "Tra bảng tuyến ở trạm và chọn xe về tỉnh nơi loài vật sống. Chọn sai thì xe quay lại trạm, bạn chọn lại bao nhiêu lần cũng được. Quên thì bấm “Xem lại cuộc trò chuyện”.",
       },
       road: {
         title: "Nhặt thức ăn trên đường",
@@ -53,37 +53,6 @@ export const busTrip = {
     placeholder: "Ví dụ: Lan",
     submit: "Vào bến xe",
     stopSign: "Bến xe Eneden",
-  },
-  hunt: {
-    missionTitle: "Ôi, {name} đi lạc mất rồi!",
-    missionBody:
-      "Trên đường ra bến, {name} lạc đâu mất trên bản đồ. Mở bản đồ và chạm từng dấu ? để tìm bạn ấy, rồi đọc trang của bạn ấy tới tận cuối.",
-    foundTitle: "Tìm thấy {name} rồi!",
-    missionFound:
-      "Đọc trang của {name} tới tận cuối để biết bạn ấy sống ở đâu, ăn gì. Hai chặng sau sẽ cần đến.",
-    toMap: "Mở bản đồ",
-    toPage: "Tới trang của {name}",
-    bannerLabel: "Nhiệm vụ chuyến xe",
-    find: "Tìm {name}",
-    tapPins: "Chạm các dấu ? trên bản đồ",
-    pinsLoading: "Đang tìm các dấu ? trên bản đồ…",
-    pinsError: "Chưa tải được các dấu ?. Kiểm tra mạng rồi thử lại nhé.",
-    misses: "Đã mở {count} dấu khác",
-    hint: "Gợi ý: {name} ở quanh dấu đang nhấp nháy.",
-    showHint: "Chỉ chỗ",
-    backToTrip: "Về chuyến xe",
-    notTarget: "Chưa phải {name}. Tìm tiếp nhé!",
-    foundBody:
-      "Đây đúng là hành khách của bạn! Đọc trang của {name} tới cuối để giúp bạn ấy về nhà.",
-    lostTitle: "{name} đang bị lạc!",
-    lostBody:
-      "Bạn ấy không tìm được đường về nhà. Giờ bạn đã biết {name} sống ở đâu, ăn gì rồi. Bạn đưa bạn ấy về đúng nơi nhé?",
-    lostMark: "?",
-    takeHome: "Đưa {name} về nhà",
-    lostAccept: "Đưa bạn ấy về",
-    lostLater: "Để sau",
-    findFirstTitle: "Bạn chưa tìm thấy {name} trên bản đồ",
-    findFirstBody: "Quay lại bản đồ và chạm các dấu ? để tìm bạn ấy trước nhé.",
   },
   draw: {
     title: "Bốc vé lên xe",
@@ -139,7 +108,6 @@ export const busTrip = {
     route: "Đi {province}",
     tried: "Đã thử",
     reread: "Xem lại cuộc trò chuyện",
-    rereadPage: "Xem lại trang {name}",
     hide: "Ẩn cuộc trò chuyện",
     departing: "Xe đang lăn bánh…",
     wrongTitle: "Ôi, xe đi sai đường rồi!",
@@ -214,7 +182,7 @@ export const busTrip = {
     shareText: "Mình vừa đưa {name} về vườn an toàn trên Chuyến xe Eneden!",
     playAgain: "Chơi lại với vé mới",
     playAgainNote:
-      "Muốn đi thêm chuyến nữa? Bạn sẽ bốc một vé mới, có thể gặp loài khác. Giấy chứng nhận này vẫn ở trên màn hình lớn.",
+      "Muốn đi thêm chuyến nữa, hay chuyền điện thoại cho người kế tiếp? Vé mới sẽ hỏi tên lại và có thể gặp loài khác. Giấy chứng nhận này vẫn ở trên màn hình lớn.",
     playAgainWait: "Chờ gửi xong lên màn hình lớn rồi mới chơi lại được.",
   },
   screen: {

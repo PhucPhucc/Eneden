@@ -16,11 +16,14 @@ export const BUS_ROUTES = [
  * Stage 3: about 30 seconds that get faster and denser towards the end.
  * Tuned with the bots in bus-trip.test.ts: instant reactions clear nearly
  * everything, ~0.3 s still scores well, ~0.45 s hits many bad items.
+ * Speeds were cut by a fifth on 2026-10-31 (45→36, 100→80) so adults at the
+ * booth get a gentler ride; the gaps are in seconds, so reaction time is
+ * unchanged and the road just scrolls slower.
  */
 export const BUS_TRIP_ROAD: BusTripRoadConfig = {
   durationSeconds: 30,
-  startSpeed: 45,
-  endSpeed: 100,
+  startSpeed: 36,
+  endSpeed: 80,
   startGap: 1,
   endGap: 0.38,
   doubleRowChance: 0.6,
@@ -36,13 +39,6 @@ export const BUS_TRIP_ROAD: BusTripRoadConfig = {
 export const BUS_TRIP_DEFAULT_EVENT_CODE = "1";
 /** Query parameter that selects the event, so each session keeps its own numbers. */
 export const BUS_TRIP_EVENT_PARAM = "su-kien";
-
-/** The game page of one event; the default event keeps the short link. */
-export function busTripPath(locale: string, eventCode: string) {
-  return eventCode === BUS_TRIP_DEFAULT_EVENT_CODE
-    ? `/${locale}/chuyen-xe`
-    : `/${locale}/chuyen-xe?${BUS_TRIP_EVENT_PARAM}=${encodeURIComponent(eventCode)}`;
-}
 
 /**
  * The Eneden bus, side view (front to the right), shared by every species;

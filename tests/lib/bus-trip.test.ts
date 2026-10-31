@@ -363,7 +363,9 @@ test("careful drivers clearly outscore careless ones", () => {
   );
   assert.ok(mean(random) < mean(careful) * 0.3, `${careful} vs ${random}`);
   // Real difficulty: slower reactions cost a lot, not just a few points.
-  assert.ok(mean(slow) < mean(sharp) * 0.6, `${sharp} vs ${slow}`);
+  // Eased from 0.6 on 2026-10-31 with the slower road (adults at the booth):
+  // a 0.45 s reaction now keeps about 70% of a perfect run.
+  assert.ok(mean(slow) < mean(sharp) * 0.75, `${sharp} vs ${slow}`);
 });
 
 test("bus routes are the five post-merger provinces", () => {

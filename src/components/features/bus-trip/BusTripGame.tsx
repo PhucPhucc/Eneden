@@ -26,10 +26,8 @@ import {
   isPlayableSpecies,
 } from "@/lib/bus-trip";
 import {
-  huntStep,
   loadBusTripProgress,
   newTicketId,
-  saveActiveBusTrip,
   saveBusTripProgress,
 } from "@/lib/bus-trip-storage";
 import { CatalogError } from "@/lib/catalog";
@@ -82,7 +80,7 @@ function Shell({
     <JournalPage textured={false} className={cn(TRIP_FONTS, TRIP_GROUND)}>
       <main
         className={cn(
-          "mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-8 pb-16 sm:pt-12",
+          "mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-5 pb-16 sm:pt-12",
           drawing &&
             "min-h-dvh gap-4 overflow-x-clip pt-[max(1.25rem,env(safe-area-inset-top))] pb-0 sm:pt-8",
         )}
@@ -250,26 +248,14 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       </Shell>
     );
 
-  // Back from the animal's page with it rescued: the bus stop shows under the
-  // station cutscene, and the ticket moves on to stage 2 once it ends.
-  const rescued = huntStep(progress) === "rescued";
-  const view: BusTripProgress = rescued
-    ? { ...progress, stage: "stop" }
-    : progress;
   const update = (patch: Partial<BusTripProgress>) => {
     const next = { ...progress, ...patch };
     saveBusTripProgress(next);
-    // Lets the map and the animal's page pick up the hunt.
-    if (huntStep(next) !== "off") saveActiveBusTrip(next.eventCode);
     setStored(next);
     if (patch.stage && patch.stage !== progress.stage)
       window.scrollTo({ top: 0 });
-    if (progress.stage === "ticket" && patch.stage === "stop" && !rescued)
+    if (progress.stage === "ticket" && patch.stage === "stop")
       setCutscene(true);
-  };
-  const endCutscene = () => {
-    if (rescued) update({ stage: "stop" });
-    setCutscene(false);
   };
   const restart = (next: BusTripProgress) => {
     saveBusTripProgress(next);
@@ -291,7 +277,9 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       revealed: false,
       ...(progress.playerName ? { playerName: progress.playerName } : {}),
     });
-  // A new ticket: a fresh draw, and another passenger on the TV wall.
+  // A new ticket: a fresh draw, and another passenger on the TV wall. The
+  // phone is often handed to the next person at the booth, so the saved
+  // ticket is replaced without the name and stage 1 asks it again.
   const playAgain = () =>
     restart({
       eventCode: progress.eventCode,
@@ -304,29 +292,21 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
       seed: randomSeed(),
       stage: "ticket",
       revealed: false,
-      // Same player, new animal: the name is not asked again.
-      ...(progress.playerName ? { playerName: progress.playerName } : {}),
     });
-  const props = {
-    animal,
-    species: entry,
-    progress: view,
-    locale,
-    onUpdate: update,
-  };
+  const props = { animal, species: entry, progress, locale, onUpdate: update };
   // Stage 1 starts with the name; tickets saved before that step ask it too.
-  const naming = view.stage === "ticket" && !view.playerName;
+  const naming = progress.stage === "ticket" && !progress.playerName;
   const drawing =
-    view.stage === "ticket" && (naming || view.revealed === false);
+    progress.stage === "ticket" && (naming || progress.revealed === false);
   return (
     <Shell
       key={round}
       drawing={drawing}
       header={
         <TripHeader
-          current={STAGE_NUMBER[view.stage]}
-          complete={view.stage === "arrival"}
-          action={<BusTripGuide stage={view.stage} />}
+          current={STAGE_NUMBER[progress.stage]}
+          complete={progress.stage === "arrival"}
+          action={<BusTripGuide stage={progress.stage} />}
         />
       }
     >
@@ -340,7 +320,7 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
           {t("testReset")}
         </button>
       )}
-      {view.stage === "ticket" &&
+      {progress.stage === "ticket" &&
         (naming ? (
           <NameStage onDone={(playerName) => update({ playerName })} />
         ) : drawing ? (
@@ -352,17 +332,17 @@ function Journey({ data, testing }: { data: BusTripData; testing: boolean }) {
         ) : (
           <TicketStage {...props} />
         ))}
-      {view.stage === "stop" && <BusStopStage {...props} />}
-      {(cutscene || rescued) && (
+      {progress.stage === "stop" && <BusStopStage {...props} />}
+      {cutscene && (
         <StationCutscene
           animal={animal}
           species={entry}
           locale={locale}
-          onDone={endCutscene}
+          onDone={() => setCutscene(false)}
         />
       )}
-      {view.stage === "road" && <RoadStage {...props} />}
-      {view.stage === "arrival" && (
+      {progress.stage === "road" && <RoadStage {...props} />}
+      {progress.stage === "arrival" && (
         <ArrivalStage {...props} event={event} onPlayAgain={playAgain} />
       )}
     </Shell>

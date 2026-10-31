@@ -53,7 +53,7 @@ export function SuggestedQuestionChip({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] border-trip-forest bg-trip-card py-2 pr-4 pl-2 text-left text-sm leading-snug font-semibold text-trip-forest transition duration-200 hover:bg-trip-mint focus-visible:ring-4 focus-visible:ring-trip-leaf/35 focus-visible:outline-none active:scale-[0.97] disabled:cursor-wait disabled:opacity-55 disabled:active:scale-100",
+        "inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border-[1.5px] border-trip-forest bg-trip-card py-1.5 pr-3.5 pl-1.5 text-left text-[13px] leading-snug font-semibold text-trip-forest sm:min-h-11 sm:py-2 sm:pr-4 sm:pl-2 sm:text-sm transition duration-200 hover:bg-trip-mint focus-visible:ring-4 focus-visible:ring-trip-leaf/35 focus-visible:outline-none active:scale-[0.97] disabled:cursor-wait disabled:opacity-55 disabled:active:scale-100",
         key &&
           "border-2 border-trip-amber bg-trip-ticket-light hover:bg-trip-ticket",
       )}
@@ -93,8 +93,10 @@ export function SuggestedQuestions({
   onAsk: (id: string) => void;
 }) {
   return (
-    <div className="border-t border-trip-earth/10 bg-trip-card px-3 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
-      <p className="mb-2.5 flex items-center gap-1.5 px-1 font-trip-display text-base font-bold text-trip-green">
+    // Capped so a long list of questions scrolls here instead of pushing
+    // the whole chat off a small phone.
+    <div className="max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-trip-earth/10 bg-trip-card px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-3">
+      <p className="mb-2 flex items-center gap-1.5 px-1 font-trip-display text-[15px] font-bold text-trip-green sm:mb-2.5 sm:text-base">
         <TripLeaf className="size-4" />
         {title}
       </p>

@@ -2,7 +2,7 @@ export const busTrip = {
   meta: {
     title: "The Eneden Bus",
     description:
-      "Draw a ticket, find a lost animal on the map, learn about it, then take it home to the right place in the Mekong Delta.",
+      "Draw a ticket, hear an animal tell its own story, then take it home to the right place in the Mekong Delta.",
   },
   eyebrow: "The Eneden Bus",
   states: {
@@ -25,12 +25,12 @@ export const busTrip = {
     here: "You are here",
     steps: {
       ticket: {
-        title: "Draw a ticket and search",
-        body: "Type your name, then tap a ticket to meet your passenger. It is lost on the map: open the ? pins to find it, then read its page to the end. Remember which province it lives in and what it eats: the next two stages need both.",
+        title: "Draw a ticket and chat",
+        body: "Type your name, then tap a ticket to meet your passenger and ask it every suggested question. Remember which province it lives in and what it eats: the next two stages need both.",
       },
       stop: {
         title: "Pick the bus route",
-        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read its page again”.",
+        body: "Check the route board at the stop and take the bus to a province where the animal lives. A wrong bus comes back to the stop and you can try again as often as you like. Forgot? Tap “Read our chat again”.",
       },
       road: {
         title: "Collect food on the road",
@@ -53,39 +53,6 @@ export const busTrip = {
     placeholder: "e.g. Lan",
     submit: "Enter the station",
     stopSign: "Eneden bus stop",
-  },
-  hunt: {
-    missionTitle: "Oh no, the {name} is lost!",
-    missionBody:
-      "On the way to the station the {name} got lost somewhere on the map. Open the map and tap the ? pins one by one to find it, then read its page all the way to the end.",
-    foundTitle: "You found the {name}!",
-    missionFound:
-      "Read the {name}'s page all the way to the end to learn where it lives and what it eats. The next two stages need both.",
-    toMap: "Open the map",
-    toPage: "Go to the {name}'s page",
-    bannerLabel: "Bus trip mission",
-    find: "Find the {name}",
-    tapPins: "Tap the ? pins on the map",
-    pinsLoading: "Looking for the ? pins on the map…",
-    pinsError:
-      "The ? pins could not be loaded. Check your connection and try again.",
-    misses:
-      "{count, plural, one {# other pin opened} other {# other pins opened}}",
-    hint: "Hint: the {name} is near the glowing pin.",
-    showHint: "Show me",
-    backToTrip: "Back to the bus trip",
-    notTarget: "Not the {name} yet. Keep looking!",
-    foundBody:
-      "This is your passenger! Read the {name}'s page to the end to help it get home.",
-    lostTitle: "The {name} is lost!",
-    lostBody:
-      "It cannot find its way home. Now you know where the {name} lives and what it eats. Will you take it back to the right place?",
-    lostMark: "?",
-    takeHome: "Take the {name} home",
-    lostAccept: "Take it home",
-    lostLater: "Later",
-    findFirstTitle: "You have not found the {name} on the map yet",
-    findFirstBody: "Go back to the map and tap the ? pins to find it first.",
   },
   draw: {
     title: "Draw your ticket",
@@ -141,7 +108,6 @@ export const busTrip = {
     route: "To {province}",
     tried: "Tried",
     reread: "Read our chat again",
-    rereadPage: "Read the {name}'s page again",
     hide: "Hide our chat",
     departing: "The bus is on its way…",
     wrongTitle: "Oops, wrong way!",
@@ -218,7 +184,7 @@ export const busTrip = {
       "I just took the {name} home to the safe garden on the Eneden Bus!",
     playAgain: "Play again with a new ticket",
     playAgainNote:
-      "Up for another ride? You will draw a new ticket and may meet a different animal. This certificate stays on the big screen.",
+      "Up for another ride, or passing the phone on? The new ticket asks for a name again and may meet a different animal. This certificate stays on the big screen.",
     playAgainWait:
       "You can play again once this ride has reached the big screen.",
   },

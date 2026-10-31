@@ -3,7 +3,7 @@
 import { CheckIcon, XIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import Image from "@/components/ui/image";
 import { cn } from "@/lib/utils";
@@ -184,8 +184,9 @@ function Backdrop() {
         </radialGradient>
       </defs>
       <rect width={VIEW.width} height={VIEW.height} fill="url(#bus-stop-sky)" />
-      <circle cx="352" cy="42" r="46" fill="url(#bus-stop-sun)" />
-      <circle cx="352" cy="42" r="17" fill="#ffd36a" />
+      {/* Low enough to stay whole when phones crop the top sixth of the sky. */}
+      <circle cx="352" cy="58" r="46" fill="url(#bus-stop-sun)" />
+      <circle cx="352" cy="58" r="17" fill="#ffd36a" />
 
       {/* Far mountains */}
       <path
@@ -320,6 +321,38 @@ export function BusStopHero({
   stationImage?: string;
   choice: Choice | null;
 }) {
+  return (
+    // On phones the scene is drawn at its full 400:240 (its SVG layers would
+    // letterbox in any other box) but shown through a 400:200 window that
+    // crops the top sixth of the sky, so the route board sits higher.
+    <div className="relative overflow-hidden rounded-[1.375rem] max-sm:aspect-[400/200] max-sm:border max-sm:border-trip-earth/25 max-sm:shadow-trip">
+      <Scene
+        animalImage={animalImage}
+        riderImage={riderImage}
+        busImage={busImage}
+        stationImage={stationImage}
+        choice={choice}
+      />
+    </div>
+  );
+}
+
+/** Share of the scene's height hidden above the phone window. */
+const PHONE_CROP = "calc(100% / 6)";
+
+function Scene({
+  animalImage,
+  riderImage,
+  busImage,
+  stationImage,
+  choice,
+}: {
+  animalImage: string;
+  riderImage: string;
+  busImage: string;
+  stationImage?: string;
+  choice: Choice | null;
+}) {
   const t = useTranslations("busTrip.stop");
   const reduced = useReducedMotion();
   const [sceneRef, sceneWidth] = useWidth<HTMLDivElement>();
@@ -358,7 +391,7 @@ export function BusStopHero({
     <motion.div
       ref={sceneRef}
       aria-hidden
-      className="relative aspect-[400/240] overflow-hidden rounded-[1.375rem] border border-trip-earth/25 bg-[#e3f4ef] shadow-trip"
+      className="relative aspect-[400/240] overflow-hidden rounded-[1.375rem] border border-trip-earth/25 bg-[#e3f4ef] shadow-trip max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:rounded-none max-sm:border-0 max-sm:shadow-none"
       initial={reduced ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -479,14 +512,18 @@ export function BusStopHero({
       </motion.div>
 
       {choice?.status === "driving" && (
-        <p className="absolute top-3 left-3 rounded-full bg-trip-card/95 px-3 py-1 font-trip text-sm font-semibold text-trip-earth shadow-trip-soft">
+        <p
+          style={{ "--crop": PHONE_CROP } as CSSProperties}
+          className="absolute top-3 left-3 rounded-full bg-trip-card/95 px-3 py-1 font-trip text-sm font-semibold text-trip-earth shadow-trip-soft max-sm:top-[calc(var(--crop)+0.75rem)]"
+        >
           {t("departing")}
         </p>
       )}
       {choice?.status === "arrived" && (
         <motion.span
+          style={{ "--crop": PHONE_CROP } as CSSProperties}
           className={cn(
-            "absolute top-3 left-3 grid size-10 place-items-center rounded-full text-white shadow-trip-soft ring-[3px] ring-white",
+            "absolute top-3 left-3 grid size-10 place-items-center rounded-full text-white shadow-trip-soft ring-[3px] ring-white max-sm:top-[calc(var(--crop)+0.75rem)]",
             choice.route.correct ? "bg-trip-green" : "bg-trip-rust",
           )}
           initial={reduced ? false : { scale: 0.6, opacity: 0 }}

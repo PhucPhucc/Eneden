@@ -8,7 +8,6 @@ import {
   XIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -18,6 +17,7 @@ import { localize } from "@/lib/locale-text";
 import { cn } from "@/lib/utils";
 import type { BusRoute } from "@/types/bus-trip";
 
+import { ChatTranscript } from "./AnimalChat";
 import { provinceLabel } from "./bus-trip-labels";
 import { BusStopHero, type Choice, DRIVE_MS } from "./BusStopHero";
 import { RouteLookupPanel } from "./RouteLookupPanel";
@@ -33,6 +33,7 @@ const SECONDARY_BUTTON =
 export function BusStopStage({
   animal,
   species,
+  progress,
   locale,
   onUpdate,
 }: StageProps) {
@@ -42,6 +43,7 @@ export function BusStopStage({
   const [board] = useState(() => buildRouteBoard(animal));
   const [tried, setTried] = useState<string[]>([]);
   const [choice, setChoice] = useState<Choice | null>(null);
+  const [reread, setReread] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -64,10 +66,10 @@ export function BusStopStage({
     : "";
 
   return (
-    <div className="relative flex flex-col gap-6 font-trip text-trip-earth">
+    <div className="relative flex flex-col gap-4 font-trip text-trip-earth sm:gap-6">
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="font-trip-display text-[2.375rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance sm:text-5xl">
+          <h1 className="font-trip-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance sm:text-5xl">
             <span className="box-decoration-clone bg-[linear-gradient(transparent_56%,#ffe29a_56%,#ffe29a_90%,transparent_90%)] px-1">
               {t("title")}
             </span>
@@ -83,7 +85,8 @@ export function BusStopStage({
             />
           </span>
         </div>
-        <p className="max-w-prose text-[0.9375rem] leading-normal text-trip-muted sm:text-base">
+        {/* On phones the board's own hint says the same, so this line makes room for the routes. */}
+        <p className="hidden max-w-prose text-[0.9375rem] leading-normal text-trip-muted sm:block sm:text-base">
           {t("lead", { name })}
         </p>
       </div>
@@ -174,14 +177,27 @@ export function BusStopStage({
       )}
 
       {choice?.status !== "arrived" && (
-        // The chat is gone: the animal's page is what stage 1 had them read.
-        <Link
-          href={`/${locale}/animal/${animal.slug}`}
-          className={cn(SECONDARY_BUTTON, "self-start")}
-        >
-          <BookOpenIcon aria-hidden className="size-4" />
-          {t("rereadPage", { name })}
-        </Link>
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            className={cn(SECONDARY_BUTTON, "self-start")}
+            aria-expanded={reread}
+            onClick={() => setReread((open) => !open)}
+          >
+            <BookOpenIcon aria-hidden className="size-4" />
+            {reread ? t("hide") : t("reread")}
+          </button>
+          {reread && (
+            <ol className="relative flex flex-col gap-3 rounded-3xl border border-trip-earth/15 bg-trip-sand p-3 font-trip">
+              <ChatTranscript
+                animal={animal}
+                species={species}
+                asked={progress.asked ?? []}
+                locale={locale}
+              />
+            </ol>
+          )}
+        </div>
       )}
 
       <Grass />

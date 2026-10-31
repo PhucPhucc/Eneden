@@ -33,7 +33,7 @@ export function TripHeader({
           />
           {t("eyebrow")}
         </p>
-        <div className="inline-flex items-center gap-2.5 rounded-full bg-trip-card/80 py-1 pr-3 pl-3.5 ring-1 ring-trip-earth/12">
+        <div className="inline-flex items-center gap-2.5 rounded-full bg-trip-card/80 py-1 pr-3 pl-3.5 whitespace-nowrap ring-1 ring-trip-earth/12">
           <span className="text-sm font-semibold text-trip-earth tabular-nums">
             {t("stageLabel", { current })}
           </span>

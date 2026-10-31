@@ -31,7 +31,12 @@ import { RoadBanner, RoadEnd, RoadIntro, RoadPaused } from "./RoadOverlays";
 import type { StageProps } from "./stage-props";
 
 const config = BUS_TRIP_ROAD;
-const SWIPE_PX = 30;
+/**
+ * Finger travel that counts as a swipe. It fires during the drag, not on
+ * release, so a flick changes lane the moment it is long enough; a longer
+ * drag keeps going lane by lane.
+ */
+const SWIPE_PX = 24;
 const keyDirection: Record<string, -1 | 1> = {
   ArrowLeft: -1,
   a: -1,
@@ -85,7 +90,7 @@ export function RoadStage({
   const state = useRef<RoadState>(initial);
   const popups = useRef<Popup[]>([]);
   const flash = useRef(0);
-  const swipe = useRef<{ x: number; id: number } | null>(null);
+  const swipe = useRef<{ x: number; id: number; swiped: boolean } | null>(null);
   // The canvas draws in the trip's Inter once the page has resolved it.
   const font = useRef("system-ui, sans-serif");
   useEffect(() => {
@@ -223,17 +228,33 @@ export function RoadStage({
             move(direction);
           }}
           onPointerDown={(event) => {
-            swipe.current = { x: event.clientX, id: event.pointerId };
+            // Keep the pointer even when the finger leaves the canvas mid-swipe.
+            try {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            } catch {
+              // Not every browser allows capture here; the swipe still works inside the canvas.
+            }
+            swipe.current = {
+              x: event.clientX,
+              id: event.pointerId,
+              swiped: false,
+            };
+          }}
+          onPointerMove={(event) => {
+            const begin = swipe.current;
+            if (!begin || begin.id !== event.pointerId) return;
+            const dx = event.clientX - begin.x;
+            if (Math.abs(dx) < SWIPE_PX) return;
+            move(dx < 0 ? -1 : 1);
+            // Measure the next lane from here, so one long drag can cross two lanes.
+            begin.x = event.clientX;
+            begin.swiped = true;
           }}
           onPointerUp={(event) => {
             const begin = swipe.current;
             swipe.current = null;
-            if (!begin || begin.id !== event.pointerId) return;
-            const dx = event.clientX - begin.x;
-            if (Math.abs(dx) >= SWIPE_PX) {
-              move(dx < 0 ? -1 : 1);
-              return;
-            }
+            if (!begin || begin.id !== event.pointerId || begin.swiped) return;
+            // A plain tap: left or right half of the road.
             const box = event.currentTarget.getBoundingClientRect();
             move(event.clientX - box.left < box.width / 2 ? -1 : 1);
           }}

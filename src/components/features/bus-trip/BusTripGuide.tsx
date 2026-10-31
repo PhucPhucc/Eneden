@@ -4,7 +4,7 @@ import {
   BusIcon,
   CircleHelpIcon,
   MapPinnedIcon,
-  SearchIcon,
+  MessageCircleIcon,
   StampIcon,
   XIcon,
 } from "lucide-react";
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import type { BusTripStage } from "@/types/bus-trip";
 
 const STEPS = [
-  { stage: "ticket", icon: SearchIcon },
+  { stage: "ticket", icon: MessageCircleIcon },
   { stage: "stop", icon: MapPinnedIcon },
   { stage: "road", icon: BusIcon },
   { stage: "arrival", icon: StampIcon },

@@ -135,12 +135,6 @@ export interface BusTripProgress {
   asked?: string[];
   /** Typed before the draw; signs the pledge at stage 4. */
   playerName?: string;
-  /** Stage 1 hunt: the animal's "?" pin was opened on the map. */
-  found?: true;
-  /** Stage 1 hunt: other "?" pins opened while looking; drives the hint. */
-  misses?: number;
-  /** Stage 1 hunt: the player agreed, at the end of the animal's page, to take it home. */
-  rescued?: true;
   via?: "game";
   score?: number;
   /** Set once the completion API has accepted this ticket. */
