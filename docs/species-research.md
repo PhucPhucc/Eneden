@@ -49,3 +49,9 @@ Both scripts take `--inspect` (dry run with validation), `--publish` and `--rest
 After publishing, Firestore is the source: edit or disable these species and games in FireCMS.
 
 All games live in `games`. The legacy `miniGame` field and the unused `gameDrafts` list were moved into `games` and removed from Firestore and FireCMS in October 2026 (`scripts/migrate-legacy-mini-games.ts`, backup in `.cache/legacy-mini-games/`). Mini games hidden behind newer games were kept as disabled `legacy-quiz` entries (Sếu đầu đỏ, Rái cá lông mũi, Cá sấu hoa cà). The app no longer reads `miniGame`: an animal without `games` has no game.
+
+## 3D model and "View in AR"
+
+`model3dUrl` (a `.glb` on Cloudinary, `resource_type: raw`) powers the "3D magnifier" chapter and the hero's "View in AR" button (`src/components/features/details/sections/ActionSection.tsx`). AR goes through `@google/model-viewer` (`ar-modes="webxr scene-viewer quick-look"`): WebXR in Chrome, otherwise Android Scene Viewer via an `intent://` link, or Quick Look in iOS Safari.
+
+That `intent://` link is a Chrome feature. Firefox for Android is skipped by the library and in-app browsers (Zalo, Facebook, Messenger, TikTok) tend to ignore it, so `useArLaunch` (`src/hooks/use-ar-launch.ts`) checks `canActivateAR`, listens for `ar-status: failed` and otherwise shows `ArFallbackNote` with the alternatives built in `src/lib/ar-launch.ts`: the Scene Viewer **App Link** (`https://arvr.google.com/scene-viewer/1.1?file=…`, claimed by the Google app from any browser), an intent that reopens the page in Chrome, and the page link to copy. iOS outside Safari gets a Safari hint because there is no `ios-src` (USDZ) for Quick Look.

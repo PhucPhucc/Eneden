@@ -176,7 +176,6 @@ export function AnimalStaticDetail({
             soundPlaying={soundPlaying}
             onShare={openShare}
             onToggleSoundscape={toggleSoundscape}
-            hasModel3d={!!animal.model3dUrl}
           />
         }
       />

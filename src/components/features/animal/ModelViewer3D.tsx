@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import type { ModelViewerElement } from "@/types/model-viewer";
 
 interface ViewerProps {
   src: string;
@@ -14,10 +15,6 @@ interface ViewerProps {
   onLoad: () => void;
   onError: () => void;
   arButtonText: string;
-}
-
-interface ModelViewerElement extends HTMLElement {
-  loaded: boolean;
 }
 
 const ModelViewer = dynamic(

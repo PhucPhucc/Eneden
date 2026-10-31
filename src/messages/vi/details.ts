@@ -37,6 +37,21 @@ export const details = {
   model3dError: "Không thể tải mô hình 3D. Vui lòng thử lại sau.",
   model3dUnavailable: "Chưa có mô hình 3D cho loài này.",
   viewInAR: "Xem qua Camera",
+  ar: {
+    unsupportedAndroid:
+      "Trình duyệt này chưa mở được camera. Hãy mở trong Google (Scene Viewer) hoặc mở trang bằng Chrome.",
+    unsupportedIos:
+      "Trình duyệt này chưa mở được camera. Hãy sao chép liên kết và mở trang bằng Safari.",
+    unsupportedDesktop:
+      "Xem qua camera chỉ có trên điện thoại. Bạn vẫn có thể xoay mô hình 3D ngay dưới đây.",
+    openSceneViewer: "Mở trong Google",
+    openChrome: "Mở bằng Chrome",
+    scrollToModel: "Xem mô hình 3D",
+    copyLink: "Sao chép liên kết",
+    copied: "Đã sao chép",
+    copyFailed: "Không sao chép được",
+    close: "Đóng",
+  },
   playGame: "Chơi game kiến thức",
   share: "Chia sẻ",
   greenEnergy: "Điểm xanh: {score}",

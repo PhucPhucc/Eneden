@@ -37,6 +37,21 @@ export const details = {
   model3dError: "The 3D model could not be loaded. Please try again later.",
   model3dUnavailable: "No 3D model available for this species.",
   viewInAR: "View in AR",
+  ar: {
+    unsupportedAndroid:
+      "This browser can't open the camera. Open it in Google (Scene Viewer) or open this page in Chrome.",
+    unsupportedIos:
+      "This browser can't open the camera. Copy the link and open this page in Safari.",
+    unsupportedDesktop:
+      "AR only works on a phone. You can still turn the 3D model below.",
+    openSceneViewer: "Open in Google",
+    openChrome: "Open in Chrome",
+    scrollToModel: "See the 3D model",
+    copyLink: "Copy link",
+    copied: "Copied",
+    copyFailed: "Couldn't copy",
+    close: "Close",
+  },
   playGame: "Play knowledge quiz",
   share: "Share",
   greenEnergy: "Green score: {score}",

@@ -10,8 +10,11 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { ArFallbackNote } from "@/components/features/details/sections/ArFallbackNote";
 import { StickerButton, stickerButton } from "@/components/ui/journal";
+import { useArLaunch } from "@/hooks/use-ar-launch";
 import type { Locale } from "@/i18n/config";
+import { localize } from "@/lib/locale-text";
 import type { Animal } from "@/types/animal";
 
 interface ActionSectionProps {
@@ -20,7 +23,14 @@ interface ActionSectionProps {
   soundPlaying: boolean;
   onShare: () => void;
   onToggleSoundscape: () => void;
-  hasModel3d?: boolean;
+}
+
+const MODEL_HEADING_ID = "animal-model-3d-heading";
+
+function scrollToModel() {
+  document
+    .getElementById(MODEL_HEADING_ID)
+    ?.scrollIntoView({ behavior: "smooth" });
 }
 
 const SOUND_BARS = [0.5, 1, 0.7, 0.9];
@@ -60,65 +70,58 @@ export function ActionSection({
   soundPlaying,
   onShare,
   onToggleSoundscape,
-  hasModel3d,
 }: ActionSectionProps) {
   const t = useTranslations("details");
+  const ar = useArLaunch({
+    modelUrl: animal.model3dUrl,
+    title: localize(animal, "name", locale),
+  });
 
   return (
-    <div className="flex flex-wrap gap-2.5">
-      <Link
-        href={`/${locale}/animal/${animal.slug}/game`}
-        className={stickerButton({ tone: "primary", size: "lg" })}
-      >
-        <Gamepad2Icon className="size-4" aria-hidden />
-        {t("playGame")}
-      </Link>
-      {animal.soundscapeUrl && (
-        <StickerButton
-          type="button"
-          tone="accent"
-          onClick={onToggleSoundscape}
-          aria-pressed={soundPlaying}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2.5">
+        <Link
+          href={`/${locale}/animal/${animal.slug}/game`}
+          className={stickerButton({ tone: "primary", size: "lg" })}
         >
-          {soundPlaying ? (
-            <SoundBars playing />
-          ) : (
-            <Volume2Icon className="size-4" aria-hidden />
-          )}
-          {soundPlaying
-            ? t("journal.cover.stopListening")
-            : t("journal.cover.listen")}
+          <Gamepad2Icon className="size-4" aria-hidden />
+          {t("playGame")}
+        </Link>
+        {animal.soundscapeUrl && (
+          <StickerButton
+            type="button"
+            tone="accent"
+            onClick={onToggleSoundscape}
+            aria-pressed={soundPlaying}
+          >
+            {soundPlaying ? (
+              <SoundBars playing />
+            ) : (
+              <Volume2Icon className="size-4" aria-hidden />
+            )}
+            {soundPlaying
+              ? t("journal.cover.stopListening")
+              : t("journal.cover.listen")}
+          </StickerButton>
+        )}
+        {animal.model3dUrl && (
+          <StickerButton type="button" onClick={ar.launch}>
+            <CameraIcon className="size-4" aria-hidden />
+            {t("viewInAR")}
+          </StickerButton>
+        )}
+        <StickerButton type="button" onClick={onShare}>
+          <Share2Icon className="size-4" aria-hidden />
+          {t("share")}
         </StickerButton>
-      )}
-      {hasModel3d && (
-        <StickerButton
-          type="button"
-          onClick={() => {
-            const viewer = document.querySelector(
-              "model-viewer",
-            ) as HTMLElement & {
-              activateAR?: () => void;
-            };
-            if (viewer && typeof viewer.activateAR === "function") {
-              viewer.activateAR();
-            } else {
-              const section = document.getElementById(
-                "animal-model-3d-heading",
-              );
-              if (section) {
-                section.scrollIntoView({ behavior: "smooth" });
-              }
-            }
-          }}
-        >
-          <CameraIcon className="size-4" aria-hidden />
-          {t("viewInAR")}
-        </StickerButton>
-      )}
-      <StickerButton type="button" onClick={onShare}>
-        <Share2Icon className="size-4" aria-hidden />
-        {t("share")}
-      </StickerButton>
+      </div>
+      {ar.fallback ? (
+        <ArFallbackNote
+          fallback={ar.fallback}
+          onDismiss={ar.dismissFallback}
+          onScrollToModel={scrollToModel}
+        />
+      ) : null}
     </div>
   );
 }
