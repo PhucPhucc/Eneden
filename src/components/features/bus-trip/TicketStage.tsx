@@ -157,8 +157,10 @@ export function TicketStage({
       {!intro && (
         // Messenger-like: the ticket strip, the chat and the button share the
         // screen below the header, so the question chips are never off-screen
-        // and only the message log scrolls.
-        <div className="flex h-[calc(100svh-11.5rem)] min-h-[28rem] flex-col gap-3 sm:h-[calc(100svh-13rem)]">
+        // and only the message log scrolls. Grid rows (not nested flex) so the
+        // chat gets a definite height in Safari too; `vh` is the fallback for
+        // browsers without `svh`.
+        <div className="grid min-h-[28rem] grid-rows-[auto_minmax(0,1fr)] gap-3 [height:calc(100vh-11.5rem)] supports-[height:100svh]:h-[calc(100svh-11.5rem)] sm:[height:calc(100vh-13rem)] sm:supports-[height:100svh]:h-[calc(100svh-13rem)]">
           <motion.div
             className="shrink-0"
             layoutId={TICKET_LAYOUT_ID}
@@ -172,7 +174,7 @@ export function TicketStage({
           </motion.div>
 
           <motion.div
-            className="flex min-h-0 flex-1 flex-col"
+            className="grid min-h-0 grid-rows-[minmax(0,1fr)]"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}

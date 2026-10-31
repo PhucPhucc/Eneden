@@ -219,7 +219,7 @@ export function AnimalChat({
   return (
     <section
       aria-label={t("chatLabel", { name })}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border-[1.5px] border-trip-earth/70 bg-trip-card font-trip shadow-trip-soft"
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-[1.5px] border-trip-earth/70 bg-trip-card font-trip shadow-trip-soft"
     >
       <AnimalChatHeader
         name={name}
