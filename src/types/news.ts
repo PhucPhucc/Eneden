@@ -1,5 +1,8 @@
+export type NewsKind = "news" | "recap";
+
 export type NewsArticle = {
   slug: string;
+  kind?: NewsKind;
   titleVi: string;
   excerptVi: string;
   contentVi: string;

@@ -58,6 +58,7 @@ export const newsCollection = buildCollection<NewsArticle>({
       }
       const normalized = {
         ...values,
+        kind: values.kind === "recap" ? ("recap" as const) : ("news" as const),
         contentEn: hasNewsContent(values.contentEn) ? values.contentEn : "",
       };
       validateNewsPublication(normalized);
@@ -78,6 +79,15 @@ export const newsCollection = buildCollection<NewsArticle>({
       dataType: "string",
       name: "Slug (tự lấy từ Document ID)",
       readOnly: true,
+    },
+    kind: {
+      dataType: "string",
+      name: "Phân loại bài viết",
+      enumValues: {
+        news: "Tin tức — News",
+        recap: "Recap hành trình — Team Recap",
+      },
+      defaultValue: "news",
     },
     status: {
       dataType: "string",

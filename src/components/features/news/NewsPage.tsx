@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, NewspaperIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, NewspaperIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { JournalSiteShell } from "@/components/features/landing/journal-site-shell";
 import { NewsBody } from "@/components/features/news/NewsBody";
@@ -27,7 +28,7 @@ import {
   TapeCorners,
   tiltAt,
 } from "@/components/ui/journal";
-import { localizeNews } from "@/lib/news-content";
+import { countNewsImages, localizeNews } from "@/lib/news-content";
 import { useNews, useNewsArticle } from "@/lib/news-queries";
 import { cn } from "@/lib/utils";
 import type { NewsArticle } from "@/types/news";
@@ -36,7 +37,7 @@ function Feedback({
   kind,
   retry,
 }: {
-  kind: "loading" | "empty" | "error" | "missing";
+  kind: "loading" | "empty" | "emptyRecap" | "error" | "missing";
   retry?: () => void;
 }) {
   const t = useTranslations("news");
@@ -57,20 +58,9 @@ function Feedback({
 }
 
 function ArticleMeta({ article }: { article: NewsArticle }) {
-  const locale = useLocale();
   return (
     <div className="font-cute flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70">
       <span>{article.author}</span>
-      <span aria-hidden="true">·</span>
-      {article.publishedAt && (
-        <time dateTime={article.publishedAt.toISOString()}>
-          {new Intl.DateTimeFormat(locale, {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          }).format(article.publishedAt)}
-        </time>
-      )}
     </div>
   );
 }
@@ -160,8 +150,89 @@ function NewsCard({ article, index }: { article: NewsArticle; index: number }) {
   );
 }
 
+type NewsFilter = "all" | "recap" | "news";
+
+function RecapCard({
+  article,
+  index,
+}: {
+  article: NewsArticle;
+  index: number;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("news");
+  const content = localizeNews(article, locale);
+  const photoCount = countNewsImages(content.content);
+  return (
+    <motion.article
+      {...revealUp({ index: index % 3 })}
+      className={cn("group", tiltAt(index))}
+    >
+      <Link
+        href={`/${locale}/news/${article.slug}`}
+        className={cn(
+          paperCard({ radius: "2xl", shadow: "md" }),
+          "flex h-full flex-col p-4 transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none",
+        )}
+      >
+        <span className={cn(polaroid({ size: "sm" }), "relative block")}>
+          <TapeCorners size="sm" />
+          <span className={cn(POLAROID_WINDOW, "aspect-[16/10]")}>
+            <Image
+              src={article.coverImage}
+              alt={content.coverAlt}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+            />
+          </span>
+        </span>
+        <span className="flex flex-1 flex-col pt-4">
+          <span className="mb-2 flex flex-wrap items-center gap-2">
+            <Chip>{t("recapBadge")}</Chip>
+            {photoCount > 0 && (
+              <span className="font-cute inline-flex items-center gap-1 text-xs font-semibold text-ink/65">
+                <Camera className="size-3.5" aria-hidden="true" />
+                {t("photoCount", { count: photoCount })}
+              </span>
+            )}
+          </span>
+          <ArticleMeta article={article} />
+          <JournalHeading
+            level={3}
+            size="card"
+            lang={content.language}
+            className="mt-2"
+          >
+            {content.title}
+          </JournalHeading>
+          <span
+            lang={content.language}
+            className="mt-3 line-clamp-3 text-sm leading-7 text-ink/70"
+          >
+            {content.excerpt}
+          </span>
+          {content.fallback && (
+            <span className="mt-3 w-fit">
+              <Chip>{t("fallbackShort")}</Chip>
+            </span>
+          )}
+          <span className="font-cute mt-5 inline-flex items-center gap-2 text-base font-bold text-primary">
+            {t("readRecap")}
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </span>
+        </span>
+      </Link>
+    </motion.article>
+  );
+}
+
 export function NewsPage() {
   const t = useTranslations("news");
+  const [filter, setFilter] = useState<NewsFilter>("all");
   const news = useNews();
   const articles = Array.from(
     new Map(
@@ -170,6 +241,13 @@ export function NewsPage() {
         .map((article) => [article.slug, article]) ?? [],
     ).values(),
   );
+  const recaps = articles.filter((article) => article.kind === "recap");
+  const stories = articles.filter((article) => article.kind !== "recap");
+  const filterOptions: { id: NewsFilter; label: string; count: number }[] = [
+    { id: "all", label: t("filterAll"), count: articles.length },
+    { id: "recap", label: t("filterRecap"), count: recaps.length },
+    { id: "news", label: t("filterNews"), count: stories.length },
+  ];
   return (
     <JournalSiteShell className="px-4 pb-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
@@ -215,11 +293,108 @@ export function NewsPage() {
           <Feedback kind="empty" />
         ) : (
           <>
-            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-              {articles.map((article, index) => (
-                <NewsCard key={article.slug} article={article} index={index} />
-              ))}
+            <div
+              role="tablist"
+              aria-label={t("filterLabel")}
+              className="mb-10 flex flex-wrap gap-3"
+            >
+              {filterOptions.map((option) => {
+                const active = filter === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(option.id)}
+                    className={stickerButton({
+                      size: "sm",
+                      tone: active ? "primary" : "paper",
+                      raised: active,
+                    })}
+                  >
+                    <span>{option.label}</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs",
+                        active
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-ink/10 text-ink/70",
+                      )}
+                    >
+                      {option.count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+
+            {filter !== "news" && (recaps.length > 0 || filter === "recap") && (
+              <section aria-labelledby="recap-heading" className="mb-14">
+                <PaperCard variant="dashed" className="p-5 sm:p-8">
+                  <div className="mb-8 max-w-2xl">
+                    <Eyebrow>{t("recapEyebrow")}</Eyebrow>
+                    <JournalHeading
+                      id="recap-heading"
+                      level={2}
+                      size="section"
+                      className="mt-3"
+                    >
+                      {t("recapTitle")}
+                    </JournalHeading>
+                    <Handwritten size="md" tone="muted" className="mt-2">
+                      {t("recapIntro")}
+                    </Handwritten>
+                  </div>
+                  {recaps.length ? (
+                    <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                      {recaps.map((article, index) => (
+                        <RecapCard
+                          key={article.slug}
+                          article={article}
+                          index={index}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <Feedback kind="emptyRecap" />
+                  )}
+                </PaperCard>
+              </section>
+            )}
+
+            {filter !== "recap" && (
+              <section aria-labelledby="stories-heading">
+                {filter === "all" &&
+                  recaps.length > 0 &&
+                  stories.length > 0 && (
+                    <div className="mb-8">
+                      <Eyebrow className="mb-2">{t("eyebrow")}</Eyebrow>
+                      <JournalHeading
+                        id="stories-heading"
+                        level={2}
+                        size="section"
+                      >
+                        {t("newsSectionTitle")}
+                      </JournalHeading>
+                    </div>
+                  )}
+                {stories.length ? (
+                  <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
+                    {stories.map((article, index) => (
+                      <NewsCard
+                        key={article.slug}
+                        article={article}
+                        index={index}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <Feedback kind="empty" />
+                )}
+              </section>
+            )}
+
             {news.isError && (
               <Feedback
                 kind="error"
@@ -274,6 +449,11 @@ export function NewsDetail({ slug }: { slug: string }) {
         ) : (
           <article>
             <header className="mx-auto max-w-[720px]">
+              {article.kind === "recap" && (
+                <div className="mb-3">
+                  <Chip>{t("recapBadge")}</Chip>
+                </div>
+              )}
               <ArticleMeta article={article} />
               <JournalHeading
                 level={1}
@@ -319,7 +499,12 @@ export function NewsDetail({ slug }: { slug: string }) {
             </Polaroid>
             <PaperCard className="mx-auto max-w-[800px] px-5 py-6 sm:px-10 sm:py-10">
               <div lang={content.language}>
-                <NewsBody content={content.content} />
+                <NewsBody
+                  content={content.content}
+                  galleryLabel={
+                    article.kind === "recap" ? t("recapGallery") : undefined
+                  }
+                />
               </div>
             </PaperCard>
           </article>

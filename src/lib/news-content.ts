@@ -113,6 +113,19 @@ export function hasNewsContent(value: unknown): boolean {
   return !!doc && newsText(doc).length > 0;
 }
 
+function countNodeImages(node: NewsNode): number {
+  const self = node.type === "image" && isNewsImage(node.attrs?.src) ? 1 : 0;
+  return (
+    self +
+    (node.content ?? []).reduce((sum, child) => sum + countNodeImages(child), 0)
+  );
+}
+
+export function countNewsImages(value: unknown): number {
+  const doc = parseNewsContent(value);
+  return doc ? countNodeImages(doc) : 0;
+}
+
 export function hasEnglishNews(article: Partial<NewsArticle>): boolean {
   return !!(
     article.titleEn?.trim() &&

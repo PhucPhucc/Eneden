@@ -73,11 +73,12 @@ service cloud.firestore {
         newsText(data, "excerptEn", 600) && newsText(data, "contentEn", 200000) &&
         newsText(data, "coverAltEn", 300);
       return data.keys().hasOnly([
-        "slug", "status", "titleVi", "excerptVi", "contentVi", "titleEn",
+        "slug", "kind", "status", "titleVi", "excerptVi", "contentVi", "titleEn",
         "excerptEn", "contentEn", "coverImage", "coverAltVi", "coverAltEn",
         "author", "createdAt", "updatedAt", "publishedAt"
       ]) && data.slug == slug && slug.size() <= 120 &&
         slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+        data.get("kind", "news") in ["news", "recap"] &&
         data.status in ["draft", "published"] &&
         data.createdAt is timestamp && data.updatedAt is timestamp &&
         data.createdAt <= request.time && data.updatedAt <= request.time &&

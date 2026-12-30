@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  countNewsImages,
   EMPTY_NEWS_CONTENT,
   hasNewsContent,
   isNewsImage,
@@ -72,6 +73,38 @@ test("English is optional but must be complete to publish; fallback uses the who
   assert.doesNotThrow(() => validateNewsPublication(bilingual));
   assert.equal(localizeNews(bilingual, "en").title, "New story");
   assert.equal(localizeNews(bilingual, "vi").title, article.titleVi);
+});
+
+test("countNewsImages counts Cloudinary image nodes in valid content", () => {
+  const withImages = JSON.stringify({
+    version: 1,
+    doc: {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Recap" }],
+        },
+        {
+          type: "image",
+          attrs: {
+            src: "https://res.cloudinary.com/demo/image/upload/1.jpg",
+            alt: "One",
+          },
+        },
+        {
+          type: "image",
+          attrs: {
+            src: "https://res.cloudinary.com/demo/image/upload/2.jpg",
+            alt: "Two",
+          },
+        },
+      ],
+    },
+  });
+  assert.equal(countNewsImages(withImages), 2);
+  assert.equal(countNewsImages(content), 0);
+  assert.equal(countNewsImages("invalid"), 0);
 });
 
 test("rich content rejects invalid JSON, versions, nodes, links and image sources", () => {

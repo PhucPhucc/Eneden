@@ -33,6 +33,7 @@ function mapNews(snapshot: QueryDocumentSnapshot): NewsArticle {
     typeof data[key] === "string" ? data[key] : "";
   const article: NewsArticle = {
     slug: snapshot.id,
+    kind: data.kind === "recap" ? "recap" : "news",
     titleVi: text("titleVi"),
     excerptVi: text("excerptVi"),
     contentVi: text("contentVi"),
